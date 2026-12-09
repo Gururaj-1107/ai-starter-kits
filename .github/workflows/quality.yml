@@ -31,7 +31,7 @@ jobs:
       - run: node --test worker/projects.test.mjs
       - run: npm run benchmark -- --check
       - run: npm run site:build
-      - run: npx wrangler d1 migrations apply DB --local && npx wrangler deploy --dry-run
+      - run: npx wrangler d1 migrations apply DB --local && npm run test:d1
         working-directory: worker
         env:
           WRANGLER_SEND_METRICS: 'false'
