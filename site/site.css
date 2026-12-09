@@ -17,7 +17,7 @@ form, form label { display: block; }
 label { font-weight: 650; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-button:disabled { cursor: wait; opacity: .75; }
+button:disabled { cursor: not-allowed; opacity: .75; }
 input, select, textarea, .fixed {
   border: 1px solid #a9b5a9; border-radius: .5rem; background: #fffef8; color: inherit;
   padding: .56rem .68rem; width: 100%;
@@ -50,6 +50,14 @@ textarea { margin: .35rem 0 .6rem; resize: vertical; }
 .reviewed { padding-left: 1.25rem; }
 .reviewed li { overflow-wrap: anywhere; margin: .4rem 0; }
 .reviewed button { margin-left: .4rem; }
+.pending-review { margin: .45rem 0; display: grid; gap: .35rem; }
+.guide, .run-commands pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #fffef8; padding: .65rem; border-radius: .45rem; }
+.run-commands p, .run-commands pre { margin: .45rem 0; }
+.run-commands { margin-top: 1rem; font-size: .9rem; }
+.switch-dialog { width: min(34rem, calc(100% - 2rem)); border: 1px solid #a9b5a9; border-radius: .65rem; padding: 1.2rem; }
+.switch-dialog::backdrop { background: #18231e80; }
+.switch-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.switch-actions button:not(.primary) { background: #fffef8; border: 1px solid #a9b5a9; border-radius: .45rem; padding: .55rem; }
 footer { margin-top: 1.7rem; display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; }
 footer a { color: #164c37; }
 .error { color: #902723; }

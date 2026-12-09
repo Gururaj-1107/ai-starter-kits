@@ -16,13 +16,13 @@ cd ..
 npm run site:dev
 ```
 
-The Task Tracker supports local use, local Better Auth, or Docker Compose with authentication. The Help Desk supports local article search, local search with Q&A, or Docker Compose with Q&A. Each ZIP contains its own setup instructions, dependency lockfile, environment sample, and project manifest. Build the static catalog with `npm run site:build`. The output is in `site-dist/`.
+The Task Tracker supports local use, local Better Auth, or Docker Compose with authentication. The Help Desk supports local article search, local search with Q&A, or Docker Compose with Q&A. Approval Requests supports local Node.js or Docker Compose with authenticated requester and reviewer workflows. Its generated README shows operators how to provision reviewers by account ID. Each ZIP contains its own setup instructions, dependency lockfile, environment sample, and project manifest. Build the static catalog with `npm run site:build`. The output is in `site-dist/`.
 
 ## AI handoff and benchmark
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 
-The three offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
+The four offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 
 ## Run the tracker proof locally
 
@@ -56,7 +56,7 @@ node --test tests/docker.test.mjs
 
 The Docker test creates its own Compose project and random secret, checks two-account isolation, re-creates the container, verifies the account session and task survived, and removes its test resources.
 
-Check the catalog and all six clean ZIP exports with Docker running:
+Check the catalog and all eight clean ZIP exports with Docker running:
 
 ```sh
 npm run site:build
@@ -66,11 +66,11 @@ cd ..
 npm run test:phase2
 ```
 
-You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. The suite exercises both browser download journeys and tests runtime behavior from clean archives. The Docker variants build and boot inside Linux containers.
+You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite checks all three browser download journeys and runtime behavior from clean archives. The Docker variants build and boot inside Linux containers.
 
 ## Decisions
 
 - The release platform will be a browser-first React, TypeScript, and Vite site. The generated tracker uses an Express 5 API, Better Auth, and Node's built-in SQLite. Express serves the compiled React UI and the API under one origin. Pins are in `.nvmrc`, `package-lock.json`, and the Docker base image digest. The app migration is versioned SQL. The pinned Better Auth version applies its own SQLite schema before the API starts.
 - The platform repository and first-party starter code use MIT. The reference Open SaaS clone informed architectural and testing decisions. This slice contains original application source and uses package dependencies as declared in the lockfile. Keep dependency and bundled-code notices with any future distribution. Craft Anything remains an external tool.
-- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins six configurations and two dependency sets. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
+- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins eight configurations and two dependency sets. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
 - The public site uses GitHub Pages, the planned static-host fallback. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).

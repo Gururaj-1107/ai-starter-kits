@@ -10,6 +10,7 @@ import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { isSafeProjectPath } from '../catalog/schema.mjs';
 import { availablePort, checkAccountIsolation, newSecret, request, waitForTracker } from '../tests/tracker-harness.mjs';
+import { checkApprovalPersistence, checkApprovalWorkflow } from '../tests/approval-harness.mjs';
 import { archiveProject } from './archive.mjs';
 
 const raw = JSON.parse(readFileSync('catalog/catalog.json', 'utf8'));
@@ -46,6 +47,7 @@ async function checkRuntime(configuration, origin) {
   assert.equal(html.status, 200);
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
+  if (template.id === 'approvals') return;
   if (capabilities.includes('account-sessions')) {
     return checkAccountIsolation(origin);
   }
@@ -69,6 +71,39 @@ async function checkRuntime(configuration, origin) {
   }
 }
 
+async function checkApprovalUI(origin, grant) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    async function register(name) {
+      const page = await browser.newPage();
+      await page.goto(origin);
+      await page.getByRole('button', { name: 'Register', exact: true }).click();
+      await page.getByLabel('Name').fill(name);
+      await page.getByLabel('Email').fill(`${name.toLowerCase()}@example.com`);
+      await page.getByLabel('Password').fill(newSecret());
+      await page.getByRole('button', { name: 'Create account' }).click();
+      await page.getByRole('heading', { name: 'My requests' }).waitFor();
+      return page;
+    }
+    const requester = await register('Requester');
+    await requester.getByLabel('Title').fill('Access to a shared workspace');
+    await requester.getByLabel('Details').fill('Access is needed for next week’s project.');
+    await requester.getByRole('button', { name: 'Submit request' }).click();
+    await requester.getByText('Request submitted.').waitFor();
+    const reviewer = await register('Reviewer');
+    await reviewer.getByText('Account ID', { exact: true }).click();
+    grant(await reviewer.locator('details code').innerText());
+    await reviewer.getByRole('button', { name: 'Refresh account and requests' }).click();
+    await reviewer.getByRole('button', { name: 'Approve Access to a shared workspace' }).click();
+    await reviewer.getByText('Request approved.').waitFor();
+    await requester.getByRole('button', { name: 'Refresh account and requests' }).click();
+    await requester.getByText('approved', { exact: true }).waitFor();
+  } finally {
+    await browser.close();
+  }
+}
+
 for (const configuration of configurations) {
   test(`clean ZIP install and boot: ${configuration.id}`, { timeout: 180_000 }, async (t) => {
     const files = composeProject(catalog, sources, configuration.id);
@@ -78,7 +113,7 @@ for (const configuration of configurations) {
     assert.deepEqual(Object.keys(entries), [...files.keys()]);
     assert.ok(!Object.hasOwn(entries, '.env'));
     assert.equal(JSON.parse(strFromU8(entries['project.json'])).configuration, configuration.id);
-    assert.equal(Object.hasOwn(entries, 'tracker/auth.mjs'), configuration.id.endsWith('-auth'));
+    assert.equal(Object.hasOwn(entries, 'auth/session.mjs'), configuration.id.endsWith('-auth'));
     assert.equal(Object.hasOwn(entries, 'help-desk/chatbot.mjs'), configuration.id.endsWith('-chat'));
     mkdirSync('.verify', { recursive: true });
     const cwd = mkdtempSync(join('.verify', `${configuration.id}-`));
@@ -96,7 +131,7 @@ for (const configuration of configurations) {
     const port = await availablePort();
     const origin = `http://127.0.0.1:${port}`;
     const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret(),
-      TRACKER_HOST_PORT: String(port), HELP_DESK_HOST_PORT: String(port) };
+      TRACKER_HOST_PORT: String(port), HELP_DESK_HOST_PORT: String(port), APPROVALS_HOST_PORT: String(port) };
     for (const key of ['DATABASE_PATH', 'TRACKER_MODE', 'HELP_DESK_CHATBOT']) delete env[key];
     if (files.has('compose.yaml')) {
       const project = `starter-test-${randomBytes(5).toString('hex')}`;
@@ -110,11 +145,13 @@ for (const configuration of configurations) {
       stop = async () => { docker('down', '--volumes', '--rmi', 'local'); };
       docker('up', '--build', '--detach');
       await waitForTracker(origin);
+      const service = catalog.resolve(configuration.id).template.id;
       const tracker = await checkRuntime(configuration, origin);
-      const service = tracker ? 'tracker' : 'help-desk';
+      const approval = service === 'approvals' ? await checkApprovalWorkflow(origin, (id) =>
+        docker('exec', '-T', service, 'node', 'approvals/grant-reviewer.mjs', id)) : undefined;
       const firstContainer = docker('ps', '-q', service).trim();
       assert.ok(firstContainer);
-      if (!tracker) {
+      if (service === 'help-desk') {
         docker('exec', '-T', service, 'node', '--input-type=module', '-e',
           'import {DatabaseSync} from "node:sqlite"; const db = new DatabaseSync(process.env.DATABASE_PATH); db.prepare("INSERT INTO articles(title,body) VALUES (?,?)").run("Persistence marker","Volume verification article");');
       }
@@ -124,10 +161,17 @@ for (const configuration of configurations) {
       const secondContainer = docker('ps', '-q', service).trim();
       assert.ok(secondContainer && secondContainer !== firstContainer);
       if (tracker) assert.deepEqual((await request(origin, 'tasks', { cookie: tracker.owner })).data, [tracker.task]);
+      else if (approval) await checkApprovalPersistence(origin, approval);
       else assert.equal((await request(origin, 'articles?q=persistence')).data[0].title, 'Persistence marker');
     } else {
       assert.ok(process.env.npm_execpath, 'Run this test with npm run test:phase2.');
-      const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env, stdio: 'pipe' });
+      const npm = (...args) => {
+        try {
+          return execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env, encoding: 'utf8', stdio: 'pipe' });
+        } catch (error) {
+          throw new Error(`${error.message}\n${error.stdout ?? ''}`);
+        }
+      };
       npm('ci', '--no-fund');
       npm('run', 'build');
       npm('test');
@@ -145,6 +189,9 @@ for (const configuration of configurations) {
       };
       await waitForTracker(origin, () => assert.equal(child.exitCode, null, errors));
       await checkRuntime(configuration, origin);
+      if (configuration.id === 'approvals-local-auth' && process.env.PLAYWRIGHT_CHROMIUM_CHANNEL) {
+        await checkApprovalUI(origin, (id) => npm('run', 'grant-reviewer', '--', id));
+      }
     }
   });
 }

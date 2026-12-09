@@ -1,9 +1,24 @@
 # Contributing
 
-Open an issue for a proposed starter, module, or compatibility change. Include the intended users, capabilities, and configurations you can verify. Keep a pull request focused on one change.
+Use the [issue forms](https://github.com/Gururaj-1107/ai-starter-kits/issues/new/choose) for broken exports, usability feedback, and starter proposals. Keep a pull request focused on one change. Use [private reporting](SECURITY.md) for vulnerabilities.
 
-Use Node from `.nvmrc`. Install packages in the repository root and in `site/`. Follow the verification commands in the [README](README.md).
+## Quick start
 
-Template and module manifests live in `catalog/`. Pin module versions and standalone lockfiles. Declare each output file and environment variable once. Include a provenance entry for reused code and preserve any required notices. Use placeholders for environment secrets.
+Use the Node version in `.nvmrc`. From a fresh checkout:
 
-For each affected configuration, prove that a fresh ZIP extracts, installs, builds, and starts. Add or update exported verification when behavior changes. If verified prebuilt behavior or the AI context changes, regenerate the benchmark report and include the result in the pull request.
+```sh
+npm ci
+cd site
+npm ci
+cd ..
+npm run site:dev
+```
+
+Open the printed URL, download an affected configuration, and follow the README inside the ZIP. The [verification section](README.md#verify) covers the full export matrix and browser test.
+
+## Template checklist
+
+- Register the starter and its supported combinations in `catalog/catalog.json`. Pin module versions and standalone lockfiles. Declare each output file and environment variable once.
+- Record provenance for reused code and include the required notices. Use placeholders for environment secrets.
+- Check that each affected ZIP extracts, installs, builds, and passes its own tests. Document the setup and operator steps and link them from the handoff.
+- Update the exported tests when behavior changes. Run `npm run benchmark -- --check`. When the measured inputs change, regenerate the report with `npm run benchmark -- --write` and include it in the pull request.

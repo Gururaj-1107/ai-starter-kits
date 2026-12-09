@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
+import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { slots } from '../catalog/schema.mjs';
-import { reviewContext, workingFeatures } from '../catalog/handoff.mjs';
+import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
 import './site.css';
 
 const catalog = createCatalog(rawCatalog);
@@ -35,6 +36,9 @@ function App() {
   const [taskChecks, setTaskChecks] = useState('');
   const [area, setArea] = useState('');
   const [estimate, setEstimate] = useState(null);
+  const [guide, setGuide] = useState('');
+  const [switchTo, setSwitchTo] = useState(null);
+  const switchDialog = useRef(null);
   const resolved = catalog.resolve(selection);
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
@@ -44,15 +48,36 @@ function App() {
     `${template.name} ${template.description} ${template.keywords.join(' ')}`.toLowerCase().includes(filter.trim().toLowerCase()),
   );
   const recommended = submittedBrief && recommendations[0]?.score > 0 ? recommendations[0].template.id : null;
+  const needsReview = tasks.some((task) => task.review === false);
+  const docker = resolved.capabilities.includes('container-runtime');
+  const authenticated = resolved.capabilities.includes('account-sessions');
+  const feedback = new URL('https://github.com/Gururaj-1107/ai-starter-kits/issues/new');
+  feedback.searchParams.set('template', 'usability-feedback.yml');
+  feedback.searchParams.set('release_version', `v${version}`);
+  feedback.searchParams.set('configuration', configuration.id);
 
-  function select(id) {
+  function select(id, decision) {
+    if (id === selection) return;
+    const next = catalog.resolve(id);
+    const switching = next.template.id !== template.id;
+    if (switching && !decision && (tasks.length || taskText.trim() || taskChecks.trim())) {
+      setSwitchTo(id);
+      switchDialog.current.showModal();
+      return;
+    }
     setStatus('');
     setError('');
     setEstimate(null);
-    if (catalog.resolve(id).template.id !== template.id) {
+    setGuide('');
+    if (switching && decision !== 'keep') {
       setTasks([]);
       setTaskText('');
       setTaskChecks('');
+    } else {
+      const nextAreas = new Set(reviewContext(next).map(({ id }) => id));
+      setTasks(tasks.map((task) => switching || !nextAreas.has(task.area) ? { ...task, review: false } : task));
+    }
+    if (switching) {
       setArea('');
     }
     setSelection(id);
@@ -102,6 +127,18 @@ function App() {
 
   return <main>
     <header><span className="wordmark">Starter Kits</span></header>
+    <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
+      <h2 id="switch-title">Switch starters?</h2>
+      <p>Keep your work and review it for the new starter, or discard it.</p>
+      <form method="dialog" className="switch-actions" onSubmit={(event) => {
+        const decision = event.nativeEvent.submitter.value;
+        if (switchTo && decision !== 'cancel') select(switchTo, decision);
+      }}>
+        <button value="cancel" autoFocus>Stay here</button>
+        <button value="discard">Discard tasks and switch</button>
+        <button value="keep" className="primary">Keep tasks and switch</button>
+      </form>
+    </dialog>
     <section className="intro" aria-labelledby="page-title">
       <h1 id="page-title">Start with a working project.</h1>
       <p>Describe what you’re building, choose a tested stack, and download the source.</p>
@@ -133,7 +170,7 @@ function App() {
               onClick={() => select(starter.defaultConfiguration)} disabled={busy}>
               <span className="card-title">{starter.name}</span>
               <span>{starter.description}</span>
-              {matches.length > 0 && <span className="matches">{starter.id === recommended ? 'Recommended · ' : ''}Matched {matches.join(', ')}</span>}
+              {matches.length > 0 && <span className="matches">{starter.id === recommended ? 'Recommended · ' : ''}Matched your brief on {matches.join(', ')}</span>}
             </button>
           ))}
         </div>
@@ -157,15 +194,29 @@ function App() {
             </label>;
           })}
         </div>
-        <p className="note">{template.id === 'tracker' ? 'Docker Compose requires Better Auth.' : 'Docker Compose requires Article Q&A.'}</p>
+        {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
+        {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
         <details className="handoff">
           <summary>Review AI handoff</summary>
           <h3>Already included</h3>
           <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
+          <button type="button" disabled={busy} onClick={() => setGuide(guide ? '' : createHandoff(resolved, []).agents)}>{guide ? 'Hide guide' : 'Preview AGENTS.md'}</button>
+          {guide && <pre className="guide" aria-label="AGENTS.md preview">{guide}</pre>}
           {tasks.length > 0 && <ol className="reviewed" aria-label="Reviewed tasks">
             {tasks.map((task, index) => <li key={`${index}-${task.text}`}>
               <span>{task.text}</span>
+              {task.review === false && <div className="pending-review">
+                {task.checks.length > 0 && <ul>{task.checks.map((check, item) => <li key={item}>{check}</li>)}</ul>}
+                <label>Area for task {index + 1} <select value={contexts.some(({ id }) => id === task.area) ? task.area : contexts[0]?.id}
+                  onChange={(event) => setTasks(tasks.map((entry, item) => item === index ? { ...entry, area: event.target.value } : entry))}>
+                  {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                </select></label>
+                <button type="button" onClick={() => setTasks(tasks.map((entry, item) => item === index
+                  ? { ...entry, area: contexts.some(({ id }) => id === entry.area) ? entry.area : contexts[0]?.id, review: true } : entry))}>
+                  Confirm task {index + 1} for this configuration
+                </button>
+              </div>}
               <button type="button" disabled={busy} aria-label={`Remove task ${index + 1}`} onClick={() => {
                 setTasks(tasks.filter((_, item) => item !== index));
                 setEstimate(null);
@@ -191,10 +242,16 @@ function App() {
               Add reviewed task
             </button>
           </form>}
-          <button type="button" onClick={estimateTokens} disabled={busy}>Estimate input tokens</button>
+          <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>Estimate input tokens</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
-        <button className="primary download" type="button" onClick={download} disabled={busy}>
+        <div className="run-commands">
+          <p>After extracting the ZIP{authenticated ? ', set the auth secret using the README, then run' : ', run'}:</p>
+          <pre>{docker ? 'docker compose up --build -d' : 'npm ci\nnpm run build\nnpm start'}</pre>
+          <p>Open <code>http://127.0.0.1:3000</code>.</p>
+        </div>
+        {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+        <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
           {busy ? 'Preparing ZIP…' : 'Download project ZIP'}
         </button>
         {status && <p className="notice" role="status">{status}</p>}
@@ -202,6 +259,7 @@ function App() {
       </section>
     </div>
     <footer>
+      <a href={feedback.href}>Give feedback on this configuration</a>
       <a href="./benchmark-results.json">Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
