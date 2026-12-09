@@ -204,6 +204,7 @@ function App() {
     <footer>
       <a href="./benchmark-results.json">Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
+      <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
       <a href="./third-party-notices.txt">Third-party notices</a>
     </footer>
   </main>;
