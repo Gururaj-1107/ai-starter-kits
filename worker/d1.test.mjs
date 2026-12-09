@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { betterAuth } from 'better-auth';
@@ -10,8 +11,9 @@ import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 test('bundled Worker isolates authenticated D1 projects and revisions', async (t) => {
   const origin = 'https://starter.test';
   const secret = randomBytes(32).toString('hex');
+  const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
   const worker = new Miniflare(convertV4MiniflareOptions({
-    modules: true, scriptPath: fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url)),
+    modules: true, scriptPath: bundle, modulesRoot: dirname(bundle),
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'], cf: false,
     d1Databases: { DB: 'worker-integration' },
     bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
