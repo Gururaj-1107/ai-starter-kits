@@ -1,0 +1,17 @@
+services:
+  tracker:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${TRACKER_HOST_PORT:-3000}:3000"
+    environment:
+      TRACKER_MODE: authenticated
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/data/tracker.sqlite
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a random Better Auth secret}
+      BETTER_AUTH_URL: http://127.0.0.1:${TRACKER_HOST_PORT:-3000}
+    volumes:
+      - tracker-data:/app/data
+volumes:
+  tracker-data:

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "encoding": "o200k_base",
+  "fixtures": [
+    {
+      "id": "tracker-due-dates",
+      "configuration": "tracker-local-auth",
+      "area": "task-crud",
+      "remainingTask": "Add optional due dates and highlight overdue incomplete tasks.",
+      "brief": "Build a private task tracker for students. Users should sign in, manage their own tasks, and assign optional due dates. Highlight overdue incomplete tasks.",
+      "scratchPrompt": "Build a React, Express and SQLite task tracker with login and private per-account tasks. Support creating, listing, editing, completing, and deleting tasks. Accept optional YYYY-MM-DD due dates, reject invalid dates, persist dates through restarts, and highlight overdue incomplete tasks.",
+      "prebuiltChecks": ["Authenticated task CRUD", "Account isolation", "Persistence after restart"],
+      "remainingChecks": ["Optional due date survives database restart", "Invalid calendar dates are rejected", "Overdue incomplete tasks are highlighted"]
+    },
+    {
+      "id": "help-desk-category-search",
+      "configuration": "help-desk-local",
+      "area": "article-search",
+      "remainingTask": "Add support categories and let users filter by category while searching by text.",
+      "brief": "Build a searchable campus help desk. Students should search articles by text and filter their results by support category.",
+      "scratchPrompt": "Build a React, Express and SQLite help desk that ships with seeded support articles, text search, and an empty-results state. Add a category filter that combines with text search and provide a way to clear the category.",
+      "prebuiltChecks": ["Seeded articles are visible", "Text search returns matching articles", "Empty-results state is shown"],
+      "remainingChecks": ["Category and text filters combine", "Clearing category keeps the query", "Unknown categories have a defined empty-results behavior"]
+    },
+    {
+      "id": "help-desk-answer-sources",
+      "configuration": "help-desk-local-chat",
+      "area": "article-answers",
+      "remainingTask": "Link each matched answer to its source article and suggest searches when no article matches.",
+      "brief": "Build a help desk assistant using bundled support articles. Show the article behind each answer and suggest useful searches when no article matches.",
+      "scratchPrompt": "Build a React, Express and SQLite help desk with searchable seeded articles and a rule-based assistant using those articles. Link each matched answer to its source article. On no match, show suggested search phrases and avoid inventing an answer.",
+      "prebuiltChecks": ["Seeded articles can be searched", "Known questions receive bundled answers", "Unknown questions receive a no-match response"],
+      "remainingChecks": ["A matched answer links to its article", "No-match replies show actionable search phrases", "No-match replies contain no unsupported answer"]
+    }
+  ]
+}

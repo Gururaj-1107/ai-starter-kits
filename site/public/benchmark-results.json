@@ -1,0 +1,72 @@
+{
+  "scope": "Supplied input-text estimates. Agent output, tool traffic, retries, and cost are excluded.",
+  "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
+  "encoding": "o200k_base",
+  "tokenizer": "js-tiktoken@1.0.21",
+  "medianContextReductionPercent": 92.9,
+  "results": [
+    {
+      "id": "tracker-due-dates",
+      "configuration": "tracker-local-auth",
+      "counts": {
+        "scratch": 94,
+        "full": 5587,
+        "focused": 296
+      },
+      "contextReductionPercent": 94.7,
+      "focusedMinusScratch": 202,
+      "prebuiltChecks": [
+        "Authenticated task CRUD",
+        "Account isolation",
+        "Persistence after restart"
+      ],
+      "remainingChecks": [
+        "Optional due date survives database restart",
+        "Invalid calendar dates are rejected",
+        "Overdue incomplete tasks are highlighted"
+      ]
+    },
+    {
+      "id": "help-desk-category-search",
+      "configuration": "help-desk-local",
+      "counts": {
+        "scratch": 90,
+        "full": 4118,
+        "focused": 297
+      },
+      "contextReductionPercent": 92.8,
+      "focusedMinusScratch": 207,
+      "prebuiltChecks": [
+        "Seeded articles are visible",
+        "Text search returns matching articles",
+        "Empty-results state is shown"
+      ],
+      "remainingChecks": [
+        "Category and text filters combine",
+        "Clearing category keeps the query",
+        "Unknown categories have a defined empty-results behavior"
+      ]
+    },
+    {
+      "id": "help-desk-answer-sources",
+      "configuration": "help-desk-local-chat",
+      "counts": {
+        "scratch": 99,
+        "full": 4375,
+        "focused": 310
+      },
+      "contextReductionPercent": 92.9,
+      "focusedMinusScratch": 211,
+      "prebuiltChecks": [
+        "Seeded articles can be searched",
+        "Known questions receive bundled answers",
+        "Unknown questions receive a no-match response"
+      ],
+      "remainingChecks": [
+        "A matched answer links to its article",
+        "No-match replies show actionable search phrases",
+        "No-match replies contain no unsupported answer"
+      ]
+    }
+  ]
+}

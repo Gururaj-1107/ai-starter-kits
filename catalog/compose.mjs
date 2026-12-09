@@ -1,0 +1,118 @@
+import { isSafeProjectPath } from './schema.mjs';
+import { createHandoff } from './handoff.mjs';
+
+const common = ['package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
+  'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+export function sourcePaths(catalog) {
+  const paths = new Set(common);
+  const addFiles = (files) => files.forEach(({ source }) => paths.add(source));
+  catalog.modules.forEach(({ files }) => addFiles(files));
+  for (const template of catalog.templates) {
+    addFiles(template.files);
+    for (const configuration of template.configurations) {
+      if (!configuration.lockfile) throw new Error(`Lockfile missing for ${configuration.id}.`);
+      paths.add(configuration.lockfile);
+      addFiles(configuration.files);
+    }
+  }
+  return [...paths].sort();
+}
+
+export function composeProject(catalog, sources, configurationId, { tasks = [] } = {}) {
+  const resolved = catalog.resolve(configurationId);
+  const { template, configuration, modules, capabilities } = resolved;
+  const files = new Map();
+  const portablePaths = new Set();
+  const source = (path) => {
+    if (!isSafeProjectPath(path) || !Object.hasOwn(sources, path) || typeof sources[path] !== 'string') {
+      throw new Error(`Missing or unsafe source file ${path}.`);
+    }
+    return sources[path].replaceAll('\r\n', '\n');
+  };
+  const add = (path, contents) => {
+    if (!isSafeProjectPath(path)) throw new Error(`Unsafe output path ${path}.`);
+    const normalized = path.toLowerCase();
+    if ([...portablePaths].some((existing) => existing === normalized || existing.startsWith(`${normalized}/`)
+      || normalized.startsWith(`${existing}/`))) throw new Error(`Duplicate output path ${path}.`);
+    portablePaths.add(normalized);
+    files.set(path, contents);
+  };
+
+  const runtime = `${template.id}/server.mjs`;
+  const ui = `${template.id}/client.tsx`;
+  const authenticated = capabilities.includes('account-sessions');
+  const chatbot = capabilities.includes('article-answers');
+  const docker = capabilities.includes('container-runtime');
+  const portVariable = template.id === 'tracker' ? 'TRACKER_HOST_PORT' : 'HELP_DESK_HOST_PORT';
+  const launchFlag = authenticated ? ' --authenticated' : chatbot ? ' --chatbot' : '';
+  const env = new Map();
+
+  for (const module of modules) {
+    for (const item of module.environment) {
+      if (env.has(item.key)) throw new Error(`Duplicate environment key ${item.key}.`);
+      if (/[\r\n]/.test(item.default ?? '') || /[\r\n]/.test(item.placeholder ?? '')) {
+        throw new Error(`Invalid environment value for ${item.key}.`);
+      }
+      env.set(item.key, item);
+    }
+    for (const file of module.files) add(file.output, source(file.source));
+  }
+  for (const file of [...template.files, ...configuration.files]) add(file.output, source(file.source));
+  if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
+  for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/starter.test.mjs', 'tests/tracker-harness.mjs']) add(path, source(path));
+
+  const lock = JSON.parse(source(configuration.lockfile));
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    if ((path && !path.startsWith('node_modules/')) || entry.link || (entry.resolved && !entry.resolved.startsWith('https://'))) {
+      throw new Error(`Configuration ${configurationId} must use a standalone npm lockfile.`);
+    }
+  }
+  const { dependencies, devDependencies } = lock.packages[''];
+  const basePackage = JSON.parse(source('package.json'));
+  delete basePackage.scripts;
+  const pkg = { ...basePackage, name: configuration.id, scripts: {
+    build: 'tsc --noEmit && vite build',
+    start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
+    test: 'node --test tests/starter.test.mjs',
+  }, dependencies, devDependencies };
+  lock.name = lock.packages[''].name = pkg.name;
+  add('package.json', json(pkg));
+  add('package-lock.json', json(lock));
+  add('tsconfig.json', json({ ...JSON.parse(source('tsconfig.json')), include: [ui] }));
+  const title = template.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  add('index.html', source('index.html').replace('<title>Task Tracker</title>', `<title>${title}</title>`)
+    .replace('/tracker/client.tsx', `/${ui}`));
+  if (docker) {
+    if (!files.has('compose.yaml')) throw new Error(`${configurationId} needs a Compose definition.`);
+    add('Dockerfile', source('Dockerfile').replaceAll('tracker', template.id));
+    add('.dockerignore', source('.dockerignore'));
+  }
+
+  const envLines = [...env.values()].flatMap((item) => [
+    `# ${item.scope}, ${item.required ? 'required' : 'optional'}. ${item.description.replace(/\s+/g, ' ')}`,
+    item.required ? `${item.key}=${item.default ?? item.placeholder ?? ''}`
+      : `# ${item.key}=${item.default ?? item.placeholder ?? ''}`,
+  ]);
+  add('.env.example', `${envLines.join('\n')}\n`);
+  const setup = ['## Run locally', '', 'Use Node ' + pkg.engines.node + '.', ''];
+  if (authenticated) setup.push('Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a fresh random value of at least 32 characters.',
+    '', '`node -e "console.log(require(\'node:crypto\').randomBytes(32).toString(\'hex\'))"`', '');
+  setup.push('```sh', 'npm ci', 'npm run build', 'npm start', '```', '', 'Open http://127.0.0.1:3000.');
+  setup.push('', 'Run `npm test` after the build to verify the starter. Read `AGENTS.md` for the AI handoff.');
+  if (authenticated) setup.push('', 'Register an account to get started. For public authenticated deployments, use TLS. Email verification and recovery need separate integration.');
+  if (docker) setup.push('', '## Run with Docker Compose', '',
+    ...(authenticated ? ['Set `BETTER_AUTH_SECRET` in `.env` before starting.', ''] : []),
+    '```sh', 'docker compose up --build -d', '```', '',
+    `Open http://127.0.0.1:3000. Change \`${portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named SQLite volume.`);
+  add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
+  add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
+    `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');
+  add('project.json', json({ schemaVersion: 1, template: `${template.id}@${template.version}`, configuration: configuration.id,
+    modules: configuration.modules, capabilities }));
+  const { agents, prompts } = createHandoff(resolved, files.keys(), tasks);
+  add('AGENTS.md', agents);
+  for (const prompt of prompts) add(prompt.path, prompt.contents);
+  return new Map([...files].sort(([left], [right]) => left < right ? -1 : left === right ? 0 : 1));
+}

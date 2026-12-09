@@ -1,0 +1,65 @@
+{
+  "modules": [
+    { "schemaVersion": 1, "id": "react-vite", "version": "0.1.0", "slot": "frontend", "provides": ["browser-ui"], "provenance": { "source": "https://github.com/vitejs/vite", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "express", "version": "0.1.0", "slot": "backend", "provides": ["http-api"], "provenance": { "source": "https://github.com/expressjs/express", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "sqlite", "version": "0.1.0", "slot": "database", "provides": ["sqlite-storage"], "environment": [{ "key": "DATABASE_PATH", "scope": "server", "required": false, "description": "Override the local SQLite file path" }], "provenance": { "source": "https://github.com/nodejs/node", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "no-auth", "version": "0.1.0", "slot": "auth", "provides": [], "provenance": { "source": "first-party configuration", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "better-auth", "version": "0.1.0", "slot": "auth", "provides": ["account-sessions"], "requires": ["http-api", "sqlite-storage"], "files": [{ "source": "tracker/auth.mjs", "output": "tracker/auth.mjs" }], "environment": [{ "key": "BETTER_AUTH_SECRET", "scope": "server", "required": true, "secret": true, "description": "Random per-installation auth secret" }, { "key": "BETTER_AUTH_URL", "scope": "server", "required": false, "description": "Exact public origin for custom hosting" }], "provenance": { "source": "https://github.com/better-auth/better-auth", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "no-chatbot", "version": "0.1.0", "slot": "chatbot", "provides": [], "provenance": { "source": "first-party configuration", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "article-qa", "version": "0.1.0", "slot": "chatbot", "provides": ["article-answers"], "requires": ["article-search"], "files": [{ "source": "help-desk/chatbot.mjs", "output": "help-desk/chatbot.mjs" }], "provenance": { "source": "first-party module", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "local", "version": "0.1.0", "slot": "deployment", "provides": ["local-runtime"], "provenance": { "source": "first-party configuration", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "docker-compose", "version": "0.1.0", "slot": "deployment", "provides": ["container-runtime"], "requires": ["http-api"], "provenance": { "source": "first-party configuration", "license": "MIT" } }
+  ],
+  "templates": [
+    {
+      "schemaVersion": 1,
+      "id": "tracker",
+      "version": "0.1.0",
+      "name": "Task Tracker",
+      "description": "Create, update, complete, and delete persistent tasks.",
+      "stack": "react-express-sqlite",
+      "files": [
+        { "source": "tracker/client.tsx", "output": "tracker/client.tsx" },
+        { "source": "tracker/server.mjs", "output": "tracker/server.mjs" },
+        { "source": "tracker/migrations/001-tasks.sql", "output": "tracker/migrations/001-tasks.sql" }
+      ],
+      "capabilities": ["task-crud"],
+      "keywords": ["task", "tracker", "todo", "checklist"],
+      "defaultConfiguration": "tracker-local",
+      "configurations": [
+        { "id": "tracker-local", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "tracker-local-auth", "lockfile": "package-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "tracker-docker-auth", "lockfile": "package-lock.json", "files": [{ "source": "compose.yaml", "output": "compose.yaml" }], "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": {
+        "task-crud": { "sources": ["tracker/client.tsx", "tracker/server.mjs", "tracker/migrations/001-tasks.sql"], "tests": ["tests/starter.test.mjs"] },
+        "account-sessions": { "sources": ["tracker/client.tsx", "tracker/auth.mjs", "tracker/server.mjs"], "tests": ["tests/starter.test.mjs"] }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "help-desk",
+      "version": "0.1.0",
+      "name": "Help Desk",
+      "description": "Search seeded support articles and optionally answer questions from those articles.",
+      "stack": "react-express-sqlite",
+      "files": [
+        { "source": "help-desk/client.tsx", "output": "help-desk/client.tsx" },
+        { "source": "help-desk/server.mjs", "output": "help-desk/server.mjs" },
+        { "source": "help-desk/migrations/001-articles.sql", "output": "help-desk/migrations/001-articles.sql" }
+      ],
+      "capabilities": ["article-search"],
+      "keywords": ["help desk", "support", "knowledge base", "faq"],
+      "defaultConfiguration": "help-desk-local",
+      "configurations": [
+        { "id": "help-desk-local", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "help-desk-local-chat", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "article-qa@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "help-desk-docker-chat", "lockfile": "catalog/base-lock.json", "files": [{ "source": "catalog/help-desk-compose.yaml", "output": "compose.yaml" }], "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "article-qa@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": {
+        "article-search": { "sources": ["help-desk/client.tsx", "help-desk/server.mjs", "help-desk/migrations/001-articles.sql"], "tests": ["tests/starter.test.mjs"] },
+        "article-answers": { "sources": ["help-desk/client.tsx", "help-desk/chatbot.mjs", "help-desk/server.mjs"], "tests": ["tests/starter.test.mjs"] }
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+services:
+  help-desk:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${HELP_DESK_HOST_PORT:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/data/help-desk.sqlite
+      HELP_DESK_CHATBOT: 1
+    volumes:
+      - help-desk-data:/app/data
+volumes:
+  help-desk-data:

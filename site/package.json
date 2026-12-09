@@ -1,0 +1,12 @@
+{
+  "name": "template-catalog-site",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fflate": "0.8.4",
+    "js-tiktoken": "1.0.21"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

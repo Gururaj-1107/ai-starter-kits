@@ -1,0 +1,68 @@
+const capabilityNames = {
+  'task-crud': 'Create, list, edit, complete, and delete tasks',
+  'article-search': 'Search the seeded help articles',
+  'article-answers': 'Answer from bundled articles and report when none match',
+  'account-sessions': 'Email/password sessions with private per-account tasks',
+  'local-runtime': 'Local Node.js startup',
+  'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
+};
+
+export function reviewContext({ template, capabilities }) {
+  return Object.entries(template.context).filter(([key]) => capabilities.includes(key))
+    .map(([id, context]) => ({ id, label: capabilityNames[id] ?? id, ...context }));
+}
+
+export function workingFeatures({ capabilities }) {
+  return capabilities.filter((id) => capabilityNames[id]).map((id) => capabilityNames[id]);
+}
+
+function literalBlock(text) {
+  const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((group) => group.length));
+  const fence = '`'.repeat(longest + 1);
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+export function createHandoff(resolved, filePaths, tasks = []) {
+  if (!Array.isArray(tasks) || tasks.length > 8) throw new Error('Review up to eight implementation tasks.');
+  const { template, configuration, capabilities } = resolved;
+  const features = workingFeatures(resolved);
+  const areas = reviewContext(resolved);
+  const existing = new Set(filePaths);
+  const server = `${template.id}/server.mjs`;
+  const client = `${template.id}/client.tsx`;
+  const command = capabilities.includes('container-runtime') ? 'Docker Compose is available for this configuration.' : 'Run on local Node.js.';
+  const agents = [
+    `# ${template.name} agent guide`, '',
+    `Configuration \`${configuration.id}\` uses React/Vite, Express, and SQLite. ${command}`, '',
+    '## Working capabilities', '', ...features.map((feature) => `- ${feature}.`), '',
+    '## Entry points', '', `- \`${client}\` contains the browser UI.`,
+    `- \`${server}\` hosts the UI and API. Migrations live beside the server.`,
+    '- `README.md` covers setup and local configuration.',
+    '- `tests/starter.test.mjs` starts the built server and verifies prebuilt behavior.', '',
+    '## Verify changes', '',
+    'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
+    'Keep secrets in the environment and preserve the data ownership checks when authentication is present.', '',
+  ].join('\n');
+  const prompts = tasks.map((task, index) => {
+    if (typeof task?.text !== 'string' || task.text.length > 700 || !task.text.trim()) {
+      throw new Error('Each reviewed task must contain 1–700 characters.');
+    }
+    if (task.checks !== undefined && (!Array.isArray(task.checks) || task.checks.length > 8
+      || task.checks.some((check) => typeof check !== 'string' || check.length > 300))) {
+      throw new Error('Use up to eight acceptance checks, each 300 characters or shorter.');
+    }
+    const context = areas.find(({ id }) => id === task.area) ?? areas[0];
+    const relevant = [...new Set([...(context?.sources ?? [server, client]), ...(context?.tests ?? ['tests/starter.test.mjs'])])]
+      .filter((path) => existing.has(path));
+    const checks = task.checks?.map((check) => check.trim()).filter(Boolean) ?? [];
+    const prompt = [
+      `# Task ${index + 1}`, '', 'Read `AGENTS.md`, then implement this reviewed change in the existing starter.', '',
+      literalBlock(task.text.trim()), '', '## Start with these files', '',
+      ...relevant.map((path) => `- \`${path}\``), '', '## Acceptance checks', '',
+      ...(checks.length ? [literalBlock(checks.join('\n'))] : ['Verify the requested behavior and cover its main edge case.']), '',
+      'Run `npm run build` and `npm test`. Keep the prebuilt behavior working.', '',
+    ].join('\n');
+    return { path: `prompts/task-${index + 1}.md`, contents: prompt };
+  });
+  return { agents, prompts };
+}

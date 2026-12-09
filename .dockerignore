@@ -1,0 +1,8 @@
+node_modules
+dist
+site-dist
+site
+.env
+data
+.verify
+.git
