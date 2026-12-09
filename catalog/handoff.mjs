@@ -7,6 +7,8 @@ const capabilityNames = {
   'review-decisions': 'Review other accounts’ pending requests and record final decisions',
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
+  'stock-ledger': 'Postgres stock receipts, withdrawals, transfers, and an append-only movement history',
+  'incident-workflow': 'Incident roles, atomic transitions, timestamps, and an audit timeline',
 };
 
 export function reviewContext({ template, capabilities }) {
@@ -15,7 +17,8 @@ export function reviewContext({ template, capabilities }) {
 }
 
 export function workingFeatures({ capabilities }) {
-  return capabilities.filter((id) => capabilityNames[id]).map((id) => capabilityNames[id]);
+  return capabilities.filter((id) => capabilityNames[id]).map((id) => id === 'container-runtime' && capabilities.includes('postgres-storage')
+    ? 'Docker Compose startup with a persistent Postgres volume' : capabilityNames[id]);
 }
 
 function literalBlock(text) {
@@ -35,12 +38,12 @@ export function createHandoff(resolved, filePaths, tasks = []) {
   const command = capabilities.includes('container-runtime') ? 'Docker Compose is available for this configuration.' : 'Run on local Node.js.';
   const agents = [
     `# ${template.name} agent guide`, '',
-    `Configuration \`${configuration.id}\` uses React/Vite, Express, and SQLite. ${command}`, '',
+    `Configuration \`${configuration.id}\` uses React/Vite, Express, and ${capabilities.includes('postgres-storage') ? 'Postgres' : 'SQLite'}. ${command}`, '',
     '## Working capabilities', '', ...features.map((feature) => `- ${feature}.`), '',
     '## Entry points', '', `- \`${client}\` contains the browser UI.`,
     `- \`${server}\` hosts the UI and API. Migrations live beside the server.`,
     '- `README.md` covers setup and local configuration.',
-    `- \`tests/${capabilities.includes('approval-requests') ? 'approval' : 'starter'}.test.mjs\` starts the built server and verifies prebuilt behavior.`, '',
+    `- \`tests/${capabilities.includes('postgres-storage') ? 'ops' : capabilities.includes('approval-requests') ? 'approval' : 'starter'}.test.mjs\` starts the built server and verifies prebuilt behavior.`, '',
     '## Verify changes', '',
     'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
     'Keep secrets in the environment and preserve the data ownership checks when authentication is present.',

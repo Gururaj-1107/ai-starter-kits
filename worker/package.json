@@ -1,0 +1,7 @@
+{
+  "name": "starter-kits-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test projects.test.mjs", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "4.172.1" }
+}

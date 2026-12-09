@@ -8,7 +8,8 @@ import { sourcePaths } from '../catalog/compose.mjs';
 const root = dirname(fileURLToPath(import.meta.url));
 const product = realpathSync(resolve(root, '..'));
 const manifestPath = resolve(product, 'catalog/catalog.json');
-const id = '\0virtual:starter-sources';
+const sourceIndex = 'virtual:starter-sources';
+const packPrefix = 'virtual:starter-pack/';
 
 export default defineConfig({
   root,
@@ -34,12 +35,17 @@ export default defineConfig({
     },
   }, {
     name: 'starter-sources',
-    resolveId(name) { if (name === 'virtual:starter-sources') return id; },
+    resolveId(name) { if (name === sourceIndex || name.startsWith(packPrefix)) return `\0${name}`; },
     load(name) {
-      if (name !== id) return;
+      if (name !== `\0${sourceIndex}` && !name.startsWith(`\0${packPrefix}`)) return;
       this.addWatchFile(manifestPath);
       const catalog = createCatalog(JSON.parse(readFileSync(manifestPath, 'utf8')));
-      const sources = Object.fromEntries(sourcePaths(catalog).map((path) => {
+      if (name === `\0${sourceIndex}`) {
+        const entries = catalog.templates.map(({ id }) => `${JSON.stringify(id)}: () => import(${JSON.stringify(packPrefix + id)})`);
+        return `export default {${entries.join(',')}};`;
+      }
+      const templateId = name.slice(packPrefix.length + 1);
+      const sources = Object.fromEntries(sourcePaths(catalog, templateId).map((path) => {
         const filename = realpathSync(resolve(product, path));
         const fromProduct = relative(product, filename);
         if (isAbsolute(fromProduct) || fromProduct.startsWith('..')) throw new Error(`Source file is outside the product: ${path}`);

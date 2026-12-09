@@ -41,6 +41,26 @@
       "scratchPrompt": "Build React, Express and SQLite approval requests with signed-in users, private requester lists, and an operator-managed reviewer queue. Prevent self-review and make concurrent decisions atomic. Require a note on rejection, persist it with the final decision, and show it only to the requester and deciding reviewer.",
       "prebuiltChecks": ["Requests stay private to their requester and the authorized review queue", "Operator-granted reviewers cannot review their own requests", "Concurrent reviewers can record only one final decision", "Reviewer roles and decisions survive restart"],
       "remainingChecks": ["A rejection requires a nonblank note", "The note survives restart and is stored with the final decision", "Only the requester and deciding reviewer can read the note"]
+    },
+    {
+      "id": "inventory-low-stock",
+      "configuration": "inventory-local-auth",
+      "area": "stock-ledger",
+      "remainingTask": "Add per-product reorder thresholds and display the locations currently below threshold.",
+      "brief": "Build an inventory app with role-controlled receipts, withdrawals, and transfers. Show low stock by product and location.",
+      "scratchPrompt": "Build React, Express and PostgreSQL inventory operations with products, locations, role-controlled stock movements, atomic transfers, idempotent writes and a movement audit log. Add manager-configured reorder thresholds and display each location below threshold.",
+      "prebuiltChecks": ["Concurrent withdrawals cannot make stock negative", "Transfers and movement history are atomic", "Repeating an identical movement key records one movement"],
+      "remainingChecks": ["A manager can set a nonnegative threshold", "A location falls off the low-stock view when replenished", "Operators cannot change thresholds"]
+    },
+    {
+      "id": "incidents-incident-export",
+      "configuration": "incidents-local-auth",
+      "area": "incident-workflow",
+      "remainingTask": "Download a resolved incident as a Markdown report containing severity, timestamps, and its timeline.",
+      "brief": "Build an incident response tracker with roles, triage, acknowledgements, resolution and a timeline. Add a post-incident Markdown export.",
+      "scratchPrompt": "Build React, Express and PostgreSQL incident response with observer and responder roles, severity, assignment, atomic incident transitions, a timeline, and acknowledgment and resolution metrics. Export resolved incidents as Markdown with severity, timestamps and timeline.",
+      "prebuiltChecks": ["Observers cannot update incidents", "Competing transitions record only one event", "Metrics match known timestamps"],
+      "remainingChecks": ["Only resolved incidents can be exported", "The report orders timeline entries chronologically", "Untrusted text remains literal in the Markdown document"]
     }
   ]
 }

@@ -34,14 +34,17 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const page = await browser.newPage({ acceptDownloads: true });
   const errors = [];
   const externalRequests = [];
+  const requested = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('request', (request) => {
+    requested.push(new URL(request.url()).pathname);
     if (new URL(request.url()).origin !== new URL(origin).origin) externalRequests.push(request.url());
   });
   await page.goto(origin);
+  assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
 
   async function find(brief, expected, path, incompatible = true) {
-    await page.getByLabel('Project brief').fill(brief);
+    await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
     await page.getByRole('button', { name: 'Find starters' }).click();
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
@@ -121,6 +124,20 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
+  await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
+  await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
+  assert.equal(new URL(page.url()).searchParams.size, 1);
+  if (process.env.PORTFOLIO_SCREENSHOT_DIR) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    const output = process.env.PORTFOLIO_SCREENSHOT_DIR;
+    await mkdir(output, { recursive: true });
+    await page.goto(origin);
+    await page.screenshot({ path: join(output, 'builder-mobile.png'), fullPage: true, animations: 'disabled' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: join(output, 'builder-desktop.png'), fullPage: true, animations: 'disabled' });
+  }
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
 });

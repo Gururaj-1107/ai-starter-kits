@@ -3,7 +3,7 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 93.8,
+  "medianContextReductionPercent": 94.8,
   "results": [
     {
       "id": "tracker-due-dates",
@@ -73,10 +73,10 @@
       "configuration": "approvals-local-auth",
       "counts": {
         "scratch": 135,
-        "full": 6997,
+        "full": 7356,
         "focused": 371
       },
-      "contextReductionPercent": 94.7,
+      "contextReductionPercent": 95,
       "focusedMinusScratch": 236,
       "prebuiltChecks": [
         "Requests stay private to their requester and the authorized review queue",
@@ -88,6 +88,48 @@
         "A rejection requires a nonblank note",
         "The note survives restart and is stored with the final decision",
         "Only the requester and deciding reviewer can read the note"
+      ]
+    },
+    {
+      "id": "inventory-low-stock",
+      "configuration": "inventory-local-auth",
+      "counts": {
+        "scratch": 103,
+        "full": 9507,
+        "focused": 310
+      },
+      "contextReductionPercent": 96.7,
+      "focusedMinusScratch": 207,
+      "prebuiltChecks": [
+        "Concurrent withdrawals cannot make stock negative",
+        "Transfers and movement history are atomic",
+        "Repeating an identical movement key records one movement"
+      ],
+      "remainingChecks": [
+        "A manager can set a nonnegative threshold",
+        "A location falls off the low-stock view when replenished",
+        "Operators cannot change thresholds"
+      ]
+    },
+    {
+      "id": "incidents-incident-export",
+      "configuration": "incidents-local-auth",
+      "counts": {
+        "scratch": 96,
+        "full": 9904,
+        "focused": 316
+      },
+      "contextReductionPercent": 96.8,
+      "focusedMinusScratch": 220,
+      "prebuiltChecks": [
+        "Observers cannot update incidents",
+        "Competing transitions record only one event",
+        "Metrics match known timestamps"
+      ],
+      "remainingChecks": [
+        "Only resolved incidents can be exported",
+        "The report orders timeline entries chronologically",
+        "Untrusted text remains literal in the Markdown document"
       ]
     }
   ]

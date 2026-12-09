@@ -5,6 +5,8 @@ import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
+import { Landing, SetupPanel } from './builder.tsx';
+import { Workspace } from './workspace.tsx';
 import './site.css';
 
 const catalog = createCatalog(rawCatalog);
@@ -12,14 +14,16 @@ const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
   'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
+  postgres: 'PostgreSQL', 'better-auth-pg': 'Better Auth',
   local: 'Local Node.js', 'docker-compose': 'Docker Compose',
 };
 const moduleName = (reference) => labels[reference.split('@')[0]] ?? reference;
 
 async function prepareProject(configuration, tasks) {
-  const [{ default: sources }, { composeProject }] = await Promise.all([
+  const [{ default: packs }, { composeProject }] = await Promise.all([
     import('virtual:starter-sources'), import('../catalog/compose.mjs'),
   ]);
+  const { default: sources } = await packs[catalog.resolve(configuration).template.id]();
   return composeProject(catalog, sources, configuration, { tasks });
 }
 
@@ -27,7 +31,11 @@ function App() {
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
   const [filter, setFilter] = useState('');
-  const [selection, setSelection] = useState(catalog.templates[0].defaultConfiguration);
+  const [selection, setSelection] = useState(() => {
+    const configuration = new URL(location.href).searchParams.get('configuration');
+    return catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === configuration))
+      ? configuration : catalog.templates[0].defaultConfiguration;
+  });
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -37,6 +45,8 @@ function App() {
   const [area, setArea] = useState('');
   const [estimate, setEstimate] = useState(null);
   const [guide, setGuide] = useState('');
+  const [fileList, setFileList] = useState(null);
+  const [showWorkspace, setShowWorkspace] = useState(new URL(location.href).searchParams.get('view') === 'saved');
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
   const resolved = catalog.resolve(selection);
@@ -69,6 +79,7 @@ function App() {
     setError('');
     setEstimate(null);
     setGuide('');
+    setFileList(null);
     if (switching && decision !== 'keep') {
       setTasks([]);
       setTaskText('');
@@ -81,6 +92,9 @@ function App() {
       setArea('');
     }
     setSelection(id);
+    const url = new URL(location.href);
+    url.searchParams.set('configuration', id);
+    history.replaceState(null, '', url);
   }
 
   function compatible(slot, value) {
@@ -126,7 +140,10 @@ function App() {
   }
 
   return <main>
-    <header><span className="wordmark">Starter Kits</span></header>
+    <header className="site-header"><a className="wordmark" href="./">Starter<span> Kits</span></a>
+      <nav aria-label="Main navigation"><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
+        <button type="button" className="secondary" aria-expanded={showWorkspace} onClick={() => setShowWorkspace(!showWorkspace)}>Saved projects</button></nav>
+    </header>
     <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
       <h2 id="switch-title">Switch starters?</h2>
       <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -140,8 +157,7 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <h1 id="page-title">Start with a working project.</h1>
-      <p>Describe what you’re building, choose a tested stack, and download the source.</p>
+      <Landing total={catalog.templates.length} />
       <form onSubmit={(event) => {
         event.preventDefault();
         setFilter('');
@@ -153,6 +169,19 @@ function App() {
         <button type="submit" className="primary">Find starters</button>
       </form>
     </section>
+    {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
+      tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }} onOpen={(draft) => {
+        const available = catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === draft.configuration));
+        if (!available) { setError('This saved configuration is no longer available.'); return; }
+        select(draft.configuration, 'discard');
+        setBrief(draft.brief);
+        setSubmittedBrief(draft.brief);
+        setTasks(draft.tasks);
+        setTaskText('');
+        setTaskChecks('');
+        setEstimate(null);
+        setFileList(null);
+      }} />}
 
     <div className="workspace">
       <section aria-labelledby="browse-heading" className="browse">
@@ -178,6 +207,13 @@ function App() {
 
       <section aria-labelledby="configure-heading" className="configure">
         <h2 id="configure-heading">Configure {template.name}</h2>
+        <p className="template-summary">{template.description}</p>
+        <p className="stack-label">React · Express · {resolved.capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite'}</p>
+        {template.presentation && <details className="template-preview">
+          <summary>Preview {template.name}</summary>
+          <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
+          <p>{template.presentation.demo}</p>
+        </details>}
         <div className="options">
           {slots.map((slot) => {
             const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
@@ -245,11 +281,16 @@ function App() {
           <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>Estimate input tokens</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
-        <div className="run-commands">
-          <p>After extracting the ZIP{authenticated ? ', set the auth secret using the README, then run' : ', run'}:</p>
-          <pre>{docker ? 'docker compose up --build -d' : 'npm ci\nnpm run build\nnpm start'}</pre>
-          <p>Open <code>http://127.0.0.1:3000</code>.</p>
-        </div>
+        <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
+        <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+          if (fileList) return setFileList(null);
+          setBusy(true);
+          setError('');
+          try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
+          catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
+          finally { setBusy(false); }
+        }}>{fileList ? 'Hide file tree' : 'Preview file tree'}</button>
+        {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
         {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
         <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
           {busy ? 'Preparing ZIP…' : 'Download project ZIP'}

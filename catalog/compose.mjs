@@ -3,18 +3,25 @@ import { createHandoff } from './handoff.mjs';
 
 const common = ['package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
+const opsFiles = ['ops/database.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
-export function sourcePaths(catalog) {
+export function sourcePaths(catalog, templateId) {
   const paths = new Set(common);
   const addFiles = (files) => files.forEach(({ source }) => paths.add(source));
-  catalog.modules.forEach(({ files }) => addFiles(files));
-  for (const template of catalog.templates) {
+  const templates = templateId ? catalog.templates.filter(({ id }) => id === templateId) : catalog.templates;
+  if (!templates.length) throw new Error(`Unknown template ${templateId}.`);
+  for (const template of templates) {
+    if (template.stack === 'react-express-postgres') {
+      for (const path of [...opsFiles, 'ops/compose-db.yml', 'ops/compose-app.yml']) paths.add(path);
+      paths.add(`${template.id}/demo.sql`);
+    }
     addFiles(template.files);
     for (const configuration of template.configurations) {
       if (!configuration.lockfile) throw new Error(`Lockfile missing for ${configuration.id}.`);
       paths.add(configuration.lockfile);
       addFiles(configuration.files);
+      catalog.resolve(configuration.id).modules.forEach(({ files }) => addFiles(files));
     }
   }
   return [...paths].sort();
@@ -46,6 +53,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const chatbot = capabilities.includes('article-answers');
   const docker = capabilities.includes('container-runtime');
   const approvals = capabilities.includes('approval-requests');
+  const postgres = capabilities.includes('postgres-storage');
   const portVariable = `${template.id.replaceAll('-', '_').toUpperCase()}_HOST_PORT`;
   const launchFlag = authenticated && template.id === 'tracker' ? ' --authenticated' : chatbot ? ' --chatbot' : '';
   const env = new Map();
@@ -63,7 +71,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   for (const file of [...template.files, ...configuration.files]) add(file.output, source(file.source));
   if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
   for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
-  if (!approvals) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
+  if (postgres) for (const path of [...opsFiles, `${template.id}/demo.sql`]) add(path, source(path));
+  else if (!approvals) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
 
   const lock = JSON.parse(source(configuration.lockfile));
   for (const [path, entry] of Object.entries(lock.packages)) {
@@ -77,7 +86,9 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const pkg = { ...basePackage, name: configuration.id, scripts: {
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
-    test: `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
+    test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
+    ...(postgres && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}`,
+      'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
     ...(approvals && { 'grant-reviewer': 'node --env-file-if-exists=.env approvals/grant-reviewer.mjs' }),
   }, dependencies, devDependencies };
   lock.name = lock.packages[''].name = pkg.name;
@@ -87,9 +98,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const title = template.name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   add('index.html', source('index.html').replace('<title>Task Tracker</title>', `<title>${title}</title>`)
     .replace('/tracker/client.tsx', `/${ui}`));
+  if (postgres) add('compose.yaml', source('ops/compose-db.yml').trimEnd() + '\n'
+    + (docker ? source('ops/compose-app.yml').trimEnd() + '\n' : '') + 'volumes:\n  postgres-data:\n');
   if (docker) {
     if (!files.has('compose.yaml')) throw new Error(`${configurationId} needs a Compose definition.`);
-    const dockerfile = source('Dockerfile').replaceAll('tracker', template.id);
+    const dockerfile = source('Dockerfile').replaceAll('tracker', template.id)
+      .replace('USER node', postgres ? 'COPY --from=build /app/ops ./ops\nUSER node' : 'USER node');
     add('Dockerfile', authenticated ? dockerfile : dockerfile.replace('COPY --from=build /app/auth ./auth\n', ''));
     add('.dockerignore', source('.dockerignore'));
   }
@@ -103,13 +117,21 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const setup = ['## Run locally', '', 'Use Node ' + pkg.engines.node + '.', ''];
   if (authenticated) setup.push('Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a fresh random value of at least 32 characters.',
     '', '`node -e "console.log(require(\'node:crypto\').randomBytes(32).toString(\'hex\'))"`', '');
-  setup.push('```sh', 'npm ci', 'npm run build', 'npm start', '```', '', 'Open http://127.0.0.1:3000.');
+  if (postgres) setup.push('Set `POSTGRES_PASSWORD` to random hexadecimal text and set `DATABASE_URL` to `postgresql://starter:YOUR_PASSWORD@127.0.0.1:5432/starter` with that password. Change `PG_HOST_PORT` and the URL together if needed.', '');
+  setup.push('```sh', ...(postgres ? ['docker compose up -d --wait db'] : []), 'npm ci', 'npm run build', 'npm start', '```', '', 'Open http://127.0.0.1:3000.');
   setup.push('', 'Run `npm test` after the build to verify the starter. Read `AGENTS.md` for the AI handoff.');
   if (authenticated) setup.push('', 'Register an account to get started. For public authenticated deployments, use TLS. Email verification and recovery need separate integration.');
   if (docker) setup.push('', '## Run with Docker Compose', '',
     ...(authenticated ? ['Set `BETTER_AUTH_SECRET` in `.env` before starting.', ''] : []),
     '```sh', 'docker compose up --build -d', '```', '',
-    `Open http://127.0.0.1:3000. Change \`${portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named SQLite volume.`);
+    `Open http://127.0.0.1:3000. Change \`${postgres ? 'APP_HOST_PORT' : portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named ${postgres ? 'Postgres' : 'SQLite'} volume.`);
+  if (postgres) setup.push('', '## Provision roles', '',
+    `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${template.id === 'inventory' ? '\`operator\` and \`manager\`' : '\`observer\` and \`responder\`'}.`, '',
+    '```sh', 'npm run grant-role -- ROLE REGISTERED_USER_ID', '```', '',
+    ...(docker ? ['For the container runtime:', '', '```sh', `docker compose exec app node ops/grant-role.mjs ${template.id} ROLE REGISTERED_USER_ID`, '```', ''] : []),
+    'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'
+      + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''), '',
+    'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
   if (approvals) setup.push('', '## Provision a reviewer', '',
     'Have the intended reviewer register, sign in, and share the ID shown under **Account ID**. Verify their identity through your team before granting access. The operator grants access from the machine running the starter. No browser action can grant the role.', '',
     'For a local Node installation:', '', '```sh', 'npm run grant-reviewer -- REGISTERED_USER_ID', '```', '',

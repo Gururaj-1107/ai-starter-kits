@@ -1,0 +1,30 @@
+# Starter Kits architecture
+
+## Browser builder
+
+The Vite site loads versioned catalog metadata first. Choosing a configuration resolves a fixed, tested module graph. A separate Vite module holds each starter’s source pack. The browser imports that pack on demand, composes a deterministic file map, and writes a ZIP. Token ranks load only when estimating a handoff. Share links contain the configuration ID and leave the brief in the tab.
+
+```mermaid
+flowchart LR
+  B[Browser builder] --> M[Catalog metadata]
+  B --> P[Selected source pack]
+  M --> C[Configuration resolver]
+  P --> C
+  C --> Z[ZIP and AI handoff]
+  B -->|Explicit save| W[Worker API]
+  W --> A[GitHub sign-in and Better Auth]
+  W --> D[D1 projects and versions]
+```
+
+## Hosted workspace
+
+Cloudflare serves the same static build and routes `/api/*` to the Worker. Better Auth supplies the owner ID from the session. D1 statements bind that ID on every project operation. A conditional update checks the version the browser last opened. A database trigger creates the matching revision and trims the history in the same write. Restoring an older revision creates a new current version. Deletion removes the revisions with the project.
+
+The API starts with bounded JSON bodies, 25 projects per account, 10 retained versions per project, and a per-account write budget. GitHub sign-in and explicit storage are optional for browser generation. The existing Pages site remains a static fallback and has no access to cloud drafts.
+
+## PostgreSQL starters
+
+- **Inventory Operations:** The ledger uses a transaction lock to serialize stock changes for a small team. A conditional debit prevents negative balances. Credits and immutable movement rows commit with that debit. An idempotency key makes an identical retry safe.
+- **Incident Response:** A conditional update checks the expected incident state before advancing it. Its timeline event commits in the same transaction. Acknowledgment and resolution timestamps produce separately tested metrics. Operator-provisioned roles govern both starters.
+
+The single-team model keeps these exports easy to run. Each ZIP includes a real database startup path, locked dependencies, the migrations, a synthetic demo seed, and verification commands. See the [portfolio walkthrough](PORTFOLIO.md) for the flows that exercise these decisions.

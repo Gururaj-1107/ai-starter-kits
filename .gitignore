@@ -4,3 +4,6 @@ site-dist/
 .env
 data/
 .verify/
+.wrangler/
+.dev.vars*
+worker/wrangler.production.jsonc
