@@ -31,6 +31,16 @@
       "scratchPrompt": "Build a React, Express and SQLite help desk with searchable seeded articles and a rule-based assistant using those articles. Link each matched answer to its source article. On no match, show suggested search phrases and avoid inventing an answer.",
       "prebuiltChecks": ["Seeded articles can be searched", "Known questions receive bundled answers", "Unknown questions receive a no-match response"],
       "remainingChecks": ["A matched answer links to its article", "No-match replies show actionable search phrases", "No-match replies contain no unsupported answer"]
+    },
+    {
+      "id": "approvals-decision-notes",
+      "configuration": "approvals-local-auth",
+      "area": "review-decisions",
+      "remainingTask": "Require a short reviewer note for rejected requests and show it only to the requester and the deciding reviewer.",
+      "brief": "Build a team approval workflow where employees submit private requests, designated reviewers decide pending requests, and rejected requests include a private explanation.",
+      "scratchPrompt": "Build React, Express and SQLite approval requests with signed-in users, private requester lists, and an operator-managed reviewer queue. Prevent self-review and make concurrent decisions atomic. Require a note on rejection, persist it with the final decision, and show it only to the requester and deciding reviewer.",
+      "prebuiltChecks": ["Requests stay private to their requester and the authorized review queue", "Operator-granted reviewers cannot review their own requests", "Concurrent reviewers can record only one final decision", "Reviewer roles and decisions survive restart"],
+      "remainingChecks": ["A rejection requires a nonblank note", "The note survives restart and is stored with the final decision", "Only the requester and deciding reviewer can read the note"]
     }
   ]
 }

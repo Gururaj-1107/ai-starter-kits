@@ -2,7 +2,7 @@ import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 
-export async function createTrackerAuth(database, secret, origin) {
+export async function createSessionAuth(database, secret, origin) {
   const auth = betterAuth({
     database,
     secret,

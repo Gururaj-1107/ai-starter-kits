@@ -45,8 +45,9 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const authenticated = capabilities.includes('account-sessions');
   const chatbot = capabilities.includes('article-answers');
   const docker = capabilities.includes('container-runtime');
-  const portVariable = template.id === 'tracker' ? 'TRACKER_HOST_PORT' : 'HELP_DESK_HOST_PORT';
-  const launchFlag = authenticated ? ' --authenticated' : chatbot ? ' --chatbot' : '';
+  const approvals = capabilities.includes('approval-requests');
+  const portVariable = `${template.id.replaceAll('-', '_').toUpperCase()}_HOST_PORT`;
+  const launchFlag = authenticated && template.id === 'tracker' ? ' --authenticated' : chatbot ? ' --chatbot' : '';
   const env = new Map();
 
   for (const module of modules) {
@@ -61,7 +62,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   }
   for (const file of [...template.files, ...configuration.files]) add(file.output, source(file.source));
   if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
-  for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/starter.test.mjs', 'tests/tracker-harness.mjs']) add(path, source(path));
+  for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
+  if (!approvals) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
 
   const lock = JSON.parse(source(configuration.lockfile));
   for (const [path, entry] of Object.entries(lock.packages)) {
@@ -75,7 +77,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const pkg = { ...basePackage, name: configuration.id, scripts: {
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
-    test: 'node --test tests/starter.test.mjs',
+    test: `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
+    ...(approvals && { 'grant-reviewer': 'node --env-file-if-exists=.env approvals/grant-reviewer.mjs' }),
   }, dependencies, devDependencies };
   lock.name = lock.packages[''].name = pkg.name;
   add('package.json', json(pkg));
@@ -86,7 +89,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     .replace('/tracker/client.tsx', `/${ui}`));
   if (docker) {
     if (!files.has('compose.yaml')) throw new Error(`${configurationId} needs a Compose definition.`);
-    add('Dockerfile', source('Dockerfile').replaceAll('tracker', template.id));
+    const dockerfile = source('Dockerfile').replaceAll('tracker', template.id);
+    add('Dockerfile', authenticated ? dockerfile : dockerfile.replace('COPY --from=build /app/auth ./auth\n', ''));
     add('.dockerignore', source('.dockerignore'));
   }
 
@@ -106,6 +110,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     ...(authenticated ? ['Set `BETTER_AUTH_SECRET` in `.env` before starting.', ''] : []),
     '```sh', 'docker compose up --build -d', '```', '',
     `Open http://127.0.0.1:3000. Change \`${portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named SQLite volume.`);
+  if (approvals) setup.push('', '## Provision a reviewer', '',
+    'Have the intended reviewer register, sign in, and share the ID shown under **Account ID**. Verify their identity through your team before granting access. The operator grants access from the machine running the starter. No browser action can grant the role.', '',
+    'For a local Node installation:', '', '```sh', 'npm run grant-reviewer -- REGISTERED_USER_ID', '```', '',
+    ...(docker ? ['For Docker Compose:', '', '```sh', 'docker compose exec approvals node approvals/grant-reviewer.mjs REGISTERED_USER_ID', '```', ''] : []),
+    'The reviewer can refresh their account to open the queue. Requesters see their own requests. Reviewers see other accounts’ pending requests, and decisions are final.', '',
+    'For a deployment behind an HTTPS reverse proxy, set `BETTER_AUTH_URL` to the external origin and preserve its Host header when proxying requests.');
   add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
   add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
     `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');

@@ -7,8 +7,9 @@ import { setTimeout } from 'node:timers/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { chromium } from 'playwright';
 import { availablePort } from '../tests/tracker-harness.mjs';
+import packageInfo from './package.json' with { type: 'json' };
 
-test('browser ranks both starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
+test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
   let origin = process.env.PUBLIC_SITE_URL;
   if (!origin) {
     const port = await availablePort();
@@ -39,13 +40,13 @@ test('browser ranks both starters, explains compatibility, and downloads matchin
   });
   await page.goto(origin);
 
-  async function find(brief, expected, path) {
+  async function find(brief, expected, path, incompatible = true) {
     await page.getByLabel('Project brief').fill(brief);
     await page.getByRole('button', { name: 'Find starters' }).click();
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
-    assert.equal(await page.getByRole('option', { name: 'Docker Compose (incompatible)' }).isDisabled(), true);
+    assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
     const [download] = await Promise.all([
       page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
     ]);
@@ -74,6 +75,10 @@ test('browser ranks both starters, explains compatibility, and downloads matchin
   await page.getByLabel('Remaining task').fill('Add article links to matched answers.');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Preview AGENTS.md' }).click();
+  await page.getByLabel('AGENTS.md preview').waitFor();
+  await page.getByLabel('Deployment').selectOption({ label: 'Local Node.js' });
+  await page.getByText('Add article links to matched answers.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Estimate input tokens' }).click();
   await page.getByText(/handoff input tokens/).waitFor();
   const [handoff] = await Promise.all([
@@ -91,6 +96,31 @@ test('browser ranks both starters, explains compatibility, and downloads matchin
   assert.equal((await benchmark.json()).encoding, 'o200k_base');
   await page.getByRole('searchbox', { name: 'Search starters' }).fill('unrelated');
   await page.getByText('No starters match this search.').waitFor();
+  await page.getByRole('searchbox', { name: 'Search starters' }).clear();
+  await page.getByLabel('Remaining task').fill('PRIVATE UNREVIEWED DRAFT');
+  await page.getByRole('button', { name: /Task Tracker/ }).click();
+  await page.getByRole('button', { name: 'Stay here' }).press('Enter');
+  await page.getByRole('heading', { name: 'Configure Help Desk' }).waitFor();
+  await page.getByRole('button', { name: /Task Tracker/ }).click();
+  await page.getByRole('button', { name: 'Keep tasks and switch' }).press('Enter');
+  const downloadButton = page.getByRole('button', { name: 'Download project ZIP' });
+  assert.ok(await downloadButton.isDisabled());
+  await page.getByRole('button', { name: 'Confirm task 1 for this configuration' }).press('Enter');
+  const [carried] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
+  const carriedFiles = unzipSync(await readFile(await carried.path()));
+  assert.match(strFromU8(carriedFiles['prompts/task-1.md']), /tracker\/server\.mjs/);
+  for (const bytes of Object.values(carriedFiles)) assert.doesNotMatch(strFromU8(bytes), /PRIVATE UNREVIEWED DRAFT/);
+  const feedback = await page.getByRole('link', { name: 'Give feedback on this configuration' }).getAttribute('href');
+  assert.deepEqual(Object.fromEntries(new URL(feedback).searchParams), {
+    template: 'usability-feedback.yml', release_version: `v${packageInfo.version}`, configuration: 'tracker-local',
+  });
+  await page.getByRole('button', { name: /Help Desk.*Seeded/i }).click();
+  await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
+  assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
+  assert.equal(await page.getByLabel('Remaining task').inputValue(), '');
+  await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
+  await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
+  await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
 });

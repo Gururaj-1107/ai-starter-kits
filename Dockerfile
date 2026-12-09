@@ -12,6 +12,7 @@ RUN mkdir /app/data && chown node:node /app/data
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/tracker ./tracker
+COPY --from=build /app/auth ./auth
 USER node
 EXPOSE 3000
 CMD ["node", "tracker/server.mjs"]

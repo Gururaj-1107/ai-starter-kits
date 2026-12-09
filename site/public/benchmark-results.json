@@ -3,14 +3,14 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 92.9,
+  "medianContextReductionPercent": 93.8,
   "results": [
     {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
       "counts": {
         "scratch": 94,
-        "full": 5587,
+        "full": 5588,
         "focused": 296
       },
       "contextReductionPercent": 94.7,
@@ -66,6 +66,28 @@
         "A matched answer links to its article",
         "No-match replies show actionable search phrases",
         "No-match replies contain no unsupported answer"
+      ]
+    },
+    {
+      "id": "approvals-decision-notes",
+      "configuration": "approvals-local-auth",
+      "counts": {
+        "scratch": 135,
+        "full": 6997,
+        "focused": 371
+      },
+      "contextReductionPercent": 94.7,
+      "focusedMinusScratch": 236,
+      "prebuiltChecks": [
+        "Requests stay private to their requester and the authorized review queue",
+        "Operator-granted reviewers cannot review their own requests",
+        "Concurrent reviewers can record only one final decision",
+        "Reviewer roles and decisions survive restart"
+      ],
+      "remainingChecks": [
+        "A rejection requires a nonblank note",
+        "The note survives restart and is stored with the final decision",
+        "Only the requester and deciding reviewer can read the note"
       ]
     }
   ]

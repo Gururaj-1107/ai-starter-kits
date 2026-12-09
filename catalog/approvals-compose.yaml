@@ -1,0 +1,16 @@
+services:
+  approvals:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${APPROVALS_HOST_PORT:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/data/approvals.sqlite
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set a random Better Auth secret}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://127.0.0.1:${APPROVALS_HOST_PORT:-3000}}
+    volumes:
+      - approvals-data:/app/data
+volumes:
+  approvals-data:

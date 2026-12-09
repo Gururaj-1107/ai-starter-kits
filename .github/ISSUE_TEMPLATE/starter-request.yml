@@ -1,0 +1,17 @@
+name: Starter or module proposal
+description: Suggest a useful addition to the tested catalog.
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Use case and audience
+      description: Explain who needs this and what they would build.
+    validations:
+      required: true
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Proposed configurations and verification
+      description: List the stack, modules, and a smoke test. Include any upstream projects and their licenses.
+    validations:
+      required: true

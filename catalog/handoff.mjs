@@ -2,7 +2,9 @@ const capabilityNames = {
   'task-crud': 'Create, list, edit, complete, and delete tasks',
   'article-search': 'Search the seeded help articles',
   'article-answers': 'Answer from bundled articles and report when none match',
-  'account-sessions': 'Email/password sessions with private per-account tasks',
+  'account-sessions': 'Email/password sessions with per-account access control',
+  'approval-requests': 'Submit private requests and track their status',
+  'review-decisions': 'Review other accounts’ pending requests and record final decisions',
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
 };
@@ -38,10 +40,11 @@ export function createHandoff(resolved, filePaths, tasks = []) {
     '## Entry points', '', `- \`${client}\` contains the browser UI.`,
     `- \`${server}\` hosts the UI and API. Migrations live beside the server.`,
     '- `README.md` covers setup and local configuration.',
-    '- `tests/starter.test.mjs` starts the built server and verifies prebuilt behavior.', '',
+    `- \`tests/${capabilities.includes('approval-requests') ? 'approval' : 'starter'}.test.mjs\` starts the built server and verifies prebuilt behavior.`, '',
     '## Verify changes', '',
     'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
-    'Keep secrets in the environment and preserve the data ownership checks when authentication is present.', '',
+    'Keep secrets in the environment and preserve the data ownership checks when authentication is present.',
+    ...(capabilities.includes('approval-requests') ? ['Keep reviewer grants operator-only. Preserve the restriction on self-review and keep final decisions immutable.'] : []), '',
   ].join('\n');
   const prompts = tasks.map((task, index) => {
     if (typeof task?.text !== 'string' || task.text.length > 700 || !task.text.trim()) {

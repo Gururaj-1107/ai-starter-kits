@@ -32,7 +32,7 @@ if (version > 1) throw new Error('The tracker database was created by a newer ve
 if (version === 0) {
   database.exec(readFileSync(new URL('./migrations/001-tasks.sql', import.meta.url), 'utf8'));
 }
-const auth = secret ? await (await import('./auth.mjs')).createTrackerAuth(database, secret, origin) : undefined;
+const auth = secret ? await (await import('../auth/session.mjs')).createSessionAuth(database, secret, origin) : undefined;
 
 const app = express();
 app.disable('x-powered-by');

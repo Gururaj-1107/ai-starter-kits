@@ -1,0 +1,24 @@
+name: Broken export
+description: Report a project download, install, build, or runtime problem.
+body:
+  - type: input
+    id: configuration
+    attributes:
+      label: Configuration
+      description: Copy the configuration from project.json or the ZIP filename.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the Starter Kits release, operating system, Node version, and Docker version if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and result
+      description: Describe what you expected and what happened. Redact credentials and private project data from logs.
+    validations:
+      required: true

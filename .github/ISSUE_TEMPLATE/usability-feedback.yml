@@ -1,0 +1,20 @@
+name: Usability feedback
+description: Tell us what helped or got in the way while using Starter Kits.
+body:
+  - type: input
+    id: release_version
+    attributes:
+      label: Release
+      placeholder: v0.2.0
+  - type: input
+    id: configuration
+    attributes:
+      label: Configuration
+      placeholder: approvals-local-auth
+  - type: textarea
+    id: experience
+    attributes:
+      label: What were you trying to do?
+      description: Describe the steps that worked or caused trouble. Leave out private project briefs and secrets.
+    validations:
+      required: true
