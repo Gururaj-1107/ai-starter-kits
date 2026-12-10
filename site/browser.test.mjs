@@ -158,6 +158,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     const files = await find(brief, name, `${kind}-docker-auth`, null);
     assert.ok(files[`${kind}/migrations/001-${kind}.sql`]);
     assert.match(strFromU8(files['AGENTS.md']), working);
+    if (kind === 'grocery') {
+      assert.ok(files['grocery/migrations/002-purchasing.sql']);
+      assert.ok(files['grocery/purchasing-view.tsx']);
+      assert.match(strFromU8(files['AGENTS.md']), /partial deliveries/);
+    }
   }
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');

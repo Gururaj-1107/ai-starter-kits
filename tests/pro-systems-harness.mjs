@@ -29,7 +29,7 @@ async function grocery(origin, grant) {
   await get('grocery', undefined, 401);
   await post('products', cashier, product, 403);
   await post('products', manager, product);
-  await post('products', manager, { ...product, sku: 'ZZ-MISSING', barcode: null });
+  await post('products', manager, { ...product, sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null });
   const receiptLot = (code, expiresOn, units) => post('lots', manager, { sku: product.sku, code, expiresOn, units });
   const expired = await receiptLot('EXPIRED', '2000-01-01', 20);
   await receiptLot('FIRST', '2090-01-01', 2);
@@ -42,7 +42,7 @@ async function grocery(origin, grant) {
   const { lots, movements } = await get('grocery', manager);
   assert.deepEqual(movements.filter(({ kind }) => kind === 'sale').map(({ code, units }) => [code, units]), [['SECOND',1],['FIRST',2]]);
   assert.equal(lots.find(({ id }) => id === expired.id).remaining, 20);
-  const mixed = { key: crypto.randomUUID(), lines: [{ sku: product.sku, quantity: 1 }, { sku: 'ZZ-MISSING', quantity: 1 }] };
+  const mixed = { key: crypto.randomUUID(), lines: [{ sku: product.sku, quantity: 1 }, { sku: 'WHL-BRN', quantity: 1 }] };
   await post('checkout', cashier, mixed, 409);
   assert.equal(Number((await get('grocery', manager)).products.find(({ sku }) => sku === product.sku).available), 3);
   const attempts = await race('checkout', [1,2].map(() => [cashier, { key: crypto.randomUUID(), lines: [{ sku: product.sku, quantity: 3 }] }]));
@@ -50,13 +50,23 @@ async function grocery(origin, grant) {
   await post(`lots/${expired.id}/discard`, cashier, {}, 403);
   await post(`lots/${expired.id}/discard`, manager, {}, 200);
   await post(`lots/${expired.id}/discard`, manager, {}, 409);
-  const snapshot = await get('grocery', manager);
-  assert.equal(snapshot.sales.length, 2);
-  assert.deepEqual(snapshot.sales.find(({ id }) => id === first.id).allocations.map(({ code, units }) => [code,units]), [['FIRST',2],['SECOND',1]]);
-  assert.equal(snapshot.lots.length, 0);
+  const afterCheckout = await get('grocery', manager);
+  assert.equal(afterCheckout.sales.length, 2);
+  assert.deepEqual(afterCheckout.sales.find(({ id }) => id === first.id).allocations.map(({ code, units }) => [code,units]), [['FIRST',2],['SECOND',1]]);
+  assert.equal(afterCheckout.lots.length, 0);
   assert.equal((await get('grocery', cashier)).movements.length, 0);
-  return { cookie: manager, demo: 'Stock position', verify: async () => assert.deepEqual(await get('grocery', manager), snapshot),
-    verifyDemo: async () => assert.equal((await get('grocery', manager)).products.filter(({ sku }) => sku === 'GRK-YOG').length, 1) };
+  const { groceryPurchasing } = await import('./grocery-purchasing-harness.mjs');
+  const verifyPurchasing = await groceryPurchasing({ get, post, race }, manager, cashier);
+  const snapshot = await get('grocery', manager);
+  return { cookie: manager, demo: 'Stock position', verify: async () => {
+    assert.deepEqual(await get('grocery', manager), snapshot);
+    await verifyPurchasing();
+  }, verifyDemo: async () => {
+    assert.equal((await get('grocery', manager)).products.filter(({ sku }) => sku === 'GRK-YOG').length, 1);
+    const { suppliers, orders } = await get('purchasing', manager);
+    assert.equal(suppliers.filter(({ code }) => code === 'DEMO-FARMS').length, 1);
+    assert.equal(orders.find(({ supplierCode }) => supplierCode === 'DEMO-FARMS').lines[0].orderedUnits, 24);
+  } };
 }
 
 async function retail(origin, grant) {

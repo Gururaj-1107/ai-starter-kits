@@ -8,6 +8,7 @@ const capabilityNames = {
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
   'grocery-lot-control': 'Lot receiving, expiry-aware first-expiring allocation, atomic checkout, receipts, and stock movement history',
+  'grocery-purchasing': 'Supplier purchase orders, replenishment shortfalls, partial deliveries, and lot-level delivery traceability',
   'retail-fulfillment': 'Shopper-owned orders, idempotent stock reservation, cancellation, packing, tracking, and fulfillment history',
   'employee-leave-desk': 'Employee directory and reporting lines, scoped leave approval, overlap checks, and weekday entitlement journal',
   'quote-comparison': 'Requester-owned purchase requests, competing quotes, and one documented selection with read-only reviewer access',

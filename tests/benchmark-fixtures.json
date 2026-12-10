@@ -3,22 +3,22 @@
   "encoding": "o200k_base",
   "fixtures": [
     {
-      "id": "grocery-expiry-window",
+      "id": "grocery-open-order-export",
       "configuration": "grocery-docker-auth",
-      "area": "grocery-lot-control",
-      "brief": "Build a grocery management system with expiry lots, inventory, and grocery checkout.",
-      "remainingTask": "Add an expiry-window filter to the lot table with expired, next seven days, and all lots options.",
-      "scratchPrompt": "Build Grocery Management with product SKUs, barcodes, lot receipts, expiry-safe atomic checkout, idempotent receipts, stock movements, and manager and cashier roles. Add a filter for expired lots or lots expiring within seven days.",
+      "area": "grocery-purchasing",
+      "brief": "Build a grocery management system with supplier purchase orders, expiry lots, and grocery checkout.",
+      "remainingTask": "Add a manager CSV export of open purchase order lines with order reference, supplier, SKU, outstanding quantity, and expected delivery date.",
+      "scratchPrompt": "Build Grocery Management with manager and cashier roles, barcode checkout, lot expiry, replenishment, supplier purchase orders, partial multi-lot receiving, replay protection, and movement history. Add a manager CSV export of open purchase order lines with order reference, supplier, SKU, outstanding quantity, and expected delivery date.",
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
-        "The earliest sellable lot is used first",
-        "Concurrent sales cannot oversell",
-        "Failed carts roll back every lot change"
+        "Incoming quantities include only outstanding units on open orders",
+        "An invalid delivery rolls back every lot change",
+        "Partial receipts and retry keys are durable"
       ],
       "remainingChecks": [
-        "Expired and next-seven-days views are distinct",
-        "Undated lots appear in all lots",
-        "Changing the filter keeps stock counts visible"
+        "Completed and cancelled orders do not appear",
+        "Open partial lines export their remaining quantity",
+        "The export is restricted to managers and supplier text is safely escaped"
       ]
     },
     {

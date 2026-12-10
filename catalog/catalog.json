@@ -14,15 +14,31 @@
   ],
   "templates": [
     {
-      "schemaVersion":1,"id":"grocery","version":"0.1.0","name":"Grocery Management System",
-      "description": "Receive product lots, flag expiry and replenishment, and check out carts using first-expiring sellable stock.",
-      "presentation": {"screenshot":"previews/grocery.png","alt":"Grocery manager workspace with synthetic lot inventory and stock alerts","demo":"Provision a manager to receive demo stock and a cashier to record a sale."},
-      "stack": "react-express-postgres", "capabilities": ["grocery-lot-control"],
-      "keywords": ["grocery management system","grocery checkout","grocery stock","expiry lots","first expiry first out","supermarket inventory"],
-      "files": [{"source":"grocery/client.tsx","output":"grocery/client.tsx"},{"source":"grocery/server.mjs","output":"grocery/server.mjs"},{"source":"grocery/migrations/001-grocery.sql","output":"grocery/migrations/001-grocery.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "schemaVersion":1,"id":"grocery","version":"0.2.0","name":"Grocery Management System",
+      "description": "Plan replenishment with supplier purchase orders, receive deliveries by lot, and run a barcode checkout that sells the earliest-expiring stock first.",
+      "presentation": {"screenshot":"previews/grocery.png","alt":"Grocery purchasing workspace showing supplier orders, replenishment, and a partial delivery","demo":"Provision a manager to receive part of a purchase order, then use a cashier account to record a barcode sale."},
+      "stack": "react-express-postgres", "capabilities": ["grocery-lot-control","grocery-purchasing"],
+      "keywords": ["grocery management system","grocery checkout","grocery stock","expiry lots","first expiry first out","supermarket inventory","grocery replenishment","grocery purchase orders"],
+      "files": [
+        {"source":"grocery/client.tsx","output":"grocery/client.tsx"},
+        {"source":"grocery/server.mjs","output":"grocery/server.mjs"},
+        {"source":"grocery/migrations/001-grocery.sql","output":"grocery/migrations/001-grocery.sql"},
+        {"source":"grocery/migrations/002-purchasing.sql","output":"grocery/migrations/002-purchasing.sql"},
+        {"source":"grocery/purchasing.mjs","output":"grocery/purchasing.mjs"},
+        {"source":"grocery/purchasing-view.tsx","output":"grocery/purchasing-view.tsx"},
+        {"source":"grocery/purchasing.css","output":"grocery/purchasing.css"},
+        {"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},
+        {"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},
+        {"source":"ops/pro.css","output":"ops/pro.css"},
+        {"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"},
+        {"source":"tests/grocery-purchasing-harness.mjs","output":"tests/grocery-purchasing-harness.mjs"}
+      ],
       "defaultConfiguration": "grocery-docker-auth",
       "configurations": [{"id":"grocery-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"grocery-lot-control":{"sources":["grocery/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {
+        "grocery-lot-control":{"sources":["grocery/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
+        "grocery-purchasing":{"sources":["grocery/purchasing-view.tsx","grocery/purchasing.mjs"],"tests":["tests/grocery-purchasing-harness.mjs"]}
+      }
     },
     {
       "schemaVersion":1,"id":"retail","version":"0.1.0","name":"Retail E-commerce",

@@ -17,7 +17,7 @@ npm run site:dev
 ```
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
-- **Grocery Management System** has lot-level inventory, expiry-aware checkout, a replenishment view, and a movement journal.
+- **Grocery Management System** has supplier purchase orders, shortfall and overdue-order views, partial multi-lot receiving, inventory expiry filters, and barcode checkout.
 - **Retail E-commerce** combines a shopper catalog and private orders with reserved inventory and a merchant fulfillment desk.
 - **Employee Management System** links registered staff to a directory and routes leave approvals through reporting lines. Its balance journal records each approved deduction.
 - **Help Desk** includes article search and optional article-based Q&A.

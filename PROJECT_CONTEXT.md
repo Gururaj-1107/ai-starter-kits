@@ -27,6 +27,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- `starter/grocery-purchasing` extends Grocery to v0.2.0 on top of PR #16. It adds manager purchasing, shortfall-to-order drafts, partial multi-lot receiving, and expiry-window filters. The clean Grocery export verified the v0.1 PostgreSQL migration, role checks, retry handling, concurrent receiving, and the desktop and mobile workflow. The build, unit tests, site build, all 23 phase 2 checks, and the benchmark passed on Node 24.23.0. Review this change against `starter/pro-systems`.
+
 - `starter/pro-systems` covers Grocery Management System [#13](https://github.com/Gururaj-1107/ai-starter-kits/issues/13), Retail E-commerce [#14](https://github.com/Gururaj-1107/ai-starter-kits/issues/14), and Employee Management System [#15](https://github.com/Gururaj-1107/ai-starter-kits/issues/15). It uses the v1.1 PostgreSQL role foundation. Each starter has one Compose export, synthetic data, browser workflow checks, and a focused handoff fixture. Verify the full export matrix and benchmark before updating GitHub.
 
 - Branch `feature/v1-platform` is based on the released v0.2.0 tree. Track the v1.0 candidate in draft PR #3.

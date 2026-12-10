@@ -5,12 +5,13 @@ import './pro.css';
 export const usd = (cents: string | number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(cents) / 100);
 export const dateTime = (value: string) => new Date(value).toLocaleString();
 
-export function useDesk<T>(path: string) {
+export function useDesk<T>(path: string | undefined) {
   const [data, setData] = useState<T>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   async function run(action?: () => Promise<string>) {
+    if (!path) return;
     setBusy(true);
     setError('');
     setMessage('');

@@ -3,28 +3,28 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.3,
+  "medianContextReductionPercent": 97.4,
   "results": [
     {
-      "id": "grocery-expiry-window",
+      "id": "grocery-open-order-export",
       "configuration": "grocery-docker-auth",
       "counts": {
-        "scratch": 113,
-        "full": 20042,
-        "focused": 318
+        "scratch": 134,
+        "full": 31831,
+        "focused": 362
       },
-      "contextReductionPercent": 98.4,
-      "focusedMinusScratch": 205,
+      "contextReductionPercent": 98.9,
+      "focusedMinusScratch": 228,
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
-        "The earliest sellable lot is used first",
-        "Concurrent sales cannot oversell",
-        "Failed carts roll back every lot change"
+        "Incoming quantities include only outstanding units on open orders",
+        "An invalid delivery rolls back every lot change",
+        "Partial receipts and retry keys are durable"
       ],
       "remainingChecks": [
-        "Expired and next-seven-days views are distinct",
-        "Undated lots appear in all lots",
-        "Changing the filter keeps stock counts visible"
+        "Completed and cancelled orders do not appear",
+        "Open partial lines export their remaining quantity",
+        "The export is restricted to managers and supplier text is safely escaped"
       ]
     },
     {
@@ -32,10 +32,10 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 19788,
+        "full": 20369,
         "focused": 307
       },
-      "contextReductionPercent": 98.4,
+      "contextReductionPercent": 98.5,
       "focusedMinusScratch": 217,
       "prebuiltChecks": [
         "Stock reservations reject overselling",
@@ -54,7 +54,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 19862,
+        "full": 20443,
         "focused": 302
       },
       "contextReductionPercent": 98.5,
@@ -76,10 +76,10 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14297,
+        "full": 14716,
         "focused": 326
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -184,10 +184,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 12326,
+        "full": 12745,
         "focused": 310
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.6,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -205,10 +205,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 12723,
+        "full": 13142,
         "focused": 316
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.6,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -226,10 +226,10 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 15799,
+        "full": 16218,
         "focused": 345
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 202,
       "prebuiltChecks": [
         "Requesters cannot read or modify another requester's purchase",
@@ -249,10 +249,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 11900,
+        "full": 12319,
         "focused": 326
       },
-      "contextReductionPercent": 97.3,
+      "contextReductionPercent": 97.4,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -270,10 +270,10 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 11983,
+        "full": 12402,
         "focused": 331
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 231,
       "prebuiltChecks": [
         "Concurrent registration does not overbook",
@@ -291,10 +291,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 12019,
+        "full": 12438,
         "focused": 334
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -312,10 +312,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 11873,
+        "full": 12292,
         "focused": 338
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",

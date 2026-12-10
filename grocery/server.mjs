@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { transaction } from '../ops/database.mjs';
 import { calendarDate, cartFingerprint, cartLines, confirmRetry, price, shortText, skuCode } from '../ops/commerce.mjs';
 import { Failure, input, requireRole, serve } from '../ops/server.mjs';
+import { registerPurchasing } from './purchasing.mjs';
 
 const productSchema = z.strictObject({ sku: skuCode, name: shortText, barcode: z.string().regex(/^\d{8,14}$/).nullable(),
   priceCents: price, reorderAt: z.int().min(0).max(100000) });
@@ -10,7 +11,10 @@ const lotSchema = z.strictObject({ sku: skuCode, code: shortText, expiresOn: cal
 const checkoutSchema = z.strictObject({ key: z.uuid(), lines: cartLines });
 const receiptFields = 'id, total_cents AS "totalCents", created_at AS "createdAt"';
 
-await serve('grocery', fileURLToPath(new URL('migrations/001-grocery.sql', import.meta.url)), (app, pool) => {
+const migrations = ['001-grocery.sql', '002-purchasing.sql'].map((name) => fileURLToPath(new URL(`migrations/${name}`, import.meta.url)));
+
+await serve('grocery', migrations, (app, pool) => {
+  registerPurchasing(app, pool);
   app.get('/api/grocery', async (_req, res) => {
     const user = res.locals.user;
     requireRole(user, 'manager', 'cashier');
@@ -19,13 +23,15 @@ await serve('grocery', fileURLToPath(new URL('migrations/001-grocery.sql', impor
         coalesce(sum(l.remaining) FILTER (WHERE l.expires_on IS NULL OR l.expires_on >= CURRENT_DATE), 0)::text AS available
         FROM grocery_products p LEFT JOIN grocery_lots l USING (sku) GROUP BY p.sku ORDER BY p.name, p.sku`),
       pool.query(`SELECT id, sku, code, expires_on::text AS "expiresOn", remaining,
-        expires_on < CURRENT_DATE AS expired FROM grocery_lots WHERE remaining > 0 ORDER BY expires_on NULLS LAST, id`),
+        expires_on < CURRENT_DATE AS expired, expires_on BETWEEN CURRENT_DATE AND CURRENT_DATE + 7 AS "expiringSoon"
+        FROM grocery_lots WHERE remaining > 0 ORDER BY expires_on NULLS LAST, id`),
       pool.query(`SELECT ${receiptFields}, (SELECT coalesce(jsonb_agg(line ORDER BY line.sequence), '[]'::jsonb)
         FROM (SELECT m.id AS sequence,l.sku,l.code,m.units,m.price_cents AS "priceCents" FROM grocery_movements m
           JOIN grocery_lots l ON m.lot_id = l.id WHERE m.receipt_id = grocery_receipts.id) line) AS allocations
         FROM grocery_receipts WHERE $1 = 'manager' OR actor = $2 ORDER BY created_at DESC,id LIMIT 30`, [user.role, user.id]),
-      user.role === 'manager' ? pool.query(`SELECT m.id, l.sku, l.code, m.kind, m.units, m.created_at AS "createdAt"
-        FROM grocery_movements m JOIN grocery_lots l ON l.id = m.lot_id ORDER BY m.id DESC LIMIT 50`) : { rows: [] },
+      user.role === 'manager' ? pool.query(`SELECT m.id, l.sku, l.code, m.kind, m.units, d.reference AS "deliveryReference",
+        m.created_at AS "createdAt" FROM grocery_movements m JOIN grocery_lots l ON l.id = m.lot_id
+        LEFT JOIN grocery_deliveries d ON d.id = m.delivery_id ORDER BY m.id DESC LIMIT 50`) : { rows: [] },
     ]);
     res.json({ products, lots, sales, movements });
   });
@@ -99,4 +105,4 @@ await serve('grocery', fileURLToPath(new URL('migrations/001-grocery.sql', impor
     });
     res.status(result.replay ? 200 : 201).json(result.receipt);
   });
-});
+}, { bodyLimit: '80kb' });

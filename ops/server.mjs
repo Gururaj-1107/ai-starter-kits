@@ -18,7 +18,7 @@ export function requireRole(user, ...allowed) {
   if (!allowed.includes(user.role)) throw new Failure(403, 'Your role cannot perform this action.');
 }
 
-export async function serve(kind, migration, register) {
+export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {}) {
   const port = z.coerce.number().int().min(1).max(65535).parse(process.env.PORT ?? 3000);
   const site = new URL(process.env.BETTER_AUTH_URL ?? `http://127.0.0.1:${port}`);
   if (!['http:', 'https:'].includes(site.protocol)) throw new Error('Configure an HTTP(S) origin.');
@@ -46,7 +46,7 @@ export async function serve(kind, migration, register) {
     next();
   });
   app.get('/api/me', (_req, res) => res.json(res.locals.user));
-  app.use('/api', express.json({ limit: '8kb' }), (_req, res, next) => {
+  app.use('/api', express.json({ limit: bodyLimit }), (_req, res, next) => {
     if (!res.locals.user.role) return res.status(403).json({ error: 'Ask the operator to assign a role for your account ID.' });
     next();
   });

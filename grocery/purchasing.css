@@ -1,0 +1,49 @@
+.grocery-purchasing-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.grocery-purchasing-grid > .pro-stack { min-width: 0; }
+.grocery-purchasing h2 { margin-block: 0 0.7rem; }
+.grocery-purchasing a { color: #195e58; text-underline-offset: 0.2em; }
+.grocery-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.85rem; }
+.grocery-lot-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grocery-fields label { min-width: 0; }
+.grocery-section-title, .grocery-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: baseline; }
+.grocery-section-title { justify-content: space-between; }
+.grocery-purchasing .grocery-checkbox { display: flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+.grocery-checkbox input { width: auto; margin: 0; }
+.grocery-purchasing .grocery-line { margin-block: 0.85rem; padding: 0.65rem 0.85rem; min-inline-size: 0; }
+.grocery-purchasing .grocery-line legend { font-size: 0.9rem; }
+.grocery-secondary { color: #194e4b; background: #f8fbfa; border-color: #a6c4b9; }
+.grocery-secondary:enabled:hover { background: #e3f1eb; }
+.grocery-purchasing .grocery-shortfall { padding: 0.25rem 0.6rem; }
+.grocery-danger { color: white; background: #963d32; border-color: #963d32; }
+.grocery-cancel-trigger { color: #833b34; border-color: #d8b7af; }
+.grocery-order-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.grocery-order-list button { width: 100%; color: #102b37; background: #f8fbfa; border-color: #bfd2cb; text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.45rem 0.95rem; }
+.grocery-order-list button[aria-pressed="true"] { border-color: #3d8d73; background: #e3f1eb; box-shadow: inset 3px 0 #3d8d73; }
+.grocery-order-list small, .grocery-order-number { display: block; color: #46636c; }
+.grocery-order-number { font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 650; margin: 0 0 0.35rem; }
+.grocery-muted { color: #46636c; font-size: 0.9rem; }
+.grocery-purchasing .grocery-line .grocery-muted { margin-block: 0 0.15rem; }
+.grocery-deliveries, .grocery-cancel { margin-block: 0.7rem; }
+.grocery-deliveries details { margin-block: 0.45rem; }
+.grocery-form-panel { background: white; border: 1px solid #bccdd2; border-radius: 0.75rem; }
+.grocery-form-panel > summary { cursor: pointer; font-weight: 700; padding: 0.8rem 1rem; }
+.grocery-form-panel fieldset { border: 0; min-inline-size: 0; }
+.grocery-form-panel fieldset.grocery-line { border: 1px solid #bccdd2; }
+.grocery-purchasing table th:first-child { min-width: 7rem; }
+.grocery-purchasing table thead th { white-space: nowrap; overflow-wrap: normal; }
+.grocery-purchasing table td:last-child { white-space: nowrap; }
+.grocery-purchasing [aria-label="Replenishment by product"] :is(th, td) { padding-inline: 0.35rem; }
+
+@media (max-width: 960px) {
+  .grocery-purchasing-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 500px) {
+  .grocery-fields, .grocery-lot-fields { grid-template-columns: 1fr; }
+}

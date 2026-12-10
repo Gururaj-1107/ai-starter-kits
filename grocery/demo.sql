@@ -15,3 +15,21 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO grocery_movements (lot_id,kind,units,actor)
 SELECT id,'receive',remaining,'demo' FROM grocery_lots l WHERE code IN ('YOG-B42','YOG-B44','APL-C19','APL-C21','OAT-D83')
   AND remaining > 0 AND NOT EXISTS (SELECT 1 FROM grocery_movements WHERE lot_id = l.id AND kind = 'receive');
+
+INSERT INTO grocery_suppliers (code,name,contact_email) VALUES
+  ('DEMO-FARMS','North Market Produce','orders@north-market.example'),
+  ('DEMO-DAIRY','Valley Dairy Co.','dispatch@valley-dairy.example')
+ON CONFLICT (code) DO NOTHING;
+
+INSERT INTO grocery_purchase_orders (id,supplier_code,expected_on,placed_by)
+SELECT id,supplier_code,CURRENT_DATE + lead_days,'demo' FROM (VALUES
+  ('9e945815-aded-49e9-967a-307818ba9861'::uuid,'DEMO-FARMS',1),
+  ('9e945815-aded-49e9-967a-307818ba9862'::uuid,'DEMO-DAIRY',-1)
+) seeded(id,supplier_code,lead_days)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO grocery_purchase_lines (order_id,sku,ordered_units,unit_cost_cents) VALUES
+  ('9e945815-aded-49e9-967a-307818ba9861','ORG-APL',24,95),
+  ('9e945815-aded-49e9-967a-307818ba9862','GRK-YOG',16,310),
+  ('9e945815-aded-49e9-967a-307818ba9862','OAT-MLK',12,235)
+ON CONFLICT (order_id,sku) DO NOTHING;
