@@ -126,6 +126,15 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
+  assert.ok(!requested.some((path) => /\/assets\/supplier-quotes-/.test(path)));
+  const quoteFiles = await find('A supplier quote comparison workspace for competing quotes', /Supplier Quote Comparison/, 'supplier-quotes-docker-auth', null);
+  assert.ok(quoteFiles['supplier-quotes/migrations/001-supplier-quotes.sql']);
+  const quoteGuide = strFromU8(quoteFiles['AGENTS.md']);
+  assert.match(quoteGuide, /Requester-owned purchase requests/);
+  assert.match(quoteGuide, /supplier-quotes\/client\.tsx/);
+  assert.match(quoteGuide, /supplier-quotes\/server\.mjs/);
+  assert.match(quoteGuide, /npm test/);
+  assert.match(strFromU8(quoteFiles['README.md']), /docker compose exec app node ops\/seed-demo\.mjs supplier-quotes/);
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
   assert.ok(!requested.some((path) => /\/assets\/plant-care-/.test(path)));
   const careFiles = await find('Recurring plant care rounds with watering schedules', /Plant Care Rounds/, 'plant-care-docker-auth', null);

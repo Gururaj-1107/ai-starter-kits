@@ -19,6 +19,7 @@ npm run site:dev
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Help Desk** includes article search and optional article-based Q&A.
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
+- **Supplier Quote Comparison** lets requesters compare supplier quotes and record a final selection with a rationale. Reviewers have read-only access.
 - **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
 - **Plant Care Rounds** lets coordinators schedule recurring care and caretakers log each dated task once.
 - **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.
@@ -73,7 +74,7 @@ cd ..
 npm run test:phase2
 ```
 
-You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite checks browser download journeys and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test worker/projects.test.mjs` for saved-project API invariants, and see the [Worker setup](docs/WORKER.md) for staging.
+You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite covers browser download journeys and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test worker/projects.test.mjs` for saved-project API invariants, and see the [Worker setup](docs/WORKER.md) for staging.
 
 ## Decisions
 

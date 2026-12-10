@@ -6,7 +6,7 @@ import { catalogManifest } from '../catalog/schema.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
-test('catalog declares thirteen distinct configurations with valid pinned modules', () => {
+test('catalog declares fourteen distinct configurations with valid pinned modules', () => {
   const { templates, modules } = catalogManifest.parse(read('../catalog/catalog.json'));
   const byRef = new Map(modules.map((module) => [`${module.id}@${module.version}`, module]));
   assert.equal(byRef.size, modules.length);
@@ -29,10 +29,10 @@ test('catalog declares thirteen distinct configurations with valid pinned module
       }
     }
   }
-  assert.equal(configurations.size, 13);
+  assert.equal(configurations.size, 14);
 
   const benchmark = read('./benchmark-fixtures.json');
-  assert.equal(benchmark.fixtures.length, 7);
+  assert.equal(benchmark.fixtures.length, 8);
   for (const fixture of benchmark.fixtures) {
     assert.ok(configurations.has(fixture.configuration));
     assert.ok(fixture.brief && fixture.scratchPrompt && fixture.prebuiltChecks.length && fixture.remainingChecks.length);
@@ -42,6 +42,15 @@ test('catalog declares thirteen distinct configurations with valid pinned module
 test('a recurring plant care brief recommends the tested Compose configuration', () => {
   const catalog = createCatalog(read('../catalog/catalog.json'));
   const fixture = read('./benchmark-fixtures.json').fixtures.find(({ id }) => id === 'plant-care-location-filter');
+  const [result] = recommend(catalog.templates, fixture.brief);
+  assert.ok(result.score > 0);
+  assert.equal(result.template.defaultConfiguration, fixture.configuration);
+  assert.equal(result.template.configurations.length, 1);
+});
+
+test('a supplier quote comparison brief recommends the Compose configuration', () => {
+  const catalog = createCatalog(read('../catalog/catalog.json'));
+  const fixture = read('./benchmark-fixtures.json').fixtures.find(({ id }) => id === 'supplier-quotes-lead-time-sort');
   const [result] = recommend(catalog.templates, fixture.brief);
   assert.ok(result.score > 0);
   assert.equal(result.template.defaultConfiguration, fixture.configuration);

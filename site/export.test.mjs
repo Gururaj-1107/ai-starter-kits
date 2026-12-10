@@ -154,6 +154,51 @@ async function checkPlantCareUI(origin, { cookie, demoDate }) {
   } finally { await browser.close(); }
 }
 
+async function checkSupplierQuotesUI(origin, { owner, cookie, demoTitle }) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    async function signedIn(session, viewport) {
+      const context = await browser.newContext({ viewport });
+      await context.addCookies(session.split('; ').map((entry) => {
+        const [name, ...parts] = entry.split('=');
+        return { name, value: parts.join('='), url: origin };
+      }));
+      const page = await context.newPage();
+      await page.goto(origin);
+      return page;
+    }
+    const requester = await signedIn(owner, { width: 390, height: 844 });
+    await requester.getByLabel('Request title').fill('Mobile purchase for art supplies');
+    await requester.getByLabel('What are you buying?').fill('Paper and drawing pencils for the community studio.');
+    await requester.getByRole('button', { name: 'Create request' }).click();
+    await requester.getByRole('heading', { name: 'Mobile purchase for art supplies' }).waitFor();
+    for (const [supplier, amount, days] of [['Moss Stationery', '32.40', '5'], ['Kestrel Paper', '39.90', '2']]) {
+      await requester.getByLabel('Supplier', { exact: true }).fill(supplier);
+      await requester.getByLabel('Total in USD').fill(amount);
+      await requester.getByLabel('Lead time in days').fill(days);
+      await requester.getByRole('button', { name: 'Record quote' }).click();
+      await requester.getByRole('rowheader', { name: supplier }).waitFor();
+    }
+    await requester.getByLabel('Selected supplier').selectOption({ label: 'Kestrel Paper · 39.90 USD · 2 days' });
+    await requester.getByLabel('Selection rationale').fill('Fast delivery meets the studio opening date.');
+    await requester.getByRole('button', { name: 'Record selection' }).click();
+    await requester.getByRole('rowheader', { name: /Kestrel Paper Selected/ }).waitFor();
+    assert.ok(await requester.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+    const reviewer = await signedIn(cookie, { width: 1280, height: 900 });
+    await reviewer.getByRole('button', { name: new RegExp(demoTitle) }).click();
+    await reviewer.getByRole('heading', { name: demoTitle, exact: true }).waitFor();
+    await reviewer.getByRole('rowheader', { name: /Birch Supply Co. Selected/ }).waitFor();
+    assert.equal(await reviewer.getByRole('button', { name: 'Record selection' }).count(), 0);
+    if (process.env.STARTER_PREVIEW_DIR) {
+      const directory = process.env.STARTER_PREVIEW_DIR;
+      mkdirSync(directory, { recursive: true });
+      await reviewer.screenshot({ path: join(directory, 'supplier-quotes.png'), fullPage: true, animations: 'disabled' });
+    }
+  } finally { await browser.close(); }
+}
+
 for (const configuration of configurations) {
   test(`clean ZIP install and boot: ${configuration.id}`, { timeout: 180_000 }, async (t) => {
     const files = composeProject(catalog, sources, configuration.id);
@@ -213,6 +258,11 @@ for (const configuration of configurations) {
           for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
           await persist.verifyDemo();
           await checkPlantCareUI(origin, persist);
+          testCleanInstall();
+        } else if (kind === 'supplier-quotes') {
+          for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
+          await persist.verifyDemo();
+          await checkSupplierQuotesUI(origin, persist);
           testCleanInstall();
         } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
       } else {

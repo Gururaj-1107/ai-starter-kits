@@ -6,6 +6,10 @@ export async function verifyOperations(kind, origin, grant, setKnownTimes) {
     const { verifyPlantCare } = await import('./plant-care-harness.mjs');
     return verifyPlantCare(origin, grant);
   }
+  if (kind === 'supplier-quotes') {
+    const { verifySupplierQuotes } = await import('./supplier-quotes-harness.mjs');
+    return verifySupplierQuotes(origin, grant);
+  }
   const admin = await register(origin, 'ops-admin');
   const member = await register(origin, 'ops-member');
   const profile = async (cookie) => (await request(origin, 'me', { cookie })).data;
