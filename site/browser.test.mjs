@@ -6,10 +6,12 @@ import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { chromium } from 'playwright';
+import { archiveProject } from './archive.mjs';
+import { stampProject } from './project-version.mjs';
 import { availablePort } from '../tests/tracker-harness.mjs';
 import packageInfo from './package.json' with { type: 'json' };
 
-test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
+test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
   let origin = process.env.PUBLIC_SITE_URL;
   if (!origin) {
     const port = await availablePort();
@@ -117,7 +119,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
   await page.getByRole('button', { name: 'Edit task 1' }).press('Enter');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add article links to matched answers.');
-  await page.getByLabel('Acceptance checks (optional, one per line)').fill('a'.repeat(301));
+  const checkInput = page.getByLabel('Acceptance checks (optional, one per line)');
+  await checkInput.fill('a'.repeat(300));
+  await checkInput.press('End');
+  await checkInput.press('a');
+  assert.equal((await checkInput.inputValue()).length, 301);
   await page.getByRole('alert').filter({ hasText: /at most 300 characters/ }).waitFor();
   assert.ok(await page.getByRole('button', { name: 'Save reviewed task' }).isDisabled());
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.\nNo match keeps the existing fallback.');
@@ -228,6 +234,26 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
   assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
   assert.deepEqual(requested.slice(beforeOutage).filter((path) => path.startsWith('/api/')), ['/api/v1/status']);
+  const baseline = new Map(Object.entries(JSON.parse(await readFile(new URL('./baselines/tracker-local.json', import.meta.url), 'utf8'))));
+  const custom = await stampProject(baseline);
+  custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
+  custom.set('notes.md', 'Keep the team checklist scopes.');
+  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  const importPanel = page.getByRole('region', { name: 'Open existing project' });
+  await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
+  await importPanel.getByRole('list', { name: 'Project changes' }).getByText('notes.md').waitFor();
+  const upgrade = importPanel.getByRole('button', { name: 'Download upgraded ZIP' });
+  assert.ok(await upgrade.isDisabled());
+  await importPanel.getByLabel('Resolve tracker/client.tsx').selectOption('local');
+  const [upgraded] = await Promise.all([page.waitForEvent('download'), upgrade.click()]);
+  const upgradeFiles = unzipSync(await readFile(await upgraded.path()));
+  assert.match(strFromU8(upgradeFiles['tracker/client.tsx']), /Keep this local edit/);
+  assert.equal(JSON.parse(strFromU8(upgradeFiles['project.json'])).schemaVersion, 2);
+  await importPanel.getByLabel('Remaining task').fill('Add a view for overdue project tasks.');
+  await importPanel.getByLabel('Optional excerpts').selectOption('notes.md');
+  await importPanel.getByRole('button', { name: 'Preview resume handoff' }).click();
+  assert.match(await importPanel.getByLabel('Resume handoff preview').innerText(), /Keep the team checklist scopes/);
+  await importPanel.getByRole('button', { name: 'Close project' }).click();
 
   await page.goto(new URL('?configuration=inventory-docker-auth', origin).href);
   await page.getByRole('heading', { name: 'Configure Inventory Operations' }).waitFor();

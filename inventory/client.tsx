@@ -4,6 +4,7 @@ import { call, OpsShell, type User } from '../ops/client';
 
 type Catalog = { products: { sku: string; name: string }[]; locations: { code: string; name: string }[];
   stock: { sku: string; location: string; quantity: number }[];
+  lowStock: { sku: string; location: string; quantity: number; threshold: number }[];
   history: { id: string; sku: string; from_location: string | null; to_location: string | null; quantity: number; created_at: string }[] };
 
 function Inventory({ manager }: { manager: boolean }) {
@@ -48,7 +49,27 @@ function Inventory({ manager }: { manager: boolean }) {
           <label>Name <input name="name" maxLength={80} required /></label>
           <button disabled={busy}>Add {kind === 'products' ? 'product' : 'location'}</button>
         </form>)}
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          const fields = new FormData(event.currentTarget);
+          const threshold = fields.get('threshold');
+          run(async () => {
+            await call(`products/${fields.get('sku')}/reorder`, 'PATCH', { threshold: threshold === '' ? null : Number(threshold) });
+            setMessage('Reorder threshold updated.');
+            await refresh();
+          });
+        }}><h3>Reorder threshold</h3>
+          <label>Threshold product <select name="sku" required><option value="">Choose product</option>
+            {data?.products.map(({ sku, name }) => <option key={sku} value={sku}>{name}</option>)}</select></label>
+          <label>Threshold quantity (blank to clear) <input name="threshold" type="number" min={0} max={1000000} /></label>
+          <button disabled={busy}>Save threshold</button>
+        </form>
       </section>}</div>
+    <section><h2>Below reorder threshold</h2>
+      {data?.lowStock.length ? <ul>{data.lowStock.map((row) => <li key={`${row.sku}-${row.location}`}>
+        {row.sku} at {row.location}: {row.quantity} available, reorder at {row.threshold}
+      </li>)}</ul> : <p>No locations are below a configured threshold.</p>}
+    </section>
     <section className="overflow"><h2>Stock balances</h2><table><thead><tr><th>SKU</th><th>Location</th><th>Quantity</th></tr></thead>
       <tbody>{data?.stock.map((row) => <tr key={`${row.sku}-${row.location}`}><td>{row.sku}</td><td>{row.location}</td><td>{row.quantity}</td></tr>)}</tbody></table></section>
     <section className="overflow"><h2>Movement history</h2><table><thead><tr><th>SKU</th><th>Source</th><th>Destination</th><th>Quantity</th><th>Time</th></tr></thead>

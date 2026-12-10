@@ -30,6 +30,7 @@ jobs:
       - run: npm run build && npm test
       - run: node --test worker/projects.test.mjs
       - run: npm run benchmark -- --check
+      - run: node site/resume-benchmark.mjs --check && node --test site/project-import.test.mjs
       - run: npm run site:build
       - run: npx wrangler d1 migrations apply DB --local && npm run test:d1
         working-directory: worker
@@ -37,6 +38,7 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
       - run: node --test worker/recovery.test.mjs
       - run: npm run test:phase2
+      - run: node --test site/upgrade-runtime.test.mjs
 
   windows:
     name: Windows exports
@@ -54,4 +56,5 @@ jobs:
         working-directory: site
       - run: npm run build
       - run: npm test
+      - run: node --test site/project-import.test.mjs
       - run: npm run test:local-exports
