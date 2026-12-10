@@ -16,6 +16,8 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     incidents: "SELECT count(*)::int AS total FROM incidents WHERE owner_id='demo'",
     assignments: "SELECT count(*)::int AS total FROM assignments WHERE id='9790b6ae-5fc4-4a51-a992-1ace035c1c31'",
     events: "SELECT count(*)::int AS total FROM events WHERE id='b086b6c8-0a41-4dea-8087-06be7dad561f'",
+    lending: "SELECT count(*)::int AS total FROM equipment WHERE tag='CAM-001'",
+    volunteers: "SELECT count(*)::int AS total FROM shifts WHERE id='58448c10-9333-4883-b13d-2003a37f1155'",
   };
   assert.ok(Object.hasOwn(demoCounts, kind));
   const url = new URL(process.env.DATABASE_URL);

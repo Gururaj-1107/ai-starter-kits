@@ -146,6 +146,32 @@
         { "id": "events-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
       ],
       "context": { "event-waitlist": { "sources": ["events/server.mjs", "events/client.tsx", "events/migrations/001-events.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "lending", "version": "0.1.0", "name": "Equipment Lending",
+      "description": "Track equipment availability, authorized checkouts, returns, and overdue loans.",
+      "presentation": { "screenshot": "previews/lending.png", "alt": "Equipment Lending showing available items and returned loans", "demo": "Provision a custodian and borrower, seed a sample asset, and take the asset through checkout and return." },
+      "stack": "react-express-postgres", "capabilities": ["equipment-loans"],
+      "keywords": ["equipment lending", "equipment checkout", "borrower", "asset tag", "overdue loans", "field equipment"],
+      "files": [{ "source": "lending/client.tsx", "output": "lending/client.tsx" }, { "source": "lending/server.mjs", "output": "lending/server.mjs" }, { "source": "lending/migrations/001-lending.sql", "output": "lending/migrations/001-lending.sql" }],
+      "defaultConfiguration": "lending-docker-auth",
+      "configurations": [
+        { "id": "lending-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "equipment-loans": { "sources": ["lending/server.mjs", "lending/client.tsx", "lending/migrations/001-lending.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "volunteers", "version": "0.1.0", "name": "Volunteer Scheduling",
+      "description": "Publish volunteer shifts, fill open positions, and track coverage and cancellations.",
+      "presentation": { "screenshot": "previews/volunteers.png", "alt": "Volunteer Scheduling showing assigned and open shift positions", "demo": "Provision a coordinator and volunteers, seed a sample shift, and see coverage change as a volunteer signs up or cancels." },
+      "stack": "react-express-postgres", "capabilities": ["volunteer-coverage"],
+      "keywords": ["volunteer scheduling", "volunteer shift", "shift coverage", "volunteer signup", "community volunteers"],
+      "files": [{ "source": "volunteers/client.tsx", "output": "volunteers/client.tsx" }, { "source": "volunteers/server.mjs", "output": "volunteers/server.mjs" }, { "source": "volunteers/migrations/001-volunteers.sql", "output": "volunteers/migrations/001-volunteers.sql" }],
+      "defaultConfiguration": "volunteers-docker-auth",
+      "configurations": [
+        { "id": "volunteers-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "volunteer-coverage": { "sources": ["volunteers/server.mjs", "volunteers/client.tsx", "volunteers/migrations/001-volunteers.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
     }
   ]
 }

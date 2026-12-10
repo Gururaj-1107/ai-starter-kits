@@ -5,7 +5,7 @@ import { catalogManifest } from '../catalog/schema.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
-test('catalog declares fourteen distinct configurations with valid pinned modules', () => {
+test('catalog declares sixteen distinct configurations with valid pinned modules', () => {
   const { templates, modules } = catalogManifest.parse(read('../catalog/catalog.json'));
   const byRef = new Map(modules.map((module) => [`${module.id}@${module.version}`, module]));
   assert.equal(byRef.size, modules.length);
@@ -28,10 +28,10 @@ test('catalog declares fourteen distinct configurations with valid pinned module
       }
     }
   }
-  assert.equal(configurations.size, 14);
+  assert.equal(configurations.size, 16);
 
   const benchmark = read('./benchmark-fixtures.json');
-  assert.equal(benchmark.fixtures.length, 8);
+  assert.equal(benchmark.fixtures.length, 10);
   for (const fixture of benchmark.fixtures) {
     assert.ok(configurations.has(fixture.configuration));
     assert.ok(fixture.brief && fixture.scratchPrompt && fixture.prebuiltChecks.length && fixture.remainingChecks.length);

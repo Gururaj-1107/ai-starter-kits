@@ -184,7 +184,8 @@ for (const configuration of configurations) {
         if (persist.demo) {
           for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
           const { data } = await request(origin, kind, { cookie: persist.cookie });
-          assert.equal(data.filter(({ title }) => title === persist.demo).length, 1);
+          const entries = kind === 'lending' ? data.equipment.map(({ name }) => name) : data.map(({ title }) => title);
+          assert.equal(entries.filter((title) => title === persist.demo).length, 1);
         }
         if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
       } else {

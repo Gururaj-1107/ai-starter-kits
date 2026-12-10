@@ -5,7 +5,8 @@ const common = ['package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.giti
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
 const opsFiles = ['ops/database.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const postgresRoles = { inventory: ['operator', 'manager'], incidents: ['observer', 'responder'],
-  assignments: ['student', 'reviewer'], events: ['attendee', 'organizer'] };
+  assignments: ['student', 'reviewer'], events: ['attendee', 'organizer'],
+  lending: ['borrower', 'custodian'], volunteers: ['volunteer', 'coordinator'] };
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 export function sourcePaths(catalog, templateId) {

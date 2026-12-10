@@ -11,6 +11,8 @@ const capabilityNames = {
   'incident-workflow': 'Incident roles, atomic transitions, timestamps, and an audit timeline',
   'assignment-review': 'Publish assignments and review private student submissions with immutable feedback',
   'event-waitlist': 'Register for capacity-limited events and promote the earliest waiting attendee after a cancellation',
+  'equipment-loans': 'Record one active loan per item, track returns, and flag overdue loans',
+  'volunteer-coverage': 'Publish capacity-limited volunteer shifts, prevent duplicate signups, and report open positions',
 };
 
 export function reviewContext({ template, capabilities }) {

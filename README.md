@@ -21,6 +21,10 @@ npm run site:dev
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
 - **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
 - **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.
+- **Assignment Review** keeps student submissions private and gives reviewers a feedback queue.
+- **Event Registration** handles limited capacity, cancellations, and FIFO waitlist promotion.
+- **Equipment Lending** tracks checkouts, returns, availability, and overdue loans.
+- **Volunteer Scheduling** lets coordinators publish shifts and track open positions.
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. [Worker setup](docs/WORKER.md)
 
@@ -28,7 +32,7 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 
-The six offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
+The ten offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 
 ## Run the tracker proof locally
 
@@ -62,7 +66,7 @@ node --test tests/docker.test.mjs
 
 The Docker test creates its own Compose project and random secret, checks two-account isolation, re-creates the container, verifies the account session and task survived, and removes its test resources.
 
-Check the catalog and all twelve clean ZIP exports with Docker running:
+Check the catalog and all sixteen clean ZIP exports with Docker running:
 
 ```sh
 npm run site:build
@@ -72,11 +76,11 @@ cd ..
 npm run test:phase2
 ```
 
-You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite checks all five browser download journeys and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test worker/projects.test.mjs` for saved-project API invariants, and see the [Worker setup](docs/WORKER.md) for staging.
+You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite checks all nine browser download journeys and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test worker/projects.test.mjs` for saved-project API invariants, and see the [Worker setup](docs/WORKER.md) for staging.
 
 ## Decisions
 
 - The browser builder uses React, TypeScript, and Vite. The generated tracker uses Express 5, Better Auth, and Node's built-in SQLite. Express serves the compiled React UI and the API under one origin. Pins are in `.nvmrc`, `package-lock.json`, and the Docker base image digest. The app migration is versioned SQL. The pinned Better Auth version applies its own SQLite schema before the API starts.
 - The platform repository and first-party starter code use MIT. The reference Open SaaS clone informed architectural and testing decisions. This slice contains original application source and uses package dependencies as declared in the lockfile. Keep dependency and bundled-code notices with any future distribution. Craft Anything remains an external tool.
-- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins twelve configurations across SQLite and PostgreSQL. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
+- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins sixteen configurations across SQLite and PostgreSQL. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
 - The optional workspace runs on Cloudflare Workers and D1. GitHub Pages provides an independent static copy of the builder. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).
