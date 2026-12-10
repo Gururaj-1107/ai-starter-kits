@@ -1,0 +1,68 @@
+{
+  "encoding": "o200k_base",
+  "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
+  "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
+  "medianReductionPercent": 95.6,
+  "results": [
+    {
+      "id": "tracker-empty-filter",
+      "mode": "resume",
+      "configuration": "tracker-local",
+      "counts": {
+        "focused": 320,
+        "full": 5159
+      },
+      "reductionPercent": 93.8
+    },
+    {
+      "id": "tracker-completion-count",
+      "mode": "resume",
+      "configuration": "tracker-local",
+      "counts": {
+        "focused": 314,
+        "full": 5153
+      },
+      "reductionPercent": 93.9
+    },
+    {
+      "id": "tracker-upgrade-keyboard",
+      "mode": "upgrade",
+      "configuration": "tracker-local",
+      "counts": {
+        "focused": 318,
+        "full": 5157
+      },
+      "reductionPercent": 93.8
+    },
+    {
+      "id": "inventory-reorder-csv",
+      "mode": "resume",
+      "configuration": "inventory-docker-auth",
+      "counts": {
+        "focused": 359,
+        "full": 13176
+      },
+      "reductionPercent": 97.3
+    },
+    {
+      "id": "inventory-reorder-empty",
+      "mode": "upgrade",
+      "configuration": "inventory-docker-auth",
+      "counts": {
+        "focused": 354,
+        "full": 13171
+      },
+      "reductionPercent": 97.3
+    },
+    {
+      "id": "inventory-reorder-summary",
+      "mode": "upgrade",
+      "configuration": "inventory-docker-auth",
+      "counts": {
+        "focused": 354,
+        "full": 13171
+      },
+      "reductionPercent": 97.3
+    }
+  ]
+}

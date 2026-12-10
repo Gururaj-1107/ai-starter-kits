@@ -1,0 +1,5 @@
+# Upgrade pilot baselines
+
+These exported file maps come from Starter Kits `v1.1.0` at `0945b214a80dab853d58d0579bfad8ca7fcd0f60`. Each contains the unmodified output of `composeProject` with zero reviewed tasks. The browser loads a baseline on demand for its exact configuration and derives its ID from the starter identity and SHA-256 file hashes.
+
+To verify provenance, check out the tag and compose `tracker-local` and `inventory-docker-auth` using that checkout's catalog, `sourcePaths`, and `composeProject`. Compare the resulting path and content entries with the matching JSON maps. The runtime tests boot those exact file maps, apply the browser upgrade, and reopen the previous SQLite file or PostgreSQL volume.

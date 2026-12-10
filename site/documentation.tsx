@@ -5,6 +5,7 @@ import './documentation.css';
 const sections = [
   ['docs-quickstart', 'Quickstart'],
   ['docs-run', 'Configure & run'],
+  ['docs-reopen', 'Reopen a project'],
   ['docs-handoff', 'AI handoff'],
   ['docs-saved', 'Saved projects'],
 ] as const;
@@ -75,6 +76,16 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
 
           <p>For a local Node.js configuration with PostgreSQL, start the bundled database first with <code>docker compose up -d --wait db</code>. When the app is ready, open <code>http://127.0.0.1:3000</code> or the port configured in the README.</p>
           <p>For role-based starters, register in the app and use the README’s role-provisioning command with the displayed account ID. The README also explains how to load synthetic demo data where available. Run <code>npm test</code> after the build to verify the starter.</p>
+        </section>
+
+        <section className="docs-article" id="docs-reopen" aria-labelledby="docs-reopen-heading" tabIndex={-1}>
+          <h2 id="docs-reopen-heading">Reopen a project</h2>
+          <ol className="docs-steps">
+            <li><h3>Open a Starter Kits ZIP</h3><p>Choose <strong>Open existing project</strong> and select your ZIP without extracting it. The browser reads its files in this tab.</p></li>
+            <li><h3>Review your changes</h3><p>When the starter baseline can be verified, the review shows files you added, edited, or removed. A ZIP without a verified baseline opens with a read-only summary.</p></li>
+            <li><h3>Review an available upgrade</h3><p>Task Tracker (local) and Inventory Operations (Docker Compose) support upgrades from their v1.1 pilot baselines. Review overlapping changes and choose which version to use. The upgraded ZIP is a separate download. Back up existing data and follow its README before switching versions.</p></li>
+          </ol>
+          <p>Choose <strong>Preview resume handoff</strong> to review the next task and any file excerpts you selected before downloading it.</p>
         </section>
 
         <section className="docs-article" id="docs-handoff" aria-labelledby="docs-handoff-heading" tabIndex={-1}>

@@ -13,6 +13,7 @@
     "site:preview": "vite preview --config site/vite.config.mjs",
     "test:phase2": "node --test site/export.test.mjs site/browser.test.mjs",
     "benchmark": "node site/benchmark.mjs",
+    "benchmark:resume": "node site/resume-benchmark.mjs",
     "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local\" site/export.test.mjs"
   },
   "dependencies": {

@@ -6,6 +6,8 @@ import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { strFromU8, unzipSync } from 'fflate';
 import { chromium } from 'playwright';
+import { archiveProject } from './archive.mjs';
+import { stampProject } from './project-version.mjs';
 import { availablePort } from '../tests/tracker-harness.mjs';
 import packageInfo from './package.json' with { type: 'json' };
 
@@ -32,7 +34,7 @@ async function previewOrigin(t, base = '/') {
   throw new Error('Site preview did not respond');
 }
 
-test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
+test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -237,6 +239,26 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
   assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
   assert.deepEqual(requested.slice(beforeOutage).filter((path) => path.startsWith('/api/')), ['/api/v1/status']);
+  const baseline = new Map(Object.entries(JSON.parse(await readFile(new URL('./baselines/tracker-local.json', import.meta.url), 'utf8'))));
+  const custom = await stampProject(baseline);
+  custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
+  custom.set('notes.md', 'Keep the team checklist scopes.');
+  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  const importPanel = page.getByRole('region', { name: 'Open existing project' });
+  await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
+  await importPanel.getByRole('list', { name: 'Project changes' }).getByText('notes.md').waitFor();
+  const upgrade = importPanel.getByRole('button', { name: 'Download upgraded ZIP' });
+  assert.ok(await upgrade.isDisabled());
+  await importPanel.getByLabel('Resolve tracker/client.tsx').selectOption('local');
+  const [upgraded] = await Promise.all([page.waitForEvent('download'), upgrade.click()]);
+  const upgradeFiles = unzipSync(await readFile(await upgraded.path()));
+  assert.match(strFromU8(upgradeFiles['tracker/client.tsx']), /Keep this local edit/);
+  assert.equal(JSON.parse(strFromU8(upgradeFiles['project.json'])).schemaVersion, 2);
+  await importPanel.getByLabel('Remaining task').fill('Add a view for overdue project tasks.');
+  await importPanel.getByLabel('Optional excerpts').selectOption('notes.md');
+  await importPanel.getByRole('button', { name: 'Preview resume handoff' }).click();
+  assert.match(await importPanel.getByLabel('Resume handoff preview').innerText(), /Keep the team checklist scopes/);
+  await importPanel.getByRole('button', { name: 'Close project' }).click();
 
   await page.goto(new URL('?configuration=inventory-docker-auth', origin).href);
   await page.getByRole('heading', { name: 'Configure Inventory Operations' }).waitFor();

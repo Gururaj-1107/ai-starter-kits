@@ -65,7 +65,7 @@
     {
       "schemaVersion": 1,
       "id": "tracker",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "name": "Task Tracker",
       "description": "Create, update, complete, and delete persistent tasks.",
       "stack": "react-express-sqlite",
@@ -156,18 +156,18 @@
       "context": { "quote-comparison": { "sources": ["supplier-quotes/client.tsx"], "tests": ["tests/supplier-quotes-harness.mjs"] } }
     },
     {
-      "schemaVersion": 1, "id": "inventory", "version": "0.1.0", "name": "Inventory Operations",
+      "schemaVersion": 1, "id": "inventory", "version": "0.2.0", "name": "Inventory Operations",
       "description": "Track warehouse stock with atomic transfers, manager permissions, and movement history.",
       "presentation": { "screenshot": "previews/inventory.png", "alt": "Inventory Operations showing stock balances and movement history", "demo": "Provision a manager, seed the sample stock, and move a kit between the two demo locations." },
       "stack": "react-express-postgres", "capabilities": ["stock-ledger"],
       "keywords": ["inventory", "stock", "warehouse", "stock transfer", "warehouse stock"],
-      "files": [{ "source": "inventory/client.tsx", "output": "inventory/client.tsx" }, { "source": "inventory/server.mjs", "output": "inventory/server.mjs" }, { "source": "inventory/migrations/001-inventory.sql", "output": "inventory/migrations/001-inventory.sql" }],
+      "files": [{ "source": "inventory/client.tsx", "output": "inventory/client.tsx" }, { "source": "inventory/server.mjs", "output": "inventory/server.mjs" }, { "source": "inventory/migrations/001-inventory.sql", "output": "inventory/migrations/001-inventory.sql" }, { "source": "inventory/migrations/002-reorder-threshold.sql", "output": "inventory/migrations/002-reorder-threshold.sql" }],
       "defaultConfiguration": "inventory-local-auth",
       "configurations": [
         { "id": "inventory-local-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
         { "id": "inventory-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
       ],
-      "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql"], "tests": ["tests/ops.test.mjs"] } }
+      "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql", "inventory/migrations/002-reorder-threshold.sql"], "tests": ["tests/ops.test.mjs"] } }
     },
     {
       "schemaVersion": 1, "id": "print-jobs", "version": "0.1.0", "name": "Print Shop Job Tickets",

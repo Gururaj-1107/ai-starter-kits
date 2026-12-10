@@ -43,6 +43,14 @@ Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, 
 
 The offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 
+## Reopen and upgrade a project
+
+Use **Open existing project** to inspect a previous Starter Kits ZIP in memory. Versioned downloads record the baseline and file hashes, so the builder can show additions, removals, and local edits. Older ZIPs get a read-only summary if their exact baseline cannot be verified. The two upgrade pilots are `tracker-local` and `inventory-docker-auth` from v1.1. Originals and database files stay untouched when the builder writes an upgraded ZIP.
+
+The resume editor exports a separate handoff ZIP with `AGENTS.md` and the selected task prompt. Optional excerpts come from files you choose and review in the tab. Reproduce the six resume and upgrade scenarios with `npm run benchmark:resume -- --check`. Use `node site/resume-benchmark.mjs --inputs` to inspect what was counted. [Resume benchmark report](site/public/resume-benchmark.json)
+
+Before upgrading a running app, back up its database and copy the upgraded source into a separate checkout. The tracker can reuse the existing SQLite file. For Inventory Operations, rebuild against the existing PostgreSQL volume so startup can add the reorder threshold column and preserve the ledger, account sessions, and stock. Keep the pre-upgrade source and backup together.
+
 ## Run the tracker proof locally
 
 Use Node **24.23.0** with npm and run these commands from the checkout root.
@@ -75,7 +83,7 @@ node --test tests/docker.test.mjs
 
 The Docker test creates its own Compose project and random secret, checks two-account isolation, re-creates the container, verifies the account session and task survived, and removes its test resources.
 
-Check the catalog and all clean ZIP exports with Docker running:
+Check the catalog and all 23 clean ZIP exports with Docker running:
 
 ```sh
 npm run site:build
@@ -85,7 +93,7 @@ cd ..
 npm run test:phase2
 ```
 
-You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. This also exercises the Approval Requests interface through requester and reviewer sessions. The suite covers browser download journeys and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test worker/projects.test.mjs` for saved-project API invariants, and see the [Worker setup](docs/WORKER.md) for staging.
+You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` before the test. The suite checks browser downloads, the reopen and review flow, and runtime behavior from clean archives. The PostgreSQL variants use Docker for the database. Run `node --test site/project-import.test.mjs site/upgrade-runtime.test.mjs` for archive limits, comparison behavior, and both upgrade pilots. See the [Worker setup](docs/WORKER.md) for staging.
 
 ## Decisions
 

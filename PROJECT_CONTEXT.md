@@ -1,5 +1,10 @@
 # Starter Kits working context
 
+## Current checkpoint
+
+- v1.1.0 is public at `0945b214a80dab853d58d0579bfad8ca7fcd0f60`. The final catalog has 16 starters and 23 configurations. PR #16 includes both queue starters from PR #12 and purchasing from PR #17. PRs #6, #8, #9, and #4 are also on `main`. Linux and Windows checks passed in `48575292713`, and Cloudflare and Pages passed live browser checks.
+- v2.0 candidate work covers phases 17–20. ZIP inspection, legacy verification, two three-way upgrade pilots, in-tab handoff, and six resume/upgrade benchmark cases are implemented. Local tests verified SQLite task preservation and the Inventory Operations PostgreSQL volume migration. Complete release CI and the hosted smokes before publishing v2.0.0.
+
 ## Plant Care Rounds contribution
 
 - Proposal [#7](https://github.com/Gururaj-1107/ai-starter-kits/issues/7) adds a PostgreSQL and Better Auth Compose configuration from v1.0 `main`. Coordinators create schedules, and both plant care roles can complete dated occurrences. Plant Care Rounds is independent of PR #4 and the supplier workflow.

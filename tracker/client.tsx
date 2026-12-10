@@ -24,6 +24,8 @@ function Tracker() {
   const [registering, setRegistering] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
+  const [filter, setFilter] = useState<'all' | 'open' | 'completed'>('all');
+  const visible = tasks.filter((task) => filter === 'all' || task.completed === (filter === 'completed'));
 
   async function loadTasks() {
     setTasks(await api<Task[]>('tasks'));
@@ -103,7 +105,11 @@ function Tracker() {
           setTitle('');
         }}>Cancel</button>}
       </form>
-      <ul>{tasks.map((task) => <li key={task.id}>
+      <label>Show tasks <select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
+        <option value="all">All tasks</option><option value="open">Open</option><option value="completed">Completed</option>
+      </select></label>
+      <p role="status">{visible.length} of {tasks.length} tasks shown</p>
+      <ul>{visible.map((task) => <li key={task.id}>
         <label><input type="checkbox" checked={task.completed} disabled={busy} onChange={(event) => {
           const completed = event.target.checked;
           void perform(async () => {

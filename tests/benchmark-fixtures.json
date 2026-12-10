@@ -153,22 +153,14 @@
       ]
     },
     {
-      "id": "inventory-low-stock",
+      "id": "inventory-low-stock-csv",
       "configuration": "inventory-local-auth",
       "area": "stock-ledger",
-      "remainingTask": "Add per-product reorder thresholds and display the locations currently below threshold.",
-      "brief": "Build an inventory app with role-controlled receipts, withdrawals, and transfers. Show low stock by product and location.",
-      "scratchPrompt": "Build React, Express and PostgreSQL inventory operations with products, locations, role-controlled stock movements, atomic transfers, idempotent writes and a movement audit log. Add manager-configured reorder thresholds and display each location below threshold.",
-      "prebuiltChecks": [
-        "Concurrent withdrawals cannot make stock negative",
-        "Transfers and movement history are atomic",
-        "Repeating an identical movement key records one movement"
-      ],
-      "remainingChecks": [
-        "A manager can set a nonnegative threshold",
-        "A location falls off the low-stock view when replenished",
-        "Operators cannot change thresholds"
-      ]
+      "remainingTask": "Export below-threshold inventory rows as a CSV report.",
+      "brief": "Build an inventory app with role-controlled stock movements and reorder thresholds. Export the low-stock view as CSV.",
+      "scratchPrompt": "Build React, Express and PostgreSQL inventory operations with products, locations, role-controlled stock movements, atomic transfers, idempotent writes, a movement audit log, and manager-configured thresholds. Export low-stock rows to CSV.",
+      "prebuiltChecks": ["Concurrent withdrawals cannot make stock negative", "Transfers and movement history are atomic", "Managers can set reorder thresholds"],
+      "remainingChecks": ["The CSV includes SKU, location, stock, and threshold", "Rows match the below-threshold view", "CSV escaping preserves literal values"]
     },
     {
       "id": "incidents-incident-export",

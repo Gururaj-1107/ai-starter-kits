@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
@@ -16,6 +16,8 @@ const catalog = createCatalog(rawCatalog);
 const featured = catalog.templates.find(({ id, presentation }) => id === 'grocery' && presentation);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const isDocsView = () => new URLSearchParams(location.search).get('view') === 'docs';
+const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
+const OpenProject = lazy(() => import('./open-project.jsx'));
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -34,6 +36,7 @@ async function prepareProject(configuration, tasks) {
 }
 
 function App() {
+  const [showImport, setShowImport] = useState(false);
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
   const [searchRevision, setSearchRevision] = useState(0);
@@ -177,14 +180,10 @@ function App() {
     setError('');
     setStatus('');
     try {
-      const [files, { archiveProject }] = await Promise.all([prepareProject(configuration.id, tasks), import('./archive.mjs')]);
-      const bytes = archiveProject(files);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
-      const link = Object.assign(document.createElement('a'), { href: url, download: `${configuration.id}.zip` });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      const [files, { archiveProject, downloadArchive }, { stampProject }] = await Promise.all([
+        prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
+      ]);
+      downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
       setStatus('Download started. Open README.md in the ZIP to get running.');
     } catch (error) {
       setError(error instanceof Error && !(error instanceof TypeError) ? error.message
@@ -217,10 +216,18 @@ function App() {
         <a href={showDocs ? './#browse-heading' : '#browse-heading'} aria-current={showDocs ? undefined : 'page'} onClick={showDocs ? navigate : undefined}>Catalog</a>
         <a href="?view=docs" aria-current={showDocs ? 'page' : undefined} onClick={navigate}>Documentation</a>
       </nav>
-      <button type="button" className="secondary workspace-toggle" aria-expanded={!showDocs && showWorkspace} onClick={(event) => {
-        if (showDocs) navigate(event, '?view=saved#saved-heading');
-        else setShowWorkspace(!showWorkspace);
-      }}>Saved projects</button>
+      <div className="site-actions">
+        <button type="button" id="open-project-button" className="secondary" aria-expanded={!showDocs && showImport} onClick={(event) => {
+          if (showDocs) {
+            navigate(event, './');
+            setShowImport(true);
+          } else setShowImport(!showImport);
+        }}>Open existing project</button>
+        <button type="button" className="secondary" aria-expanded={!showDocs && showWorkspace} onClick={(event) => {
+          if (showDocs) navigate(event, '?view=saved#saved-heading');
+          else setShowWorkspace(!showWorkspace);
+        }}>Saved projects</button>
+      </div>
     </header>
     <main>
     {showDocs && <Documentation onBrowse={navigate} />}
@@ -252,6 +259,14 @@ function App() {
         <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
       </form>
     </section>
+    {showImport && <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
+      <OpenProject prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
+        setShowImport(false);
+        document.getElementById('open-project-button')?.focus();
+      }}
+        makeHandoff={(configurationId, paths, tasks) => createHandoff(catalog.resolve(configurationId), paths, tasks)}
+        taskAreas={(configurationId) => reviewContext(catalog.resolve(configurationId))} />
+    </Suspense>}
     {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
       tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }} onOpen={(draft) => {
         const available = catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === draft.configuration));
