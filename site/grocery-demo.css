@@ -1,0 +1,15 @@
+.demo-header a { color: #c4ece0; }
+.demo-header p { margin: .35rem 0 .1rem; color: #d5e7e7; }
+.demo-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem 1.2rem;
+}
+.demo-toolbar fieldset { display: flex; flex-wrap: wrap; padding: 0; border: 0; margin: 0; }
+.demo-toolbar legend { font-weight: 700; }
+.demo-toolbar p { color: #435a64; margin: .35rem 0 0; }
+.demo-toolbar button[aria-pressed="false"] { background: #fff; color: #174846; }
+.demo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .75rem; }
+.demo-actions a { color: #174846; font-weight: 700; text-underline-offset: .2em; }

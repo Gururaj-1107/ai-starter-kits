@@ -325,6 +325,7 @@ function App() {
         </div>
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+        {template.id === 'grocery' && <a className="demo-link" href="./grocery-demo.html" target="_blank" rel="noopener">Try the Grocery demo <span aria-hidden="true">↗</span></a>}
         {template.presentation && <figure className="template-preview">
           <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
             <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />

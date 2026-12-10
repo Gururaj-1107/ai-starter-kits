@@ -15,7 +15,11 @@ export default defineConfig({
   root,
   base: './',
   esbuild: { jsx: 'automatic' },
-  build: { outDir: resolve(root, '../site-dist'), emptyOutDir: true },
+  build: {
+    outDir: resolve(root, '../site-dist'),
+    emptyOutDir: true,
+    rolldownOptions: { input: [resolve(root, 'index.html'), resolve(root, 'grocery-demo.html')] },
+  },
   plugins: [{
     name: 'production-site-metadata',
     apply: 'build',

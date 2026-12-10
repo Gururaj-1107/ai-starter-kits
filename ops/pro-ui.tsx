@@ -1,11 +1,15 @@
-import React, { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { call } from './client';
 import './pro.css';
+
+export const OperationsRequest = createContext(call);
+export const useOperationsRequest = () => useContext(OperationsRequest);
 
 export const usd = (cents: string | number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(cents) / 100);
 export const dateTime = (value: string) => new Date(value).toLocaleString();
 
 export function useDesk<T>(path: string | undefined) {
+  const call = useOperationsRequest();
   const [data, setData] = useState<T>();
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
@@ -21,7 +25,7 @@ export function useDesk<T>(path: string | undefined) {
     } catch (failure) { setError((failure as Error).message); }
     finally { setBusy(false); }
   }
-  useEffect(() => { void run(); }, [path]);
+  useEffect(() => { void run(); }, [path, call]);
   function submit(event: FormEvent<HTMLFormElement>, endpoint: string, body: (form: FormData) => unknown, success: string) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -63,6 +67,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
   products: Product[]; busy: boolean; run: (action: () => Promise<string>) => Promise<void>; endpoint: string;
   delivery?: boolean; barcodeScan?: boolean; onReceipt: (receipt: { id: string; totalCents: string }) => void;
 }) {
+  const call = useOperationsRequest();
   const [lines, setLines] = useState<Line[]>([]);
   const [sku, setSku] = useState('');
   const [address, setAddress] = useState('');

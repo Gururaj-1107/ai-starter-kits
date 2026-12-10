@@ -21,6 +21,7 @@
       "keywords": ["grocery management system","grocery checkout","grocery stock","expiry lots","first expiry first out","supermarket inventory","grocery replenishment","grocery purchase orders"],
       "files": [
         {"source":"grocery/client.tsx","output":"grocery/client.tsx"},
+        {"source":"grocery/workspace.tsx","output":"grocery/workspace.tsx"},
         {"source":"grocery/server.mjs","output":"grocery/server.mjs"},
         {"source":"grocery/migrations/001-grocery.sql","output":"grocery/migrations/001-grocery.sql"},
         {"source":"grocery/migrations/002-purchasing.sql","output":"grocery/migrations/002-purchasing.sql"},
@@ -36,7 +37,7 @@
       "defaultConfiguration": "grocery-docker-auth",
       "configurations": [{"id":"grocery-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
       "context": {
-        "grocery-lot-control":{"sources":["grocery/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
+        "grocery-lot-control":{"sources":["grocery/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
         "grocery-purchasing":{"sources":["grocery/purchasing-view.tsx","grocery/purchasing.mjs"],"tests":["tests/grocery-purchasing-harness.mjs"]}
       }
     },

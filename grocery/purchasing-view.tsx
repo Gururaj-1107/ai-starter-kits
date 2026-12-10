@@ -1,6 +1,5 @@
 import React, { useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { call } from '../ops/client';
-import { dateTime, Metrics, Rows, usd, useDesk } from '../ops/pro-ui';
+import { dateTime, Metrics, Rows, usd, useDesk, useOperationsRequest } from '../ops/pro-ui';
 import './purchasing.css';
 
 type Supplier = { code: string; name: string; email: string | null };
@@ -26,6 +25,7 @@ function CreateOrder({ suppliers, products, draft, setDraft, busy, run, onCreate
   suppliers: Supplier[]; products: Position[]; draft: DraftLine[]; setDraft: Dispatch<SetStateAction<DraftLine[]>>;
   busy: boolean; run: Desk['run']; onCreate: (id: string) => void;
 }) {
+  const call = useOperationsRequest();
   const request = useRef<{ fingerprint: string; key: string }>(null);
   function update(id: string, fields: Partial<DraftLine>) {
     setDraft((entries) => entries.map((line) => line.id === id ? { ...line, ...fields } : line));
@@ -72,6 +72,7 @@ function CreateOrder({ suppliers, products, draft, setDraft, busy, run, onCreate
 }
 
 function Receive({ order, run, busy }: { order: Order; run: Desk['run']; busy: boolean }) {
+  const call = useOperationsRequest();
   const openLines = order.lines.filter((line) => outstanding(line) > 0);
   const [extraLots, setExtraLots] = useState<{ sku: string; id: string }[]>([]);
   const [confirmCancel, setConfirmCancel] = useState(false);

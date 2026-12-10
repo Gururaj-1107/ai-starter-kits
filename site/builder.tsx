@@ -27,7 +27,10 @@ export function Landing({ featured, onSelectFeatured, onDocs }: {
       </div>
       <figcaption>
         <div><span>Featured starter</span><strong>{featured.name}</strong></div>
-        <button className="text-button featured-action" type="button" onClick={onSelectFeatured}>Configure starter <span aria-hidden="true">↗</span></button>
+        <div className="featured-actions">
+          <a className="text-button featured-action" href="./grocery-demo.html" target="_blank" rel="noopener">Try live demo <span aria-hidden="true">↗</span></a>
+          <button className="text-button featured-action" type="button" onClick={onSelectFeatured}>Configure starter</button>
+        </div>
       </figcaption>
     </figure>}
   </div>;

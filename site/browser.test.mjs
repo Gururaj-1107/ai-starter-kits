@@ -367,3 +367,49 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   assert.equal(new URL(page.url()).hash, '#browse-heading');
   assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
 });
+
+test('Grocery live demo runs purchasing and checkout entirely in the browser', { timeout: 35_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(origin);
+  const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
+  await brief.fill('An unsaved grocery brief.');
+  const requests = [];
+  page.context().on('request', (request) => {
+    if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
+  });
+  const [demo] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('link', { name: 'Try live demo', exact: true }).click(),
+  ]);
+  await demo.getByRole('heading', { name: 'Stock position' }).waitFor();
+  await demo.getByRole('button', { name: 'Purchasing', exact: true }).click();
+  await demo.getByRole('button', { name: /North Market Produce/ }).click();
+  await demo.getByLabel('Delivery reference').fill('DEMO-123');
+  await demo.getByLabel('Units received').fill('2');
+  await demo.getByLabel('Lot reference').fill('APL-DEMO');
+  await demo.getByRole('button', { name: 'Record delivery' }).click();
+  await demo.getByText('Delivery DEMO-123 recorded.', { exact: true }).waitFor();
+  await demo.getByText(/DEMO-123 ·/).click();
+  await demo.getByText(/APL-DEMO · 2 units/).waitFor();
+
+  await demo.getByRole('button', { name: 'Cashier', exact: true }).click();
+  assert.equal(await demo.getByRole('button', { name: 'Purchasing', exact: true }).count(), 0);
+  await demo.getByLabel('Scan or enter barcode').fill('012345670012');
+  await demo.getByRole('button', { name: 'Add scanned item' }).click();
+  await demo.getByRole('button', { name: 'Complete sale' }).click();
+  const receipt = demo.locator('section').filter({ has: demo.getByRole('heading', { name: 'Last receipt' }) });
+  const receiptId = await receipt.locator('code').innerText();
+  await demo.getByRole('button', { name: 'Activity', exact: true }).click();
+  const journal = demo.getByRole('row').filter({ hasText: receiptId.slice(0, 8) });
+  await journal.getByText('Lot allocations', { exact: true }).click();
+  await journal.getByText(/YOG-B42 · 1/).waitFor();
+  await demo.getByRole('button', { name: 'Reset sample data' }).click();
+  await demo.getByRole('heading', { name: 'Checkout counter' }).waitFor();
+  assert.equal(await demo.getByRole('heading', { name: 'Last receipt' }).count(), 0);
+  assert.ok(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
+  assert.deepEqual(requests, []);
+});

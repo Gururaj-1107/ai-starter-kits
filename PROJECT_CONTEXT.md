@@ -38,6 +38,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- The Grocery live demo opens from the catalog and runs the same inventory, purchasing, checkout, and activity screens with in-memory sample data. Switching roles keeps the demo data in the tab. Reset or reload restores the sample workspace. Generated Grocery installs use the authenticated Express API.
+
 - Continue on the shared `starter/pro-systems` branch. PR #16 landed the catalog redesign, advanced starters, Grocery purchasing, and the accepted Print and Translation work. The UI follow-up adds the featured starter gallery, self-hosted Geist and IBM Plex Mono, reduced-motion support, and browser documentation at `?view=docs`. The collaborator owns the merge into `main`.
 
 - Grocery Management System [#13](https://github.com/Gururaj-1107/ai-starter-kits/issues/13), Retail E-commerce [#14](https://github.com/Gururaj-1107/ai-starter-kits/issues/14), and Employee Management System [#15](https://github.com/Gururaj-1107/ai-starter-kits/issues/15) use the v1.1 PostgreSQL role foundation. Grocery v0.2 includes purchasing, shortfall-to-order drafts, partial multi-lot receiving, and expiry-window filters. Each starter has one Compose export, synthetic data, browser workflow checks, and a focused handoff fixture.

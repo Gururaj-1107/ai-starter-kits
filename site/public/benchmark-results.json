@@ -10,7 +10,7 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 31936,
+        "full": 32039,
         "focused": 362
       },
       "contextReductionPercent": 98.9,
@@ -32,7 +32,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 20474,
+        "full": 20521,
         "focused": 307
       },
       "contextReductionPercent": 98.5,
@@ -54,7 +54,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 20548,
+        "full": 20595,
         "focused": 302
       },
       "contextReductionPercent": 98.5,
