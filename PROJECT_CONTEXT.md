@@ -1,5 +1,15 @@
 # Starter Kits working context
 
+## Plant Care Rounds contribution
+
+- Proposal [#7](https://github.com/Gururaj-1107/ai-starter-kits/issues/7) adds a PostgreSQL and Better Auth Compose configuration from v1.0 `main`. Coordinators create schedules, and both plant care roles can complete dated occurrences. Plant Care Rounds is independent of PR #4 and the supplier workflow.
+- Verify with `npm run build`, `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check`. Regenerate benchmark data after combining catalog contributions.
+## Supplier Quote Comparison contribution
+
+- Proposal [#5](https://github.com/Gururaj-1107/ai-starter-kits/issues/5) adds one PostgreSQL and Better Auth Compose configuration from v1.0 `main`. PR #4 covers different starters. The supplier workflow keeps the existing catalog schema, ZIP manifest, resolver, and saved-project API.
+- Verify with `npm run build`, `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check`. The supplier export tests cover requester isolation, read-only review, same-request selection, concurrent writes, repeatable demo data, and data retention after Compose recreation.
+- Keep public site design changes in a separate pull request. Refresh the starter and configuration counts and regenerate benchmark results when catalog changes land together.
+
 ## Approved objective
 
 Finish the hosted v1.0 gate in Phase 14. Phases 9–13 delivered the typed catalog, browser builder, optional saved-project stack, and PostgreSQL Inventory Operations and Incident Response starters in the release candidate.

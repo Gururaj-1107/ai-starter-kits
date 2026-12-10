@@ -3,8 +3,31 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.1,
+  "medianContextReductionPercent": 97.2,
   "results": [
+    {
+      "id": "plant-care-location-filter",
+      "configuration": "plant-care-docker-auth",
+      "counts": {
+        "scratch": 134,
+        "full": 14181,
+        "focused": 326
+      },
+      "contextReductionPercent": 97.7,
+      "focusedMinusScratch": 192,
+      "prebuiltChecks": [
+        "Only coordinators add plant schedules",
+        "Care rounds follow the first date and day interval",
+        "Off-schedule or future completions are rejected",
+        "Concurrent submissions record one completion",
+        "Completions survive a restart"
+      ],
+      "remainingChecks": [
+        "Changing location keeps the current date",
+        "Completion counts reflect the filtered tasks",
+        "Clearing the location restores the full round"
+      ]
+    },
     {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
@@ -95,10 +118,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 11964,
+        "full": 12210,
         "focused": 310
       },
-      "contextReductionPercent": 97.4,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -116,10 +139,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 12361,
+        "full": 12607,
         "focused": 316
       },
-      "contextReductionPercent": 97.4,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -133,11 +156,34 @@
       ]
     },
     {
+      "id": "supplier-quotes-lead-time-sort",
+      "configuration": "supplier-quotes-docker-auth",
+      "counts": {
+        "scratch": 143,
+        "full": 15683,
+        "focused": 345
+      },
+      "contextReductionPercent": 97.8,
+      "focusedMinusScratch": 202,
+      "prebuiltChecks": [
+        "Requesters cannot read or modify another requester's purchase",
+        "Reviewers can read but cannot write",
+        "A quote from another purchase cannot be selected",
+        "Concurrent selections record one final decision",
+        "A final selection and its quotes survive restart"
+      ],
+      "remainingChecks": [
+        "Price is the default and sorts lowest first",
+        "Lead time sorts fastest first with price breaking ties",
+        "Changing sort preserves the selected supplier marker and rationale"
+      ]
+    },
+    {
       "id": "assignments-private-deadlines",
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 11538,
+        "full": 11784,
         "focused": 326
       },
       "contextReductionPercent": 97.2,
@@ -158,7 +204,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 11621,
+        "full": 11867,
         "focused": 331
       },
       "contextReductionPercent": 97.2,
@@ -179,10 +225,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 11657,
+        "full": 11903,
         "focused": 334
       },
-      "contextReductionPercent": 97.1,
+      "contextReductionPercent": 97.2,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -200,7 +246,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 11511,
+        "full": 11757,
         "focused": 338
       },
       "contextReductionPercent": 97.1,

@@ -94,6 +94,19 @@
       }
     },
     {
+      "schemaVersion": 1, "id": "supplier-quotes", "version": "0.1.0", "name": "Supplier Quote Comparison",
+      "description": "Collect competing supplier quotes for a purchase request, compare price and lead time, and document a final selection.",
+      "presentation": { "screenshot": "previews/supplier-quotes.png", "alt": "Supplier Quote Comparison showing three synthetic quotes and the selection rationale", "demo": "Provision a reviewer and seed the workshop purchase to compare quotes and inspect the selection rationale." },
+      "stack": "react-express-postgres", "capabilities": ["quote-comparison"],
+      "keywords": ["supplier quote comparison", "supplier quotes", "competing quotes", "purchase request", "vendor selection", "procurement"],
+      "files": [{ "source": "supplier-quotes/client.tsx", "output": "supplier-quotes/client.tsx" }, { "source": "supplier-quotes/style.css", "output": "supplier-quotes/style.css" }, { "source": "supplier-quotes/server.mjs", "output": "supplier-quotes/server.mjs" }, { "source": "supplier-quotes/migrations/001-supplier-quotes.sql", "output": "supplier-quotes/migrations/001-supplier-quotes.sql" }, { "source": "tests/supplier-quotes-harness.mjs", "output": "tests/supplier-quotes-harness.mjs" }],
+      "defaultConfiguration": "supplier-quotes-docker-auth",
+      "configurations": [
+        { "id": "supplier-quotes-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "quote-comparison": { "sources": ["supplier-quotes/client.tsx"], "tests": ["tests/supplier-quotes-harness.mjs"] } }
+    },
+    {
       "schemaVersion": 1, "id": "inventory", "version": "0.1.0", "name": "Inventory Operations",
       "description": "Track warehouse stock with atomic transfers, manager permissions, and movement history.",
       "presentation": { "screenshot": "previews/inventory.png", "alt": "Inventory Operations showing stock balances and movement history", "demo": "Provision a manager, seed the sample stock, and move a kit between the two demo locations." },
@@ -106,6 +119,19 @@
         { "id": "inventory-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
       ],
       "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql"], "tests": ["tests/ops.test.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "plant-care", "version": "0.1.0", "name": "Plant Care Rounds",
+      "description": "Schedule recurring plant care, run dated watering and inspection rounds, and record one completion for each task.",
+      "presentation": { "screenshot": "previews/plant-care.png", "alt": "Plant Care Rounds with a synthetic greenhouse round and a completed fern care task", "demo": "Provision a caretaker and seed the greenhouse schedules to try a dated care round." },
+      "stack": "react-express-postgres", "capabilities": ["care-rounds"],
+      "keywords": ["plant care rounds", "recurring plant care", "plant care", "watering schedules", "greenhouse maintenance", "watering rounds"],
+      "files": [{ "source": "plant-care/client.tsx", "output": "plant-care/client.tsx" }, { "source": "plant-care/style.css", "output": "plant-care/style.css" }, { "source": "plant-care/server.mjs", "output": "plant-care/server.mjs" }, { "source": "plant-care/migrations/001-plant-care.sql", "output": "plant-care/migrations/001-plant-care.sql" }, { "source": "tests/plant-care-harness.mjs", "output": "tests/plant-care-harness.mjs" }],
+      "defaultConfiguration": "plant-care-docker-auth",
+      "configurations": [
+        { "id": "plant-care-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "care-rounds": { "sources": ["plant-care/client.tsx"], "tests": ["tests/plant-care-harness.mjs"] } }
     },
     {
       "schemaVersion": 1, "id": "incidents", "version": "0.1.0", "name": "Incident Response",
