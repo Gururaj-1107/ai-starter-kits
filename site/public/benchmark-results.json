@@ -6,11 +6,57 @@
   "medianContextReductionPercent": 97.2,
   "results": [
     {
+      "id": "print-jobs-active-filter",
+      "configuration": "print-jobs-docker-auth",
+      "counts": {
+        "scratch": 109,
+        "full": 13228,
+        "focused": 313
+      },
+      "contextReductionPercent": 97.6,
+      "focusedMinusScratch": 204,
+      "prebuiltChecks": [
+        "Only dispatchers create tickets",
+        "Competing operators produce one claim",
+        "Only the assigned operator marks printing ready",
+        "Only dispatchers record pickup",
+        "Ticket state survives restart"
+      ],
+      "remainingChecks": [
+        "Active jobs appear by default",
+        "Dispatchers can show collected jobs",
+        "Changing the filter preserves the queue order"
+      ]
+    },
+    {
+      "id": "translation-review-locale-filter",
+      "configuration": "translation-review-docker-auth",
+      "counts": {
+        "scratch": 110,
+        "full": 13968,
+        "focused": 309
+      },
+      "contextReductionPercent": 97.8,
+      "focusedMinusScratch": 199,
+      "prebuiltChecks": [
+        "Contributors only see their drafts",
+        "Reviewers cannot decide their own translations",
+        "Stale reviews are rejected",
+        "Concurrent decisions store one review per revision",
+        "Feedback survives restart"
+      ],
+      "remainingChecks": [
+        "The pending count uses the active language filter",
+        "Clearing the filter restores all drafts",
+        "Reviewing a draft keeps the selected language"
+      ]
+    },
+    {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14181,
+        "full": 14286,
         "focused": 326
       },
       "contextReductionPercent": 97.7,
@@ -118,7 +164,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 12210,
+        "full": 12315,
         "focused": 310
       },
       "contextReductionPercent": 97.5,
@@ -139,7 +185,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 12607,
+        "full": 12712,
         "focused": 316
       },
       "contextReductionPercent": 97.5,
@@ -160,7 +206,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 15683,
+        "full": 15788,
         "focused": 345
       },
       "contextReductionPercent": 97.8,
@@ -183,10 +229,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 11784,
+        "full": 11889,
         "focused": 326
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -204,7 +250,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 11867,
+        "full": 11972,
         "focused": 331
       },
       "contextReductionPercent": 97.2,
@@ -225,7 +271,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 11903,
+        "full": 12008,
         "focused": 334
       },
       "contextReductionPercent": 97.2,
@@ -246,10 +292,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 11757,
+        "full": 11862,
         "focused": 338
       },
-      "contextReductionPercent": 97.1,
+      "contextReductionPercent": 97.2,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",

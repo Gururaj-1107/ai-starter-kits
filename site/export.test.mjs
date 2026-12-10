@@ -269,11 +269,10 @@ for (const configuration of configurations) {
         }
         if (kind === 'plant-care') {
           await checkPlantCareUI(origin, persist);
-          testCleanInstall();
         } else if (kind === 'supplier-quotes') {
           await checkSupplierQuotesUI(origin, persist);
-          testCleanInstall();
         } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
+        if (persist.verifyDemo) testCleanInstall();
       } else {
         docker('up', '--detach', '--wait', 'db');
         testCleanInstall();

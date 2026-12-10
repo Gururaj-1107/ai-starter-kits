@@ -143,6 +143,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'Sign in as a requester and create a purchase request in USD, EUR, or GBP. All quotes on the request use its currency. Record prices and lead times alongside any scope or delivery notes. Pick a quote from the same request and record a rationale to finalize the decision.', '',
     'Requesters see their own requests. Reviewers can open every request and see the decision, including the seeded Workshop safety kits purchase. The demo is read-only and the seed command can be run again without adding duplicate quotes. Sign in as a requester to try the creation and selection workflow.', '',
     'The starter and the reused Starter Kits PostgreSQL foundation are MIT-licensed. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for bundled code and dependencies.');
+  if (capabilities.includes('print-job-tickets')) setup.push('', '## Run the print queue', '',
+    'Sign in as a dispatcher to create tickets and record pickup. Sign in as an operator to claim a queued ticket and mark it ready. The operator who claims a ticket is the one who can mark it ready.', '',
+    'The synthetic seed includes a queued postcard job and a ready booklet job. This starter and its reused Starter Kits PostgreSQL foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
+  if (capabilities.includes('translation-reviews')) setup.push('', '## Review translations', '',
+    'Sign in as a contributor to submit source text and a translation in German, Spanish, French, or Japanese. A reviewer approves the pending revision or requests changes with feedback. The contributor can revise a draft after changes are requested.', '',
+    'The synthetic seed includes a pending French notice and an approved Spanish notice. This starter and its reused Starter Kits PostgreSQL foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
   if (approvals) setup.push('', '## Provision a reviewer', '',
     'Have the intended reviewer register, sign in, and share the ID shown under **Account ID**. Verify their identity through your team before granting access. The operator grants access from the machine running the starter. No browser action can grant the role.', '',
     'For a local Node installation:', '', '```sh', 'npm run grant-reviewer -- REGISTERED_USER_ID', '```', '',

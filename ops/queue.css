@@ -1,0 +1,13 @@
+.queue-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+.queue-layout > section, .queue-layout > form > fieldset { margin-top: 0; }
+.queue-list { list-style: none; padding: 0; margin-bottom: 0; }
+.queue-list > li { padding: 1rem; background: #f6f8fc; border: 1px solid #d3dbea; border-radius: .65rem; margin-top: .75rem; }
+.queue-item-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .3rem .85rem; }
+.queue-item-heading h3 { margin-bottom: 0; }
+.queue-state { color: #1d426f; font-size: .88rem; font-weight: 700; }
+.queue-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.queue-feedback { min-height: 1.5em; }
+.queue-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; }
+.queue-compare > div { padding: .75rem; background: white; border-radius: .45rem; }
+.queue-compare p { margin: .35rem 0 0; }
+@media (max-width: 48rem) { .queue-layout { grid-template-columns: minmax(0, 1fr); } }

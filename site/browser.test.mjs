@@ -149,6 +149,13 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.match(guide, /plant-care\/client\.tsx/);
   assert.match(guide, /plant-care\/server\.mjs/);
   assert.match(guide, /npm test/);
+  assert.ok(!requested.some((path) => /\/assets\/(print-jobs-|translation-review-)/.test(path)));
+  const printFiles = await find('Create print shop job tickets for operators to claim', /Print Shop Job Tickets/, 'print-jobs-docker-auth', null);
+  assert.match(strFromU8(printFiles['AGENTS.md']), /exclusive operator claims/);
+  assert.ok(printFiles['print-jobs/migrations/001-print-jobs.sql']);
+  const translationFiles = await find('A translation review queue with revision feedback', /Translation Review Queue/, 'translation-review-docker-auth', null);
+  assert.match(strFromU8(translationFiles['AGENTS.md']), /revision-linked feedback/);
+  assert.ok(translationFiles['translation-review/migrations/001-translation-review.sql']);
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);

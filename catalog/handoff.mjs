@@ -7,6 +7,8 @@ const capabilityNames = {
   'review-decisions': 'Review other accounts’ pending requests and record final decisions',
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
+  'print-job-tickets': 'Dispatch, exclusive operator claims, production status, and pickup for print tickets',
+  'translation-reviews': 'Private contributor drafts, review decisions, and revision-linked feedback',
   'quote-comparison': 'Requester-owned purchase requests, competing quotes, and one documented selection with read-only reviewer access',
   'stock-ledger': 'Postgres stock receipts, withdrawals, transfers, and an append-only movement history',
   'care-rounds': 'Coordinator-managed recurring plant schedules and dated care rounds with one completion per plant schedule and date',

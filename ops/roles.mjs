@@ -7,4 +7,6 @@ export const roles = {
   events: ['attendee', 'organizer'],
   lending: ['borrower', 'custodian'],
   volunteers: ['volunteer', 'coordinator'],
+  'print-jobs': ['dispatcher', 'operator'],
+  'translation-review': ['contributor', 'reviewer'],
 };
