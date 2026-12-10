@@ -27,6 +27,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- `starter/pro-systems` covers Grocery Management System [#13](https://github.com/Gururaj-1107/ai-starter-kits/issues/13), Retail E-commerce [#14](https://github.com/Gururaj-1107/ai-starter-kits/issues/14), and Employee Management System [#15](https://github.com/Gururaj-1107/ai-starter-kits/issues/15). It uses the v1.1 PostgreSQL role foundation. Each starter has one Compose export, synthetic data, browser workflow checks, and a focused handoff fixture. Verify the full export matrix and benchmark before updating GitHub.
+
 - Branch `feature/v1-platform` is based on the released v0.2.0 tree. Track the v1.0 candidate in draft PR #3.
 - Phases 9–10 have a typed browser builder and workspace UI, per-template lazy source packs, configuration links, a file preview, and a new visual layout. The Playwright browser flow exercises all five starters and the prior handoff and privacy scenarios.
 - Phase 11 has a local Worker, GitHub Better Auth integration, D1 migrations, and optimistic project updates with bounded history. `cd worker` and `npm run test:d1` exercise the bundled release Worker with three fixture sessions across two identities on local D1. The test verifies isolation, cross-session reads, stale writes, restore, cascade deletion, project and revision caps, and session-specific sign-out. Wrangler also served a local OAuth initiation response. The real OAuth callback and hosted browser flow still need staging.

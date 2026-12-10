@@ -17,7 +17,7 @@ export async function waitForTracker(origin, assertRunning = () => {}) {
   for (let attempt = 0; attempt < 80; attempt++) {
     assertRunning();
     try {
-      if ((await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(500) })).ok) return;
+      if ((await fetch(`${origin}/api/health`, { headers: { Connection: 'close' }, signal: AbortSignal.timeout(500) })).ok) return;
     } catch (error) {
       if (!(error instanceof TypeError) && error.name !== 'TimeoutError') throw error;
     }
@@ -31,11 +31,12 @@ export async function request(origin, path, { status = 200, method = 'GET', body
     method,
     headers: {
       Origin: from,
+      Connection: 'close',
       ...(body && { 'Content-Type': 'application/json' }),
       ...(cookie && { Cookie: cookie }),
     },
     body: JSON.stringify(body),
-  });
+  }).catch((cause) => { throw new Error(`${method} ${path} connection failed`, { cause }); });
   const text = await response.text();
   assert.equal(response.status, status, `${method} ${path}: ${text}`);
   return { data: text ? JSON.parse(text) : undefined, headers: response.headers };

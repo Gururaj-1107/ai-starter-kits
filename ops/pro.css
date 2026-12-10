@@ -1,0 +1,32 @@
+:root { background: #eef2f5; color: #102b37; }
+main { max-width: 82rem; }
+main > header { padding: 1.1rem 1.4rem; margin-bottom: 1rem; color: #f6fbfa; background: #12323e; border-radius: .85rem; }
+main > header h1 { margin: 0; }
+button { background: #14554d; border-color: #14554d; }
+:focus-visible { outline-color: #187c6b; }
+section, fieldset { border-color: #bccdd2; }
+.pro-toolbar, .pro-toolbar nav, .pro-cart-line { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.pro-toolbar { justify-content: space-between; }
+.pro-toolbar button[aria-pressed='false'] { color: #174846; background: white; }
+.pro-toolbar button[aria-pressed='true'] { box-shadow: inset 0 -3px #8ad9bd; }
+.pro-status { min-height: 1.6em; margin: .4rem 0; }
+.pro-feedback { padding: .6rem; background: #fdecee; border-radius: .4rem; }
+.pro-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; margin: 0 0 1rem; }
+.pro-metrics > div { padding: .75rem 1rem; background: #e1eee9; border: 1px solid #b8d5ca; border-radius: .65rem; }
+.pro-metrics dt { font-weight: 650; }
+.pro-metrics dd { margin: 0; font-weight: 780; font-size: 1.35rem; overflow-wrap: anywhere; }
+.pro-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.pro-layout[hidden] { display: none; }
+.pro-layout > *, .pro-stack > * { min-width: 0; }
+.pro-stack { display: grid; gap: .65rem; }
+.pro-stack section, .pro-stack fieldset { margin: 0; }
+.pro-table-status { display: inline-block; padding: .13rem .38rem; background: #e3eee8; border-radius: .3rem; font-weight: 650; }
+.pro-table-status[data-attention='true'] { background: #fff0cf; color: #65440c; }
+.pro-cart-line label { flex: 1; min-width: min(100%, 7rem); }
+.pro-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .7rem; }
+.pro-items article { overflow-wrap: anywhere; padding: .8rem; border: 1px solid #c9d9d9; border-radius: .65rem; background: #f6fbfa; }
+.pro-items p, .pro-items h3 { margin: .3rem 0; }
+.pro-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+caption { text-align: left; font-weight: 740; margin-bottom: .5rem; }
+td, th { overflow-wrap: anywhere; }
+@media (max-width: 48rem) { .pro-layout { grid-template-columns: minmax(0, 1fr); } }

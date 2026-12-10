@@ -20,7 +20,9 @@ const sources = Object.fromEntries(sourcePaths(catalog).map((path) => [path, rea
 const configurations = catalog.templates.flatMap(({ configurations }) => configurations);
 
 test('invalid module graphs and output paths fail before an export is offered', () => {
-  const broken = structuredClone(raw);
+  const tracker = raw.templates.find(({ id }) => id === 'tracker');
+  const broken = structuredClone({ ...raw, templates: [{ ...tracker,
+    configurations: tracker.configurations.filter(({ id }) => id === tracker.defaultConfiguration) }] });
   broken.modules.find(({ id }) => id === 'express').requires = ['account-sessions'];
   assert.throws(() => createCatalog(broken), /needs exactly one provider/);
   broken.modules.find(({ id }) => id === 'express').requires = ['http-api'];
@@ -105,17 +107,58 @@ async function checkApprovalUI(origin, grant) {
   }
 }
 
-async function captureStarter(kind, origin, { cookie, incident, demo }) {
+async function starterSession(browser, origin, cookie, viewport) {
+  const context = await browser.newContext({ viewport });
+  await context.addCookies(cookie.split('; ').map((entry) => {
+    const [name, ...parts] = entry.split('=');
+    return { name, value: parts.join('='), url: origin };
+  }));
+  const page = await context.newPage();
+  await page.goto(origin);
+  return page;
+}
+
+async function checkProWorkflow(kind, page, browser, origin, shopper) {
+  if (kind === 'grocery') {
+    await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+    await page.getByLabel('Scan or enter barcode').fill('012345670012');
+    await page.getByRole('button', { name: 'Add scanned item' }).click();
+    await page.getByText('Greek Yogurt added to cart.').waitFor();
+    await page.getByRole('button', { name: 'Complete sale' }).click();
+    await page.getByRole('heading', { name: 'Last receipt' }).waitFor();
+    await page.getByRole('button', { name: 'Activity' }).click();
+    await page.getByText('Lot allocations', { exact: true }).first().click();
+    await page.getByText(/YOG-B42 · 1/).first().waitFor();
+    await page.getByRole('button', { name: 'Inventory' }).click();
+  } else if (kind === 'retail') {
+    const buyer = await starterSession(browser, origin, shopper, { width: 390, height: 844 });
+    await buyer.getByLabel('Product', { exact: true }).selectOption('CAN-TOTE');
+    await buyer.getByRole('button', { name: 'Add to cart' }).click();
+    await buyer.getByLabel('Delivery details').fill('Synthetic browser checkout');
+    await buyer.getByRole('button', { name: 'Place order' }).click();
+    await buyer.getByText('Synthetic browser checkout', { exact: true }).waitFor();
+    assert.ok(await buyer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole('button', { name: 'Refresh data' }).click();
+    const order = page.locator('article').filter({ hasText: 'Synthetic browser checkout' });
+    await order.getByRole('button', { name: 'Mark packed' }).click();
+    await order.getByText('packed', { exact: true }).waitFor();
+  } else if (kind === 'employees') {
+    await page.getByRole('button', { name: 'Leave desk' }).click();
+    const request = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Maya Chen', exact: true }) });
+    await request.getByLabel('Decision note').fill('Synthetic coverage confirmed.');
+    await request.getByRole('button', { name: 'Record decision' }).click();
+    await request.getByText('approved', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Leave journal' }).click();
+    await page.getByRole('row', { name: /Maya Chen.*-3.*Approved leave/ }).waitFor();
+    await page.getByRole('button', { name: 'Directory' }).click();
+  }
+}
+
+async function captureStarter(kind, origin, { cookie, incident, demo, shopper }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
   try {
-    const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
-    await context.addCookies(cookie.split('; ').map((entry) => {
-      const [name, ...parts] = entry.split('=');
-      return { name, value: parts.join('='), url: origin };
-    }));
-    const page = await context.newPage();
-    await page.goto(origin);
+    const page = await starterSession(browser, origin, cookie, { width: 1200, height: 900 });
     if (incident) {
       await page.getByRole('button', { name: new RegExp(incident) }).click();
       await page.getByRole('heading', { name: 'Timeline' }).waitFor();
@@ -125,9 +168,12 @@ async function captureStarter(kind, origin, { cookie, incident, demo }) {
     } else {
       await page.getByRole('heading', { name: demo, exact: true }).waitFor();
     }
+    await checkProWorkflow(kind, page, browser, origin, shopper);
     const directory = process.env.STARTER_PREVIEW_DIR;
-    mkdirSync(directory, { recursive: true });
-    await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
+    if (directory) {
+      mkdirSync(directory, { recursive: true });
+      await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
+    }
   } finally { await browser.close(); }
 }
 
@@ -269,11 +315,10 @@ for (const configuration of configurations) {
         }
         if (kind === 'plant-care') {
           await checkPlantCareUI(origin, persist);
-          testCleanInstall();
         } else if (kind === 'supplier-quotes') {
           await checkSupplierQuotesUI(origin, persist);
-          testCleanInstall();
-        } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
+        } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees'].includes(kind)) await captureStarter(kind, origin, persist);
+        if (persist.verifyDemo) testCleanInstall();
       } else {
         docker('up', '--detach', '--wait', 'db');
         testCleanInstall();

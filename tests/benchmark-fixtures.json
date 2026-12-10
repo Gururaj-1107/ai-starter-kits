@@ -3,6 +3,63 @@
   "encoding": "o200k_base",
   "fixtures": [
     {
+      "id": "grocery-expiry-window",
+      "configuration": "grocery-docker-auth",
+      "area": "grocery-lot-control",
+      "brief": "Build a grocery management system with expiry lots, inventory, and grocery checkout.",
+      "remainingTask": "Add an expiry-window filter to the lot table with expired, next seven days, and all lots options.",
+      "scratchPrompt": "Build Grocery Management with product SKUs, barcodes, lot receipts, expiry-safe atomic checkout, idempotent receipts, stock movements, and manager and cashier roles. Add a filter for expired lots or lots expiring within seven days.",
+      "prebuiltChecks": [
+        "Expired lots are excluded from sales",
+        "The earliest sellable lot is used first",
+        "Concurrent sales cannot oversell",
+        "Failed carts roll back every lot change"
+      ],
+      "remainingChecks": [
+        "Expired and next-seven-days views are distinct",
+        "Undated lots appear in all lots",
+        "Changing the filter keeps stock counts visible"
+      ]
+    },
+    {
+      "id": "retail-fulfillment-filters",
+      "configuration": "retail-docker-auth",
+      "area": "retail-fulfillment",
+      "brief": "Build retail e-commerce with a shopping cart, stock reservation, and retail fulfillment.",
+      "remainingTask": "Let a merchant filter orders by fulfillment status and find orders by their short reference.",
+      "scratchPrompt": "Build Retail E-commerce with shopper-specific orders, idempotent checkout, stock reservations, cancellation, merchant packing and shipping, tracking, and an order timeline. Add merchant order status and reference filters.",
+      "prebuiltChecks": [
+        "Stock reservations reject overselling",
+        "Shoppers see only their own orders",
+        "Cancellation releases stock once",
+        "Shipping follows packing"
+      ],
+      "remainingChecks": [
+        "Status and reference filters compose",
+        "Empty results are clear",
+        "Updating an order keeps the selected filter"
+      ]
+    },
+    {
+      "id": "employee-team-leave-search",
+      "configuration": "employees-docker-auth",
+      "area": "employee-leave-desk",
+      "brief": "Build an employee management system with an employee directory and leave approvals.",
+      "remainingTask": "Add status and employee search filters to the leave inbox without changing approval permissions.",
+      "scratchPrompt": "Build Employee Management with an HR directory, reporting lines, private leave requests, manager decisions, no overlapping requests, and a weekday leave balance journal. Add inbox status and employee filters.",
+      "prebuiltChecks": [
+        "Employees see their own leave",
+        "Managers review only direct reports",
+        "Overlapping leave is rejected",
+        "Concurrent approvals debit once"
+      ],
+      "remainingChecks": [
+        "Employee and status filters combine",
+        "Current approval controls stay permission-aware",
+        "Clearing filters restores the visible queue"
+      ]
+    },
+    {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "area": "care-rounds",

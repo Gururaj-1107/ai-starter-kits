@@ -3,14 +3,80 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.2,
+  "medianContextReductionPercent": 97.3,
   "results": [
+    {
+      "id": "grocery-expiry-window",
+      "configuration": "grocery-docker-auth",
+      "counts": {
+        "scratch": 113,
+        "full": 20042,
+        "focused": 318
+      },
+      "contextReductionPercent": 98.4,
+      "focusedMinusScratch": 205,
+      "prebuiltChecks": [
+        "Expired lots are excluded from sales",
+        "The earliest sellable lot is used first",
+        "Concurrent sales cannot oversell",
+        "Failed carts roll back every lot change"
+      ],
+      "remainingChecks": [
+        "Expired and next-seven-days views are distinct",
+        "Undated lots appear in all lots",
+        "Changing the filter keeps stock counts visible"
+      ]
+    },
+    {
+      "id": "retail-fulfillment-filters",
+      "configuration": "retail-docker-auth",
+      "counts": {
+        "scratch": 90,
+        "full": 19788,
+        "focused": 307
+      },
+      "contextReductionPercent": 98.4,
+      "focusedMinusScratch": 217,
+      "prebuiltChecks": [
+        "Stock reservations reject overselling",
+        "Shoppers see only their own orders",
+        "Cancellation releases stock once",
+        "Shipping follows packing"
+      ],
+      "remainingChecks": [
+        "Status and reference filters compose",
+        "Empty results are clear",
+        "Updating an order keeps the selected filter"
+      ]
+    },
+    {
+      "id": "employee-team-leave-search",
+      "configuration": "employees-docker-auth",
+      "counts": {
+        "scratch": 88,
+        "full": 19862,
+        "focused": 302
+      },
+      "contextReductionPercent": 98.5,
+      "focusedMinusScratch": 214,
+      "prebuiltChecks": [
+        "Employees see their own leave",
+        "Managers review only direct reports",
+        "Overlapping leave is rejected",
+        "Concurrent approvals debit once"
+      ],
+      "remainingChecks": [
+        "Employee and status filters combine",
+        "Current approval controls stay permission-aware",
+        "Clearing filters restores the visible queue"
+      ]
+    },
     {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14181,
+        "full": 14297,
         "focused": 326
       },
       "contextReductionPercent": 97.7,
@@ -33,7 +99,7 @@
       "configuration": "tracker-local-auth",
       "counts": {
         "scratch": 94,
-        "full": 5588,
+        "full": 5625,
         "focused": 296
       },
       "contextReductionPercent": 94.7,
@@ -54,10 +120,10 @@
       "configuration": "help-desk-local",
       "counts": {
         "scratch": 90,
-        "full": 4118,
+        "full": 4155,
         "focused": 297
       },
-      "contextReductionPercent": 92.8,
+      "contextReductionPercent": 92.9,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Seeded articles are visible",
@@ -75,10 +141,10 @@
       "configuration": "help-desk-local-chat",
       "counts": {
         "scratch": 99,
-        "full": 4375,
+        "full": 4412,
         "focused": 310
       },
-      "contextReductionPercent": 92.9,
+      "contextReductionPercent": 93,
       "focusedMinusScratch": 211,
       "prebuiltChecks": [
         "Seeded articles can be searched",
@@ -96,7 +162,7 @@
       "configuration": "approvals-local-auth",
       "counts": {
         "scratch": 135,
-        "full": 7356,
+        "full": 7393,
         "focused": 371
       },
       "contextReductionPercent": 95,
@@ -118,7 +184,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 12210,
+        "full": 12326,
         "focused": 310
       },
       "contextReductionPercent": 97.5,
@@ -139,7 +205,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 12607,
+        "full": 12723,
         "focused": 316
       },
       "contextReductionPercent": 97.5,
@@ -160,7 +226,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 15683,
+        "full": 15799,
         "focused": 345
       },
       "contextReductionPercent": 97.8,
@@ -183,10 +249,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 11784,
+        "full": 11900,
         "focused": 326
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -204,7 +270,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 11867,
+        "full": 11983,
         "focused": 331
       },
       "contextReductionPercent": 97.2,
@@ -225,7 +291,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 11903,
+        "full": 12019,
         "focused": 334
       },
       "contextReductionPercent": 97.2,
@@ -246,10 +312,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 11757,
+        "full": 11873,
         "focused": 338
       },
-      "contextReductionPercent": 97.1,
+      "contextReductionPercent": 97.2,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",

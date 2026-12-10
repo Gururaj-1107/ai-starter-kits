@@ -143,6 +143,17 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'Sign in as a requester and create a purchase request in USD, EUR, or GBP. All quotes on the request use its currency. Record prices and lead times alongside any scope or delivery notes. Pick a quote from the same request and record a rationale to finalize the decision.', '',
     'Requesters see their own requests. Reviewers can open every request and see the decision, including the seeded Workshop safety kits purchase. The demo is read-only and the seed command can be run again without adding duplicate quotes. Sign in as a requester to try the creation and selection workflow.', '',
     'The starter and the reused Starter Kits PostgreSQL foundation are MIT-licensed. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for bundled code and dependencies.');
+  if (capabilities.includes('grocery-lot-control')) setup.push('', '## Run the grocery desk', '',
+    'Managers register products, receive labeled lots, and discard expired stock. Cashiers record sales. Products can have a unique barcode, a price in USD cents, and a reorder point. The register consumes the earliest sellable expiry first, with undated lots last. Expiry dates are inclusive and use the database day.', '',
+    'Seed demo inventory to see near-expiry yogurt, expired apples, and shelf-stable milk. On a checkout retry the API accepts the same key and cart and returns the original receipt. A changed cart needs a new key.');
+  if (capabilities.includes('retail-fulfillment')) setup.push('', '## Run the storefront and fulfillment desk', '',
+    'Merchants add products and restock. Shoppers place orders in USD using synthetic delivery details. Checkout reserves available units, cancellation releases them before packing, and shipping deducts reserved units from physical stock. Merchants pack and ship orders and record a tracking reference.', '',
+    'The seed supplies a small catalog and a shipped order with synthetic history. Checkout records an order using demo delivery details. A production payment integration is a separate implementation task.');
+  if (capabilities.includes('employee-leave-desk')) setup.push('', '## Run the people workspace', '',
+    'Have employees register and provision their roles. An HR account links each registered account to a directory profile, sets an opening allowance, and assigns an existing manager. Link managers before their direct reports. Staff can view the directory. HR can review all staff leave and managers review their direct reports. An approver cannot decide their own request.', '',
+    'Leave counts Monday through Friday on inclusive dates. Pending and approved requests block overlaps. Approval deducts the balance once and records a journal entry. Holidays and accrual policies are extension points. Seed the HR workspace to see synthetic departments, reporting lines, and a pending request.');
+  if (['grocery','retail','employees'].includes(template.id)) setup.push('',
+    'This starter and the reused Starter Kits PostgreSQL foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
   if (approvals) setup.push('', '## Provision a reviewer', '',
     'Have the intended reviewer register, sign in, and share the ID shown under **Account ID**. Verify their identity through your team before granting access. The operator grants access from the machine running the starter. No browser action can grant the role.', '',
     'For a local Node installation:', '', '```sh', 'npm run grant-reviewer -- REGISTERED_USER_ID', '```', '',

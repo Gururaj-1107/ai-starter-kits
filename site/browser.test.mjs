@@ -149,6 +149,16 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.match(guide, /plant-care\/client\.tsx/);
   assert.match(guide, /plant-care\/server\.mjs/);
   assert.match(guide, /npm test/);
+  assert.ok(!requested.some((path) => /\/assets\/(grocery-|retail-|employees-)/.test(path)));
+  for (const [brief, name, kind, working] of [
+    ['A grocery management system with expiry lots and grocery checkout', /Grocery Management System/, 'grocery', /first-expiring allocation/],
+    ['Retail e-commerce with a shopping cart and retail fulfillment', /Retail E-commerce/, 'retail', /stock reservation/],
+    ['Employee management system with an employee directory and leave approvals', /Employee Management System/, 'employees', /entitlement journal/],
+  ]) {
+    const files = await find(brief, name, `${kind}-docker-auth`, null);
+    assert.ok(files[`${kind}/migrations/001-${kind}.sql`]);
+    assert.match(strFromU8(files['AGENTS.md']), working);
+  }
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);
