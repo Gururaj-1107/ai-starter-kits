@@ -1,0 +1,99 @@
+/// <reference types="vite/client" />
+import React, { type MouseEventHandler, useState } from 'react';
+import './documentation.css';
+
+const sections = [
+  ['docs-quickstart', 'Quickstart'],
+  ['docs-run', 'Configure & run'],
+  ['docs-handoff', 'AI handoff'],
+  ['docs-saved', 'Saved projects'],
+] as const;
+
+function CommandBlock({ title, commands }: { title: string; commands: string }) {
+  const [status, setStatus] = useState<'idle' | 'copied' | 'unavailable'>('idle');
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(commands);
+      setStatus('copied');
+    } catch {
+      setStatus('unavailable');
+    }
+  }
+
+  return <div className="docs-command">
+    <div className="docs-command-header">
+      <h3>{title}</h3>
+      <button type="button" aria-label={`Copy ${title} commands`} onClick={() => void copy()}>
+        {status === 'copied' ? 'Copied' : 'Copy'}
+      </button>
+    </div>
+    <pre tabIndex={0} aria-label={`${title} commands`}><code>{commands}</code></pre>
+    <span className={status === 'unavailable' ? 'docs-copy-feedback' : 'docs-visually-hidden'} role="status">
+      {status === 'copied' && 'Commands copied.'}
+      {status === 'unavailable' && 'Select the commands to copy them manually.'}
+    </span>
+  </div>;
+}
+
+export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLAnchorElement> }) {
+  return <section className="docs-page" id="documentation" aria-labelledby="docs-title">
+    <header className="docs-hero">
+      <h1 id="docs-title" tabIndex={-1}>Documentation</h1>
+      <p>Get a starter running, review what shipped in the ZIP, and hand off your next task.</p>
+    </header>
+
+    <div className="docs-layout">
+      <nav className="docs-sidebar" aria-label="Documentation sections">
+        <p>On this page</p>
+        <ul>{sections.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+      </nav>
+
+      <div className="docs-articles">
+        <section className="docs-article" id="docs-quickstart" aria-labelledby="docs-quickstart-heading" tabIndex={-1}>
+          <h2 id="docs-quickstart-heading">Quickstart</h2>
+          <ol className="docs-steps">
+            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow.</p></li>
+            <li><h3>Pick a configuration</h3><p>Check the working features and choose a tested combination of database, sign-in, and deployment.</p></li>
+            <li><h3>Download the ZIP</h3><p>Extract it into a project folder and open the included <code>README.md</code> for the setup steps.</p></li>
+          </ol>
+          <a className="docs-action" href="./#browse-heading" onClick={onBrowse}>Browse starters <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section className="docs-article" id="docs-run" aria-labelledby="docs-run-heading" tabIndex={-1}>
+          <h2 id="docs-run-heading">Configure &amp; run</h2>
+          <p>Run commands from the extracted project folder. Follow that ZIP’s <code>README.md</code> for its Node version, environment variables, and startup order.</p>
+
+          <div className="docs-callout">
+            <h3>Set up the environment</h3>
+            <p>When the starter needs configuration, copy <code>.env.example</code> to <code>.env</code> and fill in the values named in the README. Authenticated starters need a fresh <code>BETTER_AUTH_SECRET</code>. PostgreSQL starters also need matching database credentials.</p>
+          </div>
+
+          <div className="docs-commands">
+            <CommandBlock title="Local Node.js" commands={'npm ci\nnpm run build\nnpm start'} />
+            <CommandBlock title="Docker Compose" commands="docker compose up --build -d" />
+          </div>
+
+          <p>For a local Node.js configuration with PostgreSQL, start the bundled database first with <code>docker compose up -d --wait db</code>. When the app is ready, open <code>http://127.0.0.1:3000</code> or the port configured in the README.</p>
+          <p>For role-based starters, register in the app and use the README’s role-provisioning command with the displayed account ID. The README also explains how to load synthetic demo data where available. Run <code>npm test</code> after the build to verify the starter.</p>
+        </section>
+
+        <section className="docs-article" id="docs-handoff" aria-labelledby="docs-handoff-heading" tabIndex={-1}>
+          <h2 id="docs-handoff-heading">AI handoff</h2>
+          <p>Open <strong>Review AI handoff</strong> in the builder. Pick the relevant area, describe the remaining task, and add acceptance checks before downloading.</p>
+          <dl className="docs-files">
+            <div><dt><code>AGENTS.md</code></dt><dd>Entry points, working features, and verification commands for the chosen configuration.</dd></div>
+            <div><dt><code>prompts/task-*.md</code></dt><dd>Focused instructions and acceptance checks for each task you reviewed.</dd></div>
+            <div><dt><code>project.json</code></dt><dd>The manifest that records the starter and configuration in the archive.</dd></div>
+          </dl>
+          <p>Give your coding agent the extracted project and start with the guide and the relevant task prompt. If you carry tasks to a different starter, review them again before downloading.</p>
+        </section>
+
+        <section className="docs-article" id="docs-saved" aria-labelledby="docs-saved-heading" tabIndex={-1}>
+          <h2 id="docs-saved-heading">Saved projects</h2>
+          <p>Browsing, matching a brief, reviewing the handoff, and exporting a ZIP run in your browser without an account.</p>
+          <p>On a site with the workspace enabled, open <strong>Saved projects</strong> and sign in with GitHub. Explicitly save a draft to keep its brief and reviewed tasks in your private workspace. You can reopen it on another device or restore an earlier revision.</p>
+        </section>
+      </div>
+    </div>
+  </section>;
+}

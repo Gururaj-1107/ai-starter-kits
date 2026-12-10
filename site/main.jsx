@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
@@ -8,9 +8,14 @@ import { createHandoff, reviewContext, workingFeatures } from '../catalog/handof
 import { Landing, SetupPanel } from './builder.tsx';
 import { CatalogView, stackLabel } from './catalog-view.tsx';
 import { Workspace } from './workspace.tsx';
+import './fonts.css';
 import './site.css';
+import { Documentation } from './documentation.tsx';
 
 const catalog = createCatalog(rawCatalog);
+const featured = catalog.templates.find(({ id, presentation }) => id === 'grocery' && presentation);
+const defaultConfiguration = catalog.templates[0].defaultConfiguration;
+const isDocsView = () => new URLSearchParams(location.search).get('view') === 'docs';
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -35,7 +40,7 @@ function App() {
   const [selection, setSelection] = useState(() => {
     const configuration = new URL(location.href).searchParams.get('configuration');
     return catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === configuration))
-      ? configuration : catalog.templates[0].defaultConfiguration;
+      ? configuration : defaultConfiguration;
   });
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -50,6 +55,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [showWorkspace, setShowWorkspace] = useState(new URL(location.href).searchParams.get('view') === 'saved');
+  const [showDocs, setShowDocs] = useState(isDocsView);
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
   const detailHeading = useRef(null);
@@ -68,6 +74,39 @@ function App() {
   feedback.searchParams.set('template', 'usability-feedback.yml');
   feedback.searchParams.set('release_version', `v${version}`);
   feedback.searchParams.set('configuration', configuration.id);
+
+  useEffect(() => {
+    function syncView() { setShowDocs(isDocsView()); }
+    window.addEventListener('popstate', syncView);
+    return () => window.removeEventListener('popstate', syncView);
+  }, []);
+
+  useEffect(() => {
+    document.title = showDocs ? 'Documentation | Starter Kits' : 'Starter Kits';
+    if (location.hash) revealSection(location.hash.slice(1));
+  }, [showDocs]);
+
+  function revealSection(id, atTop = false) {
+    requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      if (atTop) window.scrollTo({ top: 0, behavior: 'instant' });
+      else element.scrollIntoView({ behavior: 'instant' });
+      element.focus({ preventScroll: true });
+    });
+  }
+
+  function navigate(event, destination = event.currentTarget.href) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(destination, location.href);
+    const view = url.searchParams.get('view');
+    if (view !== 'docs' && selection !== defaultConfiguration) url.searchParams.set('configuration', selection);
+    if (url.href !== location.href) history.pushState(null, '', url);
+    setShowDocs(view === 'docs');
+    if (view === 'saved') setShowWorkspace(true);
+    revealSection(url.hash.slice(1) || (view === 'docs' ? 'docs-title' : 'page-title'), !url.hash);
+  }
 
   function select(id, decision) {
     if (id === selection) return true;
@@ -105,7 +144,8 @@ function App() {
 
   function focusSelection() {
     requestAnimationFrame(() => {
-      detailHeading.current?.focus({ preventScroll: !matchMedia('(max-width: 54rem)').matches });
+      detailHeading.current?.focus({ preventScroll: true });
+      detailHeading.current?.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -169,12 +209,22 @@ function App() {
     }
   }
 
-  return <main>
-    <a className="skip-link" href="#browse-heading">Skip to catalog</a>
-    <header className="site-header"><a className="wordmark" href="./"><span className="brand-sign" aria-hidden="true">{'{ }'}</span>Starter Kits</a>
-      <nav aria-label="Main navigation"><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
-        <button type="button" className="secondary" aria-expanded={showWorkspace} onClick={() => setShowWorkspace(!showWorkspace)}>Saved projects</button></nav>
+  return <div className="site-shell">
+    <a className="skip-link" href={showDocs ? '#docs-quickstart' : '#browse-heading'}>{showDocs ? 'Skip to quickstart' : 'Skip to catalog'}</a>
+    <header className="site-header">
+      <a className="wordmark" href={showDocs ? './#page-title' : '#page-title'} onClick={showDocs ? navigate : undefined}><span className="brand-sign" aria-hidden="true" />Starter Kits</a>
+      <nav aria-label="Main navigation">
+        <a href={showDocs ? './#browse-heading' : '#browse-heading'} aria-current={showDocs ? undefined : 'page'} onClick={showDocs ? navigate : undefined}>Catalog</a>
+        <a href="?view=docs" aria-current={showDocs ? 'page' : undefined} onClick={navigate}>Documentation</a>
+      </nav>
+      <button type="button" className="secondary workspace-toggle" aria-expanded={!showDocs && showWorkspace} onClick={(event) => {
+        if (showDocs) navigate(event, '?view=saved#saved-heading');
+        else setShowWorkspace(!showWorkspace);
+      }}>Saved projects</button>
     </header>
+    <main>
+    {showDocs && <Documentation onBrowse={navigate} />}
+    <div hidden={showDocs}>
     <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
       <h2 id="switch-title">Switch starters?</h2>
       <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -188,18 +238,18 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <Landing />
-      <form onSubmit={(event) => {
+      <Landing featured={showDocs ? undefined : featured} onSelectFeatured={() => { if (featured && select(featured.defaultConfiguration)) focusSelection(); }} onDocs={navigate} />
+      <form className="brief-form" onSubmit={(event) => {
         event.preventDefault();
         setSearchRevision((revision) => revision + 1);
         setSubmittedBrief(brief.trim());
         requestAnimationFrame(() => document.getElementById('browse-heading')?.focus());
       }}>
-        <label htmlFor="brief">Project brief</label>
-        <textarea id="brief" maxLength={1500} rows={3} value={brief} onChange={(event) => setBrief(event.target.value)}
+        <div className="brief-label"><label htmlFor="brief">Project brief</label>
+          <p id="brief-note">Stays in this tab unless you save it.</p></div>
+        <textarea id="brief" aria-describedby="brief-note" maxLength={1500} rows={2} value={brief} onChange={(event) => setBrief(event.target.value)}
           placeholder="A campus help desk with searchable articles…" />
-        <button type="submit" className="primary">Find starters</button>
-        <p className="brief-note">Your brief stays in this tab unless you save it.</p>
+        <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
       </form>
     </section>
     {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
@@ -326,7 +376,10 @@ function App() {
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
         <div className="export-panel">
-          <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+          <div className="section-heading run-heading">
+            <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+            <a href="?view=docs#docs-run" onClick={navigate}>Setup guide</a>
+          </div>
           <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
           <div className="action-row download-actions">
             <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
@@ -351,14 +404,16 @@ function App() {
         {error && <p className="error" role="alert">{error}</p>}
       </section>
     </div>
+    </div>
+    </main>
     <footer>
-      <a href={feedback.href}>Give feedback on this configuration</a>
+      {!showDocs && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href="./benchmark-results.json">Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
       <a href="./third-party-notices.txt">Third-party notices</a>
     </footer>
-  </main>;
+  </div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

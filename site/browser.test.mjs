@@ -9,29 +9,34 @@ import { chromium } from 'playwright';
 import { availablePort } from '../tests/tracker-harness.mjs';
 import packageInfo from './package.json' with { type: 'json' };
 
-test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
-  let origin = process.env.PUBLIC_SITE_URL;
-  if (!origin) {
-    const port = await availablePort();
-    origin = `http://127.0.0.1:${port}/`;
-    const child = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--config', 'site/vite.config.mjs',
-      '--host', '127.0.0.1', '--port', String(port), '--strictPort']);
-    t.after(async () => {
-      if (child.exitCode !== null || child.signalCode !== null) return;
-      const exited = once(child, 'exit');
-      child.kill();
-      await exited;
-    });
-    for (let attempt = 0; attempt < 40; attempt++) {
-      assert.equal(child.exitCode, null, 'Site preview exited before responding');
-      if (await fetch(origin).then((response) => response.ok).catch(() => false)) break;
-      await setTimeout(250);
-    }
-  }
+async function previewOrigin(t, base = '/') {
+  if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL;
 
+  const port = await availablePort();
+  const origin = `http://127.0.0.1:${port}${base}`;
+  const child = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--config', 'site/vite.config.mjs',
+    '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--base', base, '--bypass-lock']);
+  let previewError = '';
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { previewError += chunk; });
+  t.after(async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = once(child, 'exit');
+    child.kill();
+    await exited;
+  });
+  for (let attempt = 0; attempt < 40; attempt++) {
+    assert.equal(child.exitCode, null, `Site preview exited before responding.\n${previewError}`);
+    if (await fetch(origin).then((response) => response.ok).catch(() => false)) return origin;
+    await setTimeout(250);
+  }
+  throw new Error('Site preview did not respond');
+}
+
+test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
-  const page = await browser.newPage({ acceptDownloads: true });
+  const page = await browser.newPage({ acceptDownloads: true, reducedMotion: 'reduce' });
   const errors = [];
   const externalRequests = [];
   const requested = [];
@@ -244,7 +249,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const preview = page.getByRole('img', { name: 'Inventory Operations showing stock balances and movement history' });
   await preview.scrollIntoViewIfNeeded();
   assert.ok(await preview.evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0; }));
-  const unavailable = await browser.newPage();
+  const unavailable = await browser.newPage({ reducedMotion: 'reduce' });
   let release;
   const waiting = new Promise((resolve) => { release = resolve; });
   await unavailable.route('**/assets/tracker-*.js', async (route) => { await waiting; await route.abort(); });
@@ -271,4 +276,65 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
+});
+
+test('documentation is linkable and keeps the builder draft when going back', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(8000);
+  const builderUrl = new URL('?configuration=tracker-docker-auth', origin).href;
+  const docsUrl = new URL('?view=docs', origin).href;
+  const quickstartUrl = new URL('#docs-quickstart', docsUrl).href;
+  const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
+  const handoff = page.getByText('Review AI handoff', { exact: true });
+  const task = page.getByRole('textbox', { name: 'Remaining task', exact: true });
+  const docs = page.getByRole('heading', { name: 'Documentation', level: 1, exact: true });
+  const quickstart = page.getByRole('heading', { name: 'Quickstart', level: 2, exact: true });
+
+  await page.goto(builderUrl);
+  await brief.fill('A private project brief');
+  await handoff.click();
+  await task.fill('Draft a keyboard shortcut for the task list.');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await navigation.getByRole('link', { name: 'Documentation', exact: true }).press('Enter');
+  await page.waitForURL(docsUrl);
+  await docs.waitFor();
+
+  const topics = page.getByRole('navigation', { name: 'Documentation sections' });
+  await topics.getByRole('link', { name: 'Quickstart', exact: true }).press('Enter');
+  await page.waitForURL(quickstartUrl);
+  await quickstart.waitFor();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy Local Node.js commands', exact: true }).click();
+  await page.getByRole('status').filter({ hasText: 'Commands copied.' }).waitFor();
+  const commands = await page.evaluate(() => navigator.clipboard.readText());
+  assert.deepEqual(commands.split(/\r?\n/), ['npm ci', 'npm run build', 'npm start']);
+
+  await page.goBack();
+  await page.waitForURL(docsUrl);
+  await docs.waitFor();
+  await page.goBack();
+  await page.waitForURL(builderUrl);
+  await page.getByRole('heading', { name: 'Configure Task Tracker', exact: true }).waitFor();
+  assert.equal(await brief.inputValue(), 'A private project brief');
+  if (!(await task.isVisible())) await handoff.click();
+  assert.equal(await task.inputValue(), 'Draft a keyboard shortcut for the task list.');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(quickstartUrl);
+  await docs.waitFor();
+  await quickstart.waitFor();
+  await page.waitForFunction(() => {
+    const heading = document.querySelector('#docs-quickstart h2')?.getBoundingClientRect();
+    return heading && heading.top >= 0 && heading.bottom <= innerHeight;
+  });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const catalogLink = page.locator('#documentation').getByRole('link', { name: 'Browse starters', exact: true });
+  await catalogLink.click();
+  await page.getByRole('region', { name: 'Browse starters' }).waitFor();
+  assert.equal(new URL(page.url()).hash, '#browse-heading');
+  assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
 });

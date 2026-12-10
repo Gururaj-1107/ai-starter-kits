@@ -112,13 +112,15 @@ export function CatalogView({ entries, recommended, selected, hasBrief, busy, on
     <div className="cards">
       {shown.map(({ template, matches, metadata }) => <button key={template.id} className="card" type="button"
         aria-pressed={template.id === selected} onClick={() => onSelect(catalogConfiguration(template, filters.deployment))} disabled={busy}>
+        <span className="card-media" aria-hidden="true">{template.presentation
+          ? <img className="card-preview" src={`./${template.presentation.screenshot}`} alt="" loading="lazy" />
+          : <span className="card-source"><code>{template.defaultConfiguration}.zip</code></span>}</span>
         <span className="card-content">
           <span className="card-title">{template.name}</span>
           <span className="card-description">{template.description}</span>
           <span className="card-meta"><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
           {matches.length > 0 && <span className="matches">{template.id === recommended ? 'Recommended · ' : ''}Matched on {matches.join(', ')}</span>}
         </span>
-        {template.presentation && <img className="card-preview" src={`./${template.presentation.screenshot}`} alt="" loading="lazy" />}
       </button>)}
     </div>
     {pageCount > 1 && <nav className="pagination" aria-label="Catalog pages">

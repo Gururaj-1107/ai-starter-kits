@@ -16,6 +16,8 @@ cd ..
 npm run site:dev
 ```
 
+Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
+
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** has supplier purchase orders, shortfall and overdue-order views, partial multi-lot receiving, inventory expiry filters, and barcode checkout.
 - **Retail E-commerce** combines a shopper catalog and private orders with reserved inventory and a merchant fulfillment desk.

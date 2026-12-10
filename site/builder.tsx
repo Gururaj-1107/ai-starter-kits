@@ -3,11 +3,33 @@ import React from 'react';
 export type DraftTask = { text: string; area?: string; checks: string[]; review?: boolean };
 export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: string; tasks: DraftTask[] };
 
-export function Landing() {
-  return <div className="hero-copy">
-    <h1 id="page-title">Build from a<br />working starter.</h1>
-    <p>Find a full-stack project that fits your brief. Configure it, add an AI handoff, and take the source code with you.</p>
-    <a href="#browse-heading" className="hero-link">Browse the catalog <span aria-hidden="true">↓</span></a>
+type FeaturedStarter = { name: string; defaultConfiguration: string; presentation: { screenshot: string } };
+
+export function Landing({ featured, onSelectFeatured, onDocs }: {
+  featured?: FeaturedStarter; onSelectFeatured: () => void; onDocs: React.MouseEventHandler<HTMLAnchorElement>;
+}) {
+  return <div className="hero">
+    <div className="hero-copy">
+      <h1 id="page-title" tabIndex={-1}>Start with a<br /> <span>working app.</span></h1>
+      <p>Pick a tested full-stack starter. Download the source with a handoff for your coding agent.</p>
+      <div className="hero-actions">
+        <a href="#browse-heading" className="primary hero-cta">Explore starters <span aria-hidden="true">↘</span></a>
+        <a href="?view=docs#docs-quickstart" className="secondary hero-cta" onClick={onDocs}>Read the quickstart</a>
+      </div>
+    </div>
+    {featured && <figure className="hero-preview">
+      <div className="hero-stage">
+        <div className="preview-frame">
+          <div className="preview-toolbar"><span className="window-controls" aria-hidden="true"><i /><i /><i /></span>
+            <code>{featured.defaultConfiguration}.zip</code></div>
+          <img src={`./${featured.presentation.screenshot}`} alt="" fetchPriority="high" />
+        </div>
+      </div>
+      <figcaption>
+        <div><span>Featured starter</span><strong>{featured.name}</strong></div>
+        <button className="text-button featured-action" type="button" onClick={onSelectFeatured}>Configure starter <span aria-hidden="true">↗</span></button>
+      </figcaption>
+    </figure>}
   </div>;
 }
 
