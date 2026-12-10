@@ -3,6 +3,16 @@
   "encoding": "o200k_base",
   "fixtures": [
     {
+      "id": "supplier-quotes-lead-time-sort",
+      "configuration": "supplier-quotes-docker-auth",
+      "area": "quote-comparison",
+      "remainingTask": "Add an accessible sort control to the supplier quote comparison table so users can compare by fastest delivery or lowest price.",
+      "brief": "Build a supplier quote comparison workspace with purchase request ownership, competing quotes, and a recorded selection. Let users sort the comparison by price or lead time.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL supplier quote comparison app with requester-owned purchase requests, read-only reviewers, one currency per request, and a final same-request quote selection with rationale. Use Better Auth and Docker Compose. Add an accessible lowest-price or fastest-delivery sort to the quote table.",
+      "prebuiltChecks": ["Requesters cannot read or modify another requester's purchase", "Reviewers can read but cannot write", "A quote from another purchase cannot be selected", "Concurrent selections record one final decision", "A final selection and its quotes survive restart"],
+      "remainingChecks": ["Price is the default and sorts lowest first", "Lead time sorts fastest first with price breaking ties", "Changing sort preserves the selected supplier marker and rationale"]
+    },
+    {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
       "area": "task-crud",

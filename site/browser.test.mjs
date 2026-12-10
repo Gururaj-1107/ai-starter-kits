@@ -49,7 +49,8 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
-    assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
+    if (incompatible === null) await page.locator('.options').getByText('Docker Compose', { exact: true }).waitFor();
+    else assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
     const [download] = await Promise.all([
       page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
     ]);
@@ -125,6 +126,15 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
+  assert.ok(!requested.some((path) => /\/assets\/supplier-quotes-/.test(path)));
+  const quoteFiles = await find('A supplier quote comparison workspace for competing quotes', /Supplier Quote Comparison/, 'supplier-quotes-docker-auth', null);
+  assert.ok(quoteFiles['supplier-quotes/migrations/001-supplier-quotes.sql']);
+  const quoteGuide = strFromU8(quoteFiles['AGENTS.md']);
+  assert.match(quoteGuide, /Requester-owned purchase requests/);
+  assert.match(quoteGuide, /supplier-quotes\/client\.tsx/);
+  assert.match(quoteGuide, /supplier-quotes\/server\.mjs/);
+  assert.match(quoteGuide, /npm test/);
+  assert.match(strFromU8(quoteFiles['README.md']), /docker compose exec app node ops\/seed-demo\.mjs supplier-quotes/);
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
