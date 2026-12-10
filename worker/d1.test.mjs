@@ -67,7 +67,26 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   assert.equal(restored.title, 'First draft');
   assert.equal(restored.version, 3);
   assert.deepEqual((await call(`${item}/versions`, { session: second })).versions.map(({ version }) => version), [3, 2, 1]);
+
+  for (let version = 3; version < 13; version++) {
+    await call(item, { session: first, method: 'PUT', body: { title: `Revision ${version + 1}`, draft, version } });
+  }
+  assert.deepEqual((await call(`${item}/versions`, { session: second })).versions.map(({ version }) => version),
+    [13, 12, 11, 10, 9, 8, 7, 6, 5, 4]);
+  await call(`${item}/restore`, { session: first, method: 'POST', body: { version: 13, restoreVersion: 3 }, status: 404 });
   await call(item, { session: second, method: 'DELETE' });
   await call(item, { session: first, status: 404 });
   assert.deepEqual((await db.prepare('SELECT project_id FROM project_versions').all()).results, []);
+
+  for (let index = 1; index <= 25; index++) {
+    await call(projects, { session: first, method: 'POST', body: { title: `Quota fixture ${index}`, draft }, status: 201 });
+  }
+  const capped = await call(projects, { session: second, method: 'POST', body: { title: 'Overflow', draft }, status: 409 });
+  assert.match(capped.error, /Delete an existing project/);
+  assert.equal((await call(projects, { session: first })).projects.length, 25);
+  await call(projects, { session: stranger, method: 'POST', body: { title: 'Independent account', draft }, status: 201 });
+
+  await call('/api/auth/sign-out', { session: second, method: 'POST', body: {} });
+  await call(projects, { session: second, status: 401 });
+  assert.equal((await call(projects, { session: first })).projects.length, 25);
 });

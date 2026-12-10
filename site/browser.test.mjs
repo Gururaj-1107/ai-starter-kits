@@ -60,6 +60,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     assert.match(strFromU8(entries['AGENTS.md']), /Working capabilities/);
     assert.ok(!Object.keys(entries).some((name) => name.startsWith('prompts/')));
     assert.ok(!entries['.env']);
+    return entries;
   }
 
   await find('A checklist and task tracker for my team', /Task Tracker/, 'tracker-local');
@@ -125,9 +126,20 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
-  await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
+  const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);
+
+  const beforeOutage = requested.length;
+  await page.route('**/api/v1/status', (route) => route.fulfill({
+    status: 503, json: { error: 'Saved projects are temporarily unavailable.' },
+  }));
+  await page.getByRole('button', { name: 'Saved projects', exact: true }).click();
+  await page.getByText('You can build and download projects in this browser.', { exact: false }).waitFor();
+  const [offlineDownload] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
+  assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
+  assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
+  assert.deepEqual(requested.slice(beforeOutage).filter((path) => path.startsWith('/api/')), ['/api/v1/status']);
   if (process.env.PORTFOLIO_SCREENSHOT_DIR) {
     const { mkdir } = await import('node:fs/promises');
     const { join } = await import('node:path');

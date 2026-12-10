@@ -73,7 +73,15 @@ try {
   const revision = await restore.json();
   assert.equal(revision.version, 3);
   assert.equal(revision.draft.brief, firstBrief);
-  console.log('Hosted GitHub sign-in, owner isolation, cross-session drafts, and revision restore passed.');
+  const [signOut] = await Promise.all([
+    secondDevice.page.waitForResponse((item) => new URL(item.url()).pathname === '/api/auth/sign-out'),
+    secondDevice.page.getByRole('button', { name: 'Sign out', exact: true }).click(),
+  ]);
+  assert.equal(signOut.status(), 200);
+  await secondDevice.page.getByRole('button', { name: 'Sign in with GitHub' }).waitFor();
+  assert.equal((await secondDevice.page.request.get(endpoint())).status(), 401);
+  assert.equal((await owner.page.request.get(endpoint())).status(), 200);
+  console.log('Hosted GitHub sign-in, owner isolation, cross-session drafts, revision restore, and sign-out passed.');
 } finally {
   try {
     if (owner && project) {
