@@ -18,6 +18,8 @@ flowchart LR
 
 ## Hosted workspace
 
+The local project tool reads bounded ZIP archives and checks their paths, payload sizes, and file checksums. A verified baseline identifies the starter files independently of the imported ZIP. The upgrade planner compares the original, local, and target file hashes. It applies non-overlapping upstream changes and asks the user to resolve overlaps before writing a separate archive. ZIP inspection, previews, and handoff generation use in-tab memory.
+
 Cloudflare serves the same static build and routes `/api/*` to the Worker. Better Auth supplies the owner ID from the session. D1 statements bind that ID on every project operation. A conditional update checks the version the browser last opened. A database trigger creates the matching revision and trims the history in the same write. Restoring an older revision creates a new current version. Deletion removes the revisions with the project.
 
 The API starts with bounded JSON bodies, 25 projects per account, 10 retained versions per project, and a per-account write budget. GitHub sign-in and explicit storage are optional for browser generation. The existing Pages site remains a static fallback and has no access to cloud drafts.
