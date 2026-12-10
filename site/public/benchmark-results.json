@@ -10,7 +10,7 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 13228,
+        "full": 13233,
         "focused": 313
       },
       "contextReductionPercent": 97.6,
@@ -33,7 +33,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 13968,
+        "full": 13991,
         "focused": 309
       },
       "contextReductionPercent": 97.8,

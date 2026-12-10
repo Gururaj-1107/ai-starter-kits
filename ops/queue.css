@@ -1,4 +1,4 @@
-.queue-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+.queue-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: 1rem; }
 .queue-layout > section, .queue-layout > form > fieldset { margin-top: 0; }
 .queue-list { list-style: none; padding: 0; margin-bottom: 0; }
 .queue-list > li { padding: 1rem; background: #f6f8fc; border: 1px solid #d3dbea; border-radius: .65rem; margin-top: .75rem; }

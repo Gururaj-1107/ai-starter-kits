@@ -15,6 +15,7 @@ function Translations({ user }: { user: User }) {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const reviewer = user.role === 'reviewer';
+  const pending = drafts.filter((draft) => draft.status === 'pending' && draft.authorId !== user.id).length;
 
   async function run(action: () => Promise<string>) {
     setBusy(true);
@@ -56,7 +57,7 @@ function Translations({ user }: { user: User }) {
         <label>Source text <textarea name="source" maxLength={1200} rows={3} required /></label>
         <label>Translated draft <textarea name="draft" maxLength={1200} rows={3} required /></label>
         <button>Submit translation</button>
-      </fieldset></form> : <section><h2>Pending review</h2><p>{drafts.filter((draft) => draft.status === 'pending' && draft.authorId !== user.id).length} drafts ready for review</p></section>}
+      </fieldset></form> : <section><h2>Pending review</h2><p>{pending} {pending === 1 ? 'draft' : 'drafts'} ready for review</p></section>}
       <section><h2>{reviewer ? 'Review queue' : 'Your translations'}</h2>
         <button disabled={busy} onClick={() => void run(refresh)}>Refresh queue</button>
         {!busy && drafts.length === 0 && <p>No translations yet.</p>}
