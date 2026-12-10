@@ -10,4 +10,6 @@ export const roles = {
   grocery: ['manager', 'cashier'],
   retail: ['merchant', 'shopper'],
   employees: ['hr', 'manager', 'employee'],
+  'print-jobs': ['dispatcher', 'operator'],
+  'translation-review': ['contributor', 'reviewer'],
 };

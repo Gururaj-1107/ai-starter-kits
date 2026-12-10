@@ -279,6 +279,46 @@
         "Location grouping preserves start order within each group",
         "The list updates after cancellation"
       ]
+    },
+    {
+      "id": "print-jobs-active-filter",
+      "configuration": "print-jobs-docker-auth",
+      "area": "print-job-tickets",
+      "remainingTask": "Add a print queue filter that shows active tickets by default and lets dispatchers include collected jobs.",
+      "brief": "Create print shop job tickets that operators claim and prepare for pickup. Add a filter for collected jobs.",
+      "scratchPrompt": "Build React, Express, and PostgreSQL print shop job tickets with dispatcher and operator roles, exclusive job claiming, owner-only completion, pickup, and persisted queue state. Add an active queue filter with an option to show collected tickets.",
+      "prebuiltChecks": [
+        "Only dispatchers create tickets",
+        "Competing operators produce one claim",
+        "Only the assigned operator marks printing ready",
+        "Only dispatchers record pickup",
+        "Ticket state survives restart"
+      ],
+      "remainingChecks": [
+        "Active jobs appear by default",
+        "Dispatchers can show collected jobs",
+        "Changing the filter preserves the queue order"
+      ]
+    },
+    {
+      "id": "translation-review-locale-filter",
+      "configuration": "translation-review-docker-auth",
+      "area": "translation-reviews",
+      "remainingTask": "Add a target-language filter to the reviewer queue and update the pending count for the selected language.",
+      "brief": "Create a translation review queue for translated drafts, revision feedback, and reviews. Filter pending work by language.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL translation review queue with private contributor drafts, contributor revision, reviewer decisions, revision-linked feedback, and atomic duplicate review protection. Add a target-language filter and pending counts for reviewers.",
+      "prebuiltChecks": [
+        "Contributors only see their drafts",
+        "Reviewers cannot decide their own translations",
+        "Stale reviews are rejected",
+        "Concurrent decisions store one review per revision",
+        "Feedback survives restart"
+      ],
+      "remainingChecks": [
+        "The pending count uses the active language filter",
+        "Clearing the filter restores all drafts",
+        "Reviewing a draft keeps the selected language"
+      ]
     }
   ]
 }

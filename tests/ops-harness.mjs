@@ -7,6 +7,14 @@ export async function verifyOperations(kind, origin, grant, setKnownTimes) {
     const { proChecks } = await import('./pro-systems-harness.mjs');
     return proChecks[kind](origin, grant);
   }
+  if (kind === 'print-jobs') {
+    const { verifyPrintJobs } = await import('./print-jobs-harness.mjs');
+    return verifyPrintJobs(origin, grant);
+  }
+  if (kind === 'translation-review') {
+    const { verifyTranslationReview } = await import('./translation-review-harness.mjs');
+    return verifyTranslationReview(origin, grant);
+  }
   if (kind === 'assignments') return verifyAssignmentReview(origin, grant);
   if (kind === 'events') return verifyEventRegistration(origin, grant);
   if (kind === 'lending') return verifyEquipmentLending(origin, grant);

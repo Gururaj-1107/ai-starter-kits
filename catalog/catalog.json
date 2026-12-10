@@ -170,6 +170,32 @@
       "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql"], "tests": ["tests/ops.test.mjs"] } }
     },
     {
+      "schemaVersion": 1, "id": "print-jobs", "version": "0.1.0", "name": "Print Shop Job Tickets",
+      "description": "Dispatch print tickets, assign each production job to one operator, and track it through pickup.",
+      "presentation": { "screenshot": "previews/print-jobs.png", "alt": "Print shop dispatch queue with synthetic postcard and booklet tickets", "demo": "Provision a dispatcher and an operator, then claim a seeded print ticket and record its pickup." },
+      "stack": "react-express-postgres", "capabilities": ["print-job-tickets"],
+      "keywords": ["print shop job tickets", "print tickets", "print shop", "print queue", "production jobs", "print pickup"],
+      "files": [{ "source": "print-jobs/client.tsx", "output": "print-jobs/client.tsx" }, { "source": "ops/queue.css", "output": "ops/queue.css" }, { "source": "print-jobs/server.mjs", "output": "print-jobs/server.mjs" }, { "source": "print-jobs/migrations/001-print-jobs.sql", "output": "print-jobs/migrations/001-print-jobs.sql" }, { "source": "tests/print-jobs-harness.mjs", "output": "tests/print-jobs-harness.mjs" }],
+      "defaultConfiguration": "print-jobs-docker-auth",
+      "configurations": [
+        { "id": "print-jobs-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "print-job-tickets": { "sources": ["print-jobs/client.tsx"], "tests": ["tests/print-jobs-harness.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "translation-review", "version": "0.1.0", "name": "Translation Review Queue",
+      "description": "Submit translated drafts, capture feedback for each revision, and request changes or approve the latest draft.",
+      "presentation": { "screenshot": "previews/translation-review.png", "alt": "Translation reviewer comparing synthetic source text and translated drafts", "demo": "Provision a reviewer, seed the museum and library drafts, and review the pending library notice." },
+      "stack": "react-express-postgres", "capabilities": ["translation-reviews"],
+      "keywords": ["translation review queue", "translation review", "localization review", "translated drafts", "language revisions"],
+      "files": [{ "source": "translation-review/client.tsx", "output": "translation-review/client.tsx" }, { "source": "ops/queue.css", "output": "ops/queue.css" }, { "source": "translation-review/server.mjs", "output": "translation-review/server.mjs" }, { "source": "translation-review/migrations/001-translation-review.sql", "output": "translation-review/migrations/001-translation-review.sql" }, { "source": "tests/translation-review-harness.mjs", "output": "tests/translation-review-harness.mjs" }],
+      "defaultConfiguration": "translation-review-docker-auth",
+      "configurations": [
+        { "id": "translation-review-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "translation-reviews": { "sources": ["translation-review/client.tsx"], "tests": ["tests/translation-review-harness.mjs"] } }
+    },
+    {
       "schemaVersion": 1, "id": "plant-care", "version": "0.1.0", "name": "Plant Care Rounds",
       "description": "Schedule recurring plant care, run dated watering and inspection rounds, and record one completion for each task.",
       "presentation": { "screenshot": "previews/plant-care.png", "alt": "Plant Care Rounds with a synthetic greenhouse round and a completed fern care task", "demo": "Provision a caretaker and seed the greenhouse schedules to try a dated care round." },

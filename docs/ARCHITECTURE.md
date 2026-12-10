@@ -33,3 +33,5 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 - **Employee Management System:** HR links registered accounts to staff profiles with reporting lines. A per-employee lock protects overlap checks. Approval locks the request, checks the remaining weekday allowance, and commits the deduction with a unique journal entry. Managers approve only direct reports.
 
 The single-team model keeps these exports easy to run. Each ZIP includes a real database startup path, locked dependencies, the migrations, a synthetic demo seed, and verification commands. See the [portfolio walkthrough](PORTFOLIO.md) for the flows that exercise these decisions.
+
+Print Shop Job Tickets claims queued work with a conditional PostgreSQL update. Once claimed, the assigned operator can mark the ticket ready and the dispatcher can record pickup. Translation Review Queue stores each review with its revision number in the same transaction that changes the outcome. A request for changes lets the contributor resubmit under the next revision number.
