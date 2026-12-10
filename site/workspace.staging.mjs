@@ -20,7 +20,13 @@ async function signIn(instructions) {
   await page.getByRole('button', { name: 'Saved projects', exact: true }).click();
   console.log(instructions);
   await page.getByRole('button', { name: 'Sign in with GitHub' }).click();
-  await page.getByRole('button', { name: 'Save current draft', exact: true }).waitFor({ timeout: 300_000 });
+  try {
+    await page.getByRole('button', { name: 'Save current draft', exact: true }).waitFor({ timeout: 300_000 });
+  } catch (error) {
+    if (error.name !== 'TimeoutError') throw error;
+    const { origin, pathname } = new URL(page.url());
+    throw new Error(`GitHub sign-in did not finish. Browser stopped at ${origin}${pathname}. See the manual smoke in docs/WORKER.md.`);
+  }
   const response = await page.request.get(new URL('/api/auth/get-session', target).href);
   assert.equal(response.status(), 200);
   const session = await response.json();
