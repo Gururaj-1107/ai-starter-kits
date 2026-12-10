@@ -11,7 +11,7 @@ import { verifyOperations } from './ops-harness.mjs';
 test('Postgres starter integrates auth, domain invariants, and durable data', async (t) => {
   const project = JSON.parse(await readFile('project.json', 'utf8'));
   const kind = project.template.split('@')[0];
-  assert.ok(['inventory', 'incidents'].includes(kind));
+  assert.ok(['inventory', 'incidents', 'supplier-quotes'].includes(kind));
   const url = new URL(process.env.DATABASE_URL);
   assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'Run tests against the local Compose database.');
   const admin = new pg.Client({ connectionString: url.href });
@@ -55,6 +55,12 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
   const fixture = new pg.Client({ connectionString: url.href });
   await fixture.connect();
   try {
+    if (kind === 'supplier-quotes') {
+      await verifyPersistence.verifyDemo();
+      await assert.rejects(fixture.query('UPDATE purchase_requests SET selected_quote_id = $1 WHERE id = $2',
+        [verifyPersistence.foreignQuoteId, verifyPersistence.requestId]), { code: '23503', constraint: 'selected_quote_matches_request' });
+      return;
+    }
     const query = kind === 'inventory'
       ? "SELECT count(*)::int AS total FROM movements WHERE actor_id='demo'"
       : "SELECT count(*)::int AS total FROM incidents WHERE owner_id='demo'";

@@ -7,6 +7,7 @@ const capabilityNames = {
   'review-decisions': 'Review other accounts’ pending requests and record final decisions',
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
+  'quote-comparison': 'Requester-owned purchase requests, competing quotes, and one documented selection with read-only reviewer access',
   'stock-ledger': 'Postgres stock receipts, withdrawals, transfers, and an append-only movement history',
   'incident-workflow': 'Incident roles, atomic transitions, timestamps, and an audit timeline',
 };
@@ -47,6 +48,7 @@ export function createHandoff(resolved, filePaths, tasks = []) {
     '## Verify changes', '',
     'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
     'Keep secrets in the environment and preserve the data ownership checks when authentication is present.',
+    ...(capabilities.includes('quote-comparison') ? ['Keep the selected quote on its own purchase request and preserve the final decision under concurrent writes.'] : []),
     ...(capabilities.includes('approval-requests') ? ['Keep reviewer grants operator-only. Preserve the restriction on self-review and keep final decisions immutable.'] : []), '',
   ].join('\n');
   const prompts = tasks.map((task, index) => {

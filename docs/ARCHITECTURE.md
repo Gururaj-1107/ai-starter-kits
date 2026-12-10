@@ -26,5 +26,6 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 
 - **Inventory Operations:** The ledger uses a transaction lock to serialize stock changes for a small team. A conditional debit prevents negative balances. Credits and immutable movement rows commit with that debit. An idempotency key makes an identical retry safe.
 - **Incident Response:** A conditional update checks the expected incident state before advancing it. Its timeline event commits in the same transaction. Acknowledgment and resolution timestamps produce separately tested metrics. Operator-provisioned roles govern both starters.
+- **Supplier Quote Comparison:** Requesters can access their own requests and reviewers can read the team's requests. Quote insertion and final selection lock the same request row. The database enforces same-request selection with a composite foreign key, and the application records the winning quote, rationale, and timestamp in one update.
 
 The single-team model keeps these exports easy to run. Each ZIP includes a real database startup path, locked dependencies, the migrations, a synthetic demo seed, and verification commands. See the [portfolio walkthrough](PORTFOLIO.md) for the flows that exercise these decisions.

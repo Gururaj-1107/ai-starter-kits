@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
+  if (kind === 'supplier-quotes') {
+    const { verifySupplierQuotes } = await import('./supplier-quotes-harness.mjs');
+    return verifySupplierQuotes(origin, grant);
+  }
   const admin = await register(origin, 'ops-admin');
   const member = await register(origin, 'ops-member');
   const profile = async (cookie) => (await request(origin, 'me', { cookie })).data;

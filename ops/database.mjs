@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 
-export const roles = { inventory: ['operator', 'manager'], incidents: ['observer', 'responder'] };
+export const roles = {
+  'supplier-quotes': ['requester', 'reviewer'],
+  inventory: ['operator', 'manager'], incidents: ['observer', 'responder'],
+};
 export function openPool() {
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL in .env.');
   return new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 8, connectionTimeoutMillis: 5000 });
