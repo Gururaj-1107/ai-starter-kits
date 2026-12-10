@@ -25,6 +25,9 @@ const taxonomy: Record<string, [domain: string, workflow: string]> = {
   volunteers: ['Events and community', 'Shift scheduling'],
   'supplier-quotes': ['Procurement', 'Quote comparison'],
   'plant-care': ['Facilities', 'Recurring care rounds'],
+  grocery: ['Retail', 'Grocery inventory'],
+  retail: ['Retail', 'E-commerce and fulfillment'],
+  employees: ['Human resources', 'Employee and leave management'],
   'print-jobs': ['Production', 'Job tickets'],
   'translation-review': ['Localization', 'Translation review'],
 };

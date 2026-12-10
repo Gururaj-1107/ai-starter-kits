@@ -6,6 +6,7 @@ import pg from 'pg';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 import { roles } from '../ops/roles.mjs';
+import { migrate } from '../ops/database.mjs';
 import { availablePort, newSecret, waitForTracker } from './tracker-harness.mjs';
 import { verifyOperations } from './ops-harness.mjs';
 
@@ -40,6 +41,15 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
   await admin.query(`CREATE DATABASE ${name}`);
   created = true;
   url.pathname = '/' + name;
+  if (kind === 'grocery') {
+    const legacy = new pg.Pool({ connectionString: url.href });
+    try {
+      await migrate(legacy, 'grocery', 'grocery/migrations/001-grocery.sql');
+      await legacy.query(`INSERT INTO grocery_products VALUES ('LEGACY','Legacy product',NULL,499,0);
+        INSERT INTO grocery_lots(id,sku,code,remaining) VALUES ('90f8df5e-0404-45dc-b86a-5919e1126efd','LEGACY','OLD-LOT',0);
+        INSERT INTO grocery_movements(lot_id,kind,units,actor) VALUES ('90f8df5e-0404-45dc-b86a-5919e1126efd','receive',1,'legacy')`);
+    } finally { await legacy.end(); }
+  }
   const port = await availablePort();
   const origin = `http://127.0.0.1:${port}`;
   const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_URL: url.href, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret() };
@@ -51,6 +61,16 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     assert.equal((await fetch(origin)).status, 200, 'Build before running the smoke test.');
   }
   await start();
+  if (kind === 'grocery') {
+    const upgraded = new pg.Client({ connectionString: url.href });
+    await upgraded.connect();
+    try {
+      const { rows } = await upgraded.query(`SELECT version,p.name,l.code,m.delivery_id FROM starter_meta
+        CROSS JOIN grocery_movements m JOIN grocery_lots l ON l.id = m.lot_id JOIN grocery_products p ON p.sku = l.sku
+        WHERE m.actor = 'legacy'`);
+      assert.deepEqual(rows, [{ version: 2, name: 'Legacy product', code: 'OLD-LOT', delivery_id: null }]);
+    } finally { await upgraded.end(); }
+  }
   const verifyPersistence = await verifyOperations(kind, origin, (role, id) => {
     execFileSync(process.execPath, ['ops/grant-role.mjs', kind, role, id], { env, encoding: 'utf8' });
   }, async (id) => {

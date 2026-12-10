@@ -17,9 +17,14 @@ npm run site:dev
 ```
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
+- **Grocery Management System** has supplier purchase orders, shortfall and overdue-order views, partial multi-lot receiving, inventory expiry filters, and barcode checkout.
+- **Retail E-commerce** combines a shopper catalog and private orders with reserved inventory and a merchant fulfillment desk.
+- **Employee Management System** links registered staff to a directory and routes leave approvals through reporting lines. Its balance journal records each approved deduction.
 - **Help Desk** includes article search and optional article-based Q&A.
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
 - **Supplier Quote Comparison** lets requesters compare supplier quotes and record a final selection with a rationale. Reviewers have read-only access.
+- **Print Shop Job Tickets** lets dispatchers create tickets and record pickup. Operators claim jobs and mark them ready.
+- **Translation Review Queue** lets contributors submit and revise translations. Reviewers leave feedback tied to the revision they reviewed.
 - **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
 - **Plant Care Rounds** lets coordinators schedule recurring care and caretakers log each dated task once.
 - **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.

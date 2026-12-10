@@ -3,17 +3,83 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.2,
+  "medianContextReductionPercent": 97.6,
   "results": [
+    {
+      "id": "grocery-open-order-export",
+      "configuration": "grocery-docker-auth",
+      "counts": {
+        "scratch": 134,
+        "full": 31936,
+        "focused": 362
+      },
+      "contextReductionPercent": 98.9,
+      "focusedMinusScratch": 228,
+      "prebuiltChecks": [
+        "Expired lots are excluded from sales",
+        "Incoming quantities include only outstanding units on open orders",
+        "An invalid delivery rolls back every lot change",
+        "Partial receipts and retry keys are durable"
+      ],
+      "remainingChecks": [
+        "Completed and cancelled orders do not appear",
+        "Open partial lines export their remaining quantity",
+        "The export is restricted to managers and supplier text is safely escaped"
+      ]
+    },
+    {
+      "id": "retail-fulfillment-filters",
+      "configuration": "retail-docker-auth",
+      "counts": {
+        "scratch": 90,
+        "full": 20474,
+        "focused": 307
+      },
+      "contextReductionPercent": 98.5,
+      "focusedMinusScratch": 217,
+      "prebuiltChecks": [
+        "Stock reservations reject overselling",
+        "Shoppers see only their own orders",
+        "Cancellation releases stock once",
+        "Shipping follows packing"
+      ],
+      "remainingChecks": [
+        "Status and reference filters compose",
+        "Empty results are clear",
+        "Updating an order keeps the selected filter"
+      ]
+    },
+    {
+      "id": "employee-team-leave-search",
+      "configuration": "employees-docker-auth",
+      "counts": {
+        "scratch": 88,
+        "full": 20548,
+        "focused": 302
+      },
+      "contextReductionPercent": 98.5,
+      "focusedMinusScratch": 214,
+      "prebuiltChecks": [
+        "Employees see their own leave",
+        "Managers review only direct reports",
+        "Overlapping leave is rejected",
+        "Concurrent approvals debit once"
+      ],
+      "remainingChecks": [
+        "Employee and status filters combine",
+        "Current approval controls stay permission-aware",
+        "Clearing filters restores the visible queue"
+      ]
+    },
     {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14181,
+        "full": 14821,
         "focused": 326
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -33,7 +99,7 @@
       "configuration": "tracker-local-auth",
       "counts": {
         "scratch": 94,
-        "full": 5588,
+        "full": 5625,
         "focused": 296
       },
       "contextReductionPercent": 94.7,
@@ -54,10 +120,10 @@
       "configuration": "help-desk-local",
       "counts": {
         "scratch": 90,
-        "full": 4118,
+        "full": 4155,
         "focused": 297
       },
-      "contextReductionPercent": 92.8,
+      "contextReductionPercent": 92.9,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Seeded articles are visible",
@@ -75,10 +141,10 @@
       "configuration": "help-desk-local-chat",
       "counts": {
         "scratch": 99,
-        "full": 4375,
+        "full": 4412,
         "focused": 310
       },
-      "contextReductionPercent": 92.9,
+      "contextReductionPercent": 93,
       "focusedMinusScratch": 211,
       "prebuiltChecks": [
         "Seeded articles can be searched",
@@ -96,7 +162,7 @@
       "configuration": "approvals-local-auth",
       "counts": {
         "scratch": 135,
-        "full": 7356,
+        "full": 7393,
         "focused": 371
       },
       "contextReductionPercent": 95,
@@ -118,10 +184,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 12210,
+        "full": 12850,
         "focused": 310
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.6,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -139,10 +205,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 12607,
+        "full": 13247,
         "focused": 316
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.6,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -160,10 +226,10 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 15683,
+        "full": 16323,
         "focused": 345
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 202,
       "prebuiltChecks": [
         "Requesters cannot read or modify another requester's purchase",
@@ -183,10 +249,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 11784,
+        "full": 12424,
         "focused": 326
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.4,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -204,10 +270,10 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 11867,
+        "full": 12507,
         "focused": 331
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.4,
       "focusedMinusScratch": 231,
       "prebuiltChecks": [
         "Concurrent registration does not overbook",
@@ -225,10 +291,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 11903,
+        "full": 12543,
         "focused": 334
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -246,10 +312,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 11757,
+        "full": 12397,
         "focused": 338
       },
-      "contextReductionPercent": 97.1,
+      "contextReductionPercent": 97.3,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",
@@ -260,6 +326,52 @@
         "Full shifts stay out of the open view",
         "Location grouping preserves start order within each group",
         "The list updates after cancellation"
+      ]
+    },
+    {
+      "id": "print-jobs-active-filter",
+      "configuration": "print-jobs-docker-auth",
+      "counts": {
+        "scratch": 109,
+        "full": 13768,
+        "focused": 313
+      },
+      "contextReductionPercent": 97.7,
+      "focusedMinusScratch": 204,
+      "prebuiltChecks": [
+        "Only dispatchers create tickets",
+        "Competing operators produce one claim",
+        "Only the assigned operator marks printing ready",
+        "Only dispatchers record pickup",
+        "Ticket state survives restart"
+      ],
+      "remainingChecks": [
+        "Active jobs appear by default",
+        "Dispatchers can show collected jobs",
+        "Changing the filter preserves the queue order"
+      ]
+    },
+    {
+      "id": "translation-review-locale-filter",
+      "configuration": "translation-review-docker-auth",
+      "counts": {
+        "scratch": 110,
+        "full": 14526,
+        "focused": 309
+      },
+      "contextReductionPercent": 97.9,
+      "focusedMinusScratch": 199,
+      "prebuiltChecks": [
+        "Contributors only see their drafts",
+        "Reviewers cannot decide their own translations",
+        "Stale reviews are rejected",
+        "Concurrent decisions store one review per revision",
+        "Feedback survives restart"
+      ],
+      "remainingChecks": [
+        "The pending count uses the active language filter",
+        "Clearing the filter restores all drafts",
+        "Reviewing a draft keeps the selected language"
       ]
     }
   ]

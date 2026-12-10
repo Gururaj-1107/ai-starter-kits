@@ -20,7 +20,9 @@ const sources = Object.fromEntries(sourcePaths(catalog).map((path) => [path, rea
 const configurations = catalog.templates.flatMap(({ configurations }) => configurations);
 
 test('invalid module graphs and output paths fail before an export is offered', () => {
-  const broken = structuredClone(raw);
+  const tracker = raw.templates.find(({ id }) => id === 'tracker');
+  const broken = structuredClone({ ...raw, templates: [{ ...tracker,
+    configurations: tracker.configurations.filter(({ id }) => id === tracker.defaultConfiguration) }] });
   broken.modules.find(({ id }) => id === 'express').requires = ['account-sessions'];
   assert.throws(() => createCatalog(broken), /needs exactly one provider/);
   broken.modules.find(({ id }) => id === 'express').requires = ['http-api'];
@@ -105,17 +107,109 @@ async function checkApprovalUI(origin, grant) {
   }
 }
 
-async function captureStarter(kind, origin, { cookie, incident, demo }) {
+async function starterSession(browser, origin, cookie, viewport) {
+  const context = await browser.newContext({ viewport });
+  await context.addCookies(cookie.split('; ').map((entry) => {
+    const [name, ...parts] = entry.split('=');
+    return { name, value: parts.join('='), url: origin };
+  }));
+  const page = await context.newPage();
+  await page.goto(origin);
+  return page;
+}
+
+async function checkProWorkflow(kind, page, browser, origin, shopper) {
+  if (kind === 'grocery') {
+    await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+    await page.getByLabel('Scan or enter barcode').fill('012345670012');
+    await page.getByRole('button', { name: 'Add scanned item' }).click();
+    await page.getByText('Greek Yogurt added to cart.').waitFor();
+    await page.getByRole('button', { name: 'Complete sale' }).click();
+    await page.getByRole('heading', { name: 'Last receipt' }).waitFor();
+    await page.getByRole('button', { name: 'Activity' }).click();
+    await page.getByText('Lot allocations', { exact: true }).first().click();
+    await page.getByText(/YOG-B42 · 1/).first().waitFor();
+    await page.getByRole('button', { name: 'Inventory' }).click();
+    const lotInventory = page.getByRole('region', { name: 'Available and expired lots' });
+    await page.getByLabel('Expiry window').selectOption('expired');
+    await lotInventory.getByText('APL-C19', { exact: true }).waitFor();
+    assert.equal(await lotInventory.getByText('YOG-B42', { exact: true }).count(), 0);
+    await page.getByLabel('Expiry window').selectOption('soon');
+    await lotInventory.getByText('YOG-B42', { exact: true }).waitFor();
+    assert.equal(await lotInventory.getByText('APL-C19', { exact: true }).count(), 0);
+    const nextWeek = new Date(Date.now() + 8 * 86400000).toISOString().slice(0, 10);
+    await page.getByRole('button', { name: 'Purchasing' }).click();
+    await page.getByText('New supplier', { exact: true }).click();
+    await page.getByLabel('Supplier name', { exact: true }).fill('Harbour Pantry');
+    await page.getByLabel('Supplier code', { exact: true }).fill('HBR-PNTRY');
+    await page.getByLabel('Ordering email', { exact: true }).fill('orders@harbour-pantry.example');
+    await page.getByRole('button', { name: 'Add supplier', exact: true }).click();
+    await page.getByText('Supplier added.', { exact: true }).waitFor();
+    await page.getByText('New supplier', { exact: true }).click();
+    await page.getByRole('button', { name: 'Order Wholegrain Bread' }).click();
+    const firstLine = page.getByRole('group', { name: 'Order line 1', exact: true });
+    assert.equal(await firstLine.getByLabel('Product', { exact: true }).inputValue(), 'WHL-BRN');
+    assert.equal(await firstLine.getByLabel('Units', { exact: true }).inputValue(), '1');
+    const draft = page.getByRole('group', { name: 'Purchase order draft' });
+    await draft.getByRole('combobox', { name: 'Supplier' }).selectOption('HBR-PNTRY');
+    await draft.getByLabel('Expected delivery').fill(nextWeek);
+    await firstLine.getByLabel('Unit cost ($)').fill('1.25');
+    await page.getByRole('button', { name: 'Place purchase order' }).click();
+    const createdOrder = page.getByRole('region', { name: 'Harbour Pantry', exact: true });
+    await createdOrder.getByText('Order value $1.25', { exact: true }).waitFor();
+    await createdOrder.getByRole('button', { name: 'Cancel remaining units' }).click();
+    await createdOrder.getByRole('button', { name: 'Confirm cancellation' }).click();
+    await createdOrder.getByText('Cancelled', { exact: true }).first().waitFor();
+    await page.getByRole('button', { name: /North Market Produce/ }).click();
+    await page.getByLabel('Delivery reference').fill('NM-1057');
+    const apples = page.getByRole('group', { name: 'Organic Apples, lot 1', exact: true });
+    await apples.getByLabel('Units received').fill('8');
+    await apples.getByLabel('Lot reference').fill('APL-C23');
+    await apples.getByLabel('Expiry date').fill(nextWeek);
+    await page.getByRole('button', { name: 'Add another lot' }).click();
+    const secondLot = page.getByRole('group', { name: 'Organic Apples, lot 2', exact: true });
+    await secondLot.getByLabel('Units received').fill('4');
+    await secondLot.getByLabel('Lot reference').fill('APL-C24');
+    await page.getByRole('button', { name: 'Record delivery' }).click();
+    await page.getByText('Delivery NM-1057 recorded.', { exact: true }).waitFor();
+    const order = page.getByRole('region', { name: 'North Market Produce', exact: true });
+    await order.getByText('Partially received', { exact: true }).waitFor();
+    await order.getByText('12 units outstanding', { exact: true }).waitFor();
+    await order.getByText(/NM-1057/).click();
+    await order.getByText(/APL-C23 · 8 units/).waitFor();
+    await order.getByText(/APL-C24 · 4 units/).waitFor();
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({ width: 1360, height: 960 });
+  } else if (kind === 'retail') {
+    const buyer = await starterSession(browser, origin, shopper, { width: 390, height: 844 });
+    await buyer.getByLabel('Product', { exact: true }).selectOption('CAN-TOTE');
+    await buyer.getByRole('button', { name: 'Add to cart' }).click();
+    await buyer.getByLabel('Delivery details').fill('Synthetic browser checkout');
+    await buyer.getByRole('button', { name: 'Place order' }).click();
+    await buyer.getByText('Synthetic browser checkout', { exact: true }).waitFor();
+    assert.ok(await buyer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.getByRole('button', { name: 'Refresh data' }).click();
+    const order = page.locator('article').filter({ hasText: 'Synthetic browser checkout' });
+    await order.getByRole('button', { name: 'Mark packed' }).click();
+    await order.getByText('packed', { exact: true }).waitFor();
+  } else if (kind === 'employees') {
+    await page.getByRole('button', { name: 'Leave desk' }).click();
+    const request = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Maya Chen', exact: true }) });
+    await request.getByLabel('Decision note').fill('Synthetic coverage confirmed.');
+    await request.getByRole('button', { name: 'Record decision' }).click();
+    await request.getByText('approved', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Leave journal' }).click();
+    await page.getByRole('row', { name: /Maya Chen.*-3.*Approved leave/ }).waitFor();
+    await page.getByRole('button', { name: 'Directory' }).click();
+  }
+}
+
+async function captureStarter(kind, origin, { cookie, incident, demo, shopper }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
   try {
-    const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
-    await context.addCookies(cookie.split('; ').map((entry) => {
-      const [name, ...parts] = entry.split('=');
-      return { name, value: parts.join('='), url: origin };
-    }));
-    const page = await context.newPage();
-    await page.goto(origin);
+    const page = await starterSession(browser, origin, cookie, { width: 1200, height: 900 });
     if (incident) {
       await page.getByRole('button', { name: new RegExp(incident) }).click();
       await page.getByRole('heading', { name: 'Timeline' }).waitFor();
@@ -125,9 +219,12 @@ async function captureStarter(kind, origin, { cookie, incident, demo }) {
     } else {
       await page.getByRole('heading', { name: demo, exact: true }).waitFor();
     }
+    await checkProWorkflow(kind, page, browser, origin, shopper);
     const directory = process.env.STARTER_PREVIEW_DIR;
-    mkdirSync(directory, { recursive: true });
-    await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
+    if (directory) {
+      mkdirSync(directory, { recursive: true });
+      await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
+    }
   } finally { await browser.close(); }
 }
 
@@ -269,11 +366,10 @@ for (const configuration of configurations) {
         }
         if (kind === 'plant-care') {
           await checkPlantCareUI(origin, persist);
-          testCleanInstall();
         } else if (kind === 'supplier-quotes') {
           await checkSupplierQuotesUI(origin, persist);
-          testCleanInstall();
-        } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
+        } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees'].includes(kind)) await captureStarter(kind, origin, persist);
+        if (persist.verifyDemo) testCleanInstall();
       } else {
         docker('up', '--detach', '--wait', 'db');
         testCleanInstall();

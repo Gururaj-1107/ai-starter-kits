@@ -8,7 +8,7 @@
 
 - Proposal [#5](https://github.com/Gururaj-1107/ai-starter-kits/issues/5) adds one PostgreSQL and Better Auth Compose configuration from v1.0 `main`. PR #4 covers different starters. The supplier workflow keeps the existing catalog schema, ZIP manifest, resolver, and saved-project API.
 - Verify with `npm run build`, `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check`. The supplier export tests cover requester isolation, read-only review, same-request selection, concurrent writes, repeatable demo data, and data retention after Compose recreation.
-- Keep public site design changes in a separate pull request. Refresh the starter and configuration counts and regenerate benchmark results when catalog changes land together.
+- Refresh the starter and configuration counts and regenerate benchmark results when catalog changes land together.
 
 ## Public catalog redesign
 
@@ -31,6 +31,11 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 - Use this file as a handoff. Update completed gates, verification commands, findings, and the next concrete action before switching sessions. Record credentials by variable name only.
 
 ## Work in progress
+
+- Continue the catalog redesign and the three advanced starters on the shared `starter/pro-systems` branch. PR #16 is the combined handoff to the collaborator, who owns the merge into `main`. The branch includes the catalog redesign from PR #8 and Grocery purchasing from PR #17. The earlier Print and Translation proposal remains in PR #12.
+
+- Grocery Management System [#13](https://github.com/Gururaj-1107/ai-starter-kits/issues/13), Retail E-commerce [#14](https://github.com/Gururaj-1107/ai-starter-kits/issues/14), and Employee Management System [#15](https://github.com/Gururaj-1107/ai-starter-kits/issues/15) use the v1.1 PostgreSQL role foundation. Grocery v0.2 includes purchasing, shortfall-to-order drafts, partial multi-lot receiving, and expiry-window filters. Each starter has one Compose export, synthetic data, browser workflow checks, and a focused handoff fixture.
+- Print Shop Job Tickets and Translation Review Queue are tracked in proposals [#10](https://github.com/Gururaj-1107/ai-starter-kits/issues/10) and [#11](https://github.com/Gururaj-1107/ai-starter-kits/issues/11). The contribution builds on the reconciled v1.1 role registry and adds one Compose configuration per starter. Clean-export checks cover exclusive print claims, translation decisions and revision feedback, and database persistence.
 
 - Branch `feature/v1-platform` is based on the released v0.2.0 tree. Track the v1.0 candidate in draft PR #3.
 - Phases 9–10 have a typed browser builder and workspace UI, per-template lazy source packs, configuration links, a file preview, and a new visual layout. The Playwright browser flow exercises all five starters and the prior handoff and privacy scenarios.
