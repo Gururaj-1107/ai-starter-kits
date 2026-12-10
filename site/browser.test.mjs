@@ -41,7 +41,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     if (new URL(request.url()).origin !== new URL(origin).origin) externalRequests.push(request.url());
   });
   await page.goto(origin);
-  assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
+  assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|assignments-|events-|tokenizer-)/.test(path)));
 
   async function find(brief, expected, path, incompatible = true) {
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
@@ -49,7 +49,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
-    assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
+    if (incompatible === null) {
+      await page.locator('.options').getByText('Docker Compose', { exact: true }).waitFor();
+    } else {
+      assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
+    }
     const [download] = await Promise.all([
       page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
     ]);
@@ -126,6 +130,8 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
+  await find('Collect private student submissions for coursework and review feedback', /Assignment Review/, 'assignments-docker-auth', null);
+  await find('Event registration with attendee capacity and an ordered waitlist', /Event Registration/, 'events-docker-auth', null);
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);

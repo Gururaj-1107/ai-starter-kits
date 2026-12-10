@@ -120,6 +120,32 @@
         { "id": "incidents-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
       ],
       "context": { "incident-workflow": { "sources": ["incidents/server.mjs", "incidents/client.tsx", "incidents/migrations/001-incidents.sql"], "tests": ["tests/ops.test.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "assignments", "version": "0.1.0", "name": "Assignment Review",
+      "description": "Publish assignments, collect private student responses, and return reviewer feedback.",
+      "presentation": { "screenshot": "previews/assignments.png", "alt": "Assignment Review showing coursework and student feedback", "demo": "Provision a reviewer and student, seed the example assignment, and follow a submission through review." },
+      "stack": "react-express-postgres", "capabilities": ["assignment-review"],
+      "keywords": ["assignment", "assignments", "student", "student submissions", "review feedback", "coursework"],
+      "files": [{ "source": "assignments/client.tsx", "output": "assignments/client.tsx" }, { "source": "assignments/server.mjs", "output": "assignments/server.mjs" }, { "source": "assignments/migrations/001-assignments.sql", "output": "assignments/migrations/001-assignments.sql" }],
+      "defaultConfiguration": "assignments-docker-auth",
+      "configurations": [
+        { "id": "assignments-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "assignment-review": { "sources": ["assignments/server.mjs", "assignments/client.tsx", "assignments/migrations/001-assignments.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "events", "version": "0.1.0", "name": "Event Registration",
+      "description": "Publish capacity-limited events, manage attendee cancellations, and promote the waitlist in order.",
+      "presentation": { "screenshot": "previews/events.png", "alt": "Event Registration showing confirmed capacity and the waitlist", "demo": "Provision an organizer and attendees, then fill a workshop and cancel a reservation to promote the first waiting attendee." },
+      "stack": "react-express-postgres", "capabilities": ["event-waitlist"],
+      "keywords": ["event registration", "events", "attendee", "waitlist", "event capacity", "workshop registration"],
+      "files": [{ "source": "events/client.tsx", "output": "events/client.tsx" }, { "source": "events/server.mjs", "output": "events/server.mjs" }, { "source": "events/migrations/001-events.sql", "output": "events/migrations/001-events.sql" }],
+      "defaultConfiguration": "events-docker-auth",
+      "configurations": [
+        { "id": "events-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "event-waitlist": { "sources": ["events/server.mjs", "events/client.tsx", "events/migrations/001-events.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
     }
   ]
 }

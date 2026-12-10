@@ -3,7 +3,7 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 94.8,
+  "medianContextReductionPercent": 95.9,
   "results": [
     {
       "id": "tracker-due-dates",
@@ -95,10 +95,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 9507,
+        "full": 10646,
         "focused": 310
       },
-      "contextReductionPercent": 96.7,
+      "contextReductionPercent": 97.1,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -116,10 +116,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 9904,
+        "full": 11043,
         "focused": 316
       },
-      "contextReductionPercent": 96.8,
+      "contextReductionPercent": 97.1,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -130,6 +130,48 @@
         "Only resolved incidents can be exported",
         "The report orders timeline entries chronologically",
         "Untrusted text remains literal in the Markdown document"
+      ]
+    },
+    {
+      "id": "assignments-private-deadlines",
+      "configuration": "assignments-docker-auth",
+      "counts": {
+        "scratch": 96,
+        "full": 10220,
+        "focused": 326
+      },
+      "contextReductionPercent": 96.8,
+      "focusedMinusScratch": 230,
+      "prebuiltChecks": [
+        "Students see only their own submissions",
+        "A student can submit once per assignment",
+        "Only reviewers can publish feedback"
+      ],
+      "remainingChecks": [
+        "Assignments without deadlines accept submissions without a late label",
+        "Reviewer labels use the stored submission time",
+        "Feedback remains private"
+      ]
+    },
+    {
+      "id": "events-attendee-reminders",
+      "configuration": "events-docker-auth",
+      "counts": {
+        "scratch": 100,
+        "full": 10303,
+        "focused": 331
+      },
+      "contextReductionPercent": 96.8,
+      "focusedMinusScratch": 231,
+      "prebuiltChecks": [
+        "Concurrent registration does not overbook",
+        "Cancellation promotes the earliest waitlisted attendee",
+        "Duplicate registration preserves the original queue position"
+      ],
+      "remainingChecks": [
+        "Only organizers can open the reminder view",
+        "The upcoming window follows stored start times",
+        "Cancelled registrations do not increase the confirmed count"
       ]
     }
   ]

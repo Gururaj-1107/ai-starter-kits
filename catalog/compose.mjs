@@ -4,6 +4,8 @@ import { createHandoff } from './handoff.mjs';
 const common = ['package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
 const opsFiles = ['ops/database.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
+const postgresRoles = { inventory: ['operator', 'manager'], incidents: ['observer', 'responder'],
+  assignments: ['student', 'reviewer'], events: ['attendee', 'organizer'] };
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 export function sourcePaths(catalog, templateId) {
@@ -126,7 +128,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     '```sh', 'docker compose up --build -d', '```', '',
     `Open http://127.0.0.1:3000. Change \`${postgres ? 'APP_HOST_PORT' : portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named ${postgres ? 'Postgres' : 'SQLite'} volume.`);
   if (postgres) setup.push('', '## Provision roles', '',
-    `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${template.id === 'inventory' ? '\`operator\` and \`manager\`' : '\`observer\` and \`responder\`'}.`, '',
+    `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${postgresRoles[template.id].map((role) => `\`${role}\``).join(' and ')}.`, '',
     '```sh', 'npm run grant-role -- ROLE REGISTERED_USER_ID', '```', '',
     ...(docker ? ['For the container runtime:', '', '```sh', `docker compose exec app node ops/grant-role.mjs ${template.id} ROLE REGISTERED_USER_ID`, '```', ''] : []),
     'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'

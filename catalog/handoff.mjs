@@ -9,6 +9,8 @@ const capabilityNames = {
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
   'stock-ledger': 'Postgres stock receipts, withdrawals, transfers, and an append-only movement history',
   'incident-workflow': 'Incident roles, atomic transitions, timestamps, and an audit timeline',
+  'assignment-review': 'Publish assignments and review private student submissions with immutable feedback',
+  'event-waitlist': 'Register for capacity-limited events and promote the earliest waiting attendee after a cancellation',
 };
 
 export function reviewContext({ template, capabilities }) {

@@ -11,7 +11,13 @@ import { verifyOperations } from './ops-harness.mjs';
 test('Postgres starter integrates auth, domain invariants, and durable data', async (t) => {
   const project = JSON.parse(await readFile('project.json', 'utf8'));
   const kind = project.template.split('@')[0];
-  assert.ok(['inventory', 'incidents'].includes(kind));
+  const demoCounts = {
+    inventory: "SELECT count(*)::int AS total FROM movements WHERE actor_id='demo'",
+    incidents: "SELECT count(*)::int AS total FROM incidents WHERE owner_id='demo'",
+    assignments: "SELECT count(*)::int AS total FROM assignments WHERE id='9790b6ae-5fc4-4a51-a992-1ace035c1c31'",
+    events: "SELECT count(*)::int AS total FROM events WHERE id='b086b6c8-0a41-4dea-8087-06be7dad561f'",
+  };
+  assert.ok(Object.hasOwn(demoCounts, kind));
   const url = new URL(process.env.DATABASE_URL);
   assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'Run tests against the local Compose database.');
   const admin = new pg.Client({ connectionString: url.href });
@@ -55,9 +61,6 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
   const fixture = new pg.Client({ connectionString: url.href });
   await fixture.connect();
   try {
-    const query = kind === 'inventory'
-      ? "SELECT count(*)::int AS total FROM movements WHERE actor_id='demo'"
-      : "SELECT count(*)::int AS total FROM incidents WHERE owner_id='demo'";
-    assert.equal((await fixture.query(query)).rows[0].total, 1);
+    assert.equal((await fixture.query(demoCounts[kind])).rows[0].total, 1);
   } finally { await fixture.end(); }
 });

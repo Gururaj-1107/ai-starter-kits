@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
+  if (kind === 'assignments') return verifyAssignmentReview(origin, grant);
+  if (kind === 'events') return verifyEventRegistration(origin, grant);
   const admin = await register(origin, 'ops-admin');
   const member = await register(origin, 'ops-member');
   const profile = async (cookie) => (await request(origin, 'me', { cookie })).data;
@@ -59,4 +61,70 @@ export async function verifyOperations(kind, origin, grant, setKnownTimes) {
   });
   return { cookie: admin, incident: incident.title,
     verify: async () => assert.deepEqual((await request(origin, `${route}/events`, { cookie: member })).data, timeline) };
+}
+
+async function account(origin, grant, role) {
+  const cookie = await register(origin, `${role}-${crypto.randomUUID()}`);
+  const { data: profile } = await request(origin, 'me', { cookie });
+  await grant(role, profile.id);
+  return cookie;
+}
+
+async function verifyAssignmentReview(origin, grant) {
+  const reviewer = await account(origin, grant, 'reviewer');
+  const student = await account(origin, grant, 'student');
+  const other = await account(origin, grant, 'student');
+  const post = (path, cookie, body, status = 201) => request(origin, path, { method: 'POST', cookie, body, status });
+  const assignment = { title: 'Review the sample dataset', instructions: 'Describe its quality and limits.' };
+  await request(origin, 'assignments', { status: 401 });
+  await post('assignments', student, assignment, 403);
+  const { data: { id } } = await post('assignments', reviewer, assignment);
+  const route = `assignments/${id}/submissions`;
+  const answer = { response: 'The sample underrepresents small teams.' };
+  const { data: submitted } = await post(route, student, answer);
+  await post(route, student, answer, 409);
+  assert.deepEqual((await request(origin, 'submissions', { cookie: other })).data, []);
+  assert.equal((await request(origin, 'submissions', { cookie: reviewer })).data[0].response, answer.response);
+  const review = `submissions/${submitted.id}/review`;
+  const feedback = { feedback: 'Show the sample distribution alongside the limitation.' };
+  await post(review, student, feedback, 403);
+  await post(review, reviewer, feedback, 200);
+  await post(review, reviewer, { feedback: 'A different decision.' }, 409);
+  return { cookie: reviewer, demo: 'Evaluate a public dataset', verify: async () => {
+    const { data: submissions } = await request(origin, 'submissions', { cookie: student });
+    assert.deepEqual(submissions, [{ id: submitted.id, assignmentId: id, title: assignment.title,
+      response: answer.response, feedback: feedback.feedback }]);
+    assert.deepEqual((await request(origin, 'submissions', { cookie: other })).data, []);
+  } };
+}
+
+async function verifyEventRegistration(origin, grant) {
+  const organizer = await account(origin, grant, 'organizer');
+  const attendees = [await account(origin, grant, 'attendee'), await account(origin, grant, 'attendee')];
+  const event = { title: 'Capacity test workshop', capacity: 1, startsAt: new Date(Date.now() + 86_400_000).toISOString() };
+  const publish = (cookie, status) => request(origin, 'events', { method: 'POST', cookie, body: event, status });
+  await request(origin, 'events', { status: 401 });
+  await publish(attendees[0], 403);
+  const { data: { id } } = await publish(organizer, 201);
+  const registration = `events/${id}/register`;
+  const register = (cookie, status = 201) => request(origin, registration, { method: 'POST', cookie, status });
+  await register(organizer, 403);
+  const first = await Promise.all(attendees.slice(0, 2).map((cookie) => register(cookie)));
+  assert.deepEqual(first.map(({ data }) => data.status).sort(), ['confirmed', 'waitlisted']);
+  const confirmed = attendees[first.findIndex(({ data }) => data.status === 'confirmed')];
+  const earlier = attendees[first.findIndex(({ data }) => data.status === 'waitlisted')];
+  assert.equal((await register(earlier, 200)).data.status, 'waitlisted');
+  const { data: profile } = await request(origin, 'me', { cookie: organizer });
+  await grant('attendee', profile.id);
+  assert.equal((await register(organizer)).data.status, 'waitlisted');
+  await request(origin, registration, { method: 'DELETE', cookie: confirmed });
+  return { cookie: organizer, demo: 'Community design workshop', verify: async () => {
+    const eventFor = async (cookie) => (await request(origin, 'events', { cookie })).data.find((event) => event.id === id);
+    const updated = await eventFor(earlier);
+    assert.equal(updated.myStatus, 'confirmed');
+    assert.equal(updated.confirmed, 1);
+    assert.equal(updated.waiting, 1);
+    assert.equal((await eventFor(organizer)).myStatus, 'waitlisted');
+    assert.equal((await eventFor(confirmed)).myStatus, null);
+  } };
 }

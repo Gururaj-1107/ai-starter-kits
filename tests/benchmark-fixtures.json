@@ -61,6 +61,26 @@
       "scratchPrompt": "Build React, Express and PostgreSQL incident response with observer and responder roles, severity, assignment, atomic incident transitions, a timeline, and acknowledgment and resolution metrics. Export resolved incidents as Markdown with severity, timestamps and timeline.",
       "prebuiltChecks": ["Observers cannot update incidents", "Competing transitions record only one event", "Metrics match known timestamps"],
       "remainingChecks": ["Only resolved incidents can be exported", "The report orders timeline entries chronologically", "Untrusted text remains literal in the Markdown document"]
+    },
+    {
+      "id": "assignments-private-deadlines",
+      "configuration": "assignments-docker-auth",
+      "area": "assignment-review",
+      "remainingTask": "Add optional submission deadlines and label late submissions in the reviewer queue.",
+      "brief": "Collect private student submissions for coursework and review feedback. Give reviewers a way to identify late work.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL assignment review system with reviewer-published coursework, one private submission per student, and immutable reviewer feedback. Add optional deadlines and display a late label on submissions received after the deadline.",
+      "prebuiltChecks": ["Students see only their own submissions", "A student can submit once per assignment", "Only reviewers can publish feedback"],
+      "remainingChecks": ["Assignments without deadlines accept submissions without a late label", "Reviewer labels use the stored submission time", "Feedback remains private"]
+    },
+    {
+      "id": "events-attendee-reminders",
+      "configuration": "events-docker-auth",
+      "area": "event-waitlist",
+      "remainingTask": "Add an organizer view of upcoming events that need a registration reminder, with no email delivery.",
+      "brief": "Build event registration with attendee capacity and an ordered waitlist. Help organizers identify events that start soon.",
+      "scratchPrompt": "Build React, Express, and PostgreSQL event registration with organizer roles, transactional capacity limits, cancellations, and FIFO waitlist promotion. Add an organizer view of events that need a reminder and enable filtering by start time.",
+      "prebuiltChecks": ["Concurrent registration does not overbook", "Cancellation promotes the earliest waitlisted attendee", "Duplicate registration preserves the original queue position"],
+      "remainingChecks": ["Only organizers can open the reminder view", "The upcoming window follows stored start times", "Cancelled registrations do not increase the confirmed count"]
     }
   ]
 }
