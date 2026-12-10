@@ -38,7 +38,7 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
-- The Grocery live demo opens from the catalog and runs the same inventory, purchasing, checkout, and activity screens with in-memory sample data. Switching roles keeps the demo data in the tab. Reset or reload restores the sample workspace. Generated Grocery installs use the authenticated Express API.
+- Grocery, Retail, and Employee Management offer live demos from the starter details. They reuse the starter screens with in-memory sample data and a shared demo shell. Role changes keep the sample work in the tab, and reset or reload restores the sample workspace. Generated installs use the authenticated Express API.
 
 - Continue on the shared `starter/pro-systems` branch. PR #16 landed the catalog redesign, advanced starters, Grocery purchasing, and the accepted Print and Translation work. The UI follow-up adds the featured starter gallery, self-hosted Geist and IBM Plex Mono, reduced-motion support, and browser documentation at `?view=docs`. The collaborator owns the merge into `main`.
 

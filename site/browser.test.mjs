@@ -413,3 +413,78 @@ test('Grocery live demo runs purchasing and checkout entirely in the browser', {
   assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
   assert.deepEqual(requests, []);
 });
+
+test('Retail and Employee live demos share sample work across roles', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const catalog = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await catalog.goto(origin);
+  const requests = [];
+  catalog.context().on('request', (request) => {
+    if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
+  });
+
+  async function openDemo(name) {
+    await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: new RegExp(name) }).click();
+    const [demo] = await Promise.all([
+      catalog.waitForEvent('popup'),
+      catalog.getByRole('link', { name: `Try the ${name} demo`, exact: true }).click(),
+    ]);
+    return demo;
+  }
+
+  const retail = await openDemo('Retail E-commerce');
+  await retail.getByRole('heading', { name: 'Store catalog' }).waitFor();
+  await retail.getByLabel('Product', { exact: true }).selectOption('CAN-TOTE');
+  await retail.getByRole('button', { name: 'Add to cart' }).click();
+  const address = 'Demo pickup desk';
+  await retail.getByLabel('Delivery details').fill(address);
+  await retail.getByRole('button', { name: 'Place order' }).click();
+  await retail.getByRole('heading', { name: 'Your orders' }).waitFor();
+  const retailOrder = retail.locator('article').filter({ hasText: address });
+  await retailOrder.getByText('placed', { exact: true }).waitFor();
+  assert.equal(await retail.getByText('Juniper Studio, 14 Sample Lane', { exact: true }).count(), 0);
+  await retail.getByRole('button', { name: 'Merchant', exact: true }).click();
+  await retailOrder.getByRole('button', { name: 'Mark packed' }).click();
+  await retailOrder.getByLabel('Tracking reference').fill('DEMO-SHIP-47');
+  await retailOrder.getByRole('button', { name: 'Mark shipped' }).click();
+  await retailOrder.getByText('Tracking DEMO-SHIP-47', { exact: true }).waitFor();
+  await retail.getByRole('button', { name: 'Shopper', exact: true }).click();
+  await retail.getByRole('button', { name: 'My orders', exact: true }).click();
+  await retailOrder.getByText('shipped', { exact: true }).waitFor();
+  await retail.getByRole('button', { name: 'Reset sample data' }).click();
+  await retail.getByRole('button', { name: 'My orders', exact: true }).click();
+  await retail.getByText('No orders yet.', { exact: true }).waitFor();
+  assert.ok(await retail.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  const people = await openDemo('Employee Management System');
+  await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
+  const day = new Date();
+  day.setUTCDate(day.getUTCDate() + 28);
+  while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+  const date = day.toISOString().slice(0, 10);
+  await people.getByLabel('First day').fill(date);
+  await people.getByLabel('Last day').fill(date);
+  await people.getByRole('button', { name: 'Submit leave request' }).click();
+  const leave = people.locator('article').filter({ hasText: `${date} to ${date}` });
+  await leave.getByText('pending', { exact: true }).waitFor();
+
+  await people.getByRole('button', { name: 'Manager', exact: true }).click();
+  await people.getByRole('heading', { name: 'Leave inbox' }).waitFor();
+  assert.equal(await people.getByRole('heading', { name: 'Noah Martin', exact: true }).count(), 0);
+  await leave.getByLabel('Decision note').fill('Coverage confirmed for the demo.');
+  await leave.getByRole('button', { name: 'Record decision' }).click();
+  await leave.getByText('approved', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'HR', exact: true }).click();
+  await people.getByRole('heading', { name: 'Employee directory' }).waitFor();
+  await people.getByRole('button', { name: 'Leave journal', exact: true }).click();
+  await people.getByRole('row', { name: /Maya Chen.*-1.*Approved leave/ }).waitFor();
+  await people.getByRole('button', { name: 'Employee', exact: true }).click();
+  await leave.getByText('Coverage confirmed for the demo.', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Reset sample data' }).click();
+  await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
+  assert.equal(await leave.count(), 0);
+  assert.ok(await people.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(requests, []);
+});

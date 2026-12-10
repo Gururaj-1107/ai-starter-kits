@@ -18,7 +18,9 @@ export default defineConfig({
   build: {
     outDir: resolve(root, '../site-dist'),
     emptyOutDir: true,
-    rolldownOptions: { input: [resolve(root, 'index.html'), resolve(root, 'grocery-demo.html')] },
+    rolldownOptions: {
+      input: ['index.html', 'grocery-demo.html', 'retail-demo.html', 'employees-demo.html'].map((file) => resolve(root, file)),
+    },
   },
   plugins: [{
     name: 'production-site-metadata',

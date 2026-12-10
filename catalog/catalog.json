@@ -47,10 +47,10 @@
       "presentation": {"screenshot":"previews/retail.png","alt":"Retail merchant fulfillment dashboard with synthetic orders","demo":"Provision a shopper and merchant to place, pack, and ship a sample retail order."},
       "stack": "react-express-postgres", "capabilities": ["retail-fulfillment"],
       "keywords": ["retail e-commerce","retail ecommerce","online store","retail fulfillment","shopping cart","order packing"],
-      "files": [{"source":"retail/client.tsx","output":"retail/client.tsx"},{"source":"retail/server.mjs","output":"retail/server.mjs"},{"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "files": [{"source":"retail/client.tsx","output":"retail/client.tsx"},{"source":"retail/workspace.tsx","output":"retail/workspace.tsx"},{"source":"retail/server.mjs","output":"retail/server.mjs"},{"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
       "defaultConfiguration": "retail-docker-auth",
       "configurations": [{"id":"retail-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"retail-fulfillment":{"sources":["retail/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {"retail-fulfillment":{"sources":["retail/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
       "schemaVersion":1,"id":"employees","version":"0.1.0","name":"Employee Management System",
@@ -58,10 +58,10 @@
       "presentation": {"screenshot":"previews/employees.png","alt":"HR directory with synthetic employees, reporting lines, and leave balances","demo":"Provision HR, a manager, and an employee, then link employee profiles and approve a leave request."},
       "stack": "react-express-postgres", "capabilities": ["employee-leave-desk"],
       "keywords": ["employee management system","employee directory","leave approvals","hr management","employee self service","personnel management"],
-      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/workspace.tsx","output":"employees/workspace.tsx"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
       "defaultConfiguration": "employees-docker-auth",
       "configurations": [{"id":"employees-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"employee-leave-desk":{"sources":["employees/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {"employee-leave-desk":{"sources":["employees/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
       "schemaVersion": 1,

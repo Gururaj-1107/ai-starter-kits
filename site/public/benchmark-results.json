@@ -32,11 +32,11 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 20521,
-        "focused": 307
+        "full": 20567,
+        "focused": 308
       },
       "contextReductionPercent": 98.5,
-      "focusedMinusScratch": 217,
+      "focusedMinusScratch": 218,
       "prebuiltChecks": [
         "Stock reservations reject overselling",
         "Shoppers see only their own orders",
@@ -54,11 +54,11 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 20595,
-        "focused": 302
+        "full": 20642,
+        "focused": 303
       },
       "contextReductionPercent": 98.5,
-      "focusedMinusScratch": 214,
+      "focusedMinusScratch": 215,
       "prebuiltChecks": [
         "Employees see their own leave",
         "Managers review only direct reports",

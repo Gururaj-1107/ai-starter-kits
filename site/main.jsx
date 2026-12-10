@@ -289,6 +289,10 @@ function App() {
         <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
         <p className="template-summary">{template.description}</p>
         <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
+          {['grocery', 'retail', 'employees'].includes(template.id) && <a className="secondary demo-link"
+            href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
+            Try live demo <span aria-hidden="true">↗</span>
+          </a>}
           <a href="#export-heading">Go to download</a></div>
         <div className="feature-summary">
           <h3>What’s included</h3>
@@ -325,7 +329,6 @@ function App() {
         </div>
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
-        {template.id === 'grocery' && <a className="demo-link" href="./grocery-demo.html" target="_blank" rel="noopener">Try the Grocery demo <span aria-hidden="true">↗</span></a>}
         {template.presentation && <figure className="template-preview">
           <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
             <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
