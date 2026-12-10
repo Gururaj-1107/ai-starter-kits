@@ -8,6 +8,7 @@ const capabilityNames = {
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
   'stock-ledger': 'Postgres stock receipts, withdrawals, transfers, and an append-only movement history',
+  'care-rounds': 'Coordinator-managed recurring plant schedules and dated care rounds with one completion per plant schedule and date',
   'incident-workflow': 'Incident roles, atomic transitions, timestamps, and an audit timeline',
 };
 
@@ -47,6 +48,7 @@ export function createHandoff(resolved, filePaths, tasks = []) {
     '## Verify changes', '',
     'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
     'Keep secrets in the environment and preserve the data ownership checks when authentication is present.',
+    ...(capabilities.includes('care-rounds') ? ['Preserve coordinator-only schedule creation and one completion per scheduled occurrence.'] : []),
     ...(capabilities.includes('approval-requests') ? ['Keep reviewer grants operator-only. Preserve the restriction on self-review and keep final decisions immutable.'] : []), '',
   ].join('\n');
   const prompts = tasks.map((task, index) => {

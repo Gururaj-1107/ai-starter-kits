@@ -1,5 +1,10 @@
 # Starter Kits working context
 
+## Plant Care Rounds contribution
+
+- Proposal [#7](https://github.com/Gururaj-1107/ai-starter-kits/issues/7) adds a PostgreSQL and Better Auth Compose configuration from v1.0 `main`. Coordinators create schedules, and both plant care roles can complete dated occurrences. Plant Care Rounds is independent of PR #4 and the supplier workflow.
+- Verify with `npm run build`, `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check`. Regenerate benchmark data after combining catalog contributions.
+
 ## Approved objective
 
 Finish the hosted v1.0 gate in Phase 14. Phases 9–13 delivered the typed catalog, browser builder, optional saved-project stack, and PostgreSQL Inventory Operations and Incident Response starters in the release candidate.

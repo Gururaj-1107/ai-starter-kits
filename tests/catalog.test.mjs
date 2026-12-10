@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { catalogManifest } from '../catalog/schema.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
-test('catalog declares twelve distinct configurations with valid pinned modules', () => {
+test('catalog declares thirteen distinct configurations with valid pinned modules', () => {
   const { templates, modules } = catalogManifest.parse(read('../catalog/catalog.json'));
   const byRef = new Map(modules.map((module) => [`${module.id}@${module.version}`, module]));
   assert.equal(byRef.size, modules.length);
@@ -28,12 +29,21 @@ test('catalog declares twelve distinct configurations with valid pinned modules'
       }
     }
   }
-  assert.equal(configurations.size, 12);
+  assert.equal(configurations.size, 13);
 
   const benchmark = read('./benchmark-fixtures.json');
-  assert.equal(benchmark.fixtures.length, 6);
+  assert.equal(benchmark.fixtures.length, 7);
   for (const fixture of benchmark.fixtures) {
     assert.ok(configurations.has(fixture.configuration));
     assert.ok(fixture.brief && fixture.scratchPrompt && fixture.prebuiltChecks.length && fixture.remainingChecks.length);
   }
+});
+
+test('a recurring plant care brief recommends the tested Compose configuration', () => {
+  const catalog = createCatalog(read('../catalog/catalog.json'));
+  const fixture = read('./benchmark-fixtures.json').fixtures.find(({ id }) => id === 'plant-care-location-filter');
+  const [result] = recommend(catalog.templates, fixture.brief);
+  assert.ok(result.score > 0);
+  assert.equal(result.template.defaultConfiguration, fixture.configuration);
+  assert.equal(result.template.configurations.length, 1);
 });

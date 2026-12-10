@@ -3,8 +3,31 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 94.8,
+  "medianContextReductionPercent": 95,
   "results": [
+    {
+      "id": "plant-care-location-filter",
+      "configuration": "plant-care-docker-auth",
+      "counts": {
+        "scratch": 134,
+        "full": 11549,
+        "focused": 326
+      },
+      "contextReductionPercent": 97.2,
+      "focusedMinusScratch": 192,
+      "prebuiltChecks": [
+        "Only coordinators add plant schedules",
+        "Care rounds follow the first date and day interval",
+        "Off-schedule or future completions are rejected",
+        "Concurrent submissions record one completion",
+        "Completions survive a restart"
+      ],
+      "remainingChecks": [
+        "Changing location keeps the current date",
+        "Completion counts reflect the filtered tasks",
+        "Clearing the location restores the full round"
+      ]
+    },
     {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
@@ -95,10 +118,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 9507,
+        "full": 9578,
         "focused": 310
       },
-      "contextReductionPercent": 96.7,
+      "contextReductionPercent": 96.8,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -116,7 +139,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 9904,
+        "full": 9975,
         "focused": 316
       },
       "contextReductionPercent": 96.8,

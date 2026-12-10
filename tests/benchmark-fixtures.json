@@ -3,6 +3,16 @@
   "encoding": "o200k_base",
   "fixtures": [
     {
+      "id": "plant-care-location-filter",
+      "configuration": "plant-care-docker-auth",
+      "area": "care-rounds",
+      "remainingTask": "Let caretakers filter the dated care round by location and show completion progress for the filtered round.",
+      "brief": "Schedule recurring plant care rounds with watering schedules, assigned access, and recorded completions. Filter the dated round by greenhouse location.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL workspace for recurring plant care. Coordinators create schedules with a first date and day interval. Caretakers view a dated round and record one durable note and completion per scheduled occurrence. Use Better Auth and Docker Compose. Add an accessible location filter and filtered completion counts.",
+      "prebuiltChecks": ["Only coordinators add plant schedules", "Care rounds follow the first date and day interval", "Off-schedule or future completions are rejected", "Concurrent submissions record one completion", "Completions survive a restart"],
+      "remainingChecks": ["Changing location keeps the current date", "Completion counts reflect the filtered tasks", "Clearing the location restores the full round"]
+    },
+    {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
       "area": "task-crud",

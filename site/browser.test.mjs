@@ -49,7 +49,8 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
-    assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
+    if (incompatible === null) await page.locator('.options').getByText('Docker Compose', { exact: true }).waitFor();
+    else assert.equal(await page.getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
     const [download] = await Promise.all([
       page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
     ]);
@@ -126,6 +127,14 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
+  assert.ok(!requested.some((path) => /\/assets\/plant-care-/.test(path)));
+  const careFiles = await find('Recurring plant care rounds with watering schedules', /Plant Care Rounds/, 'plant-care-docker-auth', null);
+  assert.ok(careFiles['plant-care/migrations/001-plant-care.sql']);
+  const guide = strFromU8(careFiles['AGENTS.md']);
+  assert.match(guide, /Coordinator-managed recurring plant schedules/);
+  assert.match(guide, /plant-care\/client\.tsx/);
+  assert.match(guide, /plant-care\/server\.mjs/);
+  assert.match(guide, /npm test/);
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);

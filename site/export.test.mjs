@@ -127,6 +127,33 @@ async function captureStarter(kind, origin, { cookie, incident }) {
   } finally { await browser.close(); }
 }
 
+async function checkPlantCareUI(origin, { cookie, demoDate }) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addCookies(cookie.split('; ').map((entry) => {
+      const [name, ...parts] = entry.split('=');
+      return { name, value: parts.join('='), url: origin };
+    }));
+    const page = await context.newPage();
+    await page.goto(origin);
+    await page.getByLabel('Round date').fill(demoDate);
+    const basil = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Lemon basil' }) });
+    await basil.getByLabel('Care notes').fill('Soil was dry. Watered the basil.');
+    await basil.getByRole('button', { name: 'Mark Lemon basil complete' }).click();
+    await basil.getByText('Soil was dry. Watered the basil.').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Add schedule' }).count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.STARTER_PREVIEW_DIR) {
+      const directory = process.env.STARTER_PREVIEW_DIR;
+      mkdirSync(directory, { recursive: true });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.screenshot({ path: join(directory, 'plant-care.png'), fullPage: true, animations: 'disabled' });
+    }
+  } finally { await browser.close(); }
+}
+
 for (const configuration of configurations) {
   test(`clean ZIP install and boot: ${configuration.id}`, { timeout: 180_000 }, async (t) => {
     const files = composeProject(catalog, sources, configuration.id);
@@ -164,6 +191,11 @@ for (const configuration of configurations) {
         DATABASE_URL: `postgresql://starter:${password}@127.0.0.1:${dbPort}/starter` };
       const name = `ops-test-${randomBytes(5).toString('hex')}`;
       const docker = (...args) => execFileSync('docker', ['compose', '-p', name, ...args], { cwd, env: pgEnv, encoding: 'utf8', stdio: 'pipe' });
+      const testCleanInstall = () => {
+        assert.ok(process.env.npm_execpath, 'Run this test with npm run test:phase2.');
+        const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env: pgEnv, stdio: 'inherit' });
+        npm('ci', '--no-fund'); npm('run', 'build'); npm('test');
+      };
       stop = async () => { docker('down', '--volumes', '--rmi', 'local'); };
       if (configuration.id.includes('-docker-')) {
         docker('up', '--build', '--detach', '--wait');
@@ -177,12 +209,15 @@ for (const configuration of configurations) {
           });
         docker('down'); docker('up', '--no-build', '--detach', '--wait');
         await waitForTracker(origin); await persist.verify();
-        if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
+        if (kind === 'plant-care') {
+          for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
+          await persist.verifyDemo();
+          await checkPlantCareUI(origin, persist);
+          testCleanInstall();
+        } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
       } else {
         docker('up', '--detach', '--wait', 'db');
-        assert.ok(process.env.npm_execpath, 'Run this test with npm run test:phase2.');
-        const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env: pgEnv, stdio: 'inherit' });
-        npm('ci', '--no-fund'); npm('run', 'build'); npm('test');
+        testCleanInstall();
       }
     } else if (files.has('compose.yaml')) {
       const project = `starter-test-${randomBytes(5).toString('hex')}`;
