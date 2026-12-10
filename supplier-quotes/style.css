@@ -1,0 +1,21 @@
+:root { background: #f0f3ef; color: #192b24; }
+main { max-width: 78rem; }
+.account, section, fieldset { border-color: #c8d5ca; }
+button { background: #245542; border-color: #245542; }
+:focus-visible { outline-color: #297655; }
+.quote-intro { color: #425b50; }
+.quote-feedback { min-height: 1.5em; margin: 0; }
+.quote-layout { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); gap: 1rem; }
+.quote-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem; }
+.quote-queue { list-style: none; padding: 0; margin: 0; }
+.quote-queue button { display: flex; width: 100%; flex-direction: column; text-align: left; overflow-wrap: anywhere; }
+.quote-queue button[aria-pressed="false"] { color: #245542; background: white; }
+.quote-queue span, .selected-quote small { display: block; }
+.quote-description, .quote-layout td, .quote-layout th, .quote-layout h2 { overflow-wrap: anywhere; white-space: pre-wrap; }
+.quote-layout table { min-width: 32rem; }
+.quote-layout td:nth-child(2), .quote-layout td:nth-child(3) { white-space: nowrap; }
+.selected-quote, .quote-decision { background: #e4f0e6; }
+.quote-decision { padding: .9rem; border-radius: .5rem; margin-top: 1rem; }
+.quote-decision p { margin: .45rem 0; }
+.quote-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+@media (max-width: 48rem) { .quote-layout { grid-template-columns: minmax(0, 1fr); } }

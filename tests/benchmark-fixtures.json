@@ -3,14 +3,42 @@
   "encoding": "o200k_base",
   "fixtures": [
     {
+      "id": "plant-care-location-filter",
+      "configuration": "plant-care-docker-auth",
+      "area": "care-rounds",
+      "remainingTask": "Let caretakers filter the dated care round by location and show completion progress for the filtered round.",
+      "brief": "Schedule recurring plant care rounds with watering schedules, assigned access, and recorded completions. Filter the dated round by greenhouse location.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL workspace for recurring plant care. Coordinators create schedules with a first date and day interval. Caretakers view a dated round and record one durable note and completion per scheduled occurrence. Use Better Auth and Docker Compose. Add an accessible location filter and filtered completion counts.",
+      "prebuiltChecks": [
+        "Only coordinators add plant schedules",
+        "Care rounds follow the first date and day interval",
+        "Off-schedule or future completions are rejected",
+        "Concurrent submissions record one completion",
+        "Completions survive a restart"
+      ],
+      "remainingChecks": [
+        "Changing location keeps the current date",
+        "Completion counts reflect the filtered tasks",
+        "Clearing the location restores the full round"
+      ]
+    },
+    {
       "id": "tracker-due-dates",
       "configuration": "tracker-local-auth",
       "area": "task-crud",
       "remainingTask": "Add optional due dates and highlight overdue incomplete tasks.",
       "brief": "Build a private task tracker for students. Users should sign in, manage their own tasks, and assign optional due dates. Highlight overdue incomplete tasks.",
       "scratchPrompt": "Build a React, Express and SQLite task tracker with login and private per-account tasks. Support creating, listing, editing, completing, and deleting tasks. Accept optional YYYY-MM-DD due dates, reject invalid dates, persist dates through restarts, and highlight overdue incomplete tasks.",
-      "prebuiltChecks": ["Authenticated task CRUD", "Account isolation", "Persistence after restart"],
-      "remainingChecks": ["Optional due date survives database restart", "Invalid calendar dates are rejected", "Overdue incomplete tasks are highlighted"]
+      "prebuiltChecks": [
+        "Authenticated task CRUD",
+        "Account isolation",
+        "Persistence after restart"
+      ],
+      "remainingChecks": [
+        "Optional due date survives database restart",
+        "Invalid calendar dates are rejected",
+        "Overdue incomplete tasks are highlighted"
+      ]
     },
     {
       "id": "help-desk-category-search",
@@ -19,8 +47,16 @@
       "remainingTask": "Add support categories and let users filter by category while searching by text.",
       "brief": "Build a searchable campus help desk. Students should search articles by text and filter their results by support category.",
       "scratchPrompt": "Build a React, Express and SQLite help desk that ships with seeded support articles, text search, and an empty-results state. Add a category filter that combines with text search and provide a way to clear the category.",
-      "prebuiltChecks": ["Seeded articles are visible", "Text search returns matching articles", "Empty-results state is shown"],
-      "remainingChecks": ["Category and text filters combine", "Clearing category keeps the query", "Unknown categories have a defined empty-results behavior"]
+      "prebuiltChecks": [
+        "Seeded articles are visible",
+        "Text search returns matching articles",
+        "Empty-results state is shown"
+      ],
+      "remainingChecks": [
+        "Category and text filters combine",
+        "Clearing category keeps the query",
+        "Unknown categories have a defined empty-results behavior"
+      ]
     },
     {
       "id": "help-desk-answer-sources",
@@ -29,8 +65,16 @@
       "remainingTask": "Link each matched answer to its source article and suggest searches when no article matches.",
       "brief": "Build a help desk assistant using bundled support articles. Show the article behind each answer and suggest useful searches when no article matches.",
       "scratchPrompt": "Build a React, Express and SQLite help desk with searchable seeded articles and a rule-based assistant using those articles. Link each matched answer to its source article. On no match, show suggested search phrases and avoid inventing an answer.",
-      "prebuiltChecks": ["Seeded articles can be searched", "Known questions receive bundled answers", "Unknown questions receive a no-match response"],
-      "remainingChecks": ["A matched answer links to its article", "No-match replies show actionable search phrases", "No-match replies contain no unsupported answer"]
+      "prebuiltChecks": [
+        "Seeded articles can be searched",
+        "Known questions receive bundled answers",
+        "Unknown questions receive a no-match response"
+      ],
+      "remainingChecks": [
+        "A matched answer links to its article",
+        "No-match replies show actionable search phrases",
+        "No-match replies contain no unsupported answer"
+      ]
     },
     {
       "id": "approvals-decision-notes",
@@ -39,8 +83,17 @@
       "remainingTask": "Require a short reviewer note for rejected requests and show it only to the requester and the deciding reviewer.",
       "brief": "Build a team approval workflow where employees submit private requests, designated reviewers decide pending requests, and rejected requests include a private explanation.",
       "scratchPrompt": "Build React, Express and SQLite approval requests with signed-in users, private requester lists, and an operator-managed reviewer queue. Prevent self-review and make concurrent decisions atomic. Require a note on rejection, persist it with the final decision, and show it only to the requester and deciding reviewer.",
-      "prebuiltChecks": ["Requests stay private to their requester and the authorized review queue", "Operator-granted reviewers cannot review their own requests", "Concurrent reviewers can record only one final decision", "Reviewer roles and decisions survive restart"],
-      "remainingChecks": ["A rejection requires a nonblank note", "The note survives restart and is stored with the final decision", "Only the requester and deciding reviewer can read the note"]
+      "prebuiltChecks": [
+        "Requests stay private to their requester and the authorized review queue",
+        "Operator-granted reviewers cannot review their own requests",
+        "Concurrent reviewers can record only one final decision",
+        "Reviewer roles and decisions survive restart"
+      ],
+      "remainingChecks": [
+        "A rejection requires a nonblank note",
+        "The note survives restart and is stored with the final decision",
+        "Only the requester and deciding reviewer can read the note"
+      ]
     },
     {
       "id": "inventory-low-stock",
@@ -49,8 +102,16 @@
       "remainingTask": "Add per-product reorder thresholds and display the locations currently below threshold.",
       "brief": "Build an inventory app with role-controlled receipts, withdrawals, and transfers. Show low stock by product and location.",
       "scratchPrompt": "Build React, Express and PostgreSQL inventory operations with products, locations, role-controlled stock movements, atomic transfers, idempotent writes and a movement audit log. Add manager-configured reorder thresholds and display each location below threshold.",
-      "prebuiltChecks": ["Concurrent withdrawals cannot make stock negative", "Transfers and movement history are atomic", "Repeating an identical movement key records one movement"],
-      "remainingChecks": ["A manager can set a nonnegative threshold", "A location falls off the low-stock view when replenished", "Operators cannot change thresholds"]
+      "prebuiltChecks": [
+        "Concurrent withdrawals cannot make stock negative",
+        "Transfers and movement history are atomic",
+        "Repeating an identical movement key records one movement"
+      ],
+      "remainingChecks": [
+        "A manager can set a nonnegative threshold",
+        "A location falls off the low-stock view when replenished",
+        "Operators cannot change thresholds"
+      ]
     },
     {
       "id": "incidents-incident-export",
@@ -59,8 +120,36 @@
       "remainingTask": "Download a resolved incident as a Markdown report containing severity, timestamps, and its timeline.",
       "brief": "Build an incident response tracker with roles, triage, acknowledgements, resolution and a timeline. Add a post-incident Markdown export.",
       "scratchPrompt": "Build React, Express and PostgreSQL incident response with observer and responder roles, severity, assignment, atomic incident transitions, a timeline, and acknowledgment and resolution metrics. Export resolved incidents as Markdown with severity, timestamps and timeline.",
-      "prebuiltChecks": ["Observers cannot update incidents", "Competing transitions record only one event", "Metrics match known timestamps"],
-      "remainingChecks": ["Only resolved incidents can be exported", "The report orders timeline entries chronologically", "Untrusted text remains literal in the Markdown document"]
+      "prebuiltChecks": [
+        "Observers cannot update incidents",
+        "Competing transitions record only one event",
+        "Metrics match known timestamps"
+      ],
+      "remainingChecks": [
+        "Only resolved incidents can be exported",
+        "The report orders timeline entries chronologically",
+        "Untrusted text remains literal in the Markdown document"
+      ]
+    },
+    {
+      "id": "supplier-quotes-lead-time-sort",
+      "configuration": "supplier-quotes-docker-auth",
+      "area": "quote-comparison",
+      "remainingTask": "Add an accessible sort control to the supplier quote comparison table so users can compare by fastest delivery or lowest price.",
+      "brief": "Build a supplier quote comparison workspace with purchase request ownership, competing quotes, and a recorded selection. Let users sort the comparison by price or lead time.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL supplier quote comparison app with requester-owned purchase requests, read-only reviewers, one currency per request, and a final same-request quote selection with rationale. Use Better Auth and Docker Compose. Add an accessible lowest-price or fastest-delivery sort to the quote table.",
+      "prebuiltChecks": [
+        "Requesters cannot read or modify another requester's purchase",
+        "Reviewers can read but cannot write",
+        "A quote from another purchase cannot be selected",
+        "Concurrent selections record one final decision",
+        "A final selection and its quotes survive restart"
+      ],
+      "remainingChecks": [
+        "Price is the default and sorts lowest first",
+        "Lead time sorts fastest first with price breaking ties",
+        "Changing sort preserves the selected supplier marker and rationale"
+      ]
     }
   ]
 }

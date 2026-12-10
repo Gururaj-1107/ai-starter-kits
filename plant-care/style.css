@@ -1,0 +1,19 @@
+:root { background: #f0f3e7; color: #273625; }
+.account, section, fieldset { border-color: #cbd3bf; }
+button { background: #365e35; border-color: #365e35; }
+:focus-visible { outline-color: #467847; }
+.care-intro, .care-location { color: #44553b; }
+.care-feedback { min-height: 1.5em; margin: 0; }
+.care-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; }
+.date-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .6rem; }
+.date-controls label, .date-controls button { margin: 0; }
+.care-list, .care-schedules { padding: 0; list-style: none; }
+.care-list { display: grid; gap: .65rem; }
+.care-list li { padding: .85rem; background: #fafbf7; border: 1px solid #d4ddcb; border-radius: .55rem; }
+.care-location { margin: -.25rem 0 .6rem; font-weight: 650; }
+.care-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.care-completed { background: #e6efde; padding: .6rem; border-radius: .4rem; }
+.care-completed p { margin: .25rem 0 0; }
+.care-schedules li { display: grid; padding: .65rem 0; border-bottom: 1px solid #d4ddcb; overflow-wrap: anywhere; }
+.care-layout h3 { overflow-wrap: anywhere; }
+@media (max-width: 44rem) { .care-layout { grid-template-columns: minmax(0, 1fr); } }

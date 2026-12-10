@@ -53,7 +53,9 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const chatbot = capabilities.includes('article-answers');
   const docker = capabilities.includes('container-runtime');
   const approvals = capabilities.includes('approval-requests');
+  const quoteComparison = capabilities.includes('quote-comparison');
   const postgres = capabilities.includes('postgres-storage');
+  const plantCare = capabilities.includes('care-rounds');
   const portVariable = `${template.id.replaceAll('-', '_').toUpperCase()}_HOST_PORT`;
   const launchFlag = authenticated && template.id === 'tracker' ? ' --authenticated' : chatbot ? ' --chatbot' : '';
   const env = new Map();
@@ -126,12 +128,20 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     '```sh', 'docker compose up --build -d', '```', '',
     `Open http://127.0.0.1:3000. Change \`${postgres ? 'APP_HOST_PORT' : portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named ${postgres ? 'Postgres' : 'SQLite'} volume.`);
   if (postgres) setup.push('', '## Provision roles', '',
-    `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${template.id === 'inventory' ? '\`operator\` and \`manager\`' : '\`observer\` and \`responder\`'}.`, '',
+    `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${plantCare ? '\`caretaker\` and \`coordinator\`' : quoteComparison ? '\`requester\` and \`reviewer\`' : template.id === 'inventory' ? '\`operator\` and \`manager\`' : '\`observer\` and \`responder\`'}.`, '',
     '```sh', 'npm run grant-role -- ROLE REGISTERED_USER_ID', '```', '',
     ...(docker ? ['For the container runtime:', '', '```sh', `docker compose exec app node ops/grant-role.mjs ${template.id} ROLE REGISTERED_USER_ID`, '```', ''] : []),
     'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'
       + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''), '',
     'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
+  if (plantCare) setup.push('', '## Run a care round', '',
+    'Sign in as a coordinator to add a plant, a location, care instructions, a first date, and a repeat interval in days. Caretakers and coordinators can select a round date, review the scheduled tasks, and record care with an optional note.', '',
+    'Round dates use UTC. You can look ahead or review an earlier round. A future task can be recorded on or after its scheduled date. Each occurrence has one completion and the next round follows the original cadence.', '',
+    'The seed command adds three synthetic greenhouse schedules. Open the January 12, 2026 round to see the seeded completion. The starter and its reused Starter Kits foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
+  if (quoteComparison) setup.push('', '## Compare supplier quotes', '',
+    'Sign in as a requester and create a purchase request in USD, EUR, or GBP. All quotes on the request use its currency. Record prices and lead times alongside any scope or delivery notes. Pick a quote from the same request and record a rationale to finalize the decision.', '',
+    'Requesters see their own requests. Reviewers can open every request and see the decision, including the seeded Workshop safety kits purchase. The demo is read-only and the seed command can be run again without adding duplicate quotes. Sign in as a requester to try the creation and selection workflow.', '',
+    'The starter and the reused Starter Kits PostgreSQL foundation are MIT-licensed. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for bundled code and dependencies.');
   if (approvals) setup.push('', '## Provision a reviewer', '',
     'Have the intended reviewer register, sign in, and share the ID shown under **Account ID**. Verify their identity through your team before granting access. The operator grants access from the machine running the starter. No browser action can grant the role.', '',
     'For a local Node installation:', '', '```sh', 'npm run grant-reviewer -- REGISTERED_USER_ID', '```', '',
