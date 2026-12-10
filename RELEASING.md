@@ -7,6 +7,6 @@ GitHub Pages serves the tested static build from `site-dist/`. The `Publish webs
 3. Merge the verified candidate and dispatch `Publish website` on `main`. Set `revision` to the exact verified merge commit or an approved tag reachable from `main`.
 4. Run the browser suite against the Pages URL before publishing the GitHub release. Record the source commit, Cloudflare version, Pages workflow, and smoke evidence in the release handoff.
 
-If a static release regresses, re-run `Publish website` with the previous verified tag and repeat the public smoke test. Previous releases keep their own browser tests and benchmark report. Roll back the Worker against its own verified deployment with the steps in the Worker runbook. `v0.2.0` is the static recovery point for v1.0.
+If a static release regresses, re-run `Publish website` with the previous verified tag and repeat the public smoke test. Previous releases keep their own browser tests and benchmark report. Roll back the Worker against its own verified deployment with the steps in the Worker runbook. `v1.0.0` is the static recovery point for v1.1.
 
 To test the deployed site, set `PUBLIC_SITE_URL` to its base URL, then run `node --test site/browser.test.mjs`. When using a system Chrome, also set `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome`.

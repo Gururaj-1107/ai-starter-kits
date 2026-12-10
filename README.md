@@ -6,7 +6,7 @@ Starter Kits is a browser-first catalog for working full-stack projects. Enter a
 
 ## Run the catalog
 
-Use Node **24.23.0** and run these commands from `product/`:
+Use Node **24.23.0** and run these commands from the checkout root.
 
 ```sh
 npm ci
@@ -23,6 +23,10 @@ npm run site:dev
 - **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
 - **Plant Care Rounds** lets coordinators schedule recurring care and caretakers log each dated task once.
 - **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.
+- **Assignment Review** keeps student submissions private and gives reviewers a feedback queue.
+- **Event Registration** handles limited capacity, cancellations, and FIFO waitlist promotion.
+- **Equipment Lending** tracks checkouts, returns, availability, and overdue loans.
+- **Volunteer Scheduling** lets coordinators publish shifts and track open positions.
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. [Worker setup](docs/WORKER.md)
 
@@ -34,7 +38,7 @@ The offline fixtures report a concise scratch prompt, the full starter context, 
 
 ## Run the tracker proof locally
 
-Use Node **24.23.0** with npm. From this directory run:
+Use Node **24.23.0** with npm and run these commands from the checkout root.
 
 ```sh
 npm ci
@@ -80,5 +84,5 @@ You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` 
 
 - The browser builder uses React, TypeScript, and Vite. The generated tracker uses Express 5, Better Auth, and Node's built-in SQLite. Express serves the compiled React UI and the API under one origin. Pins are in `.nvmrc`, `package-lock.json`, and the Docker base image digest. The app migration is versioned SQL. The pinned Better Auth version applies its own SQLite schema before the API starts.
 - The platform repository and first-party starter code use MIT. The reference Open SaaS clone informed architectural and testing decisions. This slice contains original application source and uses package dependencies as declared in the lockfile. Keep dependency and bundled-code notices with any future distribution. Craft Anything remains an external tool.
-- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins thirteen configurations across six starters. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
+- `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` lists the starters and pins their tested SQLite and PostgreSQL configurations. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
 - The optional workspace runs on Cloudflare Workers and D1. GitHub Pages provides an independent static copy of the builder. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).

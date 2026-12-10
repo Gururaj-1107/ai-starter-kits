@@ -3,17 +3,17 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 95.9,
+  "medianContextReductionPercent": 97.2,
   "results": [
     {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 11688,
+        "full": 14181,
         "focused": 326
       },
-      "contextReductionPercent": 97.2,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -118,10 +118,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 9717,
+        "full": 12210,
         "focused": 310
       },
-      "contextReductionPercent": 96.8,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -139,10 +139,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 10114,
+        "full": 12607,
         "focused": 316
       },
-      "contextReductionPercent": 96.9,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -160,10 +160,10 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 13190,
+        "full": 15683,
         "focused": 345
       },
-      "contextReductionPercent": 97.4,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 202,
       "prebuiltChecks": [
         "Requesters cannot read or modify another requester's purchase",
@@ -176,6 +176,90 @@
         "Price is the default and sorts lowest first",
         "Lead time sorts fastest first with price breaking ties",
         "Changing sort preserves the selected supplier marker and rationale"
+      ]
+    },
+    {
+      "id": "assignments-private-deadlines",
+      "configuration": "assignments-docker-auth",
+      "counts": {
+        "scratch": 96,
+        "full": 11784,
+        "focused": 326
+      },
+      "contextReductionPercent": 97.2,
+      "focusedMinusScratch": 230,
+      "prebuiltChecks": [
+        "Students see only their own submissions",
+        "A student can submit once per assignment",
+        "Only reviewers can publish feedback"
+      ],
+      "remainingChecks": [
+        "Assignments without deadlines accept submissions without a late label",
+        "Reviewer labels use the stored submission time",
+        "Feedback remains private"
+      ]
+    },
+    {
+      "id": "events-attendee-reminders",
+      "configuration": "events-docker-auth",
+      "counts": {
+        "scratch": 100,
+        "full": 11867,
+        "focused": 331
+      },
+      "contextReductionPercent": 97.2,
+      "focusedMinusScratch": 231,
+      "prebuiltChecks": [
+        "Concurrent registration does not overbook",
+        "Cancellation promotes the earliest waitlisted attendee",
+        "Duplicate registration preserves the original queue position"
+      ],
+      "remainingChecks": [
+        "Only organizers can open the reminder view",
+        "The upcoming window follows stored start times",
+        "Cancelled registrations do not increase the confirmed count"
+      ]
+    },
+    {
+      "id": "lending-overdue-filter",
+      "configuration": "lending-docker-auth",
+      "counts": {
+        "scratch": 105,
+        "full": 11903,
+        "focused": 334
+      },
+      "contextReductionPercent": 97.2,
+      "focusedMinusScratch": 229,
+      "prebuiltChecks": [
+        "Concurrent checkouts cannot lend the same item twice",
+        "Borrowers can read only their own loan history",
+        "Returning a loan makes the equipment available"
+      ],
+      "remainingChecks": [
+        "Returned loans stay out of the overdue filter",
+        "Tag and overdue filters combine",
+        "Borrower access remains scoped to their own loans"
+      ]
+    },
+    {
+      "id": "volunteers-open-shifts",
+      "configuration": "volunteers-docker-auth",
+      "counts": {
+        "scratch": 94,
+        "full": 11757,
+        "focused": 338
+      },
+      "contextReductionPercent": 97.1,
+      "focusedMinusScratch": 244,
+      "prebuiltChecks": [
+        "Concurrent signups cannot exceed capacity",
+        "One volunteer cannot occupy multiple positions in one shift",
+        "Cancelling a signup reopens a position"
+      ],
+      "remainingChecks": [
+        "Full shifts stay out of the open view",
+        "Location grouping preserves start order within each group",
+        "The list updates after cancellation"
       ]
     }
   ]

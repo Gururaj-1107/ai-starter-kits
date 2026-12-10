@@ -150,6 +150,78 @@
         "Lead time sorts fastest first with price breaking ties",
         "Changing sort preserves the selected supplier marker and rationale"
       ]
+    },
+    {
+      "id": "assignments-private-deadlines",
+      "configuration": "assignments-docker-auth",
+      "area": "assignment-review",
+      "remainingTask": "Add optional submission deadlines and label late submissions in the reviewer queue.",
+      "brief": "Collect private student submissions for coursework and review feedback. Give reviewers a way to identify late work.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL assignment review system with reviewer-published coursework, one private submission per student, and immutable reviewer feedback. Add optional deadlines and display a late label on submissions received after the deadline.",
+      "prebuiltChecks": [
+        "Students see only their own submissions",
+        "A student can submit once per assignment",
+        "Only reviewers can publish feedback"
+      ],
+      "remainingChecks": [
+        "Assignments without deadlines accept submissions without a late label",
+        "Reviewer labels use the stored submission time",
+        "Feedback remains private"
+      ]
+    },
+    {
+      "id": "events-attendee-reminders",
+      "configuration": "events-docker-auth",
+      "area": "event-waitlist",
+      "remainingTask": "Add an organizer view of upcoming events that need a registration reminder, with no email delivery.",
+      "brief": "Build event registration with attendee capacity and an ordered waitlist. Help organizers identify events that start soon.",
+      "scratchPrompt": "Build React, Express, and PostgreSQL event registration with organizer roles, transactional capacity limits, cancellations, and FIFO waitlist promotion. Add an organizer view of events that need a reminder and enable filtering by start time.",
+      "prebuiltChecks": [
+        "Concurrent registration does not overbook",
+        "Cancellation promotes the earliest waitlisted attendee",
+        "Duplicate registration preserves the original queue position"
+      ],
+      "remainingChecks": [
+        "Only organizers can open the reminder view",
+        "The upcoming window follows stored start times",
+        "Cancelled registrations do not increase the confirmed count"
+      ]
+    },
+    {
+      "id": "lending-overdue-filter",
+      "configuration": "lending-docker-auth",
+      "area": "equipment-loans",
+      "remainingTask": "Add an overdue-only view for custodians with a filter by equipment tag.",
+      "brief": "Track equipment lending, asset tags, and overdue loans. Help custodians find the outstanding loans that need attention.",
+      "scratchPrompt": "Build a React, Express, and PostgreSQL equipment lending system with authorized borrower accounts, one active loan per item, recorded returns, and an overdue indicator. Add a custodian view for filtering overdue loans by equipment tag.",
+      "prebuiltChecks": [
+        "Concurrent checkouts cannot lend the same item twice",
+        "Borrowers can read only their own loan history",
+        "Returning a loan makes the equipment available"
+      ],
+      "remainingChecks": [
+        "Returned loans stay out of the overdue filter",
+        "Tag and overdue filters combine",
+        "Borrower access remains scoped to their own loans"
+      ]
+    },
+    {
+      "id": "volunteers-open-shifts",
+      "configuration": "volunteers-docker-auth",
+      "area": "volunteer-coverage",
+      "remainingTask": "Add a filter for shifts with at least one open position and group the results by location.",
+      "brief": "Build volunteer scheduling with signup limits and shift coverage. Help organizers find open volunteer shifts by location.",
+      "scratchPrompt": "Build React, Express, and PostgreSQL volunteer scheduling with coordinator roles, shift locations, capacity checks, and volunteer signup and cancellation. Add a view for open shifts grouped by location.",
+      "prebuiltChecks": [
+        "Concurrent signups cannot exceed capacity",
+        "One volunteer cannot occupy multiple positions in one shift",
+        "Cancelling a signup reopens a position"
+      ],
+      "remainingChecks": [
+        "Full shifts stay out of the open view",
+        "Location grouping preserves start order within each group",
+        "The list updates after cancellation"
+      ]
     }
   ]
 }
