@@ -49,6 +49,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await catalog.getByLabel('Filter by deployment').selectOption('Docker Compose');
   assert.equal(await catalog.getByRole('button', { name: /Inventory Operations/ }).count(), 1);
   assert.equal(await catalog.getByRole('button', { name: /Incident Response/ }).count(), 0);
+  await catalog.getByRole('button', { name: /Inventory Operations/ }).click();
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-docker-auth');
+  const presets = page.getByRole('group', { name: 'Tested configurations' });
+  await presets.getByRole('button', { name: /Local Node.js/ }).press('Enter');
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-local-auth');
   await catalog.getByRole('searchbox').fill('incidents');
   await catalog.getByText('No starters match this search.').waitFor();
   await catalog.getByRole('button', { name: 'Clear filters' }).click();
@@ -76,6 +81,9 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
 
   await find('A checklist and task tracker for my team', /Task Tracker/, 'tracker-local');
+  await presets.getByRole('button', { name: /Docker Compose.*Better Auth/ }).press('Enter');
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'tracker-docker-auth');
+  await presets.getByRole('button', { name: /Local Node.js.*No sign-in/ }).press('Enter');
   await page.getByLabel('Authentication').selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);

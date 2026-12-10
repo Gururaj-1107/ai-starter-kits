@@ -131,6 +131,11 @@ input::placeholder, textarea::placeholder { color: #646980; }
 .feature-summary ul { display: grid; gap: .3rem; padding-left: 1.2rem; margin: .45rem 0 0; color: var(--muted); font-size: .91rem; }
 .configuration-heading { border-top: 1px solid var(--line); padding-top: 1rem; }
 .configuration-heading .text-button { font-size: .85rem; }
+.configuration-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem; margin-top: .7rem; }
+.configuration-presets button { display: grid; gap: .2rem; align-content: start; min-width: 0; padding: .65rem .75rem; color: var(--ink); text-align: left; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }
+.configuration-presets button[aria-pressed='true'] { background: var(--wash); border-color: var(--accent); box-shadow: inset .18rem 0 var(--accent); }
+.configuration-presets button:hover:not(:disabled) { border-color: var(--accent); }
+.configuration-presets button span { font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .65rem; }
 .fixed { background: #f1f2f8; border-color: var(--line); }
 .note, .notice, .error { margin-top: .65rem; font-size: .9rem; overflow-wrap: anywhere; }

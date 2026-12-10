@@ -8,7 +8,7 @@ type Starter = {
   capabilities: string[];
   keywords: string[];
   defaultConfiguration: string;
-  configurations: { modules: { deployment: string } }[];
+  configurations: { id: string; modules: { deployment: string } }[];
   presentation?: { screenshot: string };
 };
 type Recommendation = { template: Starter; matches: string[]; score: number };
@@ -24,6 +24,9 @@ const taxonomy: Record<string, [domain: string, workflow: string]> = {
   lending: ['Operations', 'Equipment lending'],
   volunteers: ['Events and community', 'Shift scheduling'],
   'supplier-quotes': ['Procurement', 'Quote comparison'],
+  'plant-care': ['Facilities', 'Recurring care rounds'],
+  'print-jobs': ['Production', 'Job tickets'],
+  'translation-review': ['Localization', 'Translation review'],
 };
 const readable = (id: string) => id.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase());
 export function stackLabel(stack: string) {
@@ -49,6 +52,13 @@ type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { domain: '', workflow: '', stack: '', deployment: '' };
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const pageSize = 8;
+
+function catalogConfiguration(starter: Starter, deployment: string) {
+  const fallback = starter.defaultConfiguration;
+  if (!deployment) return fallback;
+  const options = starter.configurations.filter(({ modules }) => deploymentLabel(modules.deployment) === deployment);
+  return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
+}
 
 export function CatalogView({ entries, recommended, selected, hasBrief, busy, onSelect }: {
   entries: Recommendation[];
@@ -98,11 +108,11 @@ export function CatalogView({ entries, recommended, selected, hasBrief, busy, on
     {results.length === 0 && <p className="catalog-feedback" role="status">No starters match this search.</p>}
     <div className="cards">
       {shown.map(({ template, matches, metadata }) => <button key={template.id} className="card" type="button"
-        aria-pressed={template.id === selected} onClick={() => onSelect(template.defaultConfiguration)} disabled={busy}>
+        aria-pressed={template.id === selected} onClick={() => onSelect(catalogConfiguration(template, filters.deployment))} disabled={busy}>
         <span className="card-content">
           <span className="card-title">{template.name}</span>
           <span className="card-description">{template.description}</span>
-          <span className="card-meta"><span>{metadata.domain[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
+          <span className="card-meta"><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
           {matches.length > 0 && <span className="matches">{template.id === recommended ? 'Recommended · ' : ''}Matched on {matches.join(', ')}</span>}
         </span>
         {template.presentation && <img className="card-preview" src={`./${template.presentation.screenshot}`} alt="" loading="lazy" />}

@@ -225,12 +225,6 @@ function App() {
         <p className="template-summary">{template.description}</p>
         <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
           <a href="#export-heading">Go to download</a></div>
-        {template.presentation && <figure className="template-preview">
-          <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
-            <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
-          </a>
-          <figcaption>{template.presentation.demo}</figcaption>
-        </figure>}
         <div className="feature-summary">
           <h3>What’s included</h3>
           <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
@@ -238,6 +232,16 @@ function App() {
         <div className="configuration-heading"><h3>Configuration</h3>
           <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
         {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+          {template.configurations.map((preset) => {
+            const { deployment, database, auth, chatbot } = preset.modules;
+            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+              ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
+            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
+              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+            </button>;
+          })}
+        </div>}
         <div className="options">
           {slots.map((slot) => {
             const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
@@ -256,6 +260,12 @@ function App() {
         </div>
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+        {template.presentation && <figure className="template-preview">
+          <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
+            <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
+          </a>
+          <figcaption>{template.presentation.demo}</figcaption>
+        </figure>}
         <details className="handoff">
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
