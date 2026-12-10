@@ -3,11 +3,11 @@ import React from 'react';
 export type DraftTask = { text: string; area?: string; checks: string[]; review?: boolean };
 export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: string; tasks: DraftTask[] };
 
-export function Landing({ total }: { total: number }) {
+export function Landing() {
   return <div className="hero-copy">
-    <h1 id="page-title">From project brief<br />to running code.</h1>
-    <p>Pick a tested full-stack starter, configure it, and download the source with a focused AI handoff.</p>
-    <a href="#browse-heading" className="hero-link">Browse {total} starters <span aria-hidden="true">↓</span></a>
+    <h1 id="page-title">Build from a<br />working starter.</h1>
+    <p>Find a full-stack project that fits your brief. Configure it, add an AI handoff, and take the source code with you.</p>
+    <a href="#browse-heading" className="hero-link">Browse the catalog <span aria-hidden="true">↓</span></a>
   </div>;
 }
 
@@ -15,7 +15,7 @@ export function SetupPanel({ docker, authenticated, postgres = false }: { docker
   const [copied, setCopied] = React.useState(false);
   const commands = docker ? 'docker compose up --build -d' : `${postgres ? 'docker compose up -d db\n' : ''}npm ci\nnpm run build\nnpm start`;
   return <div className="run-commands">
-    <p>After extracting the ZIP{authenticated ? ', set the auth secret using the README, then run' : ', run'}:</p>
+    <p>Extract the ZIP. {postgres ? 'Set the database password and auth secret using the README, then run' : authenticated ? 'Set the auth secret using the README, then run' : 'Run'} these commands.</p>
     <pre>{commands}</pre>
     <button type="button" className="secondary" onClick={() => {
       void navigator.clipboard?.writeText(commands).then(() => setCopied(true)).catch(() => setCopied(false));

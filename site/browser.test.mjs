@@ -42,6 +42,38 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   });
   await page.goto(origin);
   assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
+  const catalog = page.getByRole('region', { name: 'Browse starters' });
+  await catalog.getByLabel('Filter by domain').selectOption('Operations');
+  await catalog.getByLabel('Filter by workflow').selectOption('Stock management');
+  await catalog.getByLabel('Filter by stack').selectOption('React / Express / PostgreSQL');
+  await catalog.getByLabel('Filter by deployment').selectOption('Docker Compose');
+  assert.equal(await catalog.getByRole('button', { name: /Inventory Operations/ }).count(), 1);
+  assert.equal(await catalog.getByRole('button', { name: /Incident Response/ }).count(), 0);
+  await catalog.getByRole('button', { name: /Inventory Operations/ }).click();
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-docker-auth');
+  const presets = page.getByRole('group', { name: 'Tested configurations' });
+  await presets.getByRole('button', { name: /Local Node.js/ }).press('Enter');
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-local-auth');
+  await catalog.getByRole('searchbox').fill('incidents');
+  await catalog.getByText('No starters match this search.').waitFor();
+  await catalog.getByRole('button', { name: 'Clear filters' }).click();
+  await catalog.getByLabel('Filter by domain').selectOption('Retail');
+  await catalog.getByRole('button', { name: /Grocery Management System/ }).waitFor();
+  await catalog.getByRole('button', { name: /Retail E-commerce/ }).waitFor();
+  await catalog.getByLabel('Filter by workflow').selectOption('Grocery inventory');
+  assert.equal(await catalog.getByRole('button', { name: /Retail E-commerce/ }).count(), 0);
+  await catalog.getByRole('button', { name: 'Clear filters' }).click();
+  await catalog.getByLabel('Filter by domain').selectOption('Human resources');
+  await catalog.getByRole('button', { name: /Employee Management System/ }).waitFor();
+  await catalog.getByRole('button', { name: 'Clear filters' }).click();
+  await catalog.getByRole('button', { name: /Task Tracker/ }).waitFor();
+  const pages = catalog.getByRole('navigation', { name: 'Catalog pages' });
+  if (await pages.count()) {
+    await pages.getByRole('button', { name: 'Next' }).press('Enter');
+    await pages.getByRole('status').filter({ hasText: /Page 2 of/ }).waitFor();
+    await pages.getByRole('button', { name: 'Previous' }).press('Enter');
+    await catalog.getByRole('button', { name: /Task Tracker/ }).waitFor();
+  }
 
   async function find(brief, expected, path, incompatible = true) {
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
@@ -65,12 +97,15 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
 
   await find('A checklist and task tracker for my team', /Task Tracker/, 'tracker-local');
+  await presets.getByRole('button', { name: /Docker Compose.*Better Auth/ }).press('Enter');
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'tracker-docker-auth');
+  await presets.getByRole('button', { name: /Local Node.js.*No sign-in/ }).press('Enter');
   await page.getByLabel('Authentication').selectOption({ label: 'Better Auth' });
-  await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
+  await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
   await find('A campus knowledge base and help desk', /Help Desk.*Seeded/i, 'help-desk-local');
   await page.getByLabel('Chatbot').selectOption({ label: 'Article Q&A' });
-  await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
+  await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
   await page.setViewportSize({ width: 390, height: 844 });
   const review = page.getByText('Review AI handoff', { exact: true });
@@ -80,9 +115,16 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Remaining task').fill('Add article links to matched answers.');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Edit task 1' }).press('Enter');
+  assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add article links to matched answers.');
+  await page.getByLabel('Acceptance checks (optional, one per line)').fill('a'.repeat(301));
+  await page.getByRole('alert').filter({ hasText: /at most 300 characters/ }).waitFor();
+  assert.ok(await page.getByRole('button', { name: 'Save reviewed task' }).isDisabled());
+  await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.\nNo match keeps the existing fallback.');
+  await page.getByRole('button', { name: 'Save reviewed task' }).click();
   await page.getByRole('button', { name: 'Preview AGENTS.md' }).click();
   await page.getByLabel('AGENTS.md preview').waitFor();
-  await page.getByLabel('Deployment').selectOption({ label: 'Local Node.js' });
+  await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Local Node.js' });
   await page.getByText('Add article links to matched answers.', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Estimate input tokens' }).click();
   await page.getByText(/handoff input tokens/).waitFor();
@@ -93,6 +135,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const delta = strFromU8(handoffFiles['prompts/task-1.md']);
   assert.match(delta, /Add article links to matched answers/);
   assert.match(delta, /Matches link to the source article/);
+  assert.match(delta, /No match keeps the existing fallback/);
   assert.match(delta, /help-desk\/chatbot\.mjs/);
   assert.doesNotMatch(delta, /A campus knowledge base/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -129,7 +172,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('Equipment lending with asset tags and overdue loans', /Equipment Lending/, 'lending-docker-auth', null);
   await find('Volunteer scheduling with signup limits and shift coverage', /Volunteer Scheduling/, 'volunteers-docker-auth', null);
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
-  await page.getByLabel('Deployment').selectOption({ label: 'Docker Compose' });
+  await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
   assert.ok(!requested.some((path) => /\/assets\/supplier-quotes-/.test(path)));
   const quoteFiles = await find('A supplier quote comparison workspace for competing quotes', /Supplier Quote Comparison/, 'supplier-quotes-docker-auth', null);
@@ -178,6 +221,31 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
   assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
   assert.deepEqual(requested.slice(beforeOutage).filter((path) => path.startsWith('/api/')), ['/api/v1/status']);
+
+  await page.goto(new URL('?configuration=inventory-docker-auth', origin).href);
+  await page.getByRole('heading', { name: 'Configure Inventory Operations' }).waitFor();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy configuration link' }).click();
+  await page.getByText('Configuration link copied.').waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), new URL('?configuration=inventory-docker-auth', origin).href);
+  await page.getByRole('button', { name: 'Preview file tree' }).click();
+  assert.match(await page.getByLabel('Archive file tree').innerText(), /inventory\/server\.mjs/);
+  const preview = page.getByRole('img', { name: 'Inventory Operations showing stock balances and movement history' });
+  await preview.scrollIntoViewIfNeeded();
+  assert.ok(await preview.evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0; }));
+  const unavailable = await browser.newPage();
+  let release;
+  const waiting = new Promise((resolve) => { release = resolve; });
+  await unavailable.route('**/assets/tracker-*.js', async (route) => { await waiting; await route.abort(); });
+  try {
+    await unavailable.goto(new URL('?configuration=tracker-local', origin).href);
+    await unavailable.getByRole('button', { name: 'Download project ZIP' }).click();
+    await unavailable.getByRole('status').filter({ hasText: 'Building the ZIP in your browser' }).waitFor();
+    assert.ok(await unavailable.getByRole('button', { name: 'Preparing ZIP…' }).isDisabled());
+  } finally { release(); }
+  await unavailable.getByRole('alert').filter({ hasText: 'Unable to prepare the project' }).waitFor();
+  assert.ok(await unavailable.getByRole('button', { name: 'Download project ZIP' }).isEnabled());
+  await unavailable.close();
   if (process.env.PORTFOLIO_SCREENSHOT_DIR) {
     const { mkdir } = await import('node:fs/promises');
     const { join } = await import('node:path');
@@ -186,6 +254,8 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     await page.goto(origin);
     await page.screenshot({ path: join(output, 'builder-mobile.png'), fullPage: true, animations: 'disabled' });
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(new URL('?configuration=inventory-docker-auth', origin).href);
+    await page.getByRole('img', { name: /Inventory Operations showing stock balances/ }).evaluate((image) => image.decode());
     await page.screenshot({ path: join(output, 'builder-desktop.png'), fullPage: true, animations: 'disabled' });
   }
   assert.deepEqual(errors, []);
