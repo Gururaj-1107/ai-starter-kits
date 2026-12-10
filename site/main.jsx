@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
@@ -6,6 +6,7 @@ import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
 import { Landing, SetupPanel } from './builder.tsx';
+import { CatalogView, stackLabel } from './catalog-view.tsx';
 import { Workspace } from './workspace.tsx';
 import './site.css';
 
@@ -30,7 +31,7 @@ async function prepareProject(configuration, tasks) {
 function App() {
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
-  const [filter, setFilter] = useState('');
+  const [searchRevision, setSearchRevision] = useState(0);
   const [selection, setSelection] = useState(() => {
     const configuration = new URL(location.href).searchParams.get('configuration');
     return catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === configuration))
@@ -38,27 +39,29 @@ function App() {
   });
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(null);
   const [tasks, setTasks] = useState([]);
+  const [editingTask, setEditingTask] = useState(null);
   const [taskText, setTaskText] = useState('');
   const [taskChecks, setTaskChecks] = useState('');
   const [area, setArea] = useState('');
   const [estimate, setEstimate] = useState(null);
   const [guide, setGuide] = useState('');
   const [fileList, setFileList] = useState(null);
+  const [linkStatus, setLinkStatus] = useState('');
   const [showWorkspace, setShowWorkspace] = useState(new URL(location.href).searchParams.get('view') === 'saved');
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
+  const detailHeading = useRef(null);
   const resolved = catalog.resolve(selection);
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
   const selectedArea = contexts.some(({ id }) => id === area) ? area : contexts[0]?.id;
-  const recommendations = recommend(catalog.templates, submittedBrief);
-  const shown = recommendations.filter(({ template }) =>
-    `${template.name} ${template.description} ${template.keywords.join(' ')}`.toLowerCase().includes(filter.trim().toLowerCase()),
-  );
+  const recommendations = useMemo(() => recommend(catalog.templates, submittedBrief), [submittedBrief]);
   const recommended = submittedBrief && recommendations[0]?.score > 0 ? recommendations[0].template.id : null;
   const needsReview = tasks.some((task) => task.review === false);
+  const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
+  const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
   const docker = resolved.capabilities.includes('container-runtime');
   const authenticated = resolved.capabilities.includes('account-sessions');
   const feedback = new URL('https://github.com/Gururaj-1107/ai-starter-kits/issues/new');
@@ -67,23 +70,25 @@ function App() {
   feedback.searchParams.set('configuration', configuration.id);
 
   function select(id, decision) {
-    if (id === selection) return;
+    if (id === selection) return true;
     const next = catalog.resolve(id);
     const switching = next.template.id !== template.id;
     if (switching && !decision && (tasks.length || taskText.trim() || taskChecks.trim())) {
       setSwitchTo(id);
       switchDialog.current.showModal();
-      return;
+      return false;
     }
     setStatus('');
     setError('');
     setEstimate(null);
     setGuide('');
     setFileList(null);
+    setLinkStatus('');
     if (switching && decision !== 'keep') {
       setTasks([]);
       setTaskText('');
       setTaskChecks('');
+      setEditingTask(null);
     } else {
       const nextAreas = new Set(reviewContext(next).map(({ id }) => id));
       setTasks(tasks.map((task) => switching || !nextAreas.has(task.area) ? { ...task, review: false } : task));
@@ -95,6 +100,30 @@ function App() {
     const url = new URL(location.href);
     url.searchParams.set('configuration', id);
     history.replaceState(null, '', url);
+    return true;
+  }
+
+  function focusSelection() {
+    requestAnimationFrame(() => {
+      detailHeading.current?.focus({ preventScroll: !matchMedia('(max-width: 54rem)').matches });
+    });
+  }
+
+  function resetTaskForm() {
+    setEditingTask(null);
+    setTaskText('');
+    setTaskChecks('');
+  }
+
+  async function copyConfiguration() {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set('configuration', configuration.id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setLinkStatus('Configuration link copied.');
+    } catch {
+      setLinkStatus(url.href);
+    }
   }
 
   function compatible(slot, value) {
@@ -104,7 +133,7 @@ function App() {
   }
 
   async function download() {
-    setBusy(true);
+    setBusy('download');
     setError('');
     setStatus('');
     try {
@@ -118,15 +147,16 @@ function App() {
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
       setStatus('Download started. Open README.md in the ZIP to get running.');
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Unable to prepare the project.');
+      setError(error instanceof Error && !(error instanceof TypeError) ? error.message
+        : 'Unable to prepare the project. Check your connection and reload to try again.');
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   async function estimateTokens() {
     setError('');
-    setBusy(true);
+    setBusy('estimate');
     try {
       const [files, { handoffInput, inputTokens }] = await Promise.all([
         prepareProject(configuration.id, tasks), import('./tokenizer.mjs'),
@@ -135,12 +165,13 @@ function App() {
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Unable to estimate tokens.');
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   return <main>
-    <header className="site-header"><a className="wordmark" href="./">Starter<span> Kits</span></a>
+    <a className="skip-link" href="#browse-heading">Skip to catalog</a>
+    <header className="site-header"><a className="wordmark" href="./"><span className="brand-sign" aria-hidden="true">{'{ }'}</span>Starter Kits</a>
       <nav aria-label="Main navigation"><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
         <button type="button" className="secondary" aria-expanded={showWorkspace} onClick={() => setShowWorkspace(!showWorkspace)}>Saved projects</button></nav>
     </header>
@@ -149,7 +180,7 @@ function App() {
       <p>Keep your work and review it for the new starter, or discard it.</p>
       <form method="dialog" className="switch-actions" onSubmit={(event) => {
         const decision = event.nativeEvent.submitter.value;
-        if (switchTo && decision !== 'cancel') select(switchTo, decision);
+        if (switchTo && decision !== 'cancel' && select(switchTo, decision)) focusSelection();
       }}>
         <button value="cancel" autoFocus>Stay here</button>
         <button value="discard">Discard tasks and switch</button>
@@ -157,16 +188,18 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <Landing total={catalog.templates.length} />
+      <Landing />
       <form onSubmit={(event) => {
         event.preventDefault();
-        setFilter('');
+        setSearchRevision((revision) => revision + 1);
         setSubmittedBrief(brief.trim());
+        requestAnimationFrame(() => document.getElementById('browse-heading')?.focus());
       }}>
         <label htmlFor="brief">Project brief</label>
         <textarea id="brief" maxLength={1500} rows={3} value={brief} onChange={(event) => setBrief(event.target.value)}
           placeholder="A campus help desk with searchable articles…" />
         <button type="submit" className="primary">Find starters</button>
+        <p className="brief-note">Your brief stays in this tab unless you save it.</p>
       </form>
     </section>
     {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
@@ -177,49 +210,44 @@ function App() {
         setBrief(draft.brief);
         setSubmittedBrief(draft.brief);
         setTasks(draft.tasks);
-        setTaskText('');
-        setTaskChecks('');
+        resetTaskForm();
         setEstimate(null);
         setFileList(null);
       }} />}
 
     <div className="workspace">
-      <section aria-labelledby="browse-heading" className="browse">
-        <div className="section-heading">
-          <h2 id="browse-heading">Browse starters</h2>
-          <label className="search"><span className="sr-only">Search starters</span>
-            <input type="search" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Search starters" />
-          </label>
-        </div>
-        {submittedBrief && !recommended && <p role="status">No strong match. Select any starter to see what it includes.</p>}
-        {shown.length === 0 && <p role="status">No starters match this search.</p>}
-        <div className="cards">
-          {shown.map(({ template: starter, matches }) => (
-            <button key={starter.id} className="card" type="button" aria-pressed={starter.id === template.id}
-              onClick={() => select(starter.defaultConfiguration)} disabled={busy}>
-              <span className="card-title">{starter.name}</span>
-              <span>{starter.description}</span>
-              {matches.length > 0 && <span className="matches">{starter.id === recommended ? 'Recommended · ' : ''}Matched your brief on {matches.join(', ')}</span>}
-            </button>
-          ))}
-        </div>
-      </section>
+      <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommended={recommended || null}
+        hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }} />
 
       <section aria-labelledby="configure-heading" className="configure">
-        <h2 id="configure-heading">Configure {template.name}</h2>
+        <a className="back-to-catalog" href="#browse-heading">← Back to catalog</a>
+        <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
         <p className="template-summary">{template.description}</p>
-        <p className="stack-label">React · Express · {resolved.capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite'}</p>
-        {template.presentation && <details className="template-preview">
-          <summary>Preview {template.name}</summary>
-          <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
-          <p>{template.presentation.demo}</p>
-        </details>}
+        <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
+          <a href="#export-heading">Go to download</a></div>
+        <div className="feature-summary">
+          <h3>What’s included</h3>
+          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        </div>
+        <div className="configuration-heading"><h3>Configuration</h3>
+          <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+        {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+          {template.configurations.map((preset) => {
+            const { deployment, database, auth, chatbot } = preset.modules;
+            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+              ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
+            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
+              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+            </button>;
+          })}
+        </div>}
         <div className="options">
           {slots.map((slot) => {
             const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
             return <label key={slot}>{labels[slot]}
               {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
-                : <select value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
+                : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
                   const next = compatible(slot, event.target.value);
                   if (next) select(next.id);
                 }}>
@@ -232,10 +260,14 @@ function App() {
         </div>
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+        {template.presentation && <figure className="template-preview">
+          <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
+            <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
+          </a>
+          <figcaption>{template.presentation.demo}</figcaption>
+        </figure>}
         <details className="handoff">
           <summary>Review AI handoff</summary>
-          <h3>Already included</h3>
-          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
           <button type="button" disabled={busy} onClick={() => setGuide(guide ? '' : createHandoff(resolved, []).agents)}>{guide ? 'Hide guide' : 'Preview AGENTS.md'}</button>
           {guide && <pre className="guide" aria-label="AGENTS.md preview">{guide}</pre>}
@@ -248,54 +280,74 @@ function App() {
                   onChange={(event) => setTasks(tasks.map((entry, item) => item === index ? { ...entry, area: event.target.value } : entry))}>
                   {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
                 </select></label>
-                <button type="button" onClick={() => setTasks(tasks.map((entry, item) => item === index
+                <button type="button" disabled={Boolean(busy) || editingTask !== null} onClick={() => setTasks(tasks.map((entry, item) => item === index
                   ? { ...entry, area: contexts.some(({ id }) => id === entry.area) ? entry.area : contexts[0]?.id, review: true } : entry))}>
                   Confirm task {index + 1} for this configuration
                 </button>
               </div>}
-              <button type="button" disabled={busy} aria-label={`Remove task ${index + 1}`} onClick={() => {
+              <button type="button" disabled={Boolean(busy) || editingTask !== null} aria-label={`Edit task ${index + 1}`} onClick={() => {
+                setEditingTask(index);
+                setArea(task.area);
+                setTaskText(task.text);
+                setTaskChecks(task.checks.join('\n'));
+                requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
+              }}>Edit</button>
+              <button type="button" disabled={Boolean(busy) || editingTask !== null} aria-label={`Remove task ${index + 1}`} onClick={() => {
                 setTasks(tasks.filter((_, item) => item !== index));
                 setEstimate(null);
               }}>Remove</button>
             </li>)}
           </ol>}
-          {tasks.length < 8 && <form className="task-form" onSubmit={(event) => {
+          {(tasks.length < 8 || editingTask !== null) && <form className="task-form" onSubmit={(event) => {
             event.preventDefault();
-            if (!taskText.trim()) return;
-            setTasks([...tasks, { area: selectedArea, text: taskText.trim(), checks: taskChecks.split('\n').filter((line) => line.trim()) }]);
-            setTaskText('');
-            setTaskChecks('');
+            if (!taskText.trim() || checksInvalid) return;
+            const reviewed = { area: selectedArea, text: taskText.trim(), checks };
+            setTasks(editingTask === null ? [...tasks, reviewed] : tasks.map((task, index) => index === editingTask ? reviewed : task));
+            resetTaskForm();
             setEstimate(null);
           }}>
             <label>Relevant area <select value={selectedArea} onChange={(event) => setArea(event.target.value)} disabled={busy}>
               {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select></label>
-            <label>Remaining task <textarea rows={2} maxLength={700} required disabled={busy} value={taskText}
+            <label>Remaining task <textarea id="remaining-task" rows={3} maxLength={700} required disabled={busy} value={taskText}
               onChange={(event) => setTaskText(event.target.value)} /></label>
-            <label>Acceptance checks (optional, one per line) <textarea rows={2} maxLength={300} disabled={busy} value={taskChecks}
+            <label>Acceptance checks (optional, one per line) <textarea rows={3} maxLength={2407} disabled={busy} value={taskChecks}
+              aria-invalid={checksInvalid} aria-describedby={checksInvalid ? 'invalid-checks' : undefined}
               onChange={(event) => setTaskChecks(event.target.value)} /></label>
-            <button type="submit" disabled={busy || !taskText.trim() || taskChecks.split('\n').filter((line) => line.trim()).length > 8}>
-              Add reviewed task
-            </button>
+            {checksInvalid && <p id="invalid-checks" className="error" role="alert">Enter up to eight checks with at most 300 characters per line.</p>}
+            <div className="action-row">
+              <button type="submit" className="primary" disabled={busy || !taskText.trim() || checksInvalid}>
+                {editingTask === null ? 'Add reviewed task' : 'Save reviewed task'}
+              </button>
+              {editingTask !== null && <button type="button" className="secondary" onClick={resetTaskForm}>Cancel edit</button>}
+            </div>
           </form>}
-          <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>Estimate input tokens</button>
+          <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
-        <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
-        <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
-          if (fileList) return setFileList(null);
-          setBusy(true);
-          setError('');
-          try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
-          catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
-          finally { setBusy(false); }
-        }}>{fileList ? 'Hide file tree' : 'Preview file tree'}</button>
-        {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
-        {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
-        <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
-          {busy ? 'Preparing ZIP…' : 'Download project ZIP'}
-        </button>
-        {status && <p className="notice" role="status">{status}</p>}
+        <div className="export-panel">
+          <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+          <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
+          <div className="action-row download-actions">
+            <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
+              {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
+            </button>
+            <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+              if (fileList) return setFileList(null);
+              setBusy('files');
+              setError('');
+              try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
+              catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
+              finally { setBusy(null); }
+            }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
+          </div>
+          {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
+          {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+        </div>
+        <div className="build-feedback">
+          {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
+          {status && <p className="notice" role="status">{status}</p>}
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
     </div>

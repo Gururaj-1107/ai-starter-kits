@@ -10,6 +10,11 @@
 - Verify with `npm run build`, `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check`. The supplier export tests cover requester isolation, read-only review, same-request selection, concurrent writes, repeatable demo data, and data retention after Compose recreation.
 - Keep public site design changes in a separate pull request. Refresh the starter and configuration counts and regenerate benchmark results when catalog changes land together.
 
+## Public catalog redesign
+
+- The catalog adds domain, workflow, stack, and deployment filters with eight results per page. Starter details show working features, tested configurations, and real screens where available. Results open a configuration matching the deployment filter.
+- Verify using `npm run site:dev`, `npm run site:build`, and `npm run test:phase2`. The browser test covers configuration presets, clipboard sharing, a failed source-pack download, anonymous export during a saved-project outage, and ZIP contents. Set `PORTFOLIO_SCREENSHOT_DIR=docs/images` after building to refresh the desktop and mobile examples.
+
 ## Approved objective
 
 Finish the hosted v1.0 gate in Phase 14. Phases 9–13 delivered the typed catalog, browser builder, optional saved-project stack, and PostgreSQL Inventory Operations and Incident Response starters in the release candidate.
