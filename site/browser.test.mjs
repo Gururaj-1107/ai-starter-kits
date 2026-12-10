@@ -57,7 +57,14 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await catalog.getByRole('searchbox').fill('incidents');
   await catalog.getByText('No starters match this search.').waitFor();
   await catalog.getByRole('button', { name: 'Clear filters' }).click();
-  await catalog.getByRole('button', { name: /Incident Response/ }).waitFor();
+  await catalog.getByRole('button', { name: /Task Tracker/ }).waitFor();
+  const pages = catalog.getByRole('navigation', { name: 'Catalog pages' });
+  if (await pages.count()) {
+    await pages.getByRole('button', { name: 'Next' }).press('Enter');
+    await pages.getByRole('status').filter({ hasText: /Page 2 of/ }).waitFor();
+    await pages.getByRole('button', { name: 'Previous' }).press('Enter');
+    await catalog.getByRole('button', { name: /Task Tracker/ }).waitFor();
+  }
 
   async function find(brief, expected, path, incompatible = true) {
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
