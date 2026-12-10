@@ -50,6 +50,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.goto(origin);
   assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
   const catalog = page.getByRole('region', { name: 'Browse starters' });
+  const waitForConfigurationFocus = () => page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   await catalog.getByLabel('Filter by domain').selectOption('Operations');
   await catalog.getByLabel('Filter by workflow').selectOption('Stock management');
   await catalog.getByLabel('Filter by stack').selectOption('React / Express / PostgreSQL');
@@ -57,6 +58,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.equal(await catalog.getByRole('button', { name: /Inventory Operations/ }).count(), 1);
   assert.equal(await catalog.getByRole('button', { name: /Incident Response/ }).count(), 0);
   await catalog.getByRole('button', { name: /Inventory Operations/ }).click();
+  await waitForConfigurationFocus();
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-docker-auth');
   const presets = page.getByRole('group', { name: 'Tested configurations' });
   await presets.getByRole('button', { name: /Local Node.js/ }).press('Enter');
@@ -88,6 +90,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     const card = page.getByRole('button', { name: expected });
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
+    await waitForConfigurationFocus();
     if (incompatible === null) await page.locator('.options').getByText('Docker Compose', { exact: true }).waitFor();
     else assert.equal(await page.locator('.options').getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
     const [download] = await Promise.all([
@@ -123,9 +126,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
   await page.getByRole('button', { name: 'Edit task 1' }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add article links to matched answers.');
   const checkInput = page.getByLabel('Acceptance checks (optional, one per line)');
   await checkInput.fill('a'.repeat(300));
+  assert.equal(await page.getByRole('button', { name: 'Save reviewed task' }).isEnabled(), true);
   await checkInput.press('End');
   await checkInput.press('a');
   assert.equal((await checkInput.inputValue()).length, 301);
@@ -162,6 +167,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('heading', { name: 'Configure Help Desk' }).waitFor();
   await page.getByRole('button', { name: /Task Tracker/ }).click();
   await page.getByRole('button', { name: 'Keep tasks and switch' }).press('Enter');
+  await waitForConfigurationFocus();
   const downloadButton = page.getByRole('button', { name: 'Download project ZIP' });
   assert.ok(await downloadButton.isDisabled());
   await page.getByRole('button', { name: 'Confirm task 1 for this configuration' }).press('Enter');
@@ -175,6 +181,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   });
   await page.getByRole('button', { name: /Help Desk.*Seeded/i }).click();
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
+  await waitForConfigurationFocus();
   assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
   assert.equal(await page.getByLabel('Remaining task').inputValue(), '');
   assert.ok(!requested.some((path) => /\/assets\/(assignments-|events-|lending-|volunteers-)/.test(path)));
