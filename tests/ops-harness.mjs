@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
+  if (kind === 'plant-care') {
+    const { verifyPlantCare } = await import('./plant-care-harness.mjs');
+    return verifyPlantCare(origin, grant);
+  }
   if (kind === 'supplier-quotes') {
     const { verifySupplierQuotes } = await import('./supplier-quotes-harness.mjs');
     return verifySupplierQuotes(origin, grant);

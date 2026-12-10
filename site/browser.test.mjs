@@ -136,6 +136,14 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.match(quoteGuide, /npm test/);
   assert.match(strFromU8(quoteFiles['README.md']), /docker compose exec app node ops\/seed-demo\.mjs supplier-quotes/);
   await find('Warehouse stock and atomic inventory transfers', /Inventory Operations/, 'inventory-local-auth', false);
+  assert.ok(!requested.some((path) => /\/assets\/plant-care-/.test(path)));
+  const careFiles = await find('Recurring plant care rounds with watering schedules', /Plant Care Rounds/, 'plant-care-docker-auth', null);
+  assert.ok(careFiles['plant-care/migrations/001-plant-care.sql']);
+  const guide = strFromU8(careFiles['AGENTS.md']);
+  assert.match(guide, /Coordinator-managed recurring plant schedules/);
+  assert.match(guide, /plant-care\/client\.tsx/);
+  assert.match(guide, /plant-care\/server\.mjs/);
+  assert.match(guide, /npm test/);
   const incidentFiles = await find('Incident response with an incident timeline', /Incident Response/, 'incidents-local-auth', false);
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'incidents-local-auth');
   assert.equal(new URL(page.url()).searchParams.size, 1);

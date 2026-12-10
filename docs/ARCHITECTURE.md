@@ -25,6 +25,7 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 ## PostgreSQL starters
 
 - **Inventory Operations:** The ledger uses a transaction lock to serialize stock changes for a small team. A conditional debit prevents negative balances. Credits and immutable movement rows commit with that debit. An idempotency key makes an identical retry safe.
+- **Plant Care Rounds:** A care date falls on a schedule when it follows the first care date and its day interval. A conditional insertion records care only for eligible dates. A composite primary key keeps one completion per schedule and date under concurrent submissions.
 - **Incident Response:** A conditional update checks the expected incident state before advancing it. Its timeline event commits in the same transaction. Acknowledgment and resolution timestamps produce separately tested metrics. Operator-provisioned roles govern both starters.
 - **Supplier Quote Comparison:** Requesters can access their own requests and reviewers can read the team's requests. Quote insertion and final selection lock the same request row. The database enforces same-request selection with a composite foreign key, and the application records the winning quote, rationale, and timestamp in one update.
 

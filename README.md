@@ -21,6 +21,7 @@ npm run site:dev
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
 - **Supplier Quote Comparison** lets requesters compare supplier quotes and record a final selection with a rationale. Reviewers have read-only access.
 - **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
+- **Plant Care Rounds** lets coordinators schedule recurring care and caretakers log each dated task once.
 - **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. [Worker setup](docs/WORKER.md)

@@ -11,7 +11,7 @@ import { verifyOperations } from './ops-harness.mjs';
 test('Postgres starter integrates auth, domain invariants, and durable data', async (t) => {
   const project = JSON.parse(await readFile('project.json', 'utf8'));
   const kind = project.template.split('@')[0];
-  assert.ok(['inventory', 'incidents', 'supplier-quotes'].includes(kind));
+  assert.ok(['inventory', 'incidents', 'supplier-quotes', 'plant-care'].includes(kind));
   const url = new URL(process.env.DATABASE_URL);
   assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname), 'Run tests against the local Compose database.');
   const admin = new pg.Client({ connectionString: url.href });
@@ -52,6 +52,7 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
   });
   await stop(); await start(); await verifyPersistence.verify();
   for (let i = 0; i < 2; i++) execFileSync(process.execPath, ['ops/seed-demo.mjs', kind], { env, encoding: 'utf8' });
+  if (kind === 'plant-care') return verifyPersistence.verifyDemo();
   const fixture = new pg.Client({ connectionString: url.href });
   await fixture.connect();
   try {

@@ -127,6 +127,33 @@ async function captureStarter(kind, origin, { cookie, incident }) {
   } finally { await browser.close(); }
 }
 
+async function checkPlantCareUI(origin, { cookie, demoDate }) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await context.addCookies(cookie.split('; ').map((entry) => {
+      const [name, ...parts] = entry.split('=');
+      return { name, value: parts.join('='), url: origin };
+    }));
+    const page = await context.newPage();
+    await page.goto(origin);
+    await page.getByLabel('Round date').fill(demoDate);
+    const basil = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'Lemon basil' }) });
+    await basil.getByLabel('Care notes').fill('Soil was dry. Watered the basil.');
+    await basil.getByRole('button', { name: 'Mark Lemon basil complete' }).click();
+    await basil.getByText('Soil was dry. Watered the basil.').waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Add schedule' }).count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.STARTER_PREVIEW_DIR) {
+      const directory = process.env.STARTER_PREVIEW_DIR;
+      mkdirSync(directory, { recursive: true });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.screenshot({ path: join(directory, 'plant-care.png'), fullPage: true, animations: 'disabled' });
+    }
+  } finally { await browser.close(); }
+}
+
 async function checkSupplierQuotesUI(origin, { owner, cookie, demoTitle }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
@@ -227,7 +254,12 @@ for (const configuration of configurations) {
           });
         docker('down'); docker('up', '--no-build', '--detach', '--wait');
         await waitForTracker(origin); await persist.verify();
-        if (kind === 'supplier-quotes') {
+        if (kind === 'plant-care') {
+          for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
+          await persist.verifyDemo();
+          await checkPlantCareUI(origin, persist);
+          testCleanInstall();
+        } else if (kind === 'supplier-quotes') {
           for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
           await persist.verifyDemo();
           await checkSupplierQuotesUI(origin, persist);

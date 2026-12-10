@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import pg from 'pg';
 
 export const roles = {
+  'plant-care': ['caretaker', 'coordinator'],
   'supplier-quotes': ['requester', 'reviewer'],
   inventory: ['operator', 'manager'], incidents: ['observer', 'responder'],
 };

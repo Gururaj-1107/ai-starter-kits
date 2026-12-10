@@ -3,29 +3,29 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 95,
+  "medianContextReductionPercent": 95.9,
   "results": [
     {
-      "id": "supplier-quotes-lead-time-sort",
-      "configuration": "supplier-quotes-docker-auth",
+      "id": "plant-care-location-filter",
+      "configuration": "plant-care-docker-auth",
       "counts": {
-        "scratch": 143,
-        "full": 13119,
-        "focused": 345
+        "scratch": 134,
+        "full": 11688,
+        "focused": 326
       },
-      "contextReductionPercent": 97.4,
-      "focusedMinusScratch": 202,
+      "contextReductionPercent": 97.2,
+      "focusedMinusScratch": 192,
       "prebuiltChecks": [
-        "Requesters cannot read or modify another requester's purchase",
-        "Reviewers can read but cannot write",
-        "A quote from another purchase cannot be selected",
-        "Concurrent selections record one final decision",
-        "A final selection and its quotes survive restart"
+        "Only coordinators add plant schedules",
+        "Care rounds follow the first date and day interval",
+        "Off-schedule or future completions are rejected",
+        "Concurrent submissions record one completion",
+        "Completions survive a restart"
       ],
       "remainingChecks": [
-        "Price is the default and sorts lowest first",
-        "Lead time sorts fastest first with price breaking ties",
-        "Changing sort preserves the selected supplier marker and rationale"
+        "Changing location keeps the current date",
+        "Completion counts reflect the filtered tasks",
+        "Clearing the location restores the full round"
       ]
     },
     {
@@ -118,7 +118,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 103,
-        "full": 9646,
+        "full": 9717,
         "focused": 310
       },
       "contextReductionPercent": 96.8,
@@ -139,7 +139,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 10043,
+        "full": 10114,
         "focused": 316
       },
       "contextReductionPercent": 96.9,
@@ -153,6 +153,29 @@
         "Only resolved incidents can be exported",
         "The report orders timeline entries chronologically",
         "Untrusted text remains literal in the Markdown document"
+      ]
+    },
+    {
+      "id": "supplier-quotes-lead-time-sort",
+      "configuration": "supplier-quotes-docker-auth",
+      "counts": {
+        "scratch": 143,
+        "full": 13190,
+        "focused": 345
+      },
+      "contextReductionPercent": 97.4,
+      "focusedMinusScratch": 202,
+      "prebuiltChecks": [
+        "Requesters cannot read or modify another requester's purchase",
+        "Reviewers can read but cannot write",
+        "A quote from another purchase cannot be selected",
+        "Concurrent selections record one final decision",
+        "A final selection and its quotes survive restart"
+      ],
+      "remainingChecks": [
+        "Price is the default and sorts lowest first",
+        "Lead time sorts fastest first with price breaking ties",
+        "Changing sort preserves the selected supplier marker and rationale"
       ]
     }
   ]

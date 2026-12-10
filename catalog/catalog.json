@@ -121,6 +121,19 @@
       "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql"], "tests": ["tests/ops.test.mjs"] } }
     },
     {
+      "schemaVersion": 1, "id": "plant-care", "version": "0.1.0", "name": "Plant Care Rounds",
+      "description": "Schedule recurring plant care, run dated watering and inspection rounds, and record one completion for each task.",
+      "presentation": { "screenshot": "previews/plant-care.png", "alt": "Plant Care Rounds with a synthetic greenhouse round and a completed fern care task", "demo": "Provision a caretaker and seed the greenhouse schedules to try a dated care round." },
+      "stack": "react-express-postgres", "capabilities": ["care-rounds"],
+      "keywords": ["plant care rounds", "recurring plant care", "plant care", "watering schedules", "greenhouse maintenance", "watering rounds"],
+      "files": [{ "source": "plant-care/client.tsx", "output": "plant-care/client.tsx" }, { "source": "plant-care/style.css", "output": "plant-care/style.css" }, { "source": "plant-care/server.mjs", "output": "plant-care/server.mjs" }, { "source": "plant-care/migrations/001-plant-care.sql", "output": "plant-care/migrations/001-plant-care.sql" }, { "source": "tests/plant-care-harness.mjs", "output": "tests/plant-care-harness.mjs" }],
+      "defaultConfiguration": "plant-care-docker-auth",
+      "configurations": [
+        { "id": "plant-care-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "care-rounds": { "sources": ["plant-care/client.tsx"], "tests": ["tests/plant-care-harness.mjs"] } }
+    },
+    {
       "schemaVersion": 1, "id": "incidents", "version": "0.1.0", "name": "Incident Response",
       "description": "Run incidents from triage to resolution with responder roles, an audit timeline, and response metrics.",
       "presentation": { "screenshot": "previews/incidents.png", "alt": "Incident Response showing a resolved incident and its timeline", "demo": "Provision a responder and seed the demo incident to inspect its timeline and response metrics." },
