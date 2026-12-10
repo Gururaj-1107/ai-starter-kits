@@ -117,7 +117,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
   await page.getByRole('button', { name: 'Edit task 1' }).press('Enter');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add article links to matched answers.');
-  await page.getByLabel('Acceptance checks (optional, one per line)').fill('a'.repeat(301));
+  const checkInput = page.getByLabel('Acceptance checks (optional, one per line)');
+  await checkInput.fill('a'.repeat(300));
+  await checkInput.press('End');
+  await checkInput.press('a');
+  assert.equal((await checkInput.inputValue()).length, 301);
   await page.getByRole('alert').filter({ hasText: /at most 300 characters/ }).waitFor();
   assert.ok(await page.getByRole('button', { name: 'Save reviewed task' }).isDisabled());
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.\nNo match keeps the existing fallback.');
