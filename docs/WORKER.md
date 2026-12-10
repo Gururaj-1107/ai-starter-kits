@@ -6,6 +6,7 @@ At the repository root install dependencies with `npm ci`. Install the dependenc
 
 ```sh
 node --test worker/projects.test.mjs
+node --test worker/recovery.test.mjs
 cd worker
 npx wrangler d1 migrations apply DB --local
 npm run test:d1
@@ -16,9 +17,20 @@ The checked-in Worker configuration uses a placeholder database ID for local dev
 
 ## Cloudflare staging
 
-1. In `worker/`, authenticate `wrangler` with the maintainer’s Cloudflare account and create a D1 database on the free plan. Copy `wrangler.jsonc` to the ignored `wrangler.production.jsonc`, put the actual database name and ID in the copy, and give staging its own Worker name and database. Keep the checked-in local configuration reusable.
-2. Register a GitHub OAuth application for the exact staging origin. Its callback URL is `https://STAGING_ORIGIN/api/auth/callback/github`. Set `BETTER_AUTH_URL` to the staging origin and use `wrangler secret put --config wrangler.production.jsonc` for `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a random `BETTER_AUTH_SECRET` of at least 32 characters. Use separate credentials and storage for production.
-3. Apply the reviewed migrations with `npx wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc`. Deploy the verified static build and Worker with `npx wrangler deploy --config wrangler.production.jsonc`.
+1. In `worker/`, authenticate `wrangler` with the maintainer’s Cloudflare account and create a staging D1 database on the free plan. Copy `wrangler.jsonc` to the ignored `wrangler.staging.jsonc`. Set the staging Worker name and the staging database name and ID in that copy. Keep the checked-in local configuration reusable.
+2. Register a GitHub OAuth application for the exact staging origin. Its callback URL is `https://STAGING_ORIGIN/api/auth/callback/github`. Set `BETTER_AUTH_URL` to the staging origin and use `wrangler secret put NAME --config wrangler.staging.jsonc` for `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and a random `BETTER_AUTH_SECRET` of at least 32 characters.
+3. Apply the reviewed migrations with `npx wrangler d1 migrations apply DB --remote --config wrangler.staging.jsonc`. Deploy the verified static build and Worker with `npx wrangler deploy --config wrangler.staging.jsonc`.
 4. From the root, run `node site/workspace.staging.mjs https://STAGING_ORIGIN/`. It opens a headed browser for real GitHub sign-in using a staging owner, a different staging user, and the owner again in a fresh browser context. It verifies private access, cross-session reads, revision restore, and sign-out, then cleans up the synthetic project. Set `PUBLIC_SITE_URL` to the staging origin and run `node --test site/browser.test.mjs` to exercise anonymous ZIP export, including an intercepted HTTP 503 from the workspace API. Use the Cloudflare dashboard to record reads, writes, and errors, and stay within the free tier.
 
-Before a production migration, rehearse export and recovery against synthetic staging data. Keep the last verified Worker deployment available, and keep schema changes compatible with it. GitHub Pages has independent static deployment and rollback. Publish the v1.0 tag after the hosted sign-in and saved-project gates pass.
+## Recovery and release gate
+
+1. Save a synthetic staging project and create a second revision. Create an empty recovery D1 database and bind its ID in a separate `wrangler.recovery.jsonc`. Use the commands below from `worker/` after verifying both bindings. The snapshot contains staging account and project records. Keep it in the ignored `.verify` directory and out of CI artifacts.
+
+   ```sh
+   npx wrangler d1 export DB --remote --config wrangler.staging.jsonc --output ../.verify/staging-recovery.sql
+   npx wrangler d1 execute DB --remote --config wrangler.recovery.jsonc --file ../.verify/staging-recovery.sql
+   ```
+
+2. Verify that the recovery copy holds the same project and revision rows. Update the synthetic project's version in the recovery database and confirm its revision trigger creates a new history row. `node --test worker/recovery.test.mjs` exercises this round trip locally.
+3. Capture the current staging Worker version ID with `npx wrangler deployments list --config wrangler.staging.jsonc`. Deploy a second staging version and roll back with `npx wrangler rollback VERSION_ID --config wrangler.staging.jsonc`. Check sign-in, project reads, and anonymous exports after rollback. Worker rollback reuses the D1 database, so keep migrations compatible with the previous version.
+4. Provision production with its own Worker, database, and OAuth app. Repeat the deploy commands using the ignored `wrangler.production.jsonc`. Check OAuth and anonymous export on the production origin, then publish the v1.0 tag. GitHub Pages provides independent static deployment and rollback.

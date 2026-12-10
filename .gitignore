@@ -7,3 +7,5 @@ data/
 .wrangler/
 .dev.vars*
 worker/wrangler.production.jsonc
+worker/wrangler.staging.jsonc
+worker/wrangler.recovery.jsonc
