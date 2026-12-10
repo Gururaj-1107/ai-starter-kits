@@ -2,8 +2,9 @@
 
 ## Current checkpoint
 
-- v1.1.0 is public at `0945b214a80dab853d58d0579bfad8ca7fcd0f60`. The final catalog has 16 starters and 23 configurations. PR #16 includes both queue starters from PR #12 and purchasing from PR #17. PRs #6, #8, #9, and #4 are also on `main`. Linux and Windows checks passed in `48575292713`, and Cloudflare and Pages passed live browser checks.
-- v2.0 candidate work covers phases 17–20. ZIP inspection, legacy verification, two three-way upgrade pilots, in-tab handoff, and six resume/upgrade benchmark cases are implemented. Local tests verified SQLite task preservation and the Inventory Operations PostgreSQL volume migration. Complete release CI and the hosted smokes before publishing v2.0.0.
+- Phases 14–20 are complete. [v2.0.0](https://github.com/Gururaj-1107/ai-starter-kits/releases/tag/v2.0.0) points to `fdfefe2d78140b8a7a07fd3fdce4f09940a23c2e`. Linux and Windows [release checks](https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/48578934244) passed. The live browser suite passed on the [Cloudflare app](https://starter-kits.starter-kits-worker.workers.dev/) and [GitHub Pages builder](https://gururaj-1107.github.io/ai-starter-kits/). Production Worker version `b1f4225c-21d3-4b74-b13b-107fc238f917` reports saved projects enabled and rejects unauthenticated project access.
+- The catalog has 16 starters and 23 configurations. PR #16 includes both queue starters from PR #12 and purchasing from PR #17. PRs #6, #8, #9, and #4 are also on `main`. The v1.1.0 baseline at `0945b214a80dab853d58d0579bfad8ca7fcd0f60` remains the source for both verified upgrade pilots.
+- Task Tracker preserved its SQLite data and Inventory Operations preserved its PostgreSQL volume during the upgrade tests. ZIP inspection and AI handoff run in the browser. The six [resume and upgrade benchmark cases](https://gururaj-1107.github.io/ai-starter-kits/resume-benchmark.json) measured a 95.6% median reduction in supplied input tokens against full project context. Start future contributions from current `main` and verify exported projects and benchmarks before opening a pull request.
 
 ## Plant Care Rounds contribution
 
