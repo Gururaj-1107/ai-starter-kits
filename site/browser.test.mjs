@@ -395,8 +395,25 @@ test('Grocery live demo runs purchasing and checkout entirely in the browser', {
   await demo.getByText(/DEMO-123 ·/).click();
   await demo.getByText(/APL-DEMO · 2 units/).waitFor();
 
+  await demo.getByRole('button', { name: 'Inventory', exact: true }).click();
+  const milkRow = demo.getByRole('row').filter({ hasText: 'Oat Milk' });
+  await milkRow.getByText('Drinks', { exact: true }).click();
+  await milkRow.getByLabel('Department for Oat Milk').fill('Pantry');
+  await milkRow.getByRole('button', { name: 'Save department' }).click();
+  await demo.getByText('Department updated.', { exact: true }).waitFor();
   await demo.getByRole('button', { name: 'Cashier', exact: true }).click();
   assert.equal(await demo.getByRole('button', { name: 'Purchasing', exact: true }).count(), 0);
+  const departments = demo.getByRole('group', { name: 'Product departments' });
+  await departments.getByRole('button', { name: 'Pantry', exact: true }).click();
+  await demo.getByRole('button', { name: 'Add Oat Milk to cart' }).waitFor();
+  await departments.getByRole('button', { name: 'Bakery', exact: true }).click();
+  const breadPhoto = demo.locator('.demo-grocery-photo-bread');
+  const photoUrl = await breadPhoto.evaluate((photo) => getComputedStyle(photo).backgroundImage.slice(5, -2));
+  assert.equal((await demo.request.get(photoUrl)).status(), 200);
+  await demo.getByRole('button', { name: 'Add Wholegrain Bread to cart' }).click();
+  await demo.getByRole('link', { name: 'View cart' }).click();
+  assert.equal(new URL(demo.url()).hash, '#checkout-cart');
+  await demo.getByRole('button', { name: 'Remove Wholegrain Bread' }).click();
   await demo.getByLabel('Scan or enter barcode').fill('012345670012');
   await demo.getByRole('button', { name: 'Add scanned item' }).click();
   await demo.getByRole('button', { name: 'Complete sale' }).click();

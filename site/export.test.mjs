@@ -121,6 +121,14 @@ async function starterSession(browser, origin, cookie, viewport) {
 async function checkProWorkflow(kind, page, browser, origin, shopper) {
   if (kind === 'grocery') {
     await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+    await page.getByRole('group', { name: 'Product departments' }).getByRole('button', { name: 'Produce', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'Add Greek Yogurt to cart' }).count(), 0);
+    const search = page.getByLabel('Find a product');
+    await search.fill('ORG-APL');
+    await page.getByRole('button', { name: 'Add Organic Apples to cart' }).click();
+    const removeApples = page.getByRole('button', { name: 'Remove Organic Apples' });
+    await removeApples.click();
+    await search.fill('');
     await page.getByLabel('Scan or enter barcode').fill('012345670012');
     await page.getByRole('button', { name: 'Add scanned item' }).click();
     await page.getByText('Greek Yogurt added to cart.').waitFor();

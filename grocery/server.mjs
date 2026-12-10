@@ -5,13 +5,14 @@ import { calendarDate, cartFingerprint, cartLines, confirmRetry, price, shortTex
 import { Failure, input, requireRole, serve } from '../ops/server.mjs';
 import { registerPurchasing } from './purchasing.mjs';
 
+const departmentName = z.string().trim().min(1).max(40);
 const productSchema = z.strictObject({ sku: skuCode, name: shortText, barcode: z.string().regex(/^\d{8,14}$/).nullable(),
-  priceCents: price, reorderAt: z.int().min(0).max(100000) });
+  priceCents: price, reorderAt: z.int().min(0).max(100000), department: departmentName.default('General') });
 const lotSchema = z.strictObject({ sku: skuCode, code: shortText, expiresOn: calendarDate.nullable(), units: z.int().min(1).max(100000) });
 const checkoutSchema = z.strictObject({ key: z.uuid(), lines: cartLines });
 const receiptFields = 'id, total_cents AS "totalCents", created_at AS "createdAt"';
 
-const migrations = ['001-grocery.sql', '002-purchasing.sql'].map((name) => fileURLToPath(new URL(`migrations/${name}`, import.meta.url)));
+const migrations = ['001-grocery.sql', '002-purchasing.sql', '003-departments.sql'].map((name) => fileURLToPath(new URL(`migrations/${name}`, import.meta.url)));
 
 await serve('grocery', migrations, (app, pool) => {
   registerPurchasing(app, pool);
@@ -19,7 +20,7 @@ await serve('grocery', migrations, (app, pool) => {
     const user = res.locals.user;
     requireRole(user, 'manager', 'cashier');
     const [{ rows: products }, { rows: lots }, { rows: sales }, { rows: movements }] = await Promise.all([
-      pool.query(`SELECT p.sku, p.name, p.barcode, p.price_cents AS "priceCents", p.reorder_at AS "reorderAt",
+      pool.query(`SELECT p.sku, p.name, p.barcode, p.department, p.price_cents AS "priceCents", p.reorder_at AS "reorderAt",
         coalesce(sum(l.remaining) FILTER (WHERE l.expires_on IS NULL OR l.expires_on >= CURRENT_DATE), 0)::text AS available
         FROM grocery_products p LEFT JOIN grocery_lots l USING (sku) GROUP BY p.sku ORDER BY p.name, p.sku`),
       pool.query(`SELECT id, sku, code, expires_on::text AS "expiresOn", remaining,
@@ -38,9 +39,19 @@ await serve('grocery', migrations, (app, pool) => {
 
   app.post('/api/products', async (req, res) => {
     requireRole(res.locals.user, 'manager');
-    const { sku, name, barcode, priceCents, reorderAt } = input(productSchema, req.body);
-    await pool.query('INSERT INTO grocery_products VALUES ($1,$2,$3,$4,$5)', [sku, name, barcode, priceCents, reorderAt]);
+    const { sku, name, barcode, priceCents, reorderAt, department } = input(productSchema, req.body);
+    await pool.query(`INSERT INTO grocery_products (sku,name,barcode,price_cents,reorder_at,department)
+      VALUES ($1,$2,$3,$4,$5,$6)`, [sku, name, barcode, priceCents, reorderAt, department]);
     res.status(201).json({ sku });
+  });
+
+  app.post('/api/products/:sku/department', async (req, res) => {
+    requireRole(res.locals.user, 'manager');
+    const sku = input(skuCode, req.params.sku);
+    const { department } = input(z.strictObject({ department: departmentName }), req.body);
+    const { rowCount } = await pool.query('UPDATE grocery_products SET department = $2 WHERE sku = $1', [sku, department]);
+    if (!rowCount) throw new Failure(404, 'Product not found.');
+    res.json({ sku, department });
   });
 
   app.post('/api/lots', async (req, res) => {

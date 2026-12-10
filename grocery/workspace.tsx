@@ -1,14 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, type ReactNode } from 'react';
 import type { User } from '../ops/client';
 import { Cart, Controls, dateTime, Metrics, Rows, usd, useDesk, useOperationsRequest } from '../ops/pro-ui';
 import { Purchasing, type PurchasingState } from './purchasing-view';
+import { CheckoutShelf } from './checkout-shelf';
 
-type Product = { sku: string; name: string; barcode: string | null; priceCents: number; reorderAt: number; available: string };
+type Product = { sku: string; name: string; barcode: string | null; department: string; priceCents: number; reorderAt: number; available: string };
 type Lot = { id: string; sku: string; code: string; expiresOn: string | null; remaining: number; expired: boolean | null; expiringSoon: boolean | null };
 type Receipt = { id: string; totalCents: string; createdAt: string; allocations: { sequence: number; sku: string; code: string; units: number; priceCents: number }[] };
 export type GroceryState = { products: Product[]; lots: Lot[]; sales: Receipt[]; movements: { id: string; sku: string; code: string; kind: string; units: number; deliveryReference: string | null; createdAt: string }[] };
 
-export function Grocery({ user }: { user: User }) {
+export function Grocery({ user, renderProductPhoto }: { user: User; renderProductPhoto?: (sku: string) => ReactNode }) {
   const call = useOperationsRequest();
   const manager = user.role === 'manager';
   const [view, setView] = useState(manager ? 'Inventory' : 'Checkout');
@@ -21,7 +22,7 @@ export function Grocery({ user }: { user: User }) {
   const purchasing = useDesk<PurchasingState>(inPurchasing ? 'purchasing' : undefined);
   const currentDesk = inPurchasing ? purchasing : inventory;
   const { products = [], lots = [], sales = [], movements = [] } = data ?? {};
-  const filtered = products.filter((item) => `${item.name} ${item.sku} ${item.barcode ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered = products.filter((item) => `${item.name} ${item.sku} ${item.barcode ?? ''} ${item.department}`.toLowerCase().includes(query.trim().toLowerCase()));
   const visibleLots = lots.filter((lot) => lotFilter === 'all' || (lotFilter === 'expired' && lot.expired)
     || (lotFilter === 'soon' && lot.expiringSoon) || (lotFilter === 'undated' && !lot.expiresOn));
   return <>
@@ -35,9 +36,14 @@ export function Grocery({ user }: { user: User }) {
     {manager && <div hidden={!inPurchasing}><Purchasing desk={purchasing} /></div>}
     {manager && view === 'Inventory' && <div className="pro-layout">
       <div className="pro-stack"><section><h2>Stock position</h2>
-        <label>Find SKU or barcode <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        <Rows caption="Products and replenishment" headings={['Product','Price','Sellable','Reorder point']}>
-          {filtered.map((item) => <tr key={item.sku}><th scope="row">{item.name}<br /><small>{item.sku}</small></th><td>{usd(item.priceCents)}</td>
+        <label>Find a product or department <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+        <Rows caption="Products and replenishment" headings={['Product','Department','Price','Sellable','Reorder point']}>
+          {filtered.map((item) => <tr key={item.sku}><th scope="row">{item.name}<br /><small>{item.sku}</small></th>
+            <td><details className="grocery-department-edit"><summary>{item.department}</summary>
+              <form onSubmit={(event) => submit(event, `products/${item.sku}/department`, (form) => ({ department: form.get('department') }), 'Department updated.')}>
+                <label>Department for {item.name} <input key={item.department} name="department" required defaultValue={item.department} maxLength={40} /></label>
+                <button disabled={busy}>Save department</button>
+              </form></details></td><td>{usd(item.priceCents)}</td>
             <td><span className="pro-table-status" data-attention={Number(item.available) <= item.reorderAt}>{item.available}</span></td><td>{item.reorderAt}</td></tr>)}
         </Rows>{!filtered.length && <p>No matching products.</p>}</section>
         <section><h2>Lot inventory</h2><label>Expiry window <select value={lotFilter} onChange={(event) => setLotFilter(event.target.value)}>
@@ -54,6 +60,7 @@ export function Grocery({ user }: { user: User }) {
         <form onSubmit={(event) => submit(event,'products',(form) => ({ ...Object.fromEntries(form), barcode: form.get('barcode') || null,
           priceCents: Number(form.get('priceCents')), reorderAt: Number(form.get('reorderAt')) }), 'Product created.')}><fieldset disabled={busy}>
           <legend>New product</legend><label>Name <input name="name" required maxLength={100} /></label><label>SKU <input name="sku" required maxLength={24} /></label>
+          <label>Department <input name="department" defaultValue="General" required maxLength={40} /></label>
           <label>Barcode <input name="barcode" inputMode="numeric" pattern="[0-9]{8,14}" /></label><label>Price in cents <input type="number" name="priceCents" min={1} max={1000000} required /></label>
           <label>Reorder point <input type="number" name="reorderAt" min={0} max={100000} required /></label><button>Create product</button>
         </fieldset></form>
@@ -65,10 +72,11 @@ export function Grocery({ user }: { user: User }) {
         </fieldset></form>
       </div>
     </div>}
-    <div className="pro-layout" hidden={view !== 'Checkout'}><section><h2>Sellable products</h2>
-      <div className="pro-items">{products.map((product) => <article key={product.sku}><h3>{product.name}</h3><p>{product.sku}</p><p>{usd(product.priceCents)} · {product.available} sellable</p></article>)}</div></section>
-      <div className="pro-stack"><Cart endpoint="checkout" barcodeScan products={products.map((item) => ({ ...item, stock: Number(item.available) }))} {...{ busy, run }} onReceipt={setReceipt} />
-        {receipt && <section><h2>Last receipt</h2><p><strong>{usd(receipt.totalCents)}</strong></p><code>{receipt.id}</code></section>}</div></div>
+    <div hidden={view !== 'Checkout'}>
+      <Cart endpoint="checkout" barcodeScan products={products.map((item) => ({ ...item, stock: Number(item.available) }))} {...{ busy, run }}
+        renderShelf={(shelf) => <CheckoutShelf products={products} shelf={shelf} renderPhoto={renderProductPhoto} />}
+        onReceipt={setReceipt} afterCart={receipt && <section><h2>Last receipt</h2><p><strong>{usd(receipt.totalCents)}</strong></p><code>{receipt.id}</code></section>} />
+    </div>
     {view === 'Activity' && <><section><h2>Recent receipts</h2><Rows caption="Recent sales" headings={['Receipt','Total','Recorded','Lot trace']}>
       {sales.map((sale) => <tr key={sale.id}><th scope="row">{sale.id.slice(0,8)}</th><td>{usd(sale.totalCents)}</td><td>{dateTime(sale.createdAt)}</td>
         <td><details><summary>Lot allocations</summary><ul>{sale.allocations.map((line) => <li key={line.sequence}>{line.sku} · {line.code} · {line.units} × {usd(line.priceCents)}</li>)}</ul></details></td></tr>)}

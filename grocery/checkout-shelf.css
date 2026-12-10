@@ -1,0 +1,47 @@
+.grocery-shelf {
+  align-self: start;
+  min-width: 0;
+  margin: 0;
+  background: #fcfbf6;
+  border-color: #d6dacf;
+}
+.grocery-shelf-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem .75rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.grocery-shelf-heading h2 { margin: 0; }
+.grocery-cart-link { display: none; color: #204f3b; font-size: .88rem; font-weight: 670; }
+.grocery-shelf input { background: #fff; border-color: #a7b6a7; }
+.grocery-departments { display: flex; flex-wrap: wrap; gap: .4rem; margin: .7rem 0 1rem; }
+.grocery-departments button {
+  margin: 0;
+  padding: .3rem .65rem;
+  border-radius: 999px;
+  border-color: #b9c8b7;
+  color: #204f3b;
+  background: #f1f4eb;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.grocery-departments button[aria-pressed="true"] { color: #fff; border-color: #235641; background: #235641; }
+.grocery-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: .75rem; }
+.grocery-shelf-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d2dbce;
+  border-radius: .75rem;
+  background: #fff;
+}
+.grocery-shelf-copy { display: grid; flex: 1; gap: .32rem; padding: .72rem; }
+.grocery-shelf-copy h3, .grocery-shelf-copy p { margin: 0; overflow-wrap: anywhere; }
+.grocery-department-name { color: #3b674a; font-size: .76rem; font-weight: 680; }
+.grocery-shelf-copy h3 { font-size: 1.04rem; }
+.grocery-shelf-sku, .grocery-shelf-price span { color: #4d6154; font-size: .82rem; }
+.grocery-shelf-price { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem .4rem; margin-top: .18rem; }
+.grocery-shelf-copy button { width: 100%; margin: .24rem 0 0; align-self: end; font-size: .86rem; }
+.grocery-shelf-empty { color: #41574e; }
+.grocery-department-edit summary { cursor: pointer; }
+.grocery-department-edit form { min-width: 8em; }
+@media (max-width: 48rem) {
+  .grocery-cart-link { display: inline; }
+  .grocery-shelf-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); gap: .6rem; }
+}

@@ -29,7 +29,14 @@ async function grocery(origin, grant) {
   await get('grocery', undefined, 401);
   await post('products', cashier, product, 403);
   await post('products', manager, product);
-  await post('products', manager, { ...product, sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null });
+  await post('products', manager, { ...product, sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null, department: 'Bakery' });
+  const departmentOf = async (sku) => (await get('grocery', cashier)).products.find((entry) => entry.sku === sku).department;
+  assert.equal(await departmentOf(product.sku), 'General');
+  assert.equal(await departmentOf('WHL-BRN'), 'Bakery');
+  await post(`products/${product.sku}/department`, cashier, { department: 'Produce' }, 403);
+  await post(`products/${product.sku}/department`, manager, { department: ' ' }, 400);
+  await post(`products/${product.sku}/department`, manager, { department: ' Produce ' }, 200);
+  assert.equal(await departmentOf(product.sku), 'Produce');
   const receiptLot = (code, expiresOn, units) => post('lots', manager, { sku: product.sku, code, expiresOn, units });
   const expired = await receiptLot('EXPIRED', '2000-01-01', 20);
   await receiptLot('FIRST', '2090-01-01', 2);

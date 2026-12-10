@@ -10,11 +10,11 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 32039,
-        "focused": 362
+        "full": 34434,
+        "focused": 367
       },
       "contextReductionPercent": 98.9,
-      "focusedMinusScratch": 228,
+      "focusedMinusScratch": 233,
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
         "Incoming quantities include only outstanding units on open orders",
@@ -32,7 +32,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 20567,
+        "full": 21004,
         "focused": 308
       },
       "contextReductionPercent": 98.5,
@@ -54,10 +54,10 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 20642,
+        "full": 21079,
         "focused": 303
       },
-      "contextReductionPercent": 98.5,
+      "contextReductionPercent": 98.6,
       "focusedMinusScratch": 215,
       "prebuiltChecks": [
         "Employees see their own leave",
@@ -76,7 +76,7 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14821,
+        "full": 14828,
         "focused": 326
       },
       "contextReductionPercent": 97.8,
@@ -184,7 +184,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 13463,
+        "full": 13470,
         "focused": 324
       },
       "contextReductionPercent": 97.6,
@@ -205,7 +205,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 13247,
+        "full": 13254,
         "focused": 316
       },
       "contextReductionPercent": 97.6,
@@ -226,7 +226,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 16323,
+        "full": 16330,
         "focused": 345
       },
       "contextReductionPercent": 97.9,
@@ -249,7 +249,7 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 12424,
+        "full": 12431,
         "focused": 326
       },
       "contextReductionPercent": 97.4,
@@ -270,7 +270,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 12507,
+        "full": 12514,
         "focused": 331
       },
       "contextReductionPercent": 97.4,
@@ -291,7 +291,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 12543,
+        "full": 12550,
         "focused": 334
       },
       "contextReductionPercent": 97.3,
@@ -312,7 +312,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 12397,
+        "full": 12404,
         "focused": 338
       },
       "contextReductionPercent": 97.3,
@@ -333,7 +333,7 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 13768,
+        "full": 13775,
         "focused": 313
       },
       "contextReductionPercent": 97.7,
@@ -356,7 +356,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 14526,
+        "full": 14533,
         "focused": 309
       },
       "contextReductionPercent": 97.9,

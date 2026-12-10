@@ -65,10 +65,10 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     const upgraded = new pg.Client({ connectionString: url.href });
     await upgraded.connect();
     try {
-      const { rows } = await upgraded.query(`SELECT version,p.name,l.code,m.delivery_id FROM starter_meta
+      const { rows } = await upgraded.query(`SELECT version,p.name,p.department,l.code,m.delivery_id FROM starter_meta
         CROSS JOIN grocery_movements m JOIN grocery_lots l ON l.id = m.lot_id JOIN grocery_products p ON p.sku = l.sku
         WHERE m.actor = 'legacy'`);
-      assert.deepEqual(rows, [{ version: 2, name: 'Legacy product', code: 'OLD-LOT', delivery_id: null }]);
+      assert.deepEqual(rows, [{ version: 3, name: 'Legacy product', department: 'General', code: 'OLD-LOT', delivery_id: null }]);
     } finally { await upgraded.end(); }
   }
   const verifyPersistence = await verifyOperations(kind, origin, (role, id) => {

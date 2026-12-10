@@ -27,10 +27,10 @@ export function createGroceryDemo() {
   const isExpired = (lot: Lot) => lot.expiresOn !== null && lot.expiresOn < today;
   const isOpen = (order: Order) => order.status === 'placed' || order.status === 'partial';
   const products: Product[] = [
-    { sku: 'ORG-APL', name: 'Organic Apples', barcode: '012345670029', priceCents: 189, reorderAt: 20 },
-    { sku: 'GRK-YOG', name: 'Greek Yogurt', barcode: '012345670012', priceCents: 549, reorderAt: 12 },
-    { sku: 'OAT-MLK', name: 'Oat Milk', barcode: '012345670036', priceCents: 429, reorderAt: 15 },
-    { sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null, priceCents: 375, reorderAt: 10 },
+    { sku: 'ORG-APL', name: 'Organic Apples', barcode: '012345670029', priceCents: 189, reorderAt: 20, department: 'Produce' },
+    { sku: 'GRK-YOG', name: 'Greek Yogurt', barcode: '012345670012', priceCents: 549, reorderAt: 12, department: 'Dairy' },
+    { sku: 'OAT-MLK', name: 'Oat Milk', barcode: '012345670036', priceCents: 429, reorderAt: 15, department: 'Drinks' },
+    { sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null, priceCents: 375, reorderAt: 10, department: 'Bakery' },
   ];
   const lots: Lot[] = [];
   const sales: { receipt: Receipt; role: DemoRole; key: string }[] = [];
@@ -176,7 +176,7 @@ export function createGroceryDemo() {
         const sku = input.sku.trim().toUpperCase();
         if (!input.name.trim() || !sku) throw new Error('Enter a product name and SKU.');
         if (products.some((entry) => entry.sku === sku || (input.barcode && entry.barcode === input.barcode))) throw new Error('That SKU or barcode is already in use.');
-        products.push({ ...input, sku, name: input.name.trim() });
+        products.push({ ...input, sku, name: input.name.trim(), department: input.department?.trim() || 'General' });
         return { sku };
       }
       if (method === 'POST' && path === 'lots') {
@@ -193,6 +193,11 @@ export function createGroceryDemo() {
       }
       if (method === 'POST' && path === 'purchase-orders') return order(body as OrderInput);
       const [group, id, action] = path.split('/');
+      if (method === 'POST' && group === 'products' && action === 'department') {
+        const product = demand(products.find((item) => item.sku === id), 'Product not found.');
+        product.department = demand((body as { department: string }).department.trim(), 'Enter a department.');
+        return { sku: id, department: product.department };
+      }
       if (method === 'POST' && group === 'lots' && action === 'discard') {
         const lot = demand(lots.find((item) => item.id === id && isExpired(item) && item.remaining > 0), 'The lot has no expired stock.');
         journal(lot, 'discard', lot.remaining);

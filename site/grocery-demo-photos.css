@@ -1,0 +1,12 @@
+.demo-grocery-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background-image: url('./grocery-products.webp');
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+}
+.demo-grocery-photo-apples { background-position: left top; }
+.demo-grocery-photo-yogurt { background-position: right top; }
+.demo-grocery-photo-oat { background-position: left bottom; }
+.demo-grocery-photo-bread { background-position: right bottom; }

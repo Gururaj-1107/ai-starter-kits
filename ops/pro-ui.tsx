@@ -62,10 +62,14 @@ export function Rows({ headings, children, caption }: { headings: string[]; chil
 
 type Product = { sku: string; name: string; priceCents: number; stock: number; barcode?: string | null };
 type Line = { sku: string; quantity: number };
+export type CartShelf = {
+  cartHref: string; quantity: (sku: string) => number; canAdd: (sku: string) => boolean; add: (sku: string) => void;
+};
 
-export function Cart({ products, busy, run, endpoint, delivery = false, barcodeScan = false, onReceipt }: {
+export function Cart({ products, busy, run, endpoint, delivery = false, barcodeScan = false, renderShelf, afterCart, onReceipt }: {
   products: Product[]; busy: boolean; run: (action: () => Promise<string>) => Promise<void>; endpoint: string;
   delivery?: boolean; barcodeScan?: boolean; onReceipt: (receipt: { id: string; totalCents: string }) => void;
+  renderShelf?: (shelf: CartShelf) => ReactNode; afterCart?: ReactNode;
 }) {
   const call = useOperationsRequest();
   const [lines, setLines] = useState<Line[]>([]);
@@ -79,27 +83,39 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
     setLines(items);
     key.current = crypto.randomUUID();
   }
-  return <section><h2>{delivery ? 'Your cart' : 'Checkout counter'}</h2>
+  const quantity = (sku: string) => lines.find((line) => line.sku === sku)?.quantity ?? 0;
+  function canAdd(sku: string) {
+    const product = products.find((entry) => entry.sku === sku);
+    return !busy && Boolean(product && quantity(sku) < Math.min(1000, product.stock)
+      && (lines.some((line) => line.sku === sku) || lines.length < 20));
+  }
+  function add(sku: string) {
+    if (!canAdd(sku)) return;
+    const product = products.find((entry) => entry.sku === sku)!;
+    const existing = lines.find((line) => line.sku === sku);
+    change(existing ? lines.map((line) => line.sku === sku ? { ...line, quantity: line.quantity + 1 } : line)
+      : [...lines, { sku, quantity: 1 }]);
+    setScanResult(`${product.name} added to cart.`);
+  }
+  const cartId = renderShelf ? `${endpoint}-cart` : undefined;
+  const cart = <section id={cartId} tabIndex={cartId ? -1 : undefined}><h2>{delivery ? 'Your cart' : 'Checkout counter'}</h2>
     {barcodeScan && <form onSubmit={(event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const barcode = String(new FormData(form).get('barcode')).trim();
       const product = products.find((entry) => entry.barcode === barcode);
-      const existing = lines.find((line) => line.sku === product?.sku);
-      if (!product || (existing?.quantity ?? 0) >= Math.min(1000, product.stock) || (!existing && lines.length >= 20)) {
+      if (!product || !canAdd(product.sku)) {
         setScanResult('This barcode cannot be added. Check the product, stock, and cart limits.');
         return;
       }
-      change(existing ? lines.map((line) => line.sku === product.sku ? { ...line, quantity: line.quantity + 1 } : line)
-        : [...lines, { sku: product.sku, quantity: 1 }]);
-      setScanResult(`${product.name} added to cart.`);
+      add(product.sku);
       form.reset();
     }}><label>Scan or enter barcode <input name="barcode" inputMode="numeric" required disabled={busy} /></label>
       <button disabled={busy}>Add scanned item</button>{scanResult && <p role="status">{scanResult}</p>}</form>}
-    <label>Product <select aria-label="Product" value={sku} onChange={(event) => setSku(event.target.value)} disabled={busy}>
+    {!renderShelf && <><label>Product <select aria-label="Product" value={sku} onChange={(event) => setSku(event.target.value)} disabled={busy}>
       <option value="">Choose a product</option>{addable.map((product) => <option key={product.sku} value={product.sku}>{product.name} · {usd(product.priceCents)} · {product.stock} in stock</option>)}
     </select></label>
-    <button type="button" disabled={busy || !sku || lines.length >= 20} onClick={() => { change([...lines, { sku, quantity: 1 }]); setSku(''); }}>Add to cart</button>
+    <button type="button" disabled={busy || !sku || lines.length >= 20} onClick={() => { change([...lines, { sku, quantity: 1 }]); setSku(''); }}>Add to cart</button></>}
     {lines.length === 0 ? <p>Your cart is empty.</p> : <form onSubmit={(event) => {
       event.preventDefault();
       void run(async () => {
@@ -123,4 +139,6 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
       <button>{delivery ? 'Place order' : 'Complete sale'}</button>
     </fieldset></form>}
   </section>;
+  return renderShelf ? <div className="pro-layout">{renderShelf({ cartHref: `#${cartId}`, quantity, canAdd, add })}
+    <div className="pro-stack">{cart}{afterCart}</div></div> : cart;
 }
