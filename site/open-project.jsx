@@ -95,7 +95,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
             {opened.changes.map(({ path, status }) => <li key={path}><strong>{status}</strong> <code>{path}</code></li>)}
           </ul></>}
       {opened.baseline && opened.project.schemaVersion === 1 &&
-        <button type="button" onClick={() => void exportProject(false)}>Download versioned copy</button>}
+        <button type="button" className="secondary" onClick={() => void exportProject(false)}>Download versioned copy</button>}
       {opened.upgrades.length > 0 && <section aria-labelledby="upgrade-heading">
         <h4 id="upgrade-heading">Review starter upgrade</h4>
         <p>Your original ZIP stays intact. Back up your database and follow the upgraded README before using existing data.</p>
@@ -112,7 +112,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
               <div><h5>Starter version</h5><pre>{snippet(opened.current.files.get(path))}</pre></div>
             </div></details></>}
         </li>)}</ul>
-        <button type="button" disabled={opened.upgrades.some(({ path, status }) => status === 'conflict' && !choices.get(path))}
+        <button type="button" className="primary" disabled={opened.upgrades.some(({ path, status }) => status === 'conflict' && !choices.get(path))}
           onClick={() => void exportProject(true)}>Download upgraded ZIP</button>
       </section>}
       {opened.baseline && <section aria-labelledby="resume-heading">
@@ -125,10 +125,10 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
           <label>Optional excerpts, choose up to three <select name="excerpt" multiple size={4}>
             {excerptPaths(opened.files).map((path) => <option key={path} value={path}>{path}</option>)}
           </select></label>
-          <button type="submit">Preview resume handoff</button>
+          <button type="submit" className="secondary">Preview resume handoff</button>
         </form>
         {handoff && <><pre aria-label="Resume handoff preview">{[...handoff.values()].join('\n\n')}</pre>
-          <button type="button" onClick={() => downloadArchive(archiveProject(handoff), `${opened.project.configuration}-handoff.zip`)}>
+          <button type="button" className="primary" onClick={() => downloadArchive(archiveProject(handoff), `${opened.project.configuration}-handoff.zip`)}>
             Download handoff ZIP</button></>}
       </section>}
     </div>}

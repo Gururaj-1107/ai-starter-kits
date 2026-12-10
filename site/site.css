@@ -187,9 +187,17 @@ footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line);
   .intro { border-radius: 1rem; }
   .download-actions > button { flex: 1 0 100%; }
 }
-.project-import { margin-block: 1.5rem; }
-.project-import form { display: grid; gap: 0.75rem; }
+.project-import { margin-block: 1.5rem; padding: clamp(1rem, 4vw, 2rem); display: grid; gap: 0.85rem;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; }
+.project-import > .action-row { justify-content: space-between; }
+.project-import > .action-row h2 { margin: 0; }
+.project-import section { display: grid; gap: 0.65rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.project-import h4 { margin: 0; font-size: 1.1rem; }
+.project-import form { display: grid; gap: 0.75rem; max-width: 56rem; }
+.project-import label { display: grid; gap: 0.3rem; }
+.project-import .primary, .project-import .secondary { justify-self: start; }
 .project-import ul { display: grid; gap: 0.6rem; overflow-wrap: anywhere; }
-.project-import pre { max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.project-import pre { max-height: 18rem; padding: 0.8rem; border-radius: 0.55rem; background: var(--wash);
+  overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .project-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .project-versions > div { min-width: 0; }

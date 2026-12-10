@@ -16,9 +16,11 @@ flowchart LR
   W --> D[D1 projects and versions]
 ```
 
-## Hosted workspace
+## Local ZIP review and upgrade
 
 The local project tool reads bounded ZIP archives and checks their paths, payload sizes, and file checksums. A verified baseline identifies the starter files independently of the imported ZIP. The upgrade planner compares the original, local, and target file hashes. It applies non-overlapping upstream changes and asks the user to resolve overlaps before writing a separate archive. ZIP inspection, previews, and handoff generation use in-tab memory.
+
+## Hosted workspace
 
 Cloudflare serves the same static build and routes `/api/*` to the Worker. Better Auth supplies the owner ID from the session. D1 statements bind that ID on every project operation. A conditional update checks the version the browser last opened. A database trigger creates the matching revision and trims the history in the same write. Restoring an older revision creates a new current version. Deletion removes the revisions with the project.
 
