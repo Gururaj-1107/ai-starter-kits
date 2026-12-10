@@ -16,7 +16,13 @@ cd ..
 npm run site:dev
 ```
 
-The Task Tracker supports local use, local Better Auth, or Docker Compose with authentication. The Help Desk supports local article search, local search with Q&A, or Docker Compose with Q&A. Approval Requests supports local Node.js or Docker Compose with authenticated requester and reviewer workflows. Its generated README shows operators how to provision reviewers by account ID. Each ZIP contains its own setup instructions, dependency lockfile, environment sample, and project manifest. Build the static catalog with `npm run site:build`. The output is in `site-dist/`.
+- **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
+- **Help Desk** includes article search and optional article-based Q&A.
+- **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
+- **Inventory Operations** includes a PostgreSQL stock ledger and atomic transfers.
+- **Incident Response** includes a PostgreSQL incident timeline, roles, and response metrics.
+
+The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. [Worker setup](docs/WORKER.md)
 
 ## AI handoff and benchmark
 
@@ -70,7 +76,7 @@ You can use an installed Chrome instead by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=
 
 ## Decisions
 
-- The release platform will be a browser-first React, TypeScript, and Vite site. The generated tracker uses an Express 5 API, Better Auth, and Node's built-in SQLite. Express serves the compiled React UI and the API under one origin. Pins are in `.nvmrc`, `package-lock.json`, and the Docker base image digest. The app migration is versioned SQL. The pinned Better Auth version applies its own SQLite schema before the API starts.
+- The browser builder uses React, TypeScript, and Vite. The generated tracker uses Express 5, Better Auth, and Node's built-in SQLite. Express serves the compiled React UI and the API under one origin. Pins are in `.nvmrc`, `package-lock.json`, and the Docker base image digest. The app migration is versioned SQL. The pinned Better Auth version applies its own SQLite schema before the API starts.
 - The platform repository and first-party starter code use MIT. The reference Open SaaS clone informed architectural and testing decisions. This slice contains original application source and uses package dependencies as declared in the lockfile. Keep dependency and bundled-code notices with any future distribution. Craft Anything remains an external tool.
 - `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` pins twelve configurations across SQLite and PostgreSQL. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
-- The public site uses GitHub Pages, the planned static-host fallback. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).
+- The optional workspace runs on Cloudflare Workers and D1. GitHub Pages provides an independent static copy of the builder. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).
