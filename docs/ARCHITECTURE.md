@@ -30,3 +30,5 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 - **Supplier Quote Comparison:** Requesters can access their own requests and reviewers can read the team's requests. Quote insertion and final selection lock the same request row. The database enforces same-request selection with a composite foreign key, and the application records the winning quote, rationale, and timestamp in one update.
 
 The single-team model keeps these exports easy to run. Each ZIP includes a real database startup path, locked dependencies, the migrations, a synthetic demo seed, and verification commands. See the [portfolio walkthrough](PORTFOLIO.md) for the flows that exercise these decisions.
+
+Print Shop Job Tickets claims queued work with a conditional PostgreSQL update. Once claimed, the assigned operator can mark the ticket ready and the dispatcher can record pickup. Translation Review Queue stores each review with its revision number in the same transaction that changes the outcome. A request for changes lets the contributor resubmit under the next revision number.
