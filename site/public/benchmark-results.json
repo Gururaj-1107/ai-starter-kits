@@ -99,11 +99,11 @@
       "configuration": "tracker-local-auth",
       "counts": {
         "scratch": 94,
-        "full": 5625,
-        "focused": 296
+        "full": 5760,
+        "focused": 298
       },
-      "contextReductionPercent": 94.7,
-      "focusedMinusScratch": 202,
+      "contextReductionPercent": 94.8,
+      "focusedMinusScratch": 204,
       "prebuiltChecks": [
         "Authenticated task CRUD",
         "Account isolation",
@@ -180,24 +180,24 @@
       ]
     },
     {
-      "id": "inventory-low-stock",
+      "id": "inventory-low-stock-csv",
       "configuration": "inventory-local-auth",
       "counts": {
-        "scratch": 103,
-        "full": 12850,
-        "focused": 310
+        "scratch": 99,
+        "full": 13463,
+        "focused": 324
       },
       "contextReductionPercent": 97.6,
-      "focusedMinusScratch": 207,
+      "focusedMinusScratch": 225,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
         "Transfers and movement history are atomic",
-        "Repeating an identical movement key records one movement"
+        "Managers can set reorder thresholds"
       ],
       "remainingChecks": [
-        "A manager can set a nonnegative threshold",
-        "A location falls off the low-stock view when replenished",
-        "Operators cannot change thresholds"
+        "The CSV includes SKU, location, stock, and threshold",
+        "Rows match the below-threshold view",
+        "CSV escaping preserves literal values"
       ]
     },
     {

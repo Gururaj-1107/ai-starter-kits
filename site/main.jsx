@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
@@ -11,6 +11,8 @@ import { Workspace } from './workspace.tsx';
 import './site.css';
 
 const catalog = createCatalog(rawCatalog);
+const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
+const OpenProject = lazy(() => import('./open-project.jsx'));
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -29,6 +31,7 @@ async function prepareProject(configuration, tasks) {
 }
 
 function App() {
+  const [showImport, setShowImport] = useState(false);
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
   const [searchRevision, setSearchRevision] = useState(0);
@@ -137,14 +140,10 @@ function App() {
     setError('');
     setStatus('');
     try {
-      const [files, { archiveProject }] = await Promise.all([prepareProject(configuration.id, tasks), import('./archive.mjs')]);
-      const bytes = archiveProject(files);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
-      const link = Object.assign(document.createElement('a'), { href: url, download: `${configuration.id}.zip` });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      const [files, { archiveProject, downloadArchive }, { stampProject }] = await Promise.all([
+        prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
+      ]);
+      downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
       setStatus('Download started. Open README.md in the ZIP to get running.');
     } catch (error) {
       setError(error instanceof Error && !(error instanceof TypeError) ? error.message
@@ -172,7 +171,8 @@ function App() {
   return <main>
     <a className="skip-link" href="#browse-heading">Skip to catalog</a>
     <header className="site-header"><a className="wordmark" href="./"><span className="brand-sign" aria-hidden="true">{'{ }'}</span>Starter Kits</a>
-      <nav aria-label="Main navigation"><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
+      <nav aria-label="Main navigation"><a href="#brief">Start new project</a><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
+        <button type="button" id="open-project-button" className="secondary" aria-expanded={showImport} onClick={() => setShowImport(!showImport)}>Open existing project</button>
         <button type="button" className="secondary" aria-expanded={showWorkspace} onClick={() => setShowWorkspace(!showWorkspace)}>Saved projects</button></nav>
     </header>
     <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
@@ -202,6 +202,14 @@ function App() {
         <p className="brief-note">Your brief stays in this tab unless you save it.</p>
       </form>
     </section>
+    {showImport && <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
+      <OpenProject prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
+        setShowImport(false);
+        document.getElementById('open-project-button')?.focus();
+      }}
+        makeHandoff={(configurationId, paths, tasks) => createHandoff(catalog.resolve(configurationId), paths, tasks)}
+        taskAreas={(configurationId) => reviewContext(catalog.resolve(configurationId))} />
+    </Suspense>}
     {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
       tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }} onOpen={(draft) => {
         const available = catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === draft.configuration));

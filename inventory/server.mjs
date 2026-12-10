@@ -7,13 +7,25 @@ const entity = z.strictObject({ code, name: z.string().trim().min(1).max(80) });
 const movement = z.strictObject({ key: z.uuid(), sku: code, from: code.nullable(), to: code.nullable(), quantity: z.number().int().min(1).max(1_000_000) })
   .refine(({ from, to }) => from !== to);
 
-await serve('inventory', new URL('./migrations/001-inventory.sql', import.meta.url), (app, pool) => {
+await serve('inventory', [new URL('./migrations/001-inventory.sql', import.meta.url),
+  new URL('./migrations/002-reorder-threshold.sql', import.meta.url)], (app, pool) => {
   app.get('/api/inventory', async (_req, res) => {
-    const [products, locations, stock, history] = await Promise.all([
+    const [products, locations, stock, history, lowStock] = await Promise.all([
       pool.query('SELECT * FROM products ORDER BY sku'), pool.query('SELECT * FROM locations ORDER BY code'),
       pool.query('SELECT * FROM stock ORDER BY sku, location'), pool.query('SELECT * FROM movements ORDER BY id DESC LIMIT 50'),
+      pool.query(`SELECT p.sku, l.code AS location, coalesce(s.quantity, 0) AS quantity, p.reorder_at AS threshold
+        FROM products p CROSS JOIN locations l LEFT JOIN stock s ON s.sku = p.sku AND s.location = l.code
+        WHERE coalesce(s.quantity, 0) < p.reorder_at ORDER BY p.sku, l.code`),
     ]);
-    res.json({ products: products.rows, locations: locations.rows, stock: stock.rows, history: history.rows });
+    res.json({ products: products.rows, locations: locations.rows, stock: stock.rows, history: history.rows, lowStock: lowStock.rows });
+  });
+  app.patch('/api/products/:sku/reorder', async (req, res) => {
+    requireRole(res.locals.user, 'manager');
+    const sku = input(code, req.params.sku);
+    const { threshold } = input(z.strictObject({ threshold: z.number().int().min(0).max(1_000_000).nullable() }), req.body);
+    const { rows: [updated] } = await pool.query('UPDATE products SET reorder_at = $2 WHERE sku = $1 RETURNING *', [sku, threshold]);
+    if (!updated) throw new Failure(404, 'Unknown product.');
+    res.json(updated);
   });
   for (const { route, sql } of [
     { route: 'products', sql: 'INSERT INTO products VALUES ($1, $2) RETURNING *' },
