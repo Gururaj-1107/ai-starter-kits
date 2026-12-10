@@ -157,6 +157,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
   assert.equal(await page.getByLabel('Remaining task').inputValue(), '');
+  assert.ok(!requested.some((path) => /\/assets\/(assignments-|events-|lending-|volunteers-)/.test(path)));
+  await find('Collect private student submissions for coursework and review feedback', /Assignment Review/, 'assignments-docker-auth', null);
+  await find('Event registration with attendee capacity and an ordered waitlist', /Event Registration/, 'events-docker-auth', null);
+  await find('Equipment lending with asset tags and overdue loans', /Equipment Lending/, 'lending-docker-auth', null);
+  await find('Volunteer scheduling with signup limits and shift coverage', /Volunteer Scheduling/, 'volunteers-docker-auth', null);
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   await page.getByText('docker compose up --build -d', { exact: true }).waitFor();

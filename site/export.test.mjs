@@ -105,7 +105,7 @@ async function checkApprovalUI(origin, grant) {
   }
 }
 
-async function captureStarter(kind, origin, { cookie, incident }) {
+async function captureStarter(kind, origin, { cookie, incident, demo }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
   try {
@@ -120,7 +120,11 @@ async function captureStarter(kind, origin, { cookie, incident }) {
       await page.getByRole('button', { name: new RegExp(incident) }).click();
       await page.getByRole('heading', { name: 'Timeline' }).waitFor();
       await page.getByText('Acknowledge outage', { exact: false }).waitFor();
-    } else await page.getByRole('cell', { name: 'FIELD', exact: true }).first().waitFor();
+    } else if (kind === 'inventory') {
+      await page.getByRole('cell', { name: 'FIELD', exact: true }).first().waitFor();
+    } else {
+      await page.getByRole('heading', { name: demo, exact: true }).waitFor();
+    }
     const directory = process.env.STARTER_PREVIEW_DIR;
     mkdirSync(directory, { recursive: true });
     await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
@@ -254,14 +258,19 @@ for (const configuration of configurations) {
           });
         docker('down'); docker('up', '--no-build', '--detach', '--wait');
         await waitForTracker(origin); await persist.verify();
-        if (kind === 'plant-care') {
+        if (persist.demo || persist.verifyDemo) {
           for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
-          await persist.verifyDemo();
+          if (persist.verifyDemo) await persist.verifyDemo();
+          else {
+            const { data } = await request(origin, kind, { cookie: persist.cookie });
+            const entries = kind === 'lending' ? data.equipment.map(({ name }) => name) : data.map(({ title }) => title);
+            assert.equal(entries.filter((title) => title === persist.demo).length, 1);
+          }
+        }
+        if (kind === 'plant-care') {
           await checkPlantCareUI(origin, persist);
           testCleanInstall();
         } else if (kind === 'supplier-quotes') {
-          for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
-          await persist.verifyDemo();
           await checkSupplierQuotesUI(origin, persist);
           testCleanInstall();
         } else if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
