@@ -41,7 +41,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     if (new URL(request.url()).origin !== new URL(origin).origin) externalRequests.push(request.url());
   });
   await page.goto(origin);
-  assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|assignments-|events-|lending-|volunteers-|tokenizer-)/.test(path)));
+  assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
 
   async function find(brief, expected, path, incompatible = true) {
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
@@ -123,6 +123,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
   assert.equal(await page.getByLabel('Remaining task').inputValue(), '');
+  assert.ok(!requested.some((path) => /\/assets\/(assignments-|events-|lending-|volunteers-)/.test(path)));
   await find('Collect private student submissions for coursework and review feedback', /Assignment Review/, 'assignments-docker-auth', null);
   await find('Event registration with attendee capacity and an ordered waitlist', /Event Registration/, 'events-docker-auth', null);
   await find('Equipment lending with asset tags and overdue loans', /Equipment Lending/, 'lending-docker-auth', null);
