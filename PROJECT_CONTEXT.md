@@ -20,8 +20,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Start here
 
-- Work in `product/`. Leave `references/open-saas/` read-only. Use Node 24.23.0 and install dependencies at the root and in `site/`.
-- The current public baseline is v0.2.0, shipped from protected `main` through GitHub Pages. Its three starters and eight configurations are the regression baseline.
+- Use the Git checkout root. Leave `references/open-saas/` read-only. Use Node 24.23.0 and install dependencies at the root and in `site/`.
+- The `v1.0.0` tag is the public recovery baseline. The v1.1 candidate includes the supplier and plant starters already on main, plus the four Phase 15 and 16 starters.
 - Keep anonymous briefs, recommendations, AI handoffs, and ZIP exports local to the browser. Saving to the service requires a deliberate action and a signed-in account. Use the free hosting plan and synthetic QA data.
 - Use this file as a handoff. Update completed gates, verification commands, findings, and the next concrete action before switching sessions. Record credentials by variable name only.
 

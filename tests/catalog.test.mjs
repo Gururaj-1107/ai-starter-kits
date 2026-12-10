@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { catalogManifest } from '../catalog/schema.mjs';
+import { roles } from '../ops/roles.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 
 test('catalog declares distinct configurations with valid pinned modules', () => {
   const { templates, modules } = catalogManifest.parse(read('../catalog/catalog.json'));
+  assert.deepEqual(Object.keys(roles).sort(), templates.filter(({ stack }) => stack === 'react-express-postgres').map(({ id }) => id).sort());
   const byRef = new Map(modules.map((module) => [`${module.id}@${module.version}`, module]));
   assert.equal(byRef.size, modules.length);
   const configurations = new Set();

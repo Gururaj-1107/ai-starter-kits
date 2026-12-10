@@ -6,7 +6,7 @@ Starter Kits is a browser-first catalog for working full-stack projects. Enter a
 
 ## Run the catalog
 
-Use Node **24.23.0** and run these commands from `product/`:
+Use Node **24.23.0** and run these commands from the checkout root.
 
 ```sh
 npm ci
@@ -38,7 +38,7 @@ The offline fixtures report a concise scratch prompt, the full starter context, 
 
 ## Run the tracker proof locally
 
-Use Node **24.23.0** with npm. From this directory run:
+Use Node **24.23.0** with npm and run these commands from the checkout root.
 
 ```sh
 npm ci
