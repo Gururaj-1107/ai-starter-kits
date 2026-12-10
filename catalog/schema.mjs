@@ -43,6 +43,7 @@ export const templateManifest = z.strictObject({
   name: text,
   description: text,
   stack: id,
+  presentation: z.strictObject({ screenshot: relativePath, alt: text, demo: text }).optional(),
   files: z.array(fileMapping).default([]),
   capabilities: z.array(id),
   keywords: z.array(text),

@@ -9,7 +9,7 @@
     "start": "node --env-file-if-exists=.env tracker/server.mjs",
     "test": "node --test tests/catalog.test.mjs tests/tracker.test.mjs",
     "site:dev": "vite --config site/vite.config.mjs",
-    "site:build": "vite build --config site/vite.config.mjs",
+    "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",
     "test:phase2": "node --test site/export.test.mjs site/browser.test.mjs",
     "benchmark": "node site/benchmark.mjs",

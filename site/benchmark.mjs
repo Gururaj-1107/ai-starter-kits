@@ -18,7 +18,7 @@ const results = fixtures.map((fixture) => {
   const files = composeProject(catalog, sources, configuration, { tasks: [task] });
   const focused = handoffInput(files);
   const fullFiles = [...files].filter(([path]) => path === 'README.md' || path === 'package.json' || path === 'project.json'
-    || path === 'tsconfig.json' || /\.(mjs|tsx|sql|html)$/.test(path));
+    || path === 'tsconfig.json' || /\.(mjs|tsx|sql|html|css)$/.test(path));
   const full = [focused, '## Full starter context', ...fullFiles.map(([path, contents]) => `### ${path}\n${contents.trimEnd()}`)].join('\n\n');
   const scratch = [scratchPrompt, 'Acceptance checks:', ...[...prebuiltChecks, ...remainingChecks].map((item) => `- ${item}`)].join('\n');
   inputs[id] = { brief, scratch, full, focused };

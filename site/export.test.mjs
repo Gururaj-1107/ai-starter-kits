@@ -11,6 +11,7 @@ import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { isSafeProjectPath } from '../catalog/schema.mjs';
 import { availablePort, checkAccountIsolation, newSecret, request, waitForTracker } from '../tests/tracker-harness.mjs';
 import { checkApprovalPersistence, checkApprovalWorkflow } from '../tests/approval-harness.mjs';
+import { verifyOperations } from '../tests/ops-harness.mjs';
 import { archiveProject } from './archive.mjs';
 
 const raw = JSON.parse(readFileSync('catalog/catalog.json', 'utf8'));
@@ -104,6 +105,28 @@ async function checkApprovalUI(origin, grant) {
   }
 }
 
+async function captureStarter(kind, origin, { cookie, incident }) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+    await context.addCookies(cookie.split('; ').map((entry) => {
+      const [name, ...parts] = entry.split('=');
+      return { name, value: parts.join('='), url: origin };
+    }));
+    const page = await context.newPage();
+    await page.goto(origin);
+    if (incident) {
+      await page.getByRole('button', { name: new RegExp(incident) }).click();
+      await page.getByRole('heading', { name: 'Timeline' }).waitFor();
+      await page.getByText('Acknowledge outage', { exact: false }).waitFor();
+    } else await page.getByRole('cell', { name: 'FIELD', exact: true }).first().waitFor();
+    const directory = process.env.STARTER_PREVIEW_DIR;
+    mkdirSync(directory, { recursive: true });
+    await page.screenshot({ path: join(directory, `${kind}.png`), fullPage: true, animations: 'disabled' });
+  } finally { await browser.close(); }
+}
+
 for (const configuration of configurations) {
   test(`clean ZIP install and boot: ${configuration.id}`, { timeout: 180_000 }, async (t) => {
     const files = composeProject(catalog, sources, configuration.id);
@@ -132,8 +155,36 @@ for (const configuration of configurations) {
     const origin = `http://127.0.0.1:${port}`;
     const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret(),
       TRACKER_HOST_PORT: String(port), HELP_DESK_HOST_PORT: String(port), APPROVALS_HOST_PORT: String(port) };
-    for (const key of ['DATABASE_PATH', 'TRACKER_MODE', 'HELP_DESK_CHATBOT']) delete env[key];
-    if (files.has('compose.yaml')) {
+    for (const key of ['DATABASE_PATH', 'TRACKER_MODE', 'HELP_DESK_CHATBOT', 'NODE_TEST_CONTEXT']) delete env[key];
+    if (catalog.resolve(configuration.id).capabilities.includes('postgres-storage')) {
+      const kind = catalog.resolve(configuration.id).template.id;
+      const dbPort = await availablePort();
+      const password = newSecret();
+      const pgEnv = { ...env, PG_HOST_PORT: String(dbPort), POSTGRES_PASSWORD: password, APP_HOST_PORT: String(port),
+        DATABASE_URL: `postgresql://starter:${password}@127.0.0.1:${dbPort}/starter` };
+      const name = `ops-test-${randomBytes(5).toString('hex')}`;
+      const docker = (...args) => execFileSync('docker', ['compose', '-p', name, ...args], { cwd, env: pgEnv, encoding: 'utf8', stdio: 'pipe' });
+      stop = async () => { docker('down', '--volumes', '--rmi', 'local'); };
+      if (configuration.id.includes('-docker-')) {
+        docker('up', '--build', '--detach', '--wait');
+        await waitForTracker(origin);
+        assert.equal((await fetch(origin)).status, 200);
+        const persist = await verifyOperations(kind, origin, (role, id) => docker('exec', '-T', 'app', 'node', 'ops/grant-role.mjs', kind, role, id),
+          (id) => {
+            assert.match(id, /^[0-9a-f-]{36}$/);
+            docker('exec', '-T', 'db', 'psql', '-U', 'starter', '-d', 'starter', '-v', 'ON_ERROR_STOP=1', '-c',
+              `UPDATE incidents SET created_at='2026-01-01T00:00:00Z', acknowledged_at='2026-01-01T00:01:00Z', resolved_at='2026-01-01T00:03:00Z' WHERE id='${id}'`);
+          });
+        docker('down'); docker('up', '--no-build', '--detach', '--wait');
+        await waitForTracker(origin); await persist.verify();
+        if (process.env.STARTER_PREVIEW_DIR) await captureStarter(kind, origin, persist);
+      } else {
+        docker('up', '--detach', '--wait', 'db');
+        assert.ok(process.env.npm_execpath, 'Run this test with npm run test:phase2.');
+        const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, env: pgEnv, stdio: 'inherit' });
+        npm('ci', '--no-fund'); npm('run', 'build'); npm('test');
+      }
+    } else if (files.has('compose.yaml')) {
       const project = `starter-test-${randomBytes(5).toString('hex')}`;
       const docker = (...args) => {
         try {

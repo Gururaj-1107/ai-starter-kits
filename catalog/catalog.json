@@ -5,6 +5,8 @@
     { "schemaVersion": 1, "id": "sqlite", "version": "0.1.0", "slot": "database", "provides": ["sqlite-storage"], "environment": [{ "key": "DATABASE_PATH", "scope": "server", "required": false, "description": "Override the local SQLite file path" }], "provenance": { "source": "https://github.com/nodejs/node", "license": "MIT" } },
     { "schemaVersion": 1, "id": "no-auth", "version": "0.1.0", "slot": "auth", "provides": [], "provenance": { "source": "first-party configuration", "license": "MIT" } },
     { "schemaVersion": 1, "id": "better-auth", "version": "0.1.0", "slot": "auth", "provides": ["account-sessions"], "requires": ["http-api", "sqlite-storage"], "files": [{ "source": "auth/session.mjs", "output": "auth/session.mjs" }], "environment": [{ "key": "BETTER_AUTH_SECRET", "scope": "server", "required": true, "secret": true, "description": "Random per-installation auth secret" }, { "key": "BETTER_AUTH_URL", "scope": "server", "required": false, "description": "Exact public origin for custom hosting" }], "provenance": { "source": "https://github.com/better-auth/better-auth", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "postgres", "version": "0.1.0", "slot": "database", "provides": ["postgres-storage"], "environment": [{ "key": "POSTGRES_PASSWORD", "scope": "server", "required": true, "secret": true, "description": "Random URL-safe password for the bundled Postgres service" }, { "key": "DATABASE_URL", "scope": "server", "required": true, "secret": true, "description": "Postgres connection URL for local Node startup" }], "provenance": { "source": "https://github.com/brianc/node-postgres", "license": "MIT" } },
+    { "schemaVersion": 1, "id": "better-auth-pg", "version": "0.1.0", "slot": "auth", "provides": ["account-sessions"], "requires": ["http-api", "postgres-storage"], "files": [{ "source": "auth/session.mjs", "output": "auth/session.mjs" }], "environment": [{ "key": "BETTER_AUTH_SECRET", "scope": "server", "required": true, "secret": true, "description": "Random per-installation auth secret" }, { "key": "BETTER_AUTH_URL", "scope": "server", "required": false, "description": "Exact public origin for custom hosting" }], "provenance": { "source": "https://github.com/better-auth/better-auth", "license": "MIT" } },
     { "schemaVersion": 1, "id": "no-chatbot", "version": "0.1.0", "slot": "chatbot", "provides": [], "provenance": { "source": "first-party configuration", "license": "MIT" } },
     { "schemaVersion": 1, "id": "article-qa", "version": "0.1.0", "slot": "chatbot", "provides": ["article-answers"], "requires": ["article-search"], "files": [{ "source": "help-desk/chatbot.mjs", "output": "help-desk/chatbot.mjs" }], "provenance": { "source": "first-party module", "license": "MIT" } },
     { "schemaVersion": 1, "id": "local", "version": "0.1.0", "slot": "deployment", "provides": ["local-runtime"], "provenance": { "source": "first-party configuration", "license": "MIT" } },
@@ -90,6 +92,34 @@
         "review-decisions": { "sources": ["approvals/client.tsx", "approvals/server.mjs", "approvals/grant-reviewer.mjs", "approvals/migrations/001-approvals.sql"], "tests": ["tests/approval.test.mjs", "tests/approval-harness.mjs"] },
         "account-sessions": { "sources": ["approvals/client.tsx", "approvals/server.mjs", "auth/session.mjs"], "tests": ["tests/approval.test.mjs"] }
       }
+    },
+    {
+      "schemaVersion": 1, "id": "inventory", "version": "0.1.0", "name": "Inventory Operations",
+      "description": "Track warehouse stock with atomic transfers, manager permissions, and movement history.",
+      "presentation": { "screenshot": "previews/inventory.png", "alt": "Inventory Operations showing stock balances and movement history", "demo": "Provision a manager, seed the sample stock, and move a kit between the two demo locations." },
+      "stack": "react-express-postgres", "capabilities": ["stock-ledger"],
+      "keywords": ["inventory", "stock", "warehouse", "stock transfer", "warehouse stock"],
+      "files": [{ "source": "inventory/client.tsx", "output": "inventory/client.tsx" }, { "source": "inventory/server.mjs", "output": "inventory/server.mjs" }, { "source": "inventory/migrations/001-inventory.sql", "output": "inventory/migrations/001-inventory.sql" }],
+      "defaultConfiguration": "inventory-local-auth",
+      "configurations": [
+        { "id": "inventory-local-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "inventory-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "stock-ledger": { "sources": ["inventory/server.mjs", "inventory/client.tsx", "inventory/migrations/001-inventory.sql"], "tests": ["tests/ops.test.mjs"] } }
+    },
+    {
+      "schemaVersion": 1, "id": "incidents", "version": "0.1.0", "name": "Incident Response",
+      "description": "Run incidents from triage to resolution with responder roles, an audit timeline, and response metrics.",
+      "presentation": { "screenshot": "previews/incidents.png", "alt": "Incident Response showing a resolved incident and its timeline", "demo": "Provision a responder and seed the demo incident to inspect its timeline and response metrics." },
+      "stack": "react-express-postgres", "capabilities": ["incident-workflow"],
+      "keywords": ["incident", "incident response", "outage", "incident timeline", "incident metrics"],
+      "files": [{ "source": "incidents/client.tsx", "output": "incidents/client.tsx" }, { "source": "incidents/server.mjs", "output": "incidents/server.mjs" }, { "source": "incidents/migrations/001-incidents.sql", "output": "incidents/migrations/001-incidents.sql" }],
+      "defaultConfiguration": "incidents-local-auth",
+      "configurations": [
+        { "id": "incidents-local-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
+        { "id": "incidents-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
+      ],
+      "context": { "incident-workflow": { "sources": ["incidents/server.mjs", "incidents/client.tsx", "incidents/migrations/001-incidents.sql"], "tests": ["tests/ops.test.mjs"] } }
     }
   ]
 }
