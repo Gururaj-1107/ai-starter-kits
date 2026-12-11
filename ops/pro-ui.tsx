@@ -111,7 +111,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
   const orderFormId = `${cartId}-order`;
   const submitText = delivery ? 'Place order' : 'Complete sale';
   const cartBody = <>
-    {barcodeScan && <form className={storefront ? 'grocery-cart-scan' : undefined} onSubmit={(event) => {
+    {barcodeScan && <form className={storefront ? 'ops-cart-scan' : undefined} onSubmit={(event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const barcode = String(new FormData(form).get('barcode')).trim();
@@ -128,7 +128,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
       <option value="">Choose a product</option>{addable.map((product) => <option key={product.sku} value={product.sku}>{product.name} · {usd(product.priceCents)} · {product.stock} in stock</option>)}
     </select></label>
     <button type="button" disabled={busy || !sku || lines.length >= 20} onClick={() => { change([...lines, { sku, quantity: 1 }]); setSku(''); }}>Add to cart</button></>}
-    {lines.length === 0 ? <p className={storefront ? 'grocery-cart-empty' : undefined}>Your cart is empty.</p> : <form
+    {lines.length === 0 ? <p className={storefront ? 'ops-cart-empty' : undefined}>Your cart is empty.</p> : <form
       id={storefront ? orderFormId : undefined} onSubmit={(event) => {
       event.preventDefault();
       void run(async () => {
@@ -136,6 +136,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
         change([]);
         setAddress('');
         setScanResult('');
+        if (delivery) drawer.current?.close();
         onReceipt(receipt);
         return `${delivery ? 'Order placed' : 'Sale recorded'} for ${usd(receipt.totalCents)}.`;
       });
@@ -148,23 +149,23 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
         const quantityInput = <input type="number" min={1} max={limit} value={line.quantity || ''} required
           aria-label={storefront ? `Quantity of ${name}` : undefined}
           onChange={(event) => setQuantity(line.sku, Number(event.target.value))} />;
-        const remove = <button className={storefront ? 'grocery-cart-remove' : undefined} type="button"
+        const remove = <button className={storefront ? 'ops-cart-remove' : undefined} type="button"
           onClick={() => change(lines.filter((entry) => entry.sku !== line.sku))}>
           Remove <span className="pro-visually-hidden">{name}</span>
         </button>;
         if (!storefront) return <div className="pro-cart-line" key={line.sku}><label>{name} {quantityInput}</label>{remove}</div>;
         const photo = renderPhoto?.(line.sku);
-        return <div className="grocery-cart-line" key={line.sku}>
-          {photo && <div className="grocery-cart-photo" aria-hidden="true">{photo}</div>}
-          <div className="grocery-cart-product"><strong>{name}</strong><small>{usd(item?.priceCents ?? 0)} each</small>{remove}</div>
-          <div className="grocery-cart-quantity">
+        return <div className="ops-cart-line" key={line.sku}>
+          {photo && <div className="ops-cart-photo" aria-hidden="true">{photo}</div>}
+          <div className="ops-cart-product"><strong>{name}</strong><small>{usd(item?.priceCents ?? 0)} each</small>{remove}</div>
+          <div className="ops-cart-quantity">
             <button type="button" aria-label={`Decrease quantity of ${name}`} disabled={line.quantity <= 1}
               onClick={() => setQuantity(line.sku, line.quantity - 1)}>−</button>
             {quantityInput}
             <button type="button" aria-label={`Increase quantity of ${name}`} disabled={remaining(line.sku) < 1}
               onClick={() => add(line.sku)}>+</button>
           </div>
-          <strong className="grocery-cart-line-price">{usd(line.quantity * (item?.priceCents ?? 0))}</strong>
+          <strong className="ops-cart-line-price">{usd(line.quantity * (item?.priceCents ?? 0))}</strong>
         </div>;
       })}
       {delivery && <label>Delivery details <textarea value={address} onChange={(event) => { setAddress(event.target.value); key.current = crypto.randomUUID(); }} maxLength={500} rows={3} required /></label>}
@@ -173,19 +174,19 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
   </>;
   if (renderShelf) return <>
     {renderShelf({ itemCount, openCart: () => drawer.current?.showModal(), quantity, remaining, add })}
-    <dialog ref={drawer} id={cartId} className="grocery-cart-drawer" aria-labelledby={`${cartId}-title`}
+    <dialog ref={drawer} id={cartId} className="ops-cart-drawer" aria-labelledby={`${cartId}-title`}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <div className="grocery-cart-panel">
-        <header className="grocery-cart-header">
-          <div><h2 id={`${cartId}-title`}>Cart</h2><p>{itemCount} {itemCount === 1 ? 'item' : 'items'}</p></div>
-          <button type="button" className="grocery-cart-close" aria-label="Close cart" autoFocus onClick={() => drawer.current?.close()}>×</button>
+      <div className="ops-cart-panel">
+        <header className="ops-cart-header">
+          <div><h2 id={`${cartId}-title`}>{delivery ? 'Shopping bag' : 'Cart'}</h2><p>{itemCount} {itemCount === 1 ? 'item' : 'items'}</p></div>
+          <button type="button" className="ops-cart-close" aria-label="Close cart" autoFocus onClick={() => drawer.current?.close()}>×</button>
         </header>
-        <div className="grocery-cart-body">
+        <div className="ops-cart-body">
           {cartBody}
-          <div className="grocery-cart-receipt" aria-live="polite">{afterCart}</div>
+          <div className="ops-cart-receipt" aria-live="polite">{afterCart}</div>
         </div>
-        {(lines.length > 0 || error) && <footer className="grocery-cart-footer">
-          {error && <p className="grocery-cart-error" role="alert">{error}</p>}
+        {(lines.length > 0 || error) && <footer className="ops-cart-footer">
+          {error && <p className="ops-cart-error" role="alert">{error}</p>}
           {lines.length > 0 && <>
             <p><strong>Subtotal</strong><strong>{usd(total)}</strong></p>
             <button type="submit" form={orderFormId} disabled={busy}>{busy ? 'Updating…' : submitText}</button>

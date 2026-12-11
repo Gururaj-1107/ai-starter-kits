@@ -12,6 +12,11 @@ export function createRetailDemo() {
     { sku: 'CAN-TOTE', name: 'Canvas Market Tote', category: 'Accessories', description: 'Heavyweight canvas with a reinforced base and an inside pocket.', priceCents: 2850, stock: 24, reserved: 0 },
     { sku: 'DESK-TRAY', name: 'Maple Desk Tray', category: 'Workspace', description: 'A small organizer for keys, pens, and chargers.', priceCents: 3200, stock: 12, reserved: 0 },
     { sku: 'DOT-NOTE', name: 'Dot Grid Notebook', category: 'Stationery', description: 'A lay-flat notebook with 160 pages of recycled paper.', priceCents: 1490, stock: 56, reserved: 0 },
+    { sku: 'WRK-SHIRT', name: 'Workshop Overshirt', category: 'Apparel', description: 'Rust cotton canvas with a relaxed cut and two patch pockets.', priceCents: 6800, stock: 16, reserved: 0 },
+    { sku: 'RIB-CREW', name: 'Ribbed Crew', category: 'Apparel', description: 'A soft ivory rib knit with a straight hem and an easy fit.', priceCents: 4200, stock: 18, reserved: 0 },
+    { sku: 'STD-TRSR', name: 'Studio Trousers', category: 'Apparel', description: 'Charcoal cotton twill with a straight leg and front pleats.', priceCents: 7400, stock: 11, reserved: 0 },
+    { sku: 'SBL-PACK', name: 'Sable Daypack', category: 'Accessories', description: 'Charcoal canvas, matte zippers, and a padded interior sleeve.', priceCents: 6400, stock: 9, reserved: 0 },
+    { sku: 'HBR-CAP', name: 'Harbor Cap', category: 'Accessories', description: 'Navy cotton twill with a curved brim and an adjustable strap.', priceCents: 2400, stock: 27, reserved: 0 },
   ];
   const orders: { order: Order; shopper: boolean; key: string; fingerprint: string }[] = [];
   const now = new Date().toISOString();

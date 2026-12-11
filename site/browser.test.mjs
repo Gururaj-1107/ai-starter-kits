@@ -513,12 +513,32 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   }
 
   const retail = await openDemo('Retail E-commerce');
-  await retail.getByRole('heading', { name: 'Store catalog' }).waitFor();
-  await retail.getByLabel('Product', { exact: true }).selectOption('CAN-TOTE');
-  await retail.getByRole('button', { name: 'Add to cart' }).click();
+  await retail.getByRole('heading', { name: 'Made for the everyday.' }).waitFor();
+  await retail.locator('.retail-editorial').evaluate((photo) => photo.decode());
+  await retail.getByRole('button', { name: 'Shop apparel' }).click();
+  await retail.getByRole('heading', { name: 'Apparel', exact: true }).waitFor();
+  assert.equal(await retail.getByRole('button', { name: 'View Canvas Market Tote' }).count(), 0);
+  await retail.getByRole('navigation', { name: 'Shop navigation' }).getByRole('button', { name: 'Collection' }).click();
+  await retail.getByLabel('Search products').fill('CAN-TOTE');
+  await retail.getByRole('button', { name: 'Save Canvas Market Tote' }).click();
+  await retail.getByRole('button', { name: 'Saved 1', exact: true }).click();
+  await retail.getByRole('heading', { name: 'Saved products', exact: true }).waitFor();
+  const tote = retail.getByRole('button', { name: 'View Canvas Market Tote' });
+  await tote.press('Enter');
+  const product = retail.getByRole('dialog', { name: 'Canvas Market Tote' });
+  await product.getByText('CAN-TOTE · 24 available').waitFor();
+  await product.getByRole('button', { name: 'Increase quantity to add' }).click();
+  await product.getByRole('button', { name: 'Add to bag · $57.00' }).click();
+  await product.getByText('2 in your bag', { exact: true }).waitFor();
+  await retail.keyboard.press('Escape');
+  await tote.and(retail.locator(':focus')).waitFor();
+  await retail.getByRole('button', { name: 'Shopping bag, 2 items', exact: true }).click();
+  const shoppingBag = retail.getByRole('dialog', { name: 'Shopping bag', exact: true });
+  assert.equal(await shoppingBag.getByRole('spinbutton', { name: 'Quantity of Canvas Market Tote' }).inputValue(), '2');
   const address = 'Demo pickup desk';
-  await retail.getByLabel('Delivery details').fill(address);
-  await retail.getByRole('button', { name: 'Place order' }).click();
+  await shoppingBag.getByLabel('Delivery details').fill(address);
+  await shoppingBag.getByRole('button', { name: 'Place order' }).click();
+  await shoppingBag.waitFor({ state: 'hidden' });
   await retail.getByRole('heading', { name: 'Your orders' }).waitFor();
   const retailOrder = retail.locator('article').filter({ hasText: address });
   await retailOrder.getByText('placed', { exact: true }).waitFor();

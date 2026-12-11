@@ -201,10 +201,18 @@ async function checkProWorkflow(kind, page, browser, origin, shopper) {
     await page.setViewportSize({ width: 1360, height: 960 });
   } else if (kind === 'retail') {
     const buyer = await starterSession(browser, origin, shopper, { width: 390, height: 844 });
-    await buyer.getByLabel('Product', { exact: true }).selectOption('CAN-TOTE');
-    await buyer.getByRole('button', { name: 'Add to cart' }).click();
-    await buyer.getByLabel('Delivery details').fill('Synthetic browser checkout');
-    await buyer.getByRole('button', { name: 'Place order' }).click();
+    await buyer.locator('.retail-editorial').evaluate((photo) => photo.decode());
+    await buyer.getByLabel('Search products').fill('CAN-TOTE');
+    await buyer.getByRole('button', { name: 'View Canvas Market Tote' }).click();
+    const product = buyer.getByRole('dialog', { name: 'Canvas Market Tote' });
+    await product.getByText(/CAN-TOTE · \d+ available/).waitFor();
+    await product.getByRole('button', { name: 'Add to bag · $28.50' }).click();
+    await product.getByRole('button', { name: 'Close product details' }).click();
+    await buyer.getByRole('button', { name: 'Shopping bag, 1 item', exact: true }).click();
+    const bag = buyer.getByRole('dialog', { name: 'Shopping bag', exact: true });
+    await bag.getByLabel('Delivery details').fill('Synthetic browser checkout');
+    await bag.getByRole('button', { name: 'Place order' }).click();
+    await bag.waitFor({ state: 'hidden' });
     await buyer.getByText('Synthetic browser checkout', { exact: true }).waitFor();
     assert.ok(await buyer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByRole('button', { name: 'Refresh data' }).click();

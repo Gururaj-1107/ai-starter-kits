@@ -24,7 +24,7 @@
         {"source":"grocery/workspace.tsx","output":"grocery/workspace.tsx"},
         {"source":"grocery/storefront.tsx","output":"grocery/storefront.tsx"},
         {"source":"grocery/storefront.css","output":"grocery/storefront.css"},
-        {"source":"grocery/cart-drawer.css","output":"grocery/cart-drawer.css"},
+        {"source":"ops/cart-drawer.css","output":"ops/cart-drawer.css"},
         {"source":"grocery/art/market-hero.svg","output":"grocery/art/market-hero.svg"},
         {"source":"grocery/art/market-products.svg","output":"grocery/art/market-products.svg"},
         {"source":"grocery/art/market-pantry.svg","output":"grocery/art/market-pantry.svg"},
@@ -49,15 +49,30 @@
       }
     },
     {
-      "schemaVersion":1,"id":"retail","version":"0.1.0","name":"Retail E-commerce",
-      "description": "Shop a product catalog, reserve stock at checkout, and manage packing, dispatch, cancellation, and the order timeline.",
-      "presentation": {"screenshot":"previews/retail.png","alt":"Retail merchant fulfillment dashboard with synthetic orders","demo":"Provision a shopper and merchant to place, pack, and ship a sample retail order."},
+      "schemaVersion":1,"id":"retail","version":"0.2.0","name":"Retail E-commerce",
+      "description": "Shop the Alder & Orbit collection, save products, and place orders that reserve stock. Follow each order from packing to dispatch.",
+      "presentation": {"screenshot":"previews/retail.png","alt":"Alder & Orbit retail storefront with an editorial portrait and shoppable collections","demo":"Browse the collection, save a product, and place an order. Switch to Merchant to pack and ship it."},
       "stack": "react-express-postgres", "capabilities": ["retail-fulfillment"],
       "keywords": ["retail e-commerce","retail ecommerce","online store","retail fulfillment","shopping cart","order packing"],
-      "files": [{"source":"retail/client.tsx","output":"retail/client.tsx"},{"source":"retail/workspace.tsx","output":"retail/workspace.tsx"},{"source":"retail/server.mjs","output":"retail/server.mjs"},{"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "files": [
+        {"source":"retail/client.tsx","output":"retail/client.tsx"},
+        {"source":"retail/workspace.tsx","output":"retail/workspace.tsx"},
+        {"source":"retail/storefront.tsx","output":"retail/storefront.tsx"},
+        {"source":"retail/storefront.css","output":"retail/storefront.css"},
+        {"source":"retail/art/alder-editorial.svg","output":"retail/art/alder-editorial.svg"},
+        {"source":"retail/art/alder-goods.svg","output":"retail/art/alder-goods.svg"},
+        {"source":"retail/art/alder-wear.svg","output":"retail/art/alder-wear.svg"},
+        {"source":"retail/server.mjs","output":"retail/server.mjs"},
+        {"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},
+        {"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},
+        {"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},
+        {"source":"ops/pro.css","output":"ops/pro.css"},
+        {"source":"ops/cart-drawer.css","output":"ops/cart-drawer.css"},
+        {"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}
+      ],
       "defaultConfiguration": "retail-docker-auth",
       "configurations": [{"id":"retail-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"retail-fulfillment":{"sources":["retail/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {"retail-fulfillment":{"sources":["retail/workspace.tsx","retail/storefront.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
       "schemaVersion":1,"id":"employees","version":"0.1.0","name":"Employee Management System",

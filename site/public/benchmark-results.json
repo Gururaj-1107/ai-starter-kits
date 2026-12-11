@@ -10,7 +10,7 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 45504,
+        "full": 45454,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -32,11 +32,11 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 21807,
-        "focused": 308
+        "full": 30801,
+        "focused": 317
       },
-      "contextReductionPercent": 98.6,
-      "focusedMinusScratch": 218,
+      "contextReductionPercent": 99,
+      "focusedMinusScratch": 227,
       "prebuiltChecks": [
         "Stock reservations reject overselling",
         "Shoppers see only their own orders",
@@ -54,7 +54,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 21882,
+        "full": 21885,
         "focused": 303
       },
       "contextReductionPercent": 98.6,

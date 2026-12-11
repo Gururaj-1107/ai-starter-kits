@@ -3,7 +3,7 @@ import type { User } from '../ops/client';
 import { Cart, Controls, dateTime, Metrics, Rows, usd, useDesk, useOperationsRequest } from '../ops/pro-ui';
 import { Purchasing, type PurchasingState } from './purchasing-view';
 import { MarketPhoto, Storefront } from './storefront';
-import './cart-drawer.css';
+import '../ops/cart-drawer.css';
 
 type Product = { sku: string; name: string; barcode: string | null; department: string; priceCents: number; reorderAt: number; available: string };
 type Lot = { id: string; sku: string; code: string; expiresOn: string | null; remaining: number; expired: boolean | null; expiringSoon: boolean | null };

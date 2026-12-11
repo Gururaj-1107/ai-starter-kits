@@ -20,7 +20,7 @@ Open **Documentation** in the catalog for the quickstart, setup commands, AI han
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
-- **Retail E-commerce** combines a shopper catalog and private orders with reserved inventory and a merchant fulfillment desk.
+- **Retail E-commerce** pairs the Alder & Orbit storefront and shopping bag with private orders, reserved inventory, and a merchant fulfillment desk.
 - **Employee Management System** links registered staff to a directory and routes leave approvals through reporting lines. Its balance journal records each approved deduction.
 - **Help Desk** includes article search and optional article-based Q&A.
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
