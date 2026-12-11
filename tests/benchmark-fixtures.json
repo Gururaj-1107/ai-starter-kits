@@ -60,6 +60,25 @@
       ]
     },
     {
+      "id": "chat-message-bookmarks",
+      "configuration": "chat-docker-auth",
+      "area": "realtime-chat",
+      "brief": "Build real-time team chat with private channels, direct messages, message replies, and typing indicators.",
+      "remainingTask": "Let signed-in users bookmark messages in joined rooms and open those bookmarks from a private list.",
+      "scratchPrompt": "Build a real-time team messenger with Better Auth, server-sent events, PostgreSQL, private channels, direct messages, replies, typing, and unread counts. Add private message bookmarks and a saved list.",
+      "prebuiltChecks": [
+        "Members receive live changes in rooms they have joined",
+        "Outside accounts cannot open private rooms or send messages to them",
+        "Retried sends create one stored message",
+        "Read markers and messages survive restart"
+      ],
+      "remainingChecks": [
+        "Only the user who saved a bookmark can open it",
+        "Nonmembers cannot bookmark a private message",
+        "Repeated saves leave a single bookmark"
+      ]
+    },
+    {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "area": "care-rounds",

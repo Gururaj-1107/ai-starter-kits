@@ -2,7 +2,7 @@
   "encoding": "o200k_base",
   "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
   "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
-  "medianReductionPercent": 95.6,
+  "medianReductionPercent": 95.7,
   "results": [
     {
       "id": "tracker-empty-filter",
@@ -40,9 +40,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 359,
-        "full": 13530
+        "full": 13779
       },
-      "reductionPercent": 97.3
+      "reductionPercent": 97.4
     },
     {
       "id": "inventory-reorder-empty",
@@ -50,7 +50,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13525
+        "full": 13774
       },
       "reductionPercent": 97.4
     },
@@ -60,7 +60,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13525
+        "full": 13774
       },
       "reductionPercent": 97.4
     }

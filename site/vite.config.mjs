@@ -19,7 +19,7 @@ export default defineConfig({
     outDir: resolve(root, '../site-dist'),
     emptyOutDir: true,
     rolldownOptions: {
-      input: ['index.html', 'grocery-demo.html', 'retail-demo.html', 'employees-demo.html'].map((file) => resolve(root, file)),
+      input: ['index.html', 'grocery-demo.html', 'retail-demo.html', 'employees-demo.html', 'chat-demo.html'].map((file) => resolve(root, file)),
     },
   },
   plugins: [{

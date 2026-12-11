@@ -215,6 +215,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     ['A grocery management system with expiry lots and grocery checkout', /Grocery Management System/, 'grocery', /first-expiring allocation/],
     ['Retail e-commerce with a shopping cart and retail fulfillment', /Retail E-commerce/, 'retail', /stock reservation/],
     ['Employee management system with an employee directory and leave approvals', /Employee Management System/, 'employees', /entitlement journal/],
+    ['Real-time team chat with private channels and direct messages', /Real-time Team Chat/, 'chat', /typing, replies, unread counts/],
   ]) {
     const files = await find(brief, name, `${kind}-docker-auth`, null);
     assert.ok(files[`${kind}/migrations/001-${kind}.sql`]);
@@ -617,4 +618,49 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   assert.equal(await leave.count(), 0);
   assert.ok(await people.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(requests, []);
+});
+
+test('Relayroom live demo exchanges messages and replies across linked tabs', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const catalog = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const network = [];
+  catalog.context().on('request', (request) => {
+    if (['fetch', 'xhr', 'eventsource'].includes(request.resourceType())) network.push(request.url());
+  });
+  await catalog.goto(origin);
+  await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: /Real-time Team Chat/ }).click();
+  const [maya] = await Promise.all([
+    catalog.waitForEvent('popup'), catalog.getByRole('link', { name: 'Try the Real-time Team Chat demo' }).click(),
+  ]);
+  const [noah] = await Promise.all([
+    maya.waitForEvent('popup'), maya.getByRole('link', { name: 'Open teammate view' }).click(),
+  ]);
+  for (const tab of [maya, noah]) {
+    const conversationList = tab.getByRole('button', { name: 'Design studio', exact: true });
+    const messageBox = tab.getByRole('textbox', { name: 'Message', exact: true });
+    await Promise.race([conversationList.waitFor(), messageBox.waitFor()]);
+    if (await conversationList.isVisible()) await conversationList.click();
+    await tab.getByRole('heading', { name: 'Design studio', exact: true }).waitFor();
+  }
+  const history = (tab) => tab.getByRole('log', { name: 'Messages', exact: true });
+  const composer = (tab) => tab.getByRole('textbox', { name: 'Message', exact: true });
+  const send = (tab) => tab.getByRole('button', { name: 'Send message', exact: true }).click();
+  await composer(maya).fill('Ready for our team demo?');
+  await noah.getByText('Maya Chen is typing…', { exact: true }).waitFor({ timeout: 5_000 });
+  await send(maya);
+  const incoming = history(noah).getByText('Ready for our team demo?', { exact: true });
+  await incoming.waitFor();
+  await incoming.locator('xpath=ancestor::li').getByRole('button', { name: 'Reply', exact: true }).click();
+  await composer(noah).fill('Ready from this tab.');
+  await send(noah);
+  const reply = history(maya).getByText('Ready from this tab.', { exact: true });
+  await reply.waitFor();
+  assert.ok(await reply.locator('xpath=ancestor::li').getByRole('blockquote').getByText('Ready for our team demo?').isVisible());
+  await maya.getByRole('button', { name: 'Back to conversations' }).click();
+  await maya.getByRole('searchbox', { name: 'Search conversations' }).fill('design');
+  assert.equal(await maya.getByRole('button', { name: 'Watercooler', exact: true }).count(), 0);
+  assert.ok(await maya.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(network, []);
 });

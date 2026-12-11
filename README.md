@@ -83,7 +83,7 @@ node --test tests/docker.test.mjs
 
 The Docker test creates its own Compose project and random secret, checks two-account isolation, re-creates the container, verifies the account session and task survived, and removes its test resources.
 
-Check the catalog and all 23 clean ZIP exports with Docker running:
+Check the catalog and all 24 clean ZIP exports with Docker running:
 
 ```sh
 npm run site:build

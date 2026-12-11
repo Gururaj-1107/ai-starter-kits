@@ -3,6 +3,10 @@ import { setTimeout } from 'node:timers/promises';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
+  if (kind === 'chat') {
+    const { verifyChat } = await import('./chat-harness.mjs');
+    return verifyChat(origin);
+  }
   if (['grocery','retail','employees'].includes(kind)) {
     const { proChecks } = await import('./pro-systems-harness.mjs');
     return proChecks[kind](origin, grant);

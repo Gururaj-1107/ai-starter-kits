@@ -299,7 +299,7 @@ function App() {
         <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
         <p className="template-summary">{template.description}</p>
         <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
-          {['grocery', 'retail', 'employees'].includes(template.id) && <a className="secondary demo-link"
+          {['grocery', 'retail', 'employees', 'chat'].includes(template.id) && <a className="secondary demo-link"
             href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
             Try live demo <span aria-hidden="true">↗</span>
           </a>}

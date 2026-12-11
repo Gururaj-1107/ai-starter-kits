@@ -56,6 +56,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const approvals = capabilities.includes('approval-requests');
   const quoteComparison = capabilities.includes('quote-comparison');
   const postgres = capabilities.includes('postgres-storage');
+  const assignedRoles = postgres && roles[template.id].length > 0;
   const plantCare = capabilities.includes('care-rounds');
   const portVariable = `${template.id.replaceAll('-', '_').toUpperCase()}_HOST_PORT`;
   const launchFlag = authenticated && template.id === 'tracker' ? ' --authenticated' : chatbot ? ' --chatbot' : '';
@@ -90,8 +91,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
     test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
-    ...(postgres && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}`,
-      'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
+    ...(assignedRoles && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}` }),
+    ...(postgres && { 'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
     ...(approvals && { 'grant-reviewer': 'node --env-file-if-exists=.env approvals/grant-reviewer.mjs' }),
   }, dependencies, devDependencies };
   lock.name = lock.packages[''].name = pkg.name;
@@ -128,13 +129,13 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     ...(authenticated ? ['Set `BETTER_AUTH_SECRET` in `.env` before starting.', ''] : []),
     '```sh', 'docker compose up --build -d', '```', '',
     `Open http://127.0.0.1:3000. Change \`${postgres ? 'APP_HOST_PORT' : portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named ${postgres ? 'Postgres' : 'SQLite'} volume.`);
-  if (postgres) setup.push('', '## Provision roles', '',
+  if (assignedRoles) setup.push('', '## Provision roles', '',
     `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${roles[template.id].map((role) => `\`${role}\``).join(' and ')}.`, '',
     '```sh', 'npm run grant-role -- ROLE REGISTERED_USER_ID', '```', '',
     ...(docker ? ['For the container runtime:', '', '```sh', `docker compose exec app node ops/grant-role.mjs ${template.id} ROLE REGISTERED_USER_ID`, '```', ''] : []),
     'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'
-      + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''), '',
-    'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
+      + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''));
+  if (postgres) setup.push('', 'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
   if (plantCare) setup.push('', '## Run a care round', '',
     'Sign in as a coordinator to add a plant, a location, care instructions, a first date, and a repeat interval in days. Caretakers and coordinators can select a round date, review the scheduled tasks, and record care with an optional note.', '',
     'Round dates use UTC. You can look ahead or review an earlier round. A future task can be recorded on or after its scheduled date. Each occurrence has one completion and the next round follows the original cadence.', '',
@@ -162,7 +163,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'In **Attendance**, check in and check out of your own shift. Check-in uses the server’s UTC date, with one shift per person per day. Close an open overnight shift before starting a new one. Staff see their own attendance, managers also see their direct reports, and HR sees everyone. The history shows the last 30 days and any older shifts that are still open.', '',
     'Leave counts Monday through Friday on inclusive dates. Pending and approved requests block overlaps. Approval deducts the balance once and records a journal entry. Holidays and accrual policies are extension points. Seed the workspace to see synthetic departments, reporting lines, attendance records, and a pending request.', '',
     'To upgrade an existing Employee Management installation, rebuild the app with its existing PostgreSQL volume. Startup applies the attendance migration and retains profiles, roles, requests, and balances.');
-  if (['grocery','retail','employees'].includes(template.id)) setup.push('',
+  if (capabilities.includes('realtime-chat')) setup.push('', '## Try Relayroom with two accounts', '',
+    'Register in two separate browser profiles. Both users can start a direct message or create a private channel with people already registered in this installation. The signed-in directory shares display names. The server checks room membership for messages, replies, typing, read markers, and event delivery.', '',
+    'Send a message from one account and watch it appear in the other. Messages and read markers survive restart. Opening an unread room marks the messages you have loaded as read. Use **Load earlier messages** to page through older history.', '',
+    'On the local app, use the Account ID in the account panel to seed a private sample channel for one registered user. Run `npm run seed-demo -- REGISTERED_USER_ID` or `docker compose exec app node ops/seed-demo.mjs chat REGISTERED_USER_ID`.', '',
+    'Use one app process per installation. If you run behind a reverse proxy, allow long-lived requests and disable buffering for `/api/chat/events` so updates arrive promptly. Configure `BETTER_AUTH_URL` and preserve its host header.');
+  if (['grocery','retail','employees','chat'].includes(template.id)) setup.push('',
     'This starter and the reused Starter Kits PostgreSQL foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
   if (capabilities.includes('print-job-tickets')) setup.push('', '## Run the print queue', '',
     'Sign in as a dispatcher to create tickets and record pickup. Sign in as an operator to claim a queued ticket and mark it ready. The operator who claims a ticket is the one who can mark it ready.', '',

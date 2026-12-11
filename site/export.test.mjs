@@ -234,7 +234,21 @@ async function checkProWorkflow(kind, page, browser, origin, shopper) {
   }
 }
 
-async function captureStarter(kind, origin, { cookie, incident, demo, shopper }) {
+async function checkChatUI(page, browser, origin, peer, room) {
+  const teammate = await starterSession(browser, origin, peer, { width: 390, height: 844 });
+  await Promise.all([page, teammate].map(async (participant) => {
+    await participant.getByRole('button', { name: room, exact: true }).click();
+    await participant.getByRole('heading', { name: room, exact: true }).waitFor();
+    await participant.getByText('Live', { exact: true }).waitFor();
+  }));
+  await page.getByRole('textbox', { name: 'Message', exact: true }).fill('Streaming from a clean export.');
+  await page.getByRole('button', { name: 'Send message', exact: true }).click();
+  const message = teammate.getByRole('log', { name: 'Messages' }).getByText('Streaming from a clean export.', { exact: true });
+  await message.waitFor({ timeout: 7_000 });
+  assert.ok(await teammate.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+async function captureStarter(kind, origin, { cookie, incident, demo, shopper, peer }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
   try {
@@ -245,10 +259,11 @@ async function captureStarter(kind, origin, { cookie, incident, demo, shopper })
       await page.getByText('Acknowledge outage', { exact: false }).waitFor();
     } else if (kind === 'inventory') {
       await page.getByRole('cell', { name: 'FIELD', exact: true }).first().waitFor();
-    } else {
+    } else if (kind !== 'chat') {
       await page.getByRole('heading', { name: demo, exact: true }).waitFor();
     }
-    await checkProWorkflow(kind, page, browser, origin, shopper);
+    if (kind === 'chat') await checkChatUI(page, browser, origin, peer, demo);
+    else await checkProWorkflow(kind, page, browser, origin, shopper);
     const directory = process.env.STARTER_PREVIEW_DIR;
     if (directory) {
       mkdirSync(directory, { recursive: true });
@@ -385,7 +400,8 @@ for (const configuration of configurations) {
         docker('down'); docker('up', '--no-build', '--detach', '--wait');
         await waitForTracker(origin); await persist.verify();
         if (persist.demo || persist.verifyDemo) {
-          for (let run = 0; run < 2; run++) docker('exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind);
+          const seedArgs = ['exec', '-T', 'app', 'node', 'ops/seed-demo.mjs', kind, ...(persist.demoAccountId ? [persist.demoAccountId] : [])];
+          for (let run = 0; run < 2; run++) docker(...seedArgs);
           if (persist.verifyDemo) await persist.verifyDemo();
           else {
             const { data } = await request(origin, kind, { cookie: persist.cookie });
@@ -397,7 +413,7 @@ for (const configuration of configurations) {
           await checkPlantCareUI(origin, persist);
         } else if (kind === 'supplier-quotes') {
           await checkSupplierQuotesUI(origin, persist);
-        } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees'].includes(kind)) await captureStarter(kind, origin, persist);
+        } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees','chat'].includes(kind)) await captureStarter(kind, origin, persist);
         if (persist.verifyDemo) testCleanInstall();
       } else {
         docker('up', '--detach', '--wait', 'db');

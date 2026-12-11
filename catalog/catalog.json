@@ -86,6 +86,24 @@
       "context": {"employee-leave-desk":{"sources":["employees/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
+      "schemaVersion": 1, "id": "chat", "version": "0.1.0", "name": "Real-time Team Chat",
+      "description": "Build Relayroom, a team messenger with private channels, direct messages, live typing, replies, and unread counts.",
+      "presentation": {"screenshot": "previews/chat.png", "alt": "Relayroom team chat with channels, a live conversation, and a message composer", "demo": "Open a teammate view and send a message from either tab. Try replies, unread counts, and private channels."},
+      "stack": "react-express-postgres", "capabilities": ["realtime-chat"],
+      "keywords": ["real time chat", "realtime messaging", "chat app", "team chat", "instant messaging", "private channels", "direct messages", "typing indicators", "unread messages"],
+      "files": [
+        {"source": "chat/client.tsx", "output": "chat/client.tsx"},
+        {"source": "chat/workspace.tsx", "output": "chat/workspace.tsx"},
+        {"source": "chat/style.css", "output": "chat/style.css"},
+        {"source": "chat/server.mjs", "output": "chat/server.mjs"},
+        {"source": "chat/migrations/001-chat.sql", "output": "chat/migrations/001-chat.sql"},
+        {"source": "tests/chat-harness.mjs", "output": "tests/chat-harness.mjs"}
+      ],
+      "defaultConfiguration": "chat-docker-auth",
+      "configurations": [{"id": "chat-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": {"frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0"}}],
+      "context": {"realtime-chat": {"sources": ["chat/workspace.tsx", "chat/server.mjs", "chat/migrations/001-chat.sql"], "tests": ["tests/chat-harness.mjs"]}}
+    },
+    {
       "schemaVersion": 1,
       "id": "tracker",
       "version": "0.2.0",

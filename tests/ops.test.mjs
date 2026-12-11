@@ -101,7 +101,8 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     finally { await fixture.end(); }
   });
   await stop(); await start(); await verifyPersistence.verify();
-  for (let i = 0; i < 2; i++) execFileSync(process.execPath, ['ops/seed-demo.mjs', kind], { env, encoding: 'utf8' });
+  const seedArgs = ['ops/seed-demo.mjs', kind, ...(verifyPersistence.demoAccountId ? [verifyPersistence.demoAccountId] : [])];
+  for (let i = 0; i < 2; i++) execFileSync(process.execPath, seedArgs, { env, encoding: 'utf8' });
   if (verifyPersistence.verifyDemo) await verifyPersistence.verifyDemo();
   if (!Object.hasOwn(demoCounts, kind) && kind !== 'supplier-quotes') return;
   const fixture = new pg.Client({ connectionString: url.href });
