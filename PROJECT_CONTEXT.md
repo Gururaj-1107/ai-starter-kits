@@ -38,7 +38,7 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
-- Grocery v0.3 adds a product grid, department filters, quick-add checkout, and manager-controlled departments. Existing products upgrade to General. The browser demo includes original sample photography and shares the same checkout screen as the Compose export.
+- Grocery v0.4 opens the live demo in Cedar & Stem, a cashier storefront with original grocery photography, real department browsing, product search, and a cart drawer for barcode checkout and receipts. The Compose export shares the storefront. Managers can switch between Inventory, Purchasing, Checkout, and Activity. Verify the site, both benchmarks, and a clean Grocery ZIP on the shared branch.
 
 - Grocery, Retail, and Employee Management offer live demos from the starter details. They reuse the starter screens with in-memory sample data and a shared demo shell. Role changes keep the sample work in the tab, and reset or reload restores the sample workspace. Generated installs use the authenticated Express API.
 

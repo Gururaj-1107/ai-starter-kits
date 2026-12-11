@@ -10,11 +10,11 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 34434,
-        "focused": 367
+        "full": 42142,
+        "focused": 369
       },
-      "contextReductionPercent": 98.9,
-      "focusedMinusScratch": 233,
+      "contextReductionPercent": 99.1,
+      "focusedMinusScratch": 235,
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
         "Incoming quantities include only outstanding units on open orders",
@@ -32,10 +32,10 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 21004,
+        "full": 21760,
         "focused": 308
       },
-      "contextReductionPercent": 98.5,
+      "contextReductionPercent": 98.6,
       "focusedMinusScratch": 218,
       "prebuiltChecks": [
         "Stock reservations reject overselling",
@@ -54,7 +54,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 21079,
+        "full": 21835,
         "focused": 303
       },
       "contextReductionPercent": 98.6,

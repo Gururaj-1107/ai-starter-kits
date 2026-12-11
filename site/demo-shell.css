@@ -13,3 +13,11 @@
 .demo-toolbar button[aria-pressed="false"] { background: #fff; color: #174846; }
 .demo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .75rem; }
 .demo-actions a { color: #174846; font-weight: 700; text-underline-offset: .2em; }
+.demo-storefront { padding-top: clamp(.65rem, 2vw, 1.3rem); }
+.demo-storefront > .demo-toolbar { background: #e8eee0; border: 1px solid #d6e0ce; border-radius: .65rem; margin: 0 0 .65rem; padding: .4rem .85rem; font-size: .79rem; }
+.demo-storefront .demo-toolbar > div:first-child { display: flex; align-items: center; }
+.demo-storefront .demo-toolbar fieldset { align-items: center; gap: .22rem; }
+.demo-storefront .demo-toolbar legend { float: left; margin-right: .45rem; padding: .26rem 0; }
+.demo-storefront .demo-toolbar button { padding: .24rem .58rem; margin: 0; }
+.demo-storefront .demo-actions > button { color: #29503a; background: transparent; border-color: #b9c9b5; }
+.demo-storefront .demo-actions a { font-weight: 650; }

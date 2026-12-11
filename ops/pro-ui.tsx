@@ -63,12 +63,16 @@ export function Rows({ headings, children, caption }: { headings: string[]; chil
 type Product = { sku: string; name: string; priceCents: number; stock: number; barcode?: string | null };
 type Line = { sku: string; quantity: number };
 export type CartShelf = {
-  cartHref: string; quantity: (sku: string) => number; canAdd: (sku: string) => boolean; add: (sku: string) => void;
+  itemCount: number; openCart: () => void;
+  quantity: (sku: string) => number; canAdd: (sku: string) => boolean; add: (sku: string) => void;
 };
 
-export function Cart({ products, busy, run, endpoint, delivery = false, barcodeScan = false, renderShelf, afterCart, onReceipt }: {
+export function Cart({ products, busy, run, endpoint, delivery = false, barcodeScan = false,
+  renderShelf, renderPhoto, afterCart, onReceipt, error }: {
   products: Product[]; busy: boolean; run: (action: () => Promise<string>) => Promise<void>; endpoint: string;
-  delivery?: boolean; barcodeScan?: boolean; onReceipt: (receipt: { id: string; totalCents: string }) => void;
+  delivery?: boolean; barcodeScan?: boolean; error?: string;
+  onReceipt: (receipt: { id: string; totalCents: string }) => void;
+  renderPhoto?: (sku: string) => ReactNode;
   renderShelf?: (shelf: CartShelf) => ReactNode; afterCart?: ReactNode;
 }) {
   const call = useOperationsRequest();
@@ -77,11 +81,17 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
   const [address, setAddress] = useState('');
   const [scanResult, setScanResult] = useState('');
   const key = useRef(crypto.randomUUID());
+  const drawer = useRef<HTMLDialogElement>(null);
+  const storefront = Boolean(renderShelf);
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const total = lines.reduce((sum, line) => sum + line.quantity * (products.find((product) => product.sku === line.sku)?.priceCents ?? 0), 0);
   const addable = products.filter((product) => product.stock > 0 && !lines.some((line) => line.sku === product.sku));
   function change(items: Line[]) {
     setLines(items);
     key.current = crypto.randomUUID();
+  }
+  function setQuantity(sku: string, quantity: number) {
+    change(lines.map((line) => line.sku === sku ? { ...line, quantity } : line));
   }
   const quantity = (sku: string) => lines.find((line) => line.sku === sku)?.quantity ?? 0;
   function canAdd(sku: string) {
@@ -97,9 +107,11 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
       : [...lines, { sku, quantity: 1 }]);
     setScanResult(`${product.name} added to cart.`);
   }
-  const cartId = renderShelf ? `${endpoint}-cart` : undefined;
-  const cart = <section id={cartId} tabIndex={cartId ? -1 : undefined}><h2>{delivery ? 'Your cart' : 'Checkout counter'}</h2>
-    {barcodeScan && <form onSubmit={(event) => {
+  const cartId = `${endpoint}-cart`;
+  const orderFormId = `${cartId}-order`;
+  const submitText = delivery ? 'Place order' : 'Complete sale';
+  const cartBody = <>
+    {barcodeScan && <form className={storefront ? 'grocery-cart-scan' : undefined} onSubmit={(event) => {
       event.preventDefault();
       const form = event.currentTarget;
       const barcode = String(new FormData(form).get('barcode')).trim();
@@ -116,7 +128,8 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
       <option value="">Choose a product</option>{addable.map((product) => <option key={product.sku} value={product.sku}>{product.name} · {usd(product.priceCents)} · {product.stock} in stock</option>)}
     </select></label>
     <button type="button" disabled={busy || !sku || lines.length >= 20} onClick={() => { change([...lines, { sku, quantity: 1 }]); setSku(''); }}>Add to cart</button></>}
-    {lines.length === 0 ? <p>Your cart is empty.</p> : <form onSubmit={(event) => {
+    {lines.length === 0 ? <p className={storefront ? 'grocery-cart-empty' : undefined}>Your cart is empty.</p> : <form
+      id={storefront ? orderFormId : undefined} onSubmit={(event) => {
       event.preventDefault();
       void run(async () => {
         const receipt = await call<{ id: string; totalCents: string }>(endpoint, 'POST', { key: key.current, lines, ...(delivery && { delivery: address }) });
@@ -127,18 +140,61 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
         return `${delivery ? 'Order placed' : 'Sale recorded'} for ${usd(receipt.totalCents)}.`;
       });
     }}><fieldset disabled={busy}>
-      <legend>Order lines</legend>
+      <legend className={storefront ? 'pro-visually-hidden' : undefined}>Order lines</legend>
       {lines.map((line) => {
         const item = products.find((product) => product.sku === line.sku);
-        return <div className="pro-cart-line" key={line.sku}><label>{item?.name ?? line.sku} <input type="number" min={1} max={Math.min(1000, item?.stock ?? 1000)} value={line.quantity || ''} required
-          onChange={(event) => change(lines.map((entry) => entry.sku === line.sku ? { ...entry, quantity: Number(event.target.value) } : entry))} /></label>
-          <button type="button" onClick={() => change(lines.filter((entry) => entry.sku !== line.sku))}>Remove <span className="pro-visually-hidden">{item?.name}</span></button></div>;
+        const name = item?.name ?? line.sku;
+        const limit = Math.min(1000, item?.stock ?? 1000);
+        const quantityInput = <input type="number" min={1} max={limit} value={line.quantity || ''} required
+          aria-label={storefront ? `Quantity of ${name}` : undefined}
+          onChange={(event) => setQuantity(line.sku, Number(event.target.value))} />;
+        const remove = <button className={storefront ? 'grocery-cart-remove' : undefined} type="button"
+          onClick={() => change(lines.filter((entry) => entry.sku !== line.sku))}>
+          Remove <span className="pro-visually-hidden">{name}</span>
+        </button>;
+        if (!storefront) return <div className="pro-cart-line" key={line.sku}><label>{name} {quantityInput}</label>{remove}</div>;
+        const photo = renderPhoto?.(line.sku);
+        return <div className="grocery-cart-line" key={line.sku}>
+          {photo && <div className="grocery-cart-photo" aria-hidden="true">{photo}</div>}
+          <div className="grocery-cart-product"><strong>{name}</strong><small>{usd(item?.priceCents ?? 0)} each</small>{remove}</div>
+          <div className="grocery-cart-quantity">
+            <button type="button" aria-label={`Decrease quantity of ${name}`} disabled={line.quantity <= 1}
+              onClick={() => setQuantity(line.sku, line.quantity - 1)}>−</button>
+            {quantityInput}
+            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={!canAdd(line.sku)}
+              onClick={() => add(line.sku)}>+</button>
+          </div>
+          <strong className="grocery-cart-line-price">{usd(line.quantity * (item?.priceCents ?? 0))}</strong>
+        </div>;
       })}
       {delivery && <label>Delivery details <textarea value={address} onChange={(event) => { setAddress(event.target.value); key.current = crypto.randomUUID(); }} maxLength={500} rows={3} required /></label>}
-      <p><strong>Subtotal {usd(total)}</strong></p>
-      <button>{delivery ? 'Place order' : 'Complete sale'}</button>
+      {!storefront && <><p><strong>Subtotal {usd(total)}</strong></p><button>{submitText}</button></>}
     </fieldset></form>}
+  </>;
+  if (renderShelf) return <>
+    {renderShelf({ itemCount, openCart: () => drawer.current?.showModal(), quantity, canAdd, add })}
+    <dialog ref={drawer} id={cartId} className="grocery-cart-drawer" aria-labelledby={`${cartId}-title`}
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="grocery-cart-panel">
+        <header className="grocery-cart-header">
+          <div><h2 id={`${cartId}-title`}>Cart</h2><p>{itemCount} {itemCount === 1 ? 'item' : 'items'}</p></div>
+          <button type="button" className="grocery-cart-close" aria-label="Close cart" autoFocus onClick={() => drawer.current?.close()}>×</button>
+        </header>
+        <div className="grocery-cart-body">
+          {cartBody}
+          <div className="grocery-cart-receipt" aria-live="polite">{afterCart}</div>
+        </div>
+        {(lines.length > 0 || error) && <footer className="grocery-cart-footer">
+          {error && <p className="grocery-cart-error" role="alert">{error}</p>}
+          {lines.length > 0 && <>
+            <p><strong>Subtotal</strong><strong>{usd(total)}</strong></p>
+            <button type="submit" form={orderFormId} disabled={busy}>{busy ? 'Updating…' : submitText}</button>
+          </>}
+        </footer>}
+      </div>
+    </dialog>
+  </>;
+  return <section>
+    <h2>{delivery ? 'Your cart' : 'Checkout counter'}</h2>{cartBody}
   </section>;
-  return renderShelf ? <div className="pro-layout">{renderShelf({ cartHref: `#${cartId}`, quantity, canAdd, add })}
-    <div className="pro-stack">{cart}{afterCart}</div></div> : cart;
 }

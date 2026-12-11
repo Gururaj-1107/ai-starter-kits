@@ -1,0 +1,161 @@
+.grocery-cart-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(100%, 35rem);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--grocery-ink, #212d20);
+  background: #fffefb;
+  box-shadow: -1rem 0 4rem #13281829;
+}
+
+.grocery-cart-drawer::backdrop { background: #15271896; }
+html:has(.grocery-cart-drawer[open]) { overflow: hidden; }
+
+.grocery-cart-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100%;
+  height: 100%;
+}
+
+.grocery-cart-header,
+.grocery-cart-body,
+.grocery-cart-footer { padding: 1.25rem clamp(.875rem, 4vw, 1.75rem); }
+
+.grocery-cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f6f8f0;
+  border-bottom: 1px solid var(--grocery-line, #d9dfd1);
+}
+
+.grocery-cart-header h2 { margin: 0; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.025em; }
+.grocery-cart-header p { margin: .15rem 0 0; color: var(--grocery-muted, #52604c); }
+.grocery-cart-drawer button { margin: 0; }
+.grocery-cart-drawer .grocery-cart-close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--grocery-line, #d9dfd1);
+  border-radius: 50%;
+  background: #fffefb;
+  color: var(--grocery-ink, #212d20);
+  font-size: 1.5rem;
+}
+
+.grocery-cart-body { overflow: auto; overscroll-behavior: contain; }
+.grocery-cart-body fieldset { margin: 0; padding: 0; min-width: 0; border: 0; background: transparent; }
+.grocery-cart-body .grocery-cart-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .5rem;
+  margin: 0 0 1rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--grocery-line, #d9dfd1);
+  border-radius: .75rem;
+  background: #f6f8f0;
+}
+
+.grocery-cart-scan label { flex: 1 1 10rem; margin: 0; font-size: .875rem; }
+.grocery-cart-scan input {
+  margin-top: .25rem;
+  border-color: #a1ac98;
+  padding: .5rem .6rem;
+  font-size: 1rem;
+}
+.grocery-cart-scan button { min-height: 2.65rem; background: var(--grocery-accent, #2d5139); border-color: transparent; font-size: .875rem; }
+.grocery-cart-scan [role="status"] { flex-basis: 100%; margin: 0; font-size: .875rem; }
+.grocery-cart-empty { color: var(--grocery-muted, #52604c); }
+
+.grocery-cart-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  grid-template-areas: "photo product quantity price";
+  align-items: center;
+  gap: .75rem;
+  padding: .9rem 0;
+  border-bottom: 1px solid var(--grocery-line, #d9dfd1);
+}
+
+.grocery-cart-photo { grid-area: photo; width: 3.6rem; aspect-ratio: 1; overflow: hidden; border-radius: .65rem; background: #f6f8f0; }
+.grocery-cart-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.grocery-cart-product { grid-area: product; line-height: 1.3; overflow-wrap: anywhere; }
+.grocery-cart-product small { display: block; color: var(--grocery-muted, #52604c); margin-top: .25rem; }
+.grocery-cart-drawer .grocery-cart-remove {
+  padding: .4rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--grocery-accent, #2d5139);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  font-size: .875rem;
+}
+
+.grocery-cart-quantity {
+  grid-area: quantity;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--grocery-line, #d9dfd1);
+  border-radius: 999px;
+}
+
+.grocery-cart-quantity button,
+.grocery-cart-quantity input {
+  color: var(--grocery-ink, #212d20);
+  border: 0;
+  background: transparent;
+  min-height: 2.5rem;
+  width: 2rem;
+  text-align: center;
+  padding: 0;
+}
+.grocery-cart-quantity button:first-child { border-radius: 999px 0 0 999px; }
+.grocery-cart-quantity button:last-child { border-radius: 0 999px 999px 0; }
+.grocery-cart-quantity button:enabled:hover { background: #eef3e7; }
+.grocery-cart-quantity input { width: 2.25rem; appearance: textfield; font-variant-numeric: tabular-nums; }
+.grocery-cart-quantity input::-webkit-inner-spin-button,
+.grocery-cart-quantity input::-webkit-outer-spin-button { appearance: none; }
+.grocery-cart-line-price { grid-area: price; justify-self: end; font-variant-numeric: tabular-nums; }
+.grocery-cart-error { padding: .65rem .8rem; background: #fbece6; border-radius: .5rem; }
+.grocery-cart-receipt section { border-color: var(--grocery-line, #d9dfd1); background: #f6f8f0; }
+
+.grocery-cart-footer {
+  border-top: 1px solid var(--grocery-line, #d9dfd1);
+  background: #fffefb;
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+.grocery-cart-footer p { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 .65rem; }
+.grocery-cart-footer button {
+  width: 100%;
+  min-height: 2.85rem;
+  border: 0;
+  border-radius: .65rem;
+  background: var(--grocery-accent, #2d5139);
+  font-weight: 700;
+}
+
+@media (max-width: 35rem) {
+  .grocery-cart-line {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-areas: "photo product price" "photo product quantity";
+    gap: .25rem .65rem;
+  }
+  .grocery-cart-photo { width: 2.75rem; }
+  .grocery-cart-quantity { justify-self: end; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grocery-cart-drawer[open] { animation: grocery-cart-enter 210ms ease-out; }
+  .grocery-cart-drawer[open]::backdrop { animation: grocery-cart-backdrop 210ms ease-out; }
+  @keyframes grocery-cart-enter { from { transform: translateX(100%); } }
+  @keyframes grocery-cart-backdrop { from { opacity: 0; } }
+}

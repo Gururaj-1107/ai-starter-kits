@@ -14,16 +14,20 @@
   ],
   "templates": [
     {
-      "schemaVersion":1,"id":"grocery","version":"0.3.0","name":"Grocery Management System",
-      "description": "Run a searchable grocery checkout by department or barcode. Receive supplier orders by lot and sell the earliest-expiring stock first.",
-      "presentation": {"screenshot":"previews/grocery.png","alt":"Grocery purchasing workspace showing supplier orders, replenishment, and a partial delivery","demo":"Provision a manager to receive part of a purchase order, then use a cashier account to record a barcode sale."},
+      "schemaVersion":1,"id":"grocery","version":"0.4.0","name":"Grocery Management System",
+      "description": "Browse grocery departments and run a barcode-enabled checkout in the Cedar & Stem storefront. Receive supplier orders by lot and sell the earliest-expiring stock first.",
+      "presentation": {"screenshot":"previews/grocery.png","alt":"Cedar & Stem grocery storefront with seasonal produce photography and department browsing","demo":"Browse the storefront, add a product to the cart, and record a sample sale. Switch to Manager to receive a supplier delivery."},
       "stack": "react-express-postgres", "capabilities": ["grocery-lot-control","grocery-purchasing"],
       "keywords": ["grocery management system","grocery checkout","grocery stock","expiry lots","first expiry first out","supermarket inventory","grocery replenishment","grocery purchase orders"],
       "files": [
         {"source":"grocery/client.tsx","output":"grocery/client.tsx"},
         {"source":"grocery/workspace.tsx","output":"grocery/workspace.tsx"},
-        {"source":"grocery/checkout-shelf.tsx","output":"grocery/checkout-shelf.tsx"},
-        {"source":"grocery/checkout-shelf.css","output":"grocery/checkout-shelf.css"},
+        {"source":"grocery/storefront.tsx","output":"grocery/storefront.tsx"},
+        {"source":"grocery/storefront.css","output":"grocery/storefront.css"},
+        {"source":"grocery/cart-drawer.css","output":"grocery/cart-drawer.css"},
+        {"source":"grocery/art/market-hero.svg","output":"grocery/art/market-hero.svg"},
+        {"source":"grocery/art/market-products.svg","output":"grocery/art/market-products.svg"},
+        {"source":"grocery/art/market-pantry.svg","output":"grocery/art/market-pantry.svg"},
         {"source":"grocery/server.mjs","output":"grocery/server.mjs"},
         {"source":"grocery/migrations/001-grocery.sql","output":"grocery/migrations/001-grocery.sql"},
         {"source":"grocery/migrations/002-purchasing.sql","output":"grocery/migrations/002-purchasing.sql"},
@@ -40,7 +44,7 @@
       "defaultConfiguration": "grocery-docker-auth",
       "configurations": [{"id":"grocery-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
       "context": {
-        "grocery-lot-control":{"sources":["grocery/workspace.tsx","grocery/checkout-shelf.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
+        "grocery-lot-control":{"sources":["grocery/workspace.tsx","grocery/storefront.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
         "grocery-purchasing":{"sources":["grocery/purchasing-view.tsx","grocery/purchasing.mjs"],"tests":["tests/grocery-purchasing-harness.mjs"]}
       }
     },

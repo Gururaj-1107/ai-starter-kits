@@ -368,7 +368,7 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
 });
 
-test('Grocery live demo runs purchasing and checkout entirely in the browser', { timeout: 35_000 }, async (t) => {
+test('Grocery live demo runs the storefront, cart, and purchasing entirely in the browser', { timeout: 35_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -384,6 +384,24 @@ test('Grocery live demo runs purchasing and checkout entirely in the browser', {
     page.waitForEvent('popup'),
     page.getByRole('link', { name: 'Try live demo', exact: true }).click(),
   ]);
+  const storefront = demo.getByRole('heading', { name: 'Good food starts here.', level: 1 });
+  await storefront.waitFor();
+  await demo.locator('.grocery-store-hero-art').evaluate((photo) => photo.decode());
+  assert.equal(await demo.getByRole('heading', { name: 'Stock position' }).count(), 0);
+  await demo.getByRole('link', { name: 'Shop the market', exact: true }).click();
+  await demo.getByRole('heading', { name: 'Shop all groceries', exact: true }).waitFor();
+  const marketNavigation = demo.getByRole('navigation', { name: 'Market navigation' });
+  await marketNavigation.getByText('Departments', { exact: true }).click();
+  await marketNavigation.getByRole('button', { name: 'Produce', exact: true }).click();
+  await demo.getByRole('heading', { name: 'Produce', exact: true }).waitFor();
+  const search = demo.getByLabel('Find a product', { exact: true });
+  await search.fill('ORG-APL');
+  await demo.getByRole('button', { name: 'Add Organic Apples to cart', exact: true }).waitFor();
+  assert.equal(await demo.getByRole('button', { name: 'Add Greek Yogurt to cart', exact: true }).count(), 0);
+  await marketNavigation.getByRole('link', { name: 'Shop all', exact: true }).click();
+  await demo.getByRole('button', { name: 'Add Greek Yogurt to cart', exact: true }).waitFor();
+
+  await demo.getByRole('button', { name: 'Manager', exact: true }).click();
   await demo.getByRole('heading', { name: 'Stock position' }).waitFor();
   await demo.getByRole('button', { name: 'Purchasing', exact: true }).click();
   await demo.getByRole('button', { name: /North Market Produce/ }).click();
@@ -407,25 +425,47 @@ test('Grocery live demo runs purchasing and checkout entirely in the browser', {
   await departments.getByRole('button', { name: 'Pantry', exact: true }).click();
   await demo.getByRole('button', { name: 'Add Oat Milk to cart' }).waitFor();
   await departments.getByRole('button', { name: 'Bakery', exact: true }).click();
-  const breadPhoto = demo.locator('.demo-grocery-photo-bread');
-  const photoUrl = await breadPhoto.evaluate((photo) => getComputedStyle(photo).backgroundImage.slice(5, -2));
-  assert.equal((await demo.request.get(photoUrl)).status(), 200);
+  const breadPhoto = demo.locator('.grocery-store-photo--bread').first();
+  assert.ok(await breadPhoto.evaluate(async (photo) => {
+    const image = new Image();
+    image.src = getComputedStyle(photo).backgroundImage.slice(5, -2);
+    await image.decode();
+    return image.naturalWidth > 0 && new URL(image.src).origin === location.origin;
+  }));
   await demo.getByRole('button', { name: 'Add Wholegrain Bread to cart' }).click();
-  await demo.getByRole('link', { name: 'View cart' }).click();
-  assert.equal(new URL(demo.url()).hash, '#checkout-cart');
-  await demo.getByRole('button', { name: 'Remove Wholegrain Bread' }).click();
-  await demo.getByLabel('Scan or enter barcode').fill('012345670012');
-  await demo.getByRole('button', { name: 'Add scanned item' }).click();
-  await demo.getByRole('button', { name: 'Complete sale' }).click();
-  const receipt = demo.locator('section').filter({ has: demo.getByRole('heading', { name: 'Last receipt' }) });
+  const cartButton = demo.getByRole('button', { name: /^Cart\b/i });
+  const cart = demo.getByRole('dialog', { name: 'Cart', exact: true });
+  const breadQuantity = cart.getByRole('spinbutton', { name: 'Quantity of Wholegrain Bread', exact: true });
+  const increaseBread = cart.getByRole('button', { name: 'Increase quantity of Wholegrain Bread', exact: true });
+  await cartButton.click();
+  await increaseBread.click();
+  assert.equal(await breadQuantity.inputValue(), '2');
+  assert.equal(await increaseBread.isEnabled(), false);
+  await demo.keyboard.press('Escape');
+  await cart.waitFor({ state: 'hidden' });
+  assert.equal(await cartButton.evaluate((button) => button === document.activeElement), true);
+  await cartButton.click();
+  assert.equal(await breadQuantity.inputValue(), '2');
+  await cart.getByRole('button', { name: 'Decrease quantity of Wholegrain Bread' }).click();
+  assert.equal(await breadQuantity.inputValue(), '1');
+  assert.ok(await increaseBread.isEnabled());
+  await cart.getByRole('button', { name: 'Remove Wholegrain Bread' }).click();
+  await cart.getByLabel('Scan or enter barcode').fill('012345670012');
+  await cart.getByRole('button', { name: 'Add scanned item' }).click();
+  await cart.getByRole('button', { name: 'Complete sale' }).click();
+  const receipt = cart.locator('section').filter({ has: demo.getByRole('heading', { name: 'Last receipt' }) });
   const receiptId = await receipt.locator('code').innerText();
-  await demo.getByRole('button', { name: 'Activity', exact: true }).click();
+  await cart.getByRole('button', { name: 'Close cart' }).click();
+  await demo.getByRole('button', { name: 'Receipts', exact: true }).click();
   const journal = demo.getByRole('row').filter({ hasText: receiptId.slice(0, 8) });
   await journal.getByText('Lot allocations', { exact: true }).click();
   await journal.getByText(/YOG-B42 · 1/).waitFor();
   await demo.getByRole('button', { name: 'Reset sample data' }).click();
-  await demo.getByRole('heading', { name: 'Checkout counter' }).waitFor();
-  assert.equal(await demo.getByRole('heading', { name: 'Last receipt' }).count(), 0);
+  await storefront.waitFor();
+  await cartButton.click();
+  await cart.waitFor();
+  assert.equal(await cart.getByRole('heading', { name: 'Last receipt' }).count(), 0);
+  await cart.getByRole('button', { name: 'Close cart' }).click();
   assert.ok(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
   assert.deepEqual(requests, []);

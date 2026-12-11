@@ -7,7 +7,7 @@ const capabilityNames = {
   'review-decisions': 'Review other accounts’ pending requests and record final decisions',
   'local-runtime': 'Local Node.js startup',
   'container-runtime': 'Docker Compose startup with a persistent SQLite volume',
-  'grocery-lot-control': 'Searchable checkout by department or barcode, lot receiving, expiry-aware first-expiring allocation, receipts, and stock movement history',
+  'grocery-lot-control': 'Storefront search and department browsing, cart and barcode checkout, lot receiving, first-expiring allocation, receipts, and stock movement history',
   'grocery-purchasing': 'Supplier purchase orders, replenishment shortfalls, partial deliveries, and lot-level delivery traceability',
   'retail-fulfillment': 'Shopper-owned orders, idempotent stock reservation, cancellation, packing, tracking, and fulfillment history',
   'employee-leave-desk': 'Employee directory and reporting lines, scoped leave approval, overlap checks, and weekday entitlement journal',

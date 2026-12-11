@@ -1,15 +1,16 @@
-import React, { useState, type ReactNode } from 'react';
+import React, { useState } from 'react';
 import type { User } from '../ops/client';
 import { Cart, Controls, dateTime, Metrics, Rows, usd, useDesk, useOperationsRequest } from '../ops/pro-ui';
 import { Purchasing, type PurchasingState } from './purchasing-view';
-import { CheckoutShelf } from './checkout-shelf';
+import { MarketPhoto, Storefront } from './storefront';
+import './cart-drawer.css';
 
 type Product = { sku: string; name: string; barcode: string | null; department: string; priceCents: number; reorderAt: number; available: string };
 type Lot = { id: string; sku: string; code: string; expiresOn: string | null; remaining: number; expired: boolean | null; expiringSoon: boolean | null };
 type Receipt = { id: string; totalCents: string; createdAt: string; allocations: { sequence: number; sku: string; code: string; units: number; priceCents: number }[] };
 export type GroceryState = { products: Product[]; lots: Lot[]; sales: Receipt[]; movements: { id: string; sku: string; code: string; kind: string; units: number; deliveryReference: string | null; createdAt: string }[] };
 
-export function Grocery({ user, renderProductPhoto }: { user: User; renderProductPhoto?: (sku: string) => ReactNode }) {
+export function Grocery({ user }: { user: User }) {
   const call = useOperationsRequest();
   const manager = user.role === 'manager';
   const [view, setView] = useState(manager ? 'Inventory' : 'Checkout');
@@ -26,13 +27,12 @@ export function Grocery({ user, renderProductPhoto }: { user: User; renderProduc
   const visibleLots = lots.filter((lot) => lotFilter === 'all' || (lotFilter === 'expired' && lot.expired)
     || (lotFilter === 'soon' && lot.expiringSoon) || (lotFilter === 'undated' && !lot.expiresOn));
   return <>
-    {!inPurchasing && <Metrics values={manager ? [['Products', products.length], ['At reorder level', products.filter((item) => Number(item.available) <= item.reorderAt).length],
-      ['Expiring in 7 days', lots.filter((lot) => lot.expiringSoon).length], ['Expired lots', lots.filter((lot) => lot.expired).length]]
-      : [['Products', products.length], ['Recent receipts', sales.length]]} />}
-    <Controls tabs={manager ? ['Inventory', 'Purchasing', 'Checkout', 'Activity'] : ['Checkout', 'Activity']} selected={view} onSelect={(next) => {
+    {manager && view === 'Inventory' && <Metrics values={[['Products', products.length], ['At reorder level', products.filter((item) => Number(item.available) <= item.reorderAt).length],
+      ['Expiring in 7 days', lots.filter((lot) => lot.expiringSoon).length], ['Expired lots', lots.filter((lot) => lot.expired).length]]} />}
+    {(manager || view !== 'Checkout') && <Controls tabs={manager ? ['Inventory', 'Purchasing', 'Checkout', 'Activity'] : ['Checkout', 'Activity']} selected={view} onSelect={(next) => {
       if (inPurchasing && next !== 'Purchasing') void run();
       setView(next);
-    }} refresh={() => void currentDesk.run()} busy={currentDesk.busy} error={currentDesk.error} message={currentDesk.message} />
+    }} refresh={() => void currentDesk.run()} busy={currentDesk.busy} error={currentDesk.error} message={currentDesk.message} />}
     {manager && <div hidden={!inPurchasing}><Purchasing desk={purchasing} /></div>}
     {manager && view === 'Inventory' && <div className="pro-layout">
       <div className="pro-stack"><section><h2>Stock position</h2>
@@ -72,9 +72,10 @@ export function Grocery({ user, renderProductPhoto }: { user: User; renderProduc
         </fieldset></form>
       </div>
     </div>}
-    <div hidden={view !== 'Checkout'}>
+    <div className="grocery-checkout" hidden={view !== 'Checkout'}>
       <Cart endpoint="checkout" barcodeScan products={products.map((item) => ({ ...item, stock: Number(item.available) }))} {...{ busy, run }}
-        renderShelf={(shelf) => <CheckoutShelf products={products} shelf={shelf} renderPhoto={renderProductPhoto} />}
+        error={inventory.error} renderPhoto={(sku) => <MarketPhoto sku={sku} />}
+        renderShelf={(shelf) => <Storefront products={products} shelf={shelf} busy={busy} error={inventory.error} onReceipts={() => setView('Activity')} />}
         onReceipt={setReceipt} afterCart={receipt && <section><h2>Last receipt</h2><p><strong>{usd(receipt.totalCents)}</strong></p><code>{receipt.id}</code></section>} />
     </div>
     {view === 'Activity' && <><section><h2>Recent receipts</h2><Rows caption="Recent sales" headings={['Receipt','Total','Recorded','Lot trace']}>

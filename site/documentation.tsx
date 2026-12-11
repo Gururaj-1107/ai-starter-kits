@@ -53,7 +53,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
         <section className="docs-article" id="docs-quickstart" aria-labelledby="docs-quickstart-heading" tabIndex={-1}>
           <h2 id="docs-quickstart-heading">Quickstart</h2>
           <ol className="docs-steps">
-            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Grocery, Retail, and Employee Management each have a live demo with sample data. Open the demo from the starter details and switch roles to try the workflow.</p></li>
+            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Grocery, Retail, and Employee Management each have a live demo with sample data. Open the demo from the starter details and switch roles to try the workflow. The Grocery demo opens in the Cedar &amp; Stem storefront. Switch to <strong>Manager</strong> for inventory and purchasing.</p></li>
             <li><h3>Pick a configuration</h3><p>Check the working features and choose a tested combination of database, sign-in, and deployment.</p></li>
             <li><h3>Download the ZIP</h3><p>Extract it into a project folder and open the included <code>README.md</code> for the setup steps.</p></li>
           </ol>

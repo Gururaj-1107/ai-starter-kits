@@ -121,22 +121,27 @@ async function starterSession(browser, origin, cookie, viewport) {
 async function checkProWorkflow(kind, page, browser, origin, shopper) {
   if (kind === 'grocery') {
     await page.getByRole('button', { name: 'Checkout', exact: true }).click();
+    await page.locator('.grocery-store-hero-art').evaluate((photo) => photo.decode());
     await page.getByRole('group', { name: 'Product departments' }).getByRole('button', { name: 'Produce', exact: true }).click();
     assert.equal(await page.getByRole('button', { name: 'Add Greek Yogurt to cart' }).count(), 0);
     const search = page.getByLabel('Find a product');
     await search.fill('ORG-APL');
     await page.getByRole('button', { name: 'Add Organic Apples to cart' }).click();
-    const removeApples = page.getByRole('button', { name: 'Remove Organic Apples' });
-    await removeApples.click();
     await search.fill('');
-    await page.getByLabel('Scan or enter barcode').fill('012345670012');
-    await page.getByRole('button', { name: 'Add scanned item' }).click();
-    await page.getByText('Greek Yogurt added to cart.').waitFor();
-    await page.getByRole('button', { name: 'Complete sale' }).click();
-    await page.getByRole('heading', { name: 'Last receipt' }).waitFor();
+    await page.getByRole('button', { name: /^Cart\b/i }).click();
+    const cart = page.getByRole('dialog', { name: 'Cart', exact: true });
+    await cart.getByRole('button', { name: 'Remove Organic Apples' }).click();
+    await cart.getByLabel('Scan or enter barcode').fill('012345670012');
+    await cart.getByRole('button', { name: 'Add scanned item' }).click();
+    await cart.getByText('Greek Yogurt added to cart.').waitFor();
+    await cart.getByRole('button', { name: 'Complete sale' }).click();
+    const receipt = cart.locator('section').filter({ has: page.getByRole('heading', { name: 'Last receipt' }) });
+    const receiptId = await receipt.locator('code').innerText();
+    await cart.getByRole('button', { name: 'Close cart' }).click();
     await page.getByRole('button', { name: 'Activity' }).click();
-    await page.getByText('Lot allocations', { exact: true }).first().click();
-    await page.getByText(/YOG-B42 · 1/).first().waitFor();
+    const journal = page.getByRole('row').filter({ hasText: receiptId.slice(0, 8) });
+    await journal.getByText('Lot allocations', { exact: true }).click();
+    await journal.getByText(/YOG-B42 · 1 ×/).waitFor();
     await page.getByRole('button', { name: 'Inventory' }).click();
     const lotInventory = page.getByRole('region', { name: 'Available and expired lots' });
     await page.getByLabel('Expiry window').selectOption('expired');

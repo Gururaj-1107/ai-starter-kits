@@ -31,6 +31,10 @@ export function createGroceryDemo() {
     { sku: 'GRK-YOG', name: 'Greek Yogurt', barcode: '012345670012', priceCents: 549, reorderAt: 12, department: 'Dairy' },
     { sku: 'OAT-MLK', name: 'Oat Milk', barcode: '012345670036', priceCents: 429, reorderAt: 15, department: 'Drinks' },
     { sku: 'WHL-BRN', name: 'Wholegrain Bread', barcode: null, priceCents: 375, reorderAt: 10, department: 'Bakery' },
+    { sku: 'VIN-TOM', name: 'Vine Tomatoes', barcode: null, priceCents: 349, reorderAt: 5, department: 'Produce' },
+    { sku: 'BLD-ORA', name: 'Blood Oranges', barcode: null, priceCents: 425, reorderAt: 5, department: 'Produce' },
+    { sku: 'FRM-EGG', name: 'Farm Eggs', barcode: null, priceCents: 475, reorderAt: 5, department: 'Dairy' },
+    { sku: 'WLD-HNY', name: 'Wildflower Honey', barcode: null, priceCents: 850, reorderAt: 4, department: 'Pantry' },
   ];
   const lots: Lot[] = [];
   const sales: { receipt: Receipt; role: DemoRole; key: string }[] = [];
@@ -160,6 +164,10 @@ export function createGroceryDemo() {
   receiveLot({ sku: 'GRK-YOG', code: 'YOG-B44', expiresOn: day(11), units: 22 }, null);
   receiveLot({ sku: 'OAT-MLK', code: 'OAT-D83', expiresOn: null, units: 26 }, null);
   receiveLot({ sku: 'WHL-BRN', code: 'BRN-A11', expiresOn: day(2), units: 2 }, null);
+  receiveLot({ sku: 'VIN-TOM', code: 'TOM-DEMO', expiresOn: day(5), units: 14 }, null);
+  receiveLot({ sku: 'BLD-ORA', code: 'ORA-DEMO', expiresOn: day(14), units: 22 }, null);
+  receiveLot({ sku: 'FRM-EGG', code: 'EGG-DEMO', expiresOn: day(11), units: 12 }, null);
+  receiveLot({ sku: 'WLD-HNY', code: 'HNY-DEMO', expiresOn: null, units: 16 }, null);
   order({ key: 'dairy', supplierCode: 'DEMO-DAIRY', expectedOn: day(-1), lines: [{ sku: 'GRK-YOG', units: 16, unitCostCents: 310 }] });
   const apples = order({ key: 'farms', supplierCode: 'DEMO-FARMS', expectedOn: day(1), lines: [{ sku: 'ORG-APL', units: 24, unitCostCents: 95 }] });
   receive(apples, { key: 'fruit-delivery', reference: 'NM-1057', lines: [{ sku: 'ORG-APL', code: 'APL-C23', units: 8, expiresOn: day(8) }] });
