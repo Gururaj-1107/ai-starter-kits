@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
-import { recommend } from '../catalog/engine.mjs';
 
-export function BriefReview({ brief, template, features, onTask, disabled }) {
+export function BriefReview({ coverage, features, onTask, disabled }) {
   const [decisions, setDecisions] = useState({});
-  const requirements = [...new Set(brief.split(/\r?\n|[.!?](?=\s|$)|;\s+/u)
-    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/u, '').trim()).filter(Boolean))];
   const statuses = ['Needs clarification', 'Already included', 'Needs implementation'];
   return <section className="brief-review" aria-labelledby="requirements-title">
     <h3 id="requirements-title">Review brief requirements</h3>
@@ -12,11 +9,12 @@ export function BriefReview({ brief, template, features, onTask, disabled }) {
     {!!features.length && <details><summary>Working features in this configuration</summary>
       <ul>{features.map((label) => <li key={label}>{label}</li>)}</ul>
     </details>}
-    <ol>{requirements.map((requirement, index) => {
-      const { matches } = recommend([template], requirement)[0];
-      return <li key={requirement}>
+    <ol>{coverage.map(({ requirement, featureMatches, status }, index) => {
+      const matches = featureMatches.flatMap((item) => item.matches);
+      return <li key={index}>
         <p>{requirement}</p>
         {matches.length > 0 && <small>Possible match on {matches.join(', ')}. Confirm against the working features.</small>}
+        {status === 'next' && <small>Suggested remaining work.</small>}
         <div className="action-row">
           <label>Requirement {index + 1} <select value={decisions[index] ?? statuses[0]}
             onChange={(event) => setDecisions({ ...decisions, [index]: event.target.value })}>

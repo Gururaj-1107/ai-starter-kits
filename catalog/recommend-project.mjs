@@ -1,0 +1,123 @@
+const normalize = (text) => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
+const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `);
+
+// Each phrase refers to behavior covered by its starter's exported tests.
+const aliases = {
+  'task-crud': ['checklist', 'to do list', 'track chores', 'complete tasks', 'track tasks', 'task list'],
+  'article-search': ['find support articles', 'help articles', 'searchable articles', 'support articles', 'self service faq', 'knowledge base'],
+  'article-answers': ['answer questions from articles', 'question answering', 'article answers', 'article chatbot', 'answer from help articles'],
+  'study-scheduling': ['weekly study workload', 'plan revision sessions', 'plan my study week', 'study sessions', 'revision schedule', 'track study minutes'],
+  'csv-review': ['spot duplicate rows', 'find missing cells', 'clean spreadsheet data', 'clean a csv', 'cleaned csv', 'csv review'],
+  'appointment-booking': ['reserve a consultation', 'book a consultation', 'offer available time slots', 'reserve time slots', 'client appointment', 'client appointments', 'bookings'],
+};
+const knownExtensions = /\b(?:payment|payments|stripe|notification|notifications|reminder|reminders|calendar sync|pdf|printable|charts|analytics|webhook|webhooks|file uploads|single sign on)\b/;
+const ambiguousKeywords = new Set(['internal tool']);
+
+export const setupFields = [
+  { key: 'deployment', label: 'Runtime', choices: [['local', 'Local Node.js'], ['docker', 'Docker Compose'], ['no-docker', 'No Docker']] },
+  { key: 'database', label: 'Database', choices: [['sqlite', 'SQLite'], ['postgres', 'PostgreSQL']] },
+  { key: 'auth', label: 'Authentication', choices: [['account', 'Sign-in'], ['anonymous', 'No sign-in']] },
+];
+
+export function parseProjectBrief(brief) {
+  const requirements = [...new Set(brief.split(/\r?\n|[.!?](?=\s|$)|;\s+|\s+(?:and|plus|with)\s+(?=(?:also\s+)?(?:add|include|send|support|offer|print|export|notify|automatic|email|calendar|payment)\b)/iu)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/u, '').trim()).filter(Boolean))];
+  const text = normalize(brief);
+  const setup = {};
+  function detect(key, pairs) {
+    const matches = pairs.flatMap(([value, expression]) => {
+      const match = text.match(expression);
+      if (!match) return [];
+      const prior = text.slice(0, match.index).trimEnd();
+      const preferred = /^(?:prefer|preferably)\b/.test(match[0])
+        || /\b(?:prefer|preferably|ideally|if possible|would like)\s+(?:to use|using|with|use)?\s*$/.test(prior);
+      return [`${preferred ? 'prefer' : 'require'}:${value}`];
+    });
+    const required = matches.filter((match) => match.startsWith('require')
+      && !(key === 'deployment' && match === 'require:local' && matches.includes('require:no-docker')));
+    if (required.length > 1) setup[key] = 'conflict';
+    else if (required.length || matches.length === 1) setup[key] = required[0] ?? matches[0];
+  }
+  detect('deployment', [
+    ['no-docker', /\b(?:no docker|without docker|no containers|npm only)\b/],
+    ['local', /\blocal node(?: js)?\b/],
+    ['docker', /\b(?:(?:must use|requires?|need|prefer|preferably) (?:to use )?docker|docker (?:is )?required)\b|(?<!no )(?<!without )\bdocker compose\b/],
+  ]);
+  detect('database', [['sqlite', /(?<!no )(?<!without )\bsqlite\b/], ['postgres', /(?<!no )(?<!without )\bpostgres(?:ql)?\b/]]);
+  detect('auth', [
+    ['anonymous', /\b(?:no sign in|no accounts|no login|no authentication|without (?:sign in|accounts|login|authentication))\b/],
+    ['account', /(?<!no )(?<!without )\b(?:sign in required|require(?:s)? (?:sign in|accounts|login)|better auth|password protected|with sign in|authenticated accounts)\b/],
+  ]);
+  return { requirements, setup };
+}
+
+export function configurationTraits(resolved) {
+  const { capabilities } = resolved;
+  return {
+    deployment: capabilities.includes('container-runtime') ? 'docker' : 'local',
+    database: capabilities.includes('postgres-storage') ? 'postgres' : 'sqlite',
+    auth: capabilities.includes('account-sessions') ? 'account' : 'anonymous',
+    needsDocker: capabilities.includes('container-runtime') || capabilities.includes('postgres-storage'),
+  };
+}
+
+export function matchesSetup(traits, key, constraint) {
+  const value = constraint?.split(':')[1];
+  return key === 'deployment' && value === 'no-docker' ? !traits.needsDocker : Boolean(value && traits[key] === value);
+}
+
+export function requirementCoverage(resolved, requirements) {
+  const { template, capabilities } = resolved;
+  const primary = template.capabilities[0];
+  return requirements.map((requirement) => {
+    const text = normalize(requirement);
+    const setup = parseProjectBrief(requirement).setup;
+    const capabilitiesToCheck = [...new Set([...template.capabilities, 'article-answers'])];
+    const featureMatches = capabilitiesToCheck.flatMap((capability) => {
+      if (!capabilities.includes(capability)) return [];
+      const phrases = [...(aliases[capability] ?? []), ...(capability === primary ? template.keywords : [])];
+      const matches = [...new Set(phrases.filter((phrase) => !ambiguousKeywords.has(phrase) && contains(text, phrase)))];
+      return matches.length ? [{ capability, matches }] : [];
+    });
+    const extension = text.match(knownExtensions)?.[0];
+    if (extension && !featureMatches.some(({ matches }) => matches.some((phrase) => contains(phrase, extension)))) {
+      return { requirement, status: 'next', extension, featureMatches };
+    }
+    if (featureMatches.length) return { requirement, status: 'included', featureMatches };
+    const traits = configurationTraits(resolved);
+    const setupMatches = setupFields.filter(({ key }) => matchesSetup(traits, key, setup[key]));
+    if (setupMatches.length && Object.keys(setup).length === setupMatches.length) {
+      return { requirement, status: 'included', featureMatches, setupMatches: setupMatches.map(({ key }) => key) };
+    }
+    return { requirement, status: 'unclear', featureMatches };
+  });
+}
+
+export function recommendProject(catalog, requirements, setup) {
+  const rows = catalog.templates.flatMap((template) => template.configurations.map(({ id }) => {
+    const resolved = catalog.resolve(id);
+    const traits = configurationTraits(resolved);
+    const requirementsCovered = requirementCoverage(resolved, requirements);
+    const featureRows = requirementsCovered.filter(({ featureMatches }) => featureMatches.length);
+    const evidence = featureRows.reduce((sum, { featureMatches }) => sum + Math.max(...featureMatches.flatMap(({ matches }) =>
+      matches.map((phrase) => Math.min(5, normalize(phrase).split(' ').length)))), 0);
+    const preferred = setupFields.filter(({ key }) => setup[key]?.startsWith('prefer:') && matchesSetup(traits, key, setup[key])).length;
+    return { ...resolved, traits, requirementsCovered, evidence, preferred, coverage: featureRows.length };
+  }));
+  const required = setupFields.filter(({ key }) => setup[key]?.startsWith('require:') || setup[key] === 'conflict');
+  const eligible = rows.filter(({ traits }) => required.every(({ key }) => matchesSetup(traits, key, setup[key])))
+    .sort((a, b) => b.coverage - a.coverage || b.preferred - a.preferred || b.evidence - a.evidence
+      || Number(b.configuration.id === b.template.defaultConfiguration) - Number(a.configuration.id === a.template.defaultConfiguration)
+      || a.configuration.id.localeCompare(b.configuration.id));
+  const blockers = eligible.length ? [] : required.map(({ key, label, choices }) => {
+    const value = setup[key].split(':')[1];
+    return value ? `${label}: ${choices.find(([id]) => id === value)?.[1]}` : `${label}: conflicting requirements`;
+  });
+  const seen = new Set();
+  const suggestions = eligible.filter(({ template, evidence }) => {
+    if (!evidence || seen.has(template.id)) return false;
+    seen.add(template.id);
+    return true;
+  }).slice(0, 3);
+  return { eligible, suggestions, blockers };
+}

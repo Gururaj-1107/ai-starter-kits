@@ -38,6 +38,7 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
       - run: node --test worker/recovery.test.mjs
       - run: npm run test:phase2
+      - run: npm run test:increments
       - run: node --test site/upgrade-runtime.test.mjs
 
   windows:

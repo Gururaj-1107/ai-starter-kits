@@ -72,9 +72,9 @@ function catalogConfiguration(starter: Starter, deployment: string) {
   return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
 }
 
-export function CatalogView({ entries, recommended, selected, hasBrief, busy, onSelect }: {
+export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect }: {
   entries: Recommendation[];
-  recommended: string | null;
+  recommendedConfigurations: Record<string, string>;
   selected: string;
   hasBrief: boolean;
   busy: boolean;
@@ -101,7 +101,7 @@ export function CatalogView({ entries, recommended, selected, hasBrief, busy, on
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice(page * pageSize, (page + 1) * pageSize);
   const filtered = Boolean(search.trim() || genre) || Object.values(filters).some(Boolean);
-  const top = new Set(results.filter(({ score }) => score > 0).slice(0, 3).map(({ template }) => template.id));
+  const top = new Set(Object.keys(recommendedConfigurations));
   const shelves = !filtered && !hasBrief
     ? genres.filter((label) => shown.some(({ template }) => template.discovery?.genre === label))
       .map((label) => ({ label, cards: shown.filter(({ template }) => template.discovery?.genre === label) }))
@@ -135,15 +135,16 @@ export function CatalogView({ entries, recommended, selected, hasBrief, busy, on
       {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
         <button type="button" className="text-button" onClick={() => { setSearch(''); setFilters(empty); setGenre(''); setPage(0); }}>Clear filters</button></div>}
     </div>
-    {hasBrief && !recommended && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
+    {hasBrief && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search.</p>}
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">
       {cards.map(({ template, matches, metadata }) => <button key={template.id} className="catalog-gallery-card" type="button"
         aria-pressed={template.id === selected} aria-labelledby={`title-${template.id}`}
-        aria-describedby={`summary-${template.id} details-${template.id}${matches.length ? ` match-${template.id}` : ''}`}
-        onClick={() => onSelect(catalogConfiguration(template, filters.deployment))} disabled={busy}>
+        aria-describedby={`summary-${template.id} details-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
+        onClick={() => onSelect(!filters.deployment && recommendedConfigurations[template.id]
+          || catalogConfiguration(template, filters.deployment))} disabled={busy}>
         <span className="catalog-gallery-media" data-starter={template.id} aria-hidden="true">{template.presentation
           ? <span className="catalog-gallery-frame"><img src={`./${template.presentation.screenshot}`} alt="" loading="lazy" decoding="async" /></span>
           : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}</span>
@@ -152,7 +153,9 @@ export function CatalogView({ entries, recommended, selected, hasBrief, busy, on
           <span className="catalog-gallery-arrow" aria-hidden="true">→</span>
           <span className="catalog-gallery-description" id={`summary-${template.id}`}>{template.description}</span>
           <span className="catalog-gallery-meta" id={`details-${template.id}`}><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
-          {matches.length > 0 && <span className="catalog-gallery-matches" id={`match-${template.id}`}>{top.has(template.id) ? 'Recommended · ' : ''}Matched on {matches.join(', ')}</span>}
+          {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={`match-${template.id}`}>
+            {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
+            {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </span>
       </button>)}
     </div></div>)}

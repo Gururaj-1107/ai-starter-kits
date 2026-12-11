@@ -20,6 +20,8 @@ Open **Documentation** in the catalog for the quickstart, setup commands, AI han
 
 Browse genre shelves or filter by audience, stack, and setup requirements. After you select a match for your brief, decide which requirements are already covered and turn one remaining requirement into a reviewed task. The handoff preview shows the exact prompt and input-token estimate before export.
 
+Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
+
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
 - **Retail E-commerce** pairs the Alder & Orbit storefront and shopping bag with private orders, reserved inventory, and a merchant fulfillment desk.

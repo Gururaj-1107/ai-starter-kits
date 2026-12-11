@@ -111,7 +111,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await presets.getByRole('button', { name: /Docker Compose.*Better Auth/ }).press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'tracker-docker-auth');
   await presets.getByRole('button', { name: /Local Node.js.*No sign-in/ }).press('Enter');
-  await page.getByLabel('Authentication').selectOption({ label: 'Better Auth' });
+  await page.getByLabel('Authentication', { exact: true }).selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
   await find('A campus knowledge base and help desk', /Help Desk/, 'help-desk-local');
@@ -431,6 +431,61 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   const expected = (await reviewed.locator('code').textContent()).trim();
   const [curated] = await Promise.all([page.waitForEvent('download'), reviewed.getByRole('link', { name: 'Download ZIP' }).click()]);
   assert.equal(createHash('sha256').update(await readFile(await curated.path())).digest('hex'), expected);
+});
+
+test('compare, customize, and resume a project checklist through the local ZIP', { timeout: 50_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await page.goto(origin);
+  await page.getByLabel('Project brief', { exact: true }).fill('A checklist app. Require Docker. No Docker.');
+  await page.getByRole('button', { name: 'Find starters' }).press('Enter');
+  const compare = page.getByRole('region', { name: 'Compare configurations' });
+  await compare.getByRole('status').filter({ hasText: /conflicting requirements/ }).waitFor();
+  await compare.getByLabel('Match runtime').selectOption('require:no-docker');
+  await compare.getByLabel('Match authentication').selectOption('require:anonymous');
+  await compare.getByRole('button', { name: 'Use configuration tracker-local', exact: true }).waitFor();
+  await compare.getByLabel('Add to comparison').selectOption('study-planner-local');
+  await compare.getByRole('button', { name: 'Add configuration', exact: true }).press('Enter');
+  assert.equal(await compare.getByRole('article').count(), 2);
+  await compare.getByRole('button', { name: 'Use configuration study-planner-local', exact: true }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
+  assert.equal(new URL(page.url()).search, '?configuration=study-planner-local');
+  await page.getByLabel('Project name', { exact: true }).fill('Saturday study project');
+  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByLabel('Remaining task').fill('Print the selected week');
+  await page.getByLabel('Acceptance checks (optional, one per line)').fill('The next week is excluded.');
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByText('Preview PROJECT_PLAN.md', { exact: true }).click();
+  await page.getByLabel('Build checklist preview').waitFor();
+  const plan = await page.getByLabel('Build checklist preview').textContent();
+  assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
+  assert.doesNotMatch(plan, /No Docker/);
+  const [project] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
+  ]);
+  const path = await project.path();
+  assert.equal(strFromU8(unzipSync(await readFile(path))['PROJECT_PLAN.md']), plan);
+  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  const inspector = page.getByRole('region', { name: 'Open existing project' });
+  await inspector.getByLabel('Project ZIP').setInputFiles(path);
+  await inspector.getByText('Project files match the verified starter baseline.').waitFor();
+  await inspector.getByText('Recovered build checklist', { exact: true }).click();
+  await inspector.getByRole('button', { name: 'Use next unchecked task' }).click();
+  assert.equal(await inspector.getByLabel('Remaining task').inputValue(), 'Print the selected week');
+  const unverified = archiveProject(new Map([['README.md', 'User instructions'], ['main.mjs', 'Reviewed example source'],
+    ['notes.md', 'PRIVATE DO NOT INCLUDE']]));
+  await inspector.getByLabel('Project ZIP').setInputFiles({ name: 'local.zip', mimeType: 'application/zip', buffer: Buffer.from(unverified) });
+  await inspector.getByText(/Read-only inspection/).waitFor();
+  await inspector.getByLabel('Remaining task').fill('Add a print view');
+  await inspector.getByLabel('Optional excerpts').selectOption('main.mjs');
+  await inspector.getByRole('button', { name: 'Preview resume handoff' }).click();
+  const preview = await inspector.getByLabel('Resume handoff preview').textContent();
+  assert.match(preview, /no verified starter baseline[\s\S]*Reviewed example source/);
+  assert.doesNotMatch(preview, /PRIVATE DO NOT INCLUDE|User instructions/);
+  assert.equal(await inspector.getByRole('button', { name: 'Download upgraded ZIP' }).count(), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
 test('Grocery live demo runs the storefront, cart, and purchasing entirely in the browser', { timeout: 35_000 }, async (t) => {

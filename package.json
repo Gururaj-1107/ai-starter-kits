@@ -7,11 +7,12 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env tracker/server.mjs",
-    "test": "node --test tests/catalog.test.mjs tests/tracker.test.mjs",
+    "test": "node --test tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
     "site:dev": "vite --config site/vite.config.mjs",
     "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",
     "test:phase2": "node --test site/export.test.mjs site/browser.test.mjs",
+    "test:increments": "node --test site/journey-increments.test.mjs",
     "benchmark": "node site/benchmark.mjs",
     "benchmark:resume": "node site/resume-benchmark.mjs",
     "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local|study-planner-local|csv-review-local\" site/export.test.mjs"

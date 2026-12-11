@@ -26,3 +26,4 @@ Open the printed URL, download an affected configuration, and follow the README 
 - Record provenance for reused code and include the required notices. Use placeholders for environment secrets.
 - Check that each affected ZIP extracts, installs, builds, and passes its own tests. Document the setup and operator steps and link them from the handoff.
 - Update the exported tests when behavior changes. Run `npm run benchmark -- --check`. When the measured inputs change, regenerate the report with `npm run benchmark -- --write` and include it in the pull request.
+- For a guided-catalog wave, add one realistic brief, compatible preset comparison, and first task per starter. Link each coverage claim to a working feature and name the exported check that exercises it. Keep requirements that the starter cannot cover visible as remaining or unclear work.

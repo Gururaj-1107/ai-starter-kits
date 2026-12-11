@@ -3,11 +3,14 @@ import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
+import { parseProjectBrief, recommendProject, requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
 import { Landing, SetupPanel } from './builder.tsx';
 import { CatalogView, stackLabel } from './catalog-view.tsx';
 import { BriefReview } from './brief-review.jsx';
+import { ProjectMatches } from './project-matches.jsx';
+import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { Workspace } from './workspace.tsx';
 import './fonts.css';
 import './site.css';
@@ -42,6 +45,9 @@ function App() {
   const [showImport, setShowImport] = useState(false);
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
+  const [requirements, setRequirements] = useState([]);
+  const [matchSetup, setMatchSetup] = useState({});
+  const [projectName, setProjectName] = useState('');
   const [searchRevision, setSearchRevision] = useState(0);
   const [selection, setSelection] = useState(() => {
     const configuration = new URL(location.href).searchParams.get('configuration');
@@ -76,10 +82,17 @@ function App() {
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
   const selectedArea = contexts.some(({ id }) => id === area) ? area : contexts[0]?.id;
-  const recommendations = useMemo(() => recommend(catalog.templates, submittedBrief), [submittedBrief]);
-  const recommended = submittedBrief && recommendations[0]?.score > 0 ? recommendations[0].template.id : null;
+  const activeRequirements = useMemo(() => requirements.map((line) => line.trim()).filter(Boolean), [requirements]);
+  const matchResult = useMemo(() => recommendProject(catalog, activeRequirements, matchSetup), [activeRequirements, matchSetup]);
+  const recommendedConfigurations = Object.fromEntries(matchResult.suggestions.map(({ template, configuration }) => [template.id, configuration.id]));
+  const recommendations = useMemo(() => {
+    const order = matchResult.suggestions.map(({ template }) => template.id);
+    const expectedOrder = (id) => order.includes(id) ? order.indexOf(id) : order.length;
+    return recommend(catalog.templates, activeRequirements.join(' ')).sort((a, b) => expectedOrder(a.template.id) - expectedOrder(b.template.id));
+  }, [matchResult, activeRequirements]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
+  const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex);
   const handoffKey = JSON.stringify([configuration.id, tasks, selectedPromptIndex]);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
   const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
@@ -170,6 +183,14 @@ function App() {
     setTaskChecks('');
   }
 
+  function submitBrief(value) {
+    const parsed = parseProjectBrief(value);
+    setRequirements(parsed.requirements);
+    setMatchSetup(parsed.setup);
+    setSubmittedBrief(value);
+    setSearchRevision((revision) => revision + 1);
+  }
+
   async function copyConfiguration() {
     const url = new URL(location.pathname, location.origin);
     url.searchParams.set('configuration', configuration.id);
@@ -195,6 +216,7 @@ function App() {
       const [files, { archiveProject, downloadArchive }, { stampProject }] = await Promise.all([
         prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
       ]);
+      files.set(projectPlanPath, plan);
       downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
       setStatus('Download started. Open README.md in the ZIP to get running.');
     } catch (error) {
@@ -296,9 +318,8 @@ function App() {
       <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={(id) => { if (select(id)) focusSelection(); }} onDocs={navigate} />
       <form className="brief-form" onSubmit={(event) => {
         event.preventDefault();
-        setSearchRevision((revision) => revision + 1);
-        setSubmittedBrief(brief.trim());
-        requestAnimationFrame(() => document.getElementById('browse-heading')?.focus());
+        submitBrief(brief.trim());
+        requestAnimationFrame(() => document.getElementById('compare-heading')?.focus());
       }}>
         <div className="brief-label"><label htmlFor="brief">Project brief</label>
           <p id="brief-note">Stays in this tab unless you save it.</p></div>
@@ -307,6 +328,9 @@ function App() {
         <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
       </form>
     </section>
+    <ProjectMatches key={searchRevision} active={Boolean(submittedBrief)} requirements={requirements} onRequirements={setRequirements}
+      setup={matchSetup} onSetup={setMatchSetup} result={matchResult} busy={Boolean(busy)}
+      onSelect={(id) => { if (select(id)) focusSelection(); }} />
     {showImport && <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
       <OpenProject prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
         setShowImport(false);
@@ -320,8 +344,9 @@ function App() {
         const available = catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === draft.configuration));
         if (!available) { setError('This saved configuration is no longer available.'); return; }
         select(draft.configuration, 'discard');
+        setProjectName('');
         setBrief(draft.brief);
-        setSubmittedBrief(draft.brief);
+        submitBrief(draft.brief);
         setTasks(draft.tasks);
         resetTaskForm();
         setEstimate(null);
@@ -329,11 +354,14 @@ function App() {
       }} />}
 
     <div className="workspace">
-      <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommended={recommended || null}
+      <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommendedConfigurations={recommendedConfigurations}
         hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }} />
 
       <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
         <a className="back-to-catalog" href="#browse-heading">← Back to catalog</a>
+        <nav className="project-steps" aria-label="Project steps">
+          <a href="#compare-heading">Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a>
+        </nav>
         <div className="configuration-intro" key={template.id}>
           <div className="configuration-summary">
             <p className="stack-label">{stackLabel(template.stack)}</p>
@@ -360,8 +388,12 @@ function App() {
         </div>
         <div className="configuration-steps">
           <div className="configuration-controls">
-            <div className="configuration-heading"><h3>Configuration</h3>
+            <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>Customize configuration</h3>
               <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+            <label>Project name <input value={projectName} maxLength={80} placeholder={template.name}
+              onChange={(event) => setProjectName(event.target.value)} /></label>
+            {!matchResult.eligible.some((entry) => entry.configuration.id === configuration.id) &&
+              <p className="note">This preset does not meet the required setup in Compare.</p>}
             {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
             {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
               {template.configurations.map((preset) => {
@@ -406,7 +438,10 @@ function App() {
                 if (fileList) return setFileList(null);
                 setBusy('files');
                 setError('');
-                try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
+                try {
+                  const files = await prepareProject(configuration.id, tasks);
+                  setFileList([...files.keys(), projectPlanPath]);
+                }
                 catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
                 finally { setBusy(null); }
               }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
@@ -415,7 +450,8 @@ function App() {
             {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
           </div>
         </div>
-        {submittedBrief && <BriefReview key={JSON.stringify([submittedBrief, configuration.id])} brief={submittedBrief} template={template}
+        {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
+          coverage={requirementCoverage(resolved, activeRequirements)}
           features={workingFeatures(resolved)} disabled={Boolean(busy || taskText.trim() || taskChecks.trim() || editingTask !== null || tasks.length >= 8)}
           onTask={(text) => {
             setTaskText(text);
@@ -493,6 +529,11 @@ function App() {
           <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
+        <section className="build-checklist" aria-labelledby="checklist-heading">
+          <h3 id="checklist-heading" tabIndex={-1}>Build checklist</h3>
+          <p>Open PROJECT_PLAN.md after extracting the ZIP. It lists setup, prebuilt behavior, and checks for the task you select.</p>
+          <details><summary>Preview PROJECT_PLAN.md</summary><pre className="guide" aria-label="Build checklist preview">{plan}</pre></details>
+        </section>
         <div className="build-feedback">
           {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
           {status && <p className="notice" role="status">{status}</p>}

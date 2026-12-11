@@ -18,4 +18,13 @@ Run six observed sessions before proposing a release. Cover Students, Hackathons
 
 ## Optional agent comparison
 
+Run `npm run test:increments` with the pinned Node version and Playwright to reproduce two local examples. Each test extracts and builds a starter ZIP with a small reviewed change, runs a standalone reference from scratch, and applies the same browser checks to both. The reference implementations exercise the requested increment on synthetic inputs. Their scope is limited to the checked behaviors.
+
+| Case | Shared acceptance checks |
+|---|---|
+| Study Planner print view | Print the chosen week and its totals, omit the following week and interactive controls. |
+| CSV Review row search | Search cells without case sensitivity, combine search with flagged-only results, and keep the cleaned CSV independent of the screen filter. |
+
+Use `node site/benchmark.mjs --inputs` for the exact input texts. The matching report cases are `study-week-print` and `csv-column-search`. The scratch prompt counts describe the requested outcome from an empty workspace. The passing local examples do not measure any agent's token usage.
+
 Run a scratch workspace and an exported starter in separate sessions with the same installed agent, model, tool access, and acceptance tests. Record the starter version and exact prompts. Use the agent's usage report to record input, output, and cached input where available. Count retries and record time and pass or fail for both runs. Compare usage for runs that satisfy the same checks. Keep these observations separate from the deterministic supplied-input benchmarks.
