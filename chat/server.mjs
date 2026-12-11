@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { transaction } from '../ops/database.mjs';
 import { Failure, input, serve } from '../ops/server.mjs';
 
-const roomId = z.uuid().transform((id) => id.toLowerCase());
+const roomId = z.guid().transform((id) => id.toLowerCase());
 const messageId = roomId;
 const text = (minimum, maximum) => z.string().trim().min(minimum).max(maximum)
   .refine((value) => value.isWellFormed() && !value.includes('\0'));
