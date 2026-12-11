@@ -14,7 +14,7 @@
   ],
   "templates": [
     {
-      "schemaVersion":1,"id":"grocery","version":"0.4.0","name":"Grocery Management System",
+      "schemaVersion":1,"id":"grocery","version":"0.4.1","name":"Grocery Management System",
       "description": "Browse grocery departments and run a barcode-enabled checkout in the Cedar & Stem storefront. Receive supplier orders by lot and sell the earliest-expiring stock first.",
       "presentation": {"screenshot":"previews/grocery.png","alt":"Cedar & Stem grocery storefront with seasonal produce photography and department browsing","demo":"Browse the storefront, add a product to the cart, and record a sample sale. Switch to Manager to receive a supplier delivery."},
       "stack": "react-express-postgres", "capabilities": ["grocery-lot-control","grocery-purchasing"],

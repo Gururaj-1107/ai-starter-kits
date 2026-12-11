@@ -126,7 +126,12 @@ async function checkProWorkflow(kind, page, browser, origin, shopper) {
     assert.equal(await page.getByRole('button', { name: 'Add Greek Yogurt to cart' }).count(), 0);
     const search = page.getByLabel('Find a product');
     await search.fill('ORG-APL');
-    await page.getByRole('button', { name: 'Add Organic Apples to cart' }).click();
+    await search.press('Enter');
+    await page.getByRole('button', { name: 'View Organic Apples', exact: true }).click();
+    const product = page.getByRole('dialog', { name: 'Organic Apples', exact: true });
+    await product.getByText('012345670029', { exact: true }).waitFor();
+    await product.getByRole('button', { name: 'Add to cart $1.89', exact: true }).click();
+    await product.getByRole('button', { name: 'Close product details' }).click();
     await search.fill('');
     await page.getByRole('button', { name: /^Cart\b/i }).click();
     const cart = page.getByRole('dialog', { name: 'Cart', exact: true });

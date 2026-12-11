@@ -64,7 +64,7 @@ type Product = { sku: string; name: string; priceCents: number; stock: number; b
 type Line = { sku: string; quantity: number };
 export type CartShelf = {
   itemCount: number; openCart: () => void;
-  quantity: (sku: string) => number; canAdd: (sku: string) => boolean; add: (sku: string) => void;
+  quantity: (sku: string) => number; remaining: (sku: string) => number; add: (sku: string, units?: number) => void;
 };
 
 export function Cart({ products, busy, run, endpoint, delivery = false, barcodeScan = false,
@@ -94,18 +94,18 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
     change(lines.map((line) => line.sku === sku ? { ...line, quantity } : line));
   }
   const quantity = (sku: string) => lines.find((line) => line.sku === sku)?.quantity ?? 0;
-  function canAdd(sku: string) {
-    const product = products.find((entry) => entry.sku === sku);
-    return !busy && Boolean(product && quantity(sku) < Math.min(1000, product.stock)
-      && (lines.some((line) => line.sku === sku) || lines.length < 20));
+  function remaining(sku: string) {
+    const stock = products.find((entry) => entry.sku === sku)?.stock ?? 0;
+    if (busy || (lines.length >= 20 && !lines.some((line) => line.sku === sku))) return 0;
+    return Math.max(0, Math.min(1000, stock) - quantity(sku));
   }
-  function add(sku: string) {
-    if (!canAdd(sku)) return;
-    const product = products.find((entry) => entry.sku === sku)!;
+  function add(sku: string, units = 1) {
+    const product = products.find((entry) => entry.sku === sku);
+    if (!product || !Number.isInteger(units) || units < 1 || units > remaining(sku)) return;
     const existing = lines.find((line) => line.sku === sku);
-    change(existing ? lines.map((line) => line.sku === sku ? { ...line, quantity: line.quantity + 1 } : line)
-      : [...lines, { sku, quantity: 1 }]);
-    setScanResult(`${product.name} added to cart.`);
+    change(existing ? lines.map((line) => line.sku === sku ? { ...line, quantity: line.quantity + units } : line)
+      : [...lines, { sku, quantity: units }]);
+    setScanResult(`${units === 1 ? '' : `${units} × `}${product.name} added to cart.`);
   }
   const cartId = `${endpoint}-cart`;
   const orderFormId = `${cartId}-order`;
@@ -116,7 +116,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
       const form = event.currentTarget;
       const barcode = String(new FormData(form).get('barcode')).trim();
       const product = products.find((entry) => entry.barcode === barcode);
-      if (!product || !canAdd(product.sku)) {
+      if (!product || remaining(product.sku) < 1) {
         setScanResult('This barcode cannot be added. Check the product, stock, and cart limits.');
         return;
       }
@@ -161,7 +161,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
             <button type="button" aria-label={`Decrease quantity of ${name}`} disabled={line.quantity <= 1}
               onClick={() => setQuantity(line.sku, line.quantity - 1)}>−</button>
             {quantityInput}
-            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={!canAdd(line.sku)}
+            <button type="button" aria-label={`Increase quantity of ${name}`} disabled={remaining(line.sku) < 1}
               onClick={() => add(line.sku)}>+</button>
           </div>
           <strong className="grocery-cart-line-price">{usd(line.quantity * (item?.priceCents ?? 0))}</strong>
@@ -172,7 +172,7 @@ export function Cart({ products, busy, run, endpoint, delivery = false, barcodeS
     </fieldset></form>}
   </>;
   if (renderShelf) return <>
-    {renderShelf({ itemCount, openCart: () => drawer.current?.showModal(), quantity, canAdd, add })}
+    {renderShelf({ itemCount, openCart: () => drawer.current?.showModal(), quantity, remaining, add })}
     <dialog ref={drawer} id={cartId} className="grocery-cart-drawer" aria-labelledby={`${cartId}-title`}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="grocery-cart-panel">

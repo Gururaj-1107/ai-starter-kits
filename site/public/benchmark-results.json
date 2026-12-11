@@ -10,10 +10,10 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 42142,
+        "full": 45504,
         "focused": 369
       },
-      "contextReductionPercent": 99.1,
+      "contextReductionPercent": 99.2,
       "focusedMinusScratch": 235,
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
@@ -32,7 +32,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 21760,
+        "full": 21807,
         "focused": 308
       },
       "contextReductionPercent": 98.6,
@@ -54,7 +54,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 21835,
+        "full": 21882,
         "focused": 303
       },
       "contextReductionPercent": 98.6,
