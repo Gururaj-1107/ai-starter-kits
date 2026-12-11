@@ -3,18 +3,18 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.6,
+  "medianContextReductionPercent": 97.7,
   "results": [
     {
       "id": "grocery-open-order-export",
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 31936,
-        "focused": 362
+        "full": 46431,
+        "focused": 369
       },
-      "contextReductionPercent": 98.9,
-      "focusedMinusScratch": 228,
+      "contextReductionPercent": 99.2,
+      "focusedMinusScratch": 235,
       "prebuiltChecks": [
         "Expired lots are excluded from sales",
         "Incoming quantities include only outstanding units on open orders",
@@ -32,11 +32,11 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 20474,
-        "focused": 307
+        "full": 31778,
+        "focused": 317
       },
-      "contextReductionPercent": 98.5,
-      "focusedMinusScratch": 217,
+      "contextReductionPercent": 99,
+      "focusedMinusScratch": 227,
       "prebuiltChecks": [
         "Stock reservations reject overselling",
         "Shoppers see only their own orders",
@@ -54,11 +54,11 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 20548,
-        "focused": 302
+        "full": 30291,
+        "focused": 308
       },
-      "contextReductionPercent": 98.5,
-      "focusedMinusScratch": 214,
+      "contextReductionPercent": 99,
+      "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Employees see their own leave",
         "Managers review only direct reports",
@@ -72,14 +72,36 @@
       ]
     },
     {
+      "id": "chat-message-bookmarks",
+      "configuration": "chat-docker-auth",
+      "counts": {
+        "scratch": 114,
+        "full": 29199,
+        "focused": 331
+      },
+      "contextReductionPercent": 98.9,
+      "focusedMinusScratch": 217,
+      "prebuiltChecks": [
+        "Members receive live changes in rooms they have joined",
+        "Outside accounts cannot open private rooms or send messages to them",
+        "Retried sends create one stored message",
+        "Read markers and messages survive restart"
+      ],
+      "remainingChecks": [
+        "Only the user who saved a bookmark can open it",
+        "Nonmembers cannot bookmark a private message",
+        "Repeated saves leave a single bookmark"
+      ]
+    },
+    {
       "id": "plant-care-location-filter",
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14821,
+        "full": 15424,
         "focused": 326
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -184,10 +206,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 13463,
+        "full": 14066,
         "focused": 324
       },
-      "contextReductionPercent": 97.6,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 225,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -205,10 +227,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 13247,
+        "full": 13850,
         "focused": 316
       },
-      "contextReductionPercent": 97.6,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -226,10 +248,10 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 16323,
+        "full": 16926,
         "focused": 345
       },
-      "contextReductionPercent": 97.9,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 202,
       "prebuiltChecks": [
         "Requesters cannot read or modify another requester's purchase",
@@ -249,10 +271,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 12424,
+        "full": 13027,
         "focused": 326
       },
-      "contextReductionPercent": 97.4,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -270,10 +292,10 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 12507,
+        "full": 13110,
         "focused": 331
       },
-      "contextReductionPercent": 97.4,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 231,
       "prebuiltChecks": [
         "Concurrent registration does not overbook",
@@ -291,10 +313,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 12543,
+        "full": 13146,
         "focused": 334
       },
-      "contextReductionPercent": 97.3,
+      "contextReductionPercent": 97.5,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -312,10 +334,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 12397,
+        "full": 13000,
         "focused": 338
       },
-      "contextReductionPercent": 97.3,
+      "contextReductionPercent": 97.4,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",
@@ -333,10 +355,10 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 13768,
+        "full": 14371,
         "focused": 313
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 204,
       "prebuiltChecks": [
         "Only dispatchers create tickets",
@@ -356,10 +378,10 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 14526,
+        "full": 15129,
         "focused": 309
       },
-      "contextReductionPercent": 97.9,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 199,
       "prebuiltChecks": [
         "Contributors only see their drafts",

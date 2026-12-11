@@ -50,6 +50,16 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
         INSERT INTO grocery_movements(lot_id,kind,units,actor) VALUES ('90f8df5e-0404-45dc-b86a-5919e1126efd','receive',1,'legacy')`);
     } finally { await legacy.end(); }
   }
+  if (kind === 'employees') {
+    const legacy = new pg.Pool({ connectionString: url.href });
+    try {
+      await migrate(legacy, 'employees', 'employees/migrations/001-employees.sql');
+      await legacy.query(`INSERT INTO staff_roles VALUES ('legacy-employee','employee');
+        INSERT INTO employees VALUES ('legacy-employee','Legacy worker','Operations','Analyst',NULL,'2025-02-01',15);
+        INSERT INTO employee_leave (employee_id,starts_on,ends_on,units) VALUES ('legacy-employee','2027-02-08','2027-02-08',1);
+        INSERT INTO employee_leave_journal (employee_id,units,actor) VALUES ('legacy-employee',15,'legacy-hr')`);
+    } finally { await legacy.end(); }
+  }
   const port = await availablePort();
   const origin = `http://127.0.0.1:${port}`;
   const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', DATABASE_URL: url.href, BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret() };
@@ -65,10 +75,21 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     const upgraded = new pg.Client({ connectionString: url.href });
     await upgraded.connect();
     try {
-      const { rows } = await upgraded.query(`SELECT version,p.name,l.code,m.delivery_id FROM starter_meta
+      const { rows } = await upgraded.query(`SELECT version,p.name,p.department,l.code,m.delivery_id FROM starter_meta
         CROSS JOIN grocery_movements m JOIN grocery_lots l ON l.id = m.lot_id JOIN grocery_products p ON p.sku = l.sku
         WHERE m.actor = 'legacy'`);
-      assert.deepEqual(rows, [{ version: 2, name: 'Legacy product', code: 'OLD-LOT', delivery_id: null }]);
+      assert.deepEqual(rows, [{ version: 3, name: 'Legacy product', department: 'General', code: 'OLD-LOT', delivery_id: null }]);
+    } finally { await upgraded.end(); }
+  }
+  if (kind === 'employees') {
+    const upgraded = new pg.Pool({ connectionString: url.href });
+    try {
+      const { rows } = await upgraded.query(`SELECT version,e.name,e.balance,r.role,l.status,j.units,
+        (SELECT count(*)::int FROM employee_attendance) AS shifts
+        FROM starter_meta CROSS JOIN employees e JOIN staff_roles r ON r.user_id = e.id
+        JOIN employee_leave l ON l.employee_id = e.id JOIN employee_leave_journal j ON j.employee_id = e.id
+        WHERE e.id = 'legacy-employee'`);
+      assert.deepEqual(rows, [{ version: 2, name: 'Legacy worker', balance: 15, role: 'employee', status: 'pending', units: 15, shifts: 0 }]);
     } finally { await upgraded.end(); }
   }
   const verifyPersistence = await verifyOperations(kind, origin, (role, id) => {
@@ -80,7 +101,8 @@ test('Postgres starter integrates auth, domain invariants, and durable data', as
     finally { await fixture.end(); }
   });
   await stop(); await start(); await verifyPersistence.verify();
-  for (let i = 0; i < 2; i++) execFileSync(process.execPath, ['ops/seed-demo.mjs', kind], { env, encoding: 'utf8' });
+  const seedArgs = ['ops/seed-demo.mjs', kind, ...(verifyPersistence.demoAccountId ? [verifyPersistence.demoAccountId] : [])];
+  for (let i = 0; i < 2; i++) execFileSync(process.execPath, seedArgs, { env, encoding: 'utf8' });
   if (verifyPersistence.verifyDemo) await verifyPersistence.verifyDemo();
   if (!Object.hasOwn(demoCounts, kind) && kind !== 'supplier-quotes') return;
   const fixture = new pg.Client({ connectionString: url.href });

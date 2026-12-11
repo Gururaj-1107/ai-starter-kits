@@ -14,16 +14,24 @@
   ],
   "templates": [
     {
-      "schemaVersion":1,"id":"grocery","version":"0.2.0","name":"Grocery Management System",
-      "description": "Plan replenishment with supplier purchase orders, receive deliveries by lot, and run a barcode checkout that sells the earliest-expiring stock first.",
-      "presentation": {"screenshot":"previews/grocery.png","alt":"Grocery purchasing workspace showing supplier orders, replenishment, and a partial delivery","demo":"Provision a manager to receive part of a purchase order, then use a cashier account to record a barcode sale."},
+      "schemaVersion":1,"id":"grocery","version":"0.4.1","name":"Grocery Management System",
+      "description": "Browse grocery departments and run a barcode-enabled checkout in the Cedar & Stem storefront. Receive supplier orders by lot and sell the earliest-expiring stock first.",
+      "presentation": {"screenshot":"previews/grocery.png","alt":"Cedar & Stem grocery storefront with seasonal produce photography and department browsing","demo":"Browse the storefront, add a product to the cart, and record a sample sale. Switch to Manager to receive a supplier delivery."},
       "stack": "react-express-postgres", "capabilities": ["grocery-lot-control","grocery-purchasing"],
       "keywords": ["grocery management system","grocery checkout","grocery stock","expiry lots","first expiry first out","supermarket inventory","grocery replenishment","grocery purchase orders"],
       "files": [
         {"source":"grocery/client.tsx","output":"grocery/client.tsx"},
+        {"source":"grocery/workspace.tsx","output":"grocery/workspace.tsx"},
+        {"source":"grocery/storefront.tsx","output":"grocery/storefront.tsx"},
+        {"source":"grocery/storefront.css","output":"grocery/storefront.css"},
+        {"source":"ops/cart-drawer.css","output":"ops/cart-drawer.css"},
+        {"source":"grocery/art/market-hero.svg","output":"grocery/art/market-hero.svg"},
+        {"source":"grocery/art/market-products.svg","output":"grocery/art/market-products.svg"},
+        {"source":"grocery/art/market-pantry.svg","output":"grocery/art/market-pantry.svg"},
         {"source":"grocery/server.mjs","output":"grocery/server.mjs"},
         {"source":"grocery/migrations/001-grocery.sql","output":"grocery/migrations/001-grocery.sql"},
         {"source":"grocery/migrations/002-purchasing.sql","output":"grocery/migrations/002-purchasing.sql"},
+        {"source":"grocery/migrations/003-departments.sql","output":"grocery/migrations/003-departments.sql"},
         {"source":"grocery/purchasing.mjs","output":"grocery/purchasing.mjs"},
         {"source":"grocery/purchasing-view.tsx","output":"grocery/purchasing-view.tsx"},
         {"source":"grocery/purchasing.css","output":"grocery/purchasing.css"},
@@ -36,31 +44,64 @@
       "defaultConfiguration": "grocery-docker-auth",
       "configurations": [{"id":"grocery-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
       "context": {
-        "grocery-lot-control":{"sources":["grocery/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
+        "grocery-lot-control":{"sources":["grocery/workspace.tsx","grocery/storefront.tsx"],"tests":["tests/pro-systems-harness.mjs"]},
         "grocery-purchasing":{"sources":["grocery/purchasing-view.tsx","grocery/purchasing.mjs"],"tests":["tests/grocery-purchasing-harness.mjs"]}
       }
     },
     {
-      "schemaVersion":1,"id":"retail","version":"0.1.0","name":"Retail E-commerce",
-      "description": "Shop a product catalog, reserve stock at checkout, and manage packing, dispatch, cancellation, and the order timeline.",
-      "presentation": {"screenshot":"previews/retail.png","alt":"Retail merchant fulfillment dashboard with synthetic orders","demo":"Provision a shopper and merchant to place, pack, and ship a sample retail order."},
+      "schemaVersion":1,"id":"retail","version":"0.2.0","name":"Retail E-commerce",
+      "description": "Shop the Alder & Orbit collection, save products, and place orders that reserve stock. Follow each order from packing to dispatch.",
+      "presentation": {"screenshot":"previews/retail.png","alt":"Alder & Orbit retail storefront with an editorial portrait and shoppable collections","demo":"Browse the collection, save a product, and place an order. Switch to Merchant to pack and ship it."},
       "stack": "react-express-postgres", "capabilities": ["retail-fulfillment"],
       "keywords": ["retail e-commerce","retail ecommerce","online store","retail fulfillment","shopping cart","order packing"],
-      "files": [{"source":"retail/client.tsx","output":"retail/client.tsx"},{"source":"retail/server.mjs","output":"retail/server.mjs"},{"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "files": [
+        {"source":"retail/client.tsx","output":"retail/client.tsx"},
+        {"source":"retail/workspace.tsx","output":"retail/workspace.tsx"},
+        {"source":"retail/storefront.tsx","output":"retail/storefront.tsx"},
+        {"source":"retail/storefront.css","output":"retail/storefront.css"},
+        {"source":"retail/art/alder-editorial.svg","output":"retail/art/alder-editorial.svg"},
+        {"source":"retail/art/alder-goods.svg","output":"retail/art/alder-goods.svg"},
+        {"source":"retail/art/alder-wear.svg","output":"retail/art/alder-wear.svg"},
+        {"source":"retail/server.mjs","output":"retail/server.mjs"},
+        {"source":"retail/migrations/001-retail.sql","output":"retail/migrations/001-retail.sql"},
+        {"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},
+        {"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},
+        {"source":"ops/pro.css","output":"ops/pro.css"},
+        {"source":"ops/cart-drawer.css","output":"ops/cart-drawer.css"},
+        {"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}
+      ],
       "defaultConfiguration": "retail-docker-auth",
       "configurations": [{"id":"retail-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"retail-fulfillment":{"sources":["retail/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {"retail-fulfillment":{"sources":["retail/workspace.tsx","retail/storefront.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
-      "schemaVersion":1,"id":"employees","version":"0.1.0","name":"Employee Management System",
-      "description": "Maintain an employee directory, route leave to direct managers or HR, and journal weekday entitlement changes.",
-      "presentation": {"screenshot":"previews/employees.png","alt":"HR directory with synthetic employees, reporting lines, and leave balances","demo":"Provision HR, a manager, and an employee, then link employee profiles and approve a leave request."},
+      "schemaVersion":1,"id":"employees","version":"0.2.0","name":"Employee Management System",
+      "description": "Run a people dashboard with an employee directory, attendance, and role-based leave approvals backed by an entitlement journal.",
+      "presentation": {"screenshot":"previews/employees.png","alt":"Daymark people dashboard with recent check-ins, leave requests, and team metrics","demo":"Check in as an employee, review attendance as a manager, then switch to HR to browse profiles and the entitlement journal."},
       "stack": "react-express-postgres", "capabilities": ["employee-leave-desk"],
-      "keywords": ["employee management system","employee directory","leave approvals","hr management","employee self service","personnel management"],
-      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "keywords": ["employee management system","employee directory","leave approvals","hr management","employee self service","personnel management","employee attendance","check in check out"],
+      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/workspace.tsx","output":"employees/workspace.tsx"},{"source":"employees/style.css","output":"employees/style.css"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"employees/migrations/002-attendance.sql","output":"employees/migrations/002-attendance.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
       "defaultConfiguration": "employees-docker-auth",
       "configurations": [{"id":"employees-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
-      "context": {"employee-leave-desk":{"sources":["employees/client.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+      "context": {"employee-leave-desk":{"sources":["employees/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
+    },
+    {
+      "schemaVersion": 1, "id": "chat", "version": "0.1.0", "name": "Real-time Team Chat",
+      "description": "Build Relayroom, a team messenger with private channels, direct messages, live typing, replies, and unread counts.",
+      "presentation": {"screenshot": "previews/chat.png", "alt": "Relayroom team chat with channels, a live conversation, and a message composer", "demo": "Open a teammate view and send a message from either tab. Try replies, unread counts, and private channels."},
+      "stack": "react-express-postgres", "capabilities": ["realtime-chat"],
+      "keywords": ["real time chat", "realtime messaging", "chat app", "team chat", "instant messaging", "private channels", "direct messages", "typing indicators", "unread messages"],
+      "files": [
+        {"source": "chat/client.tsx", "output": "chat/client.tsx"},
+        {"source": "chat/workspace.tsx", "output": "chat/workspace.tsx"},
+        {"source": "chat/style.css", "output": "chat/style.css"},
+        {"source": "chat/server.mjs", "output": "chat/server.mjs"},
+        {"source": "chat/migrations/001-chat.sql", "output": "chat/migrations/001-chat.sql"},
+        {"source": "tests/chat-harness.mjs", "output": "tests/chat-harness.mjs"}
+      ],
+      "defaultConfiguration": "chat-docker-auth",
+      "configurations": [{"id": "chat-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": {"frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0"}}],
+      "context": {"realtime-chat": {"sources": ["chat/workspace.tsx", "chat/server.mjs", "chat/migrations/001-chat.sql"], "tests": ["tests/chat-harness.mjs"]}}
     },
     {
       "schemaVersion": 1,

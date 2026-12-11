@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+export const communityCategories = ['Retail', 'Operations', 'People', 'Education', 'Other'];
+export const archiveBytes = 16 * 1024 * 1024;
+export const screenshotBytes = 2 * 1024 * 1024;
+export const screenshotTypes = ['image/png', 'image/jpeg', 'image/webp'];
+export const sha256Pattern = /^[0-9a-f]{64}$/;
+export const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export const manifestSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  slug: z.string().max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
+  version: z.string().regex(/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/),
+  license: z.literal('MIT'),
+});
+
+const https = z.string().trim().max(500).refine((value) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password;
+  } catch { return false; }
+}, 'Use an HTTPS link.');
+
+export const submissionSchema = z.strictObject({
+  manifest: manifestSchema,
+  title: z.string().trim().min(3).max(100),
+  description: z.string().trim().min(20).max(2000),
+  category: z.enum(communityCategories),
+  demoUrl: https.optional(),
+  sourceUrl: https.optional(),
+  screenshotCount: z.int().min(1).max(3),
+  rightsConfirmed: z.literal(true),
+});
+
+export const decisionSchema = z.discriminatedUnion('decision', [
+  z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true) }),
+  z.strictObject({ decision: z.literal('request_changes'), note: z.string().trim().min(1).max(2000) }),
+]);
+
+export function compareVersions(left, right) {
+  const parts = right.split('.').map(Number);
+  return left.split('.').map((part, index) => Number(part) - parts[index]).find((difference) => difference !== 0) ?? 0;
+}
+
+export function screenshotType(bytes) {
+  const starts = (...signature) => signature.every((byte, index) => bytes[index] === byte);
+  if (starts(137, 80, 78, 71, 13, 10, 26, 10)) return 'image/png';
+  if (starts(255, 216, 255)) return 'image/jpeg';
+  if (starts(82, 73, 70, 70) && bytes[8] === 87 && bytes[9] === 69 && bytes[10] === 66 && bytes[11] === 80) return 'image/webp';
+  return null;
+}

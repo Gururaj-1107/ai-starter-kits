@@ -58,3 +58,11 @@ test('a supplier quote comparison brief recommends the Compose configuration', (
   assert.equal(result.template.defaultConfiguration, fixture.configuration);
   assert.equal(result.template.configurations.length, 1);
 });
+
+test('a real-time chat brief recommends Relayroom', () => {
+  const catalog = createCatalog(read('../catalog/catalog.json'));
+  const fixture = read('./benchmark-fixtures.json').fixtures.find(({ id }) => id === 'chat-message-bookmarks');
+  const [result] = recommend(catalog.templates, fixture.brief);
+  assert.ok(result.score > 0);
+  assert.equal(result.template.defaultConfiguration, fixture.configuration);
+});

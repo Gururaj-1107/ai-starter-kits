@@ -2,7 +2,7 @@ import express from 'express';
 import { z } from 'zod';
 import { fileURLToPath } from 'node:url';
 import { createSessionAuth } from '../auth/session.mjs';
-import { migrate, openPool } from './database.mjs';
+import { migrate, openPool, roles } from './database.mjs';
 
 export class Failure extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -27,6 +27,7 @@ export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {
   const pool = openPool();
   await migrate(pool, kind, migration);
   const auth = await createSessionAuth(pool, secret, site.origin);
+  const requiresRole = roles[kind].length > 0;
   const app = express();
   app.disable('x-powered-by');
   app.use('/api', (req, res, next) => {
@@ -41,8 +42,10 @@ export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {
   app.use('/api', async (req, res, next) => {
     const session = await auth.session(req.headers);
     if (!session) return res.status(401).json({ error: 'Sign in to continue.' });
-    const { rows: [access] } = await pool.query('SELECT role FROM staff_roles WHERE user_id = $1', [session.user.id]);
-    res.locals.user = { id: session.user.id, email: session.user.email, role: access?.role ?? null };
+    const { rows: [access] } = requiresRole ? await pool.query('SELECT role FROM staff_roles WHERE user_id = $1', [session.user.id])
+      : { rows: [{ role: 'member' }] };
+    res.locals.user = { id: session.user.id, email: session.user.email, role: access?.role ?? null,
+      ...(!requiresRole && { name: session.user.name }) };
     next();
   });
   app.get('/api/me', (_req, res) => res.json(res.locals.user));
@@ -50,7 +53,7 @@ export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {
     if (!res.locals.user.role) return res.status(403).json({ error: 'Ask the operator to assign a role for your account ID.' });
     next();
   });
-  register(app, pool);
+  await register(app, pool, auth);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Route not found.' }));
   app.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
   app.use((error, _req, res, next) => {

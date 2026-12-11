@@ -16,9 +16,11 @@ cd ..
 npm run site:dev
 ```
 
+Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
+
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
-- **Grocery Management System** has supplier purchase orders, shortfall and overdue-order views, partial multi-lot receiving, inventory expiry filters, and barcode checkout.
-- **Retail E-commerce** combines a shopper catalog and private orders with reserved inventory and a merchant fulfillment desk.
+- **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
+- **Retail E-commerce** pairs the Alder & Orbit storefront and shopping bag with private orders, reserved inventory, and a merchant fulfillment desk.
 - **Employee Management System** links registered staff to a directory and routes leave approvals through reporting lines. Its balance journal records each approved deduction.
 - **Help Desk** includes article search and optional article-based Q&A.
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
@@ -81,7 +83,7 @@ node --test tests/docker.test.mjs
 
 The Docker test creates its own Compose project and random secret, checks two-account isolation, re-creates the container, verifies the account session and task survived, and removes its test resources.
 
-Check the catalog and all 23 clean ZIP exports with Docker running:
+Check the catalog and all 24 clean ZIP exports with Docker running:
 
 ```sh
 npm run site:build

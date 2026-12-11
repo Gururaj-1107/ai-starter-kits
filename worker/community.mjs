@@ -1,0 +1,295 @@
+import {
+  archiveBytes, compareVersions, communityCategories, decisionSchema, idPattern,
+  screenshotBytes, screenshotType, sha256Pattern, submissionSchema,
+} from '../community/contract.mjs';
+import { json } from './projects.mjs';
+
+const prefix = '/api/v1/community';
+const day = 86_400_000;
+const rankVersion = (version) => version.split('.').map((part) => part.padStart(6, '0')).join('.');
+const retainedBytes = 5 * 1024 * 1024 * 1024;
+const projectFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
+  s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
+  s.screenshot_count AS screenshotCount, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted`;
+const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
+const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)\/(archive|1|2|3))?)?$/;
+const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|review|archive|1|2|3))?)?$/;
+
+class CommunityError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+const fail = (status, message) => { throw new CommunityError(status, message); };
+const missing = () => fail(404, 'Template or submission not found.');
+const conflict = () => fail(409, 'This submission changed. Refresh and try again.');
+
+export function communityAvailable(env) {
+  return env.COMMUNITY_ENABLED === 'true' && Boolean(env.DB && env.COMMUNITY_FILES);
+}
+
+export function communityPublic(request, path) {
+  return request.method === 'GET' && (path === '/status' || publicPath.test(path));
+}
+
+async function readBytes(request, limit) {
+  if (!request.body) fail(400, 'Include a request body.');
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      fail(413, 'The upload exceeds its size limit.');
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
+
+async function readJson(request, schema) {
+  if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') fail(415, 'Send JSON.');
+  const bytes = await readBytes(request, 16 * 1024);
+  let value;
+  try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+  catch { fail(400, 'Send valid JSON.'); }
+  const result = schema.safeParse(value);
+  if (!result.success) fail(400, 'Check the required fields, manifest, and HTTPS links.');
+  return result.data;
+}
+
+function publicDetail(row) {
+  const { id, listingId, title, description, category, author, version, demoUrl, sourceUrl, screenshotCount } = row;
+  const base = `${prefix}/templates/${listingId}/${id}`;
+  return {
+    id: listingId, title, description, category, author, version, demoUrl, sourceUrl, license: 'MIT',
+    archiveUrl: `${base}/archive`,
+    screenshots: Array.from({ length: screenshotCount }, (_, index) => `${base}/${index + 1}`),
+  };
+}
+
+function attachments(bucket, sql) {
+  return async function serve(row, slot, isPublic) {
+    const asset = await sql('SELECT object_key,content_type,size FROM community_assets WHERE submission_id=? AND slot=?',
+      row.id, slot).first();
+    if (!asset) missing();
+    const object = await bucket.get(asset.object_key);
+    if (!object) missing();
+    return new Response(object.body, { headers: {
+      'Content-Type': asset.content_type,
+      'Content-Length': String(asset.size),
+      'Content-Disposition': slot === 'archive' ? `attachment; filename="${row.slug}-${row.version}.zip"` : 'inline',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': isPublic ? 'no-store' : 'private, no-store',
+    } });
+  };
+}
+
+async function browse(sql, url) {
+  const search = (url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 100);
+  const category = url.searchParams.get('category') ?? '';
+  if (category && !communityCategories.includes(category)) fail(400, 'Choose a listed category.');
+  const offset = Number(url.searchParams.get('offset') ?? 0);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 500) fail(400, 'Invalid page.');
+  const { results } = await sql(`SELECT ${projectFields} ${joined}
+    WHERE l.unlisted=0 AND l.published_id=s.id AND s.status='published'
+      AND (?='' OR s.category=?) AND instr(lower(s.title || ' ' || s.description || ' ' || l.author),?)>0
+    ORDER BY s.updated_at DESC, s.id LIMIT 25 OFFSET ?`, category, category, search, offset).all();
+  return json({ templates: results.slice(0, 24).map(publicDetail), nextOffset: results.length === 25 ? offset + 24 : null });
+}
+
+async function createDraft(sql, request, user) {
+  const input = await readJson(request, submissionSchema);
+  const { manifest, title, description, category, demoUrl, sourceUrl, screenshotCount } = input;
+  const listing = await sql(`INSERT INTO community_listings(id,owner_id,slug,author) VALUES(?,?,?,?)
+    ON CONFLICT(owner_id,slug) DO UPDATE SET slug=excluded.slug RETURNING id`,
+    crypto.randomUUID(), user.id, manifest.slug, (user.name?.trim() || 'Community contributor').slice(0, 100)).first();
+  const versions = await sql(`SELECT version FROM community_submissions WHERE listing_id=? AND status='published'`, listing.id).all();
+  if (versions.results.some(({ version }) => compareVersions(manifest.version, version) <= 0)) {
+    fail(409, 'Choose a version newer than the published release.');
+  }
+  const id = crypto.randomUUID();
+  const now = Date.now();
+  const versionRank = rankVersion(manifest.version);
+  const draft = await sql(`INSERT INTO community_submissions(id,listing_id,version,version_rank,title,description,category,demo_url,source_url,
+      screenshot_count,status,created_at,updated_at)
+    SELECT ?,?,?,?,?,?,?,?,?,?,'draft',?,?
+    WHERE NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status IN ('draft','pending'))
+      AND NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status='published' AND version_rank>=?)
+      AND (SELECT COUNT(*) FROM community_submissions s JOIN community_listings l ON l.id=s.listing_id
+        WHERE l.owner_id=? AND s.status IN ('draft','pending'))<3
+      AND (SELECT COUNT(*) FROM community_submissions WHERE status IN ('draft','pending','published'))<200
+    RETURNING id`, id, listing.id, manifest.version, versionRank, title, description, category, demoUrl ?? null, sourceUrl ?? null,
+  screenshotCount, now, now, listing.id, listing.id, versionRank, user.id).first();
+  if (!draft) fail(409, 'Finish or withdraw an open submission before starting another. The pilot also limits total submissions.');
+  return json(draft, 201);
+}
+
+async function saveAsset(sql, bucket, request, row, slot) {
+  if (row.status !== 'draft') conflict();
+  if (slot !== 'archive' && Number(slot) > row.screenshotCount) missing();
+  const limit = slot === 'archive' ? archiveBytes : screenshotBytes;
+  const size = Number(request.headers.get('x-upload-length'));
+  const hash = request.headers.get('x-upload-sha256') ?? '';
+  if (!Number.isSafeInteger(size) || size < 1 || size > limit) fail(413, 'The upload exceeds its size limit.');
+  if (!sha256Pattern.test(hash) || !request.body) fail(400, 'The upload needs a SHA-256 checksum.');
+  const existing = await sql('SELECT sha256,size FROM community_assets WHERE submission_id=? AND slot=?', row.id, slot).first();
+  if (existing) {
+    if (existing.sha256 === hash && existing.size === size) return json({ slot, sha256: hash });
+    fail(409, 'This file was already uploaded. Withdraw the draft to replace its files.');
+  }
+  const key = `community/${row.id}/${crypto.randomUUID()}`;
+  let contentType = 'application/zip';
+  try {
+    if (slot === 'archive') {
+      if (request.headers.get('content-type') !== contentType) fail(415, 'Upload a ZIP file.');
+      const length = new FixedLengthStream(size);
+      const results = await Promise.allSettled([
+        request.body.pipeTo(length.writable),
+        bucket.put(key, length.readable, { sha256: hash }),
+      ]);
+      if (results.some(({ status }) => status === 'rejected')) fail(400, 'The upload failed its length or checksum check.');
+    } else {
+      const bytes = await readBytes(request, screenshotBytes);
+      contentType = screenshotType(bytes);
+      if (!contentType) fail(415, 'Upload PNG, JPEG, or WebP screenshots.');
+      if (bytes.length !== size) fail(400, 'The screenshot length changed during upload.');
+      await bucket.put(key, bytes, { sha256: hash });
+    }
+  } catch (error) {
+    await bucket.delete(key);
+    if (error instanceof CommunityError) throw error;
+    fail(400, 'The upload failed its length or checksum check.');
+  }
+  try {
+    const added = await sql(`INSERT INTO community_assets(submission_id,slot,object_key,content_type,size,sha256)
+      SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM community_submissions WHERE id=? AND status='draft')
+        AND (SELECT COALESCE(SUM(size),0) FROM community_assets)+?<=?
+      ON CONFLICT(submission_id,slot) DO NOTHING RETURNING slot`,
+    row.id, slot, key, contentType, size, hash, row.id, size, retainedBytes).first();
+    if (!added) fail(409, 'The upload could not be attached. Refresh the draft or retry when storage is available.');
+  } catch (error) {
+    await bucket.delete(key);
+    throw error;
+  }
+  return json({ slot, sha256: hash }, 201);
+}
+
+export async function handleCommunity(request, env, user, signIn) {
+  const url = new URL(request.url);
+  const path = url.pathname.slice(prefix.length);
+  const { method } = request;
+  const enabled = communityAvailable(env);
+  if (path === '/status' && method === 'GET') return json({ enabled });
+  if (!enabled) return json({ error: 'Community templates are unavailable here.' }, 503);
+  const sql = (query, ...params) => env.DB.prepare(query).bind(...params);
+  const isReviewer = Boolean(user && (env.COMMUNITY_REVIEWER_IDS ?? '').split(',').map((id) => id.trim()).includes(user.id));
+  const sendAsset = attachments(env.COMMUNITY_FILES, sql);
+  try {
+    const publicMatch = method === 'GET' && publicPath.exec(path);
+    if (publicMatch) {
+      const [, id, revision, slot] = publicMatch;
+      if (!id) return await browse(sql, url);
+      if (!idPattern.test(id) || (revision && !idPattern.test(revision))) missing();
+      const row = await sql(`SELECT ${projectFields}, a.sha256 ${joined}
+        JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
+        WHERE l.id=? AND l.unlisted=0 AND s.status='published' AND s.id=COALESCE(?,l.published_id)`, id, revision ?? null).first();
+      if (!row) missing();
+      if (slot) return await sendAsset(row, slot, true);
+      return json({ template: { ...publicDetail(row), sha256: row.sha256 } });
+    }
+    if (path === '/session' && method === 'GET') return json({ signedIn: Boolean(user), reviewer: isReviewer, ...signIn });
+    if (!user) fail(401, 'Sign in to continue.');
+    if (method !== 'GET') {
+      if (request.headers.get('origin') !== url.origin) fail(403, 'Request origin is not allowed.');
+      const minute = Math.floor(Date.now() / 60_000);
+      const budget = await sql(`INSERT INTO community_write_limits VALUES(?,?,1)
+        ON CONFLICT(owner_id) DO UPDATE SET requests=CASE WHEN minute=excluded.minute THEN requests+1 ELSE 1 END,
+          minute=excluded.minute WHERE minute!=excluded.minute OR requests<20 RETURNING requests`, user.id, minute).first();
+      if (!budget) fail(429, 'Too many requests. Wait a minute and retry.');
+    }
+    if (path === '/queue' && method === 'GET') {
+      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      const { results } = await sql(`SELECT ${projectFields} ${joined}
+        WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
+        ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
+      return json({ submissions: results });
+    }
+    const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
+    if (unlist && method === 'POST') {
+      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!idPattern.test(unlist[1])) missing();
+      const row = await sql('UPDATE community_listings SET unlisted=1 WHERE id=? AND published_id IS NOT NULL RETURNING id', unlist[1]).first();
+      if (!row) missing();
+      return json({ unlisted: true });
+    }
+    const match = submissionPath.exec(path);
+    if (!match) missing();
+    const [, id, action] = match;
+    if (!id && method === 'POST') return await createDraft(sql, request, user);
+    if (!id && method === 'GET') {
+      const { results } = await sql(`SELECT ${projectFields} ${joined}
+        WHERE l.owner_id=? ORDER BY s.created_at DESC LIMIT 100`, user.id).all();
+      return json({ submissions: results });
+    }
+    if (!idPattern.test(id)) missing();
+    const row = await sql(`SELECT ${projectFields},l.owner_id AS ownerId ${joined} WHERE s.id=?`, id).first();
+    if (!row || (row.ownerId !== user.id && !isReviewer)) missing();
+    if (!action && method === 'GET') {
+      const { ownerId, ...submission } = row;
+      const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
+      return json({ submission, assets: results });
+    }
+    if (['archive','1','2','3'].includes(action)) {
+      if (method === 'GET') return await sendAsset(row, action, false);
+      if (method === 'PUT' && row.ownerId === user.id) return await saveAsset(sql, env.COMMUNITY_FILES, request, row, action);
+    }
+    if (action === 'review' && method === 'POST') {
+      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      const decision = await readJson(request, decisionSchema);
+      const next = decision.decision === 'approve' ? 'published' : 'changes_requested';
+      const verifiedHash = decision.decision === 'approve' ? decision.sha256 : null;
+      const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?
+        WHERE id=? AND status='pending' AND (? IS NULL OR EXISTS(
+          SELECT 1 FROM community_assets WHERE submission_id=? AND slot='archive' AND sha256=?))
+        RETURNING status`, next, Date.now(), user.id, decision.note ?? null, id, verifiedHash, id, verifiedHash).first();
+      if (!updated) conflict();
+      return json(updated);
+    }
+    if (row.ownerId !== user.id) fail(403, 'Only the contributor can change this submission.');
+    if (action === 'submit' && method === 'POST') {
+      const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?
+        WHERE id=? AND status='draft' AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1
+        RETURNING status`, Date.now(), id, id).first();
+      if (!updated) fail(409, 'Upload the ZIP and every screenshot before submitting.');
+      return json(updated);
+    }
+    if (action === 'withdraw' && method === 'POST') {
+      const updated = await sql(`UPDATE community_submissions SET status='withdrawn',updated_at=?
+        WHERE id=? AND status IN ('draft','pending','changes_requested') RETURNING status`, Date.now(), id).first();
+      if (!updated) conflict();
+      return json(updated);
+    }
+    return json({ error: 'Method not allowed.' }, 405);
+  } catch (error) {
+    if (error instanceof CommunityError) return json({ error: error.message }, error.status);
+    throw error;
+  }
+}
+
+export async function cleanCommunity(env, now = Date.now()) {
+  if (!communityAvailable(env)) return;
+  await env.DB.prepare(`UPDATE community_submissions SET status='withdrawn',updated_at=?
+    WHERE status='draft' AND updated_at<?`).bind(now, now - 7 * day).run();
+  const { results } = await env.DB.prepare(`SELECT a.object_key AS objectKey
+    FROM community_assets a JOIN community_submissions s ON s.id=a.submission_id
+    WHERE s.status='withdrawn' OR (s.status='changes_requested' AND updated_at<?) LIMIT 100`).bind(now - 30 * day).all();
+  if (!results.length) return;
+  const keys = results.map(({ objectKey }) => objectKey);
+  await env.COMMUNITY_FILES.delete(keys);
+  await env.DB.prepare(`DELETE FROM community_assets WHERE object_key IN (${keys.map(() => '?').join(',')})`).bind(...keys).run();
+}

@@ -1,7 +1,12 @@
-INSERT INTO grocery_products (sku,name,barcode,price_cents,reorder_at) VALUES
-  ('GRK-YOG','Greek Yogurt','012345670012',549,12),
-  ('ORG-APL','Organic Apples','012345670029',189,20),
-  ('OAT-MLK','Oat Milk','012345670036',429,15)
+INSERT INTO grocery_products (sku,name,barcode,price_cents,reorder_at,department) VALUES
+  ('GRK-YOG','Greek Yogurt','012345670012',549,12,'Dairy'),
+  ('ORG-APL','Organic Apples','012345670029',189,20,'Produce'),
+  ('OAT-MLK','Oat Milk','012345670036',429,15,'Drinks'),
+  ('BAK-SRD','Country Sourdough',NULL,460,6,'Bakery'),
+  ('VIN-TOM','Vine Tomatoes',NULL,349,5,'Produce'),
+  ('BLD-ORA','Blood Oranges',NULL,425,5,'Produce'),
+  ('FRM-EGG','Farm Eggs',NULL,475,5,'Dairy'),
+  ('WLD-HNY','Wildflower Honey',NULL,850,4,'Pantry')
 ON CONFLICT (sku) DO NOTHING;
 
 INSERT INTO grocery_lots (id,sku,code,expires_on,remaining) VALUES
@@ -9,11 +14,16 @@ INSERT INTO grocery_lots (id,sku,code,expires_on,remaining) VALUES
   ('d9659555-9293-4c02-a49a-4670eb75ec0b','GRK-YOG','YOG-B44',CURRENT_DATE + 11,22),
   ('d9659555-9293-4c02-a49a-4670eb75ec0c','ORG-APL','APL-C19',CURRENT_DATE - 1,6),
   ('d9659555-9293-4c02-a49a-4670eb75ec0d','ORG-APL','APL-C21',CURRENT_DATE + 5,18),
-  ('d9659555-9293-4c02-a49a-4670eb75ec0e','OAT-MLK','OAT-D83',CURRENT_DATE + 60,26)
+  ('d9659555-9293-4c02-a49a-4670eb75ec0e','OAT-MLK','OAT-D83',CURRENT_DATE + 60,26),
+  ('d9659555-9293-4c02-a49a-4670eb75ec0f','BAK-SRD','SRD-DEMO',CURRENT_DATE + 2,8),
+  ('d9659555-9293-4c02-a49a-4670eb75ec10','VIN-TOM','TOM-DEMO',CURRENT_DATE + 5,14),
+  ('d9659555-9293-4c02-a49a-4670eb75ec11','BLD-ORA','ORA-DEMO',CURRENT_DATE + 14,22),
+  ('d9659555-9293-4c02-a49a-4670eb75ec12','FRM-EGG','EGG-DEMO',CURRENT_DATE + 11,12),
+  ('d9659555-9293-4c02-a49a-4670eb75ec13','WLD-HNY','HNY-DEMO',NULL,16)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO grocery_movements (lot_id,kind,units,actor)
-SELECT id,'receive',remaining,'demo' FROM grocery_lots l WHERE code IN ('YOG-B42','YOG-B44','APL-C19','APL-C21','OAT-D83')
+SELECT id,'receive',remaining,'demo' FROM grocery_lots l WHERE code IN ('YOG-B42','YOG-B44','APL-C19','APL-C21','OAT-D83','SRD-DEMO','TOM-DEMO','ORA-DEMO','EGG-DEMO','HNY-DEMO')
   AND remaining > 0 AND NOT EXISTS (SELECT 1 FROM grocery_movements WHERE lot_id = l.id AND kind = 'receive');
 
 INSERT INTO grocery_suppliers (code,name,contact_email) VALUES

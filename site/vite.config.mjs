@@ -15,7 +15,13 @@ export default defineConfig({
   root,
   base: './',
   esbuild: { jsx: 'automatic' },
-  build: { outDir: resolve(root, '../site-dist'), emptyOutDir: true },
+  build: {
+    outDir: resolve(root, '../site-dist'),
+    emptyOutDir: true,
+    rolldownOptions: {
+      input: ['index.html', 'grocery-demo.html', 'retail-demo.html', 'employees-demo.html', 'chat-demo.html'].map((file) => resolve(root, file)),
+    },
+  },
   plugins: [{
     name: 'production-site-metadata',
     apply: 'build',
@@ -29,7 +35,9 @@ export default defineConfig({
     generateBundle() {
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
       licenses.push(['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
-        ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt']);
+        ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],
+        ['Bricolage Grotesque', 'site/public/fonts/bricolage-grotesque-OFL.txt'],
+        ['Geist', 'site/public/fonts/geist-OFL.txt'], ['IBM Plex Mono', 'site/public/fonts/ibm-plex-mono-OFL.txt']);
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: licenses.map(([name, file]) =>
         `${name}\n${'='.repeat(name.length)}\n${readFileSync(resolve(product, file), 'utf8').trim()}`).join('\n\n') + '\n' });
     },

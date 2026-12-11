@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import rawCatalog from '../catalog/catalog.json';
 import { version } from './package.json';
@@ -8,11 +8,19 @@ import { createHandoff, reviewContext, workingFeatures } from '../catalog/handof
 import { Landing, SetupPanel } from './builder.tsx';
 import { CatalogView, stackLabel } from './catalog-view.tsx';
 import { Workspace } from './workspace.tsx';
+import './fonts.css';
 import './site.css';
+import { Documentation } from './documentation.tsx';
 
 const catalog = createCatalog(rawCatalog);
+const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
+const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation);
+const defaultConfiguration = catalog.templates[0].defaultConfiguration;
+const communityHref = location.hostname.endsWith('.github.io')
+  ? 'https://starter-kits.starter-kits-worker.workers.dev/?view=community' : '?view=community';
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
+const Community = lazy(() => import('./community.jsx'));
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -38,7 +46,7 @@ function App() {
   const [selection, setSelection] = useState(() => {
     const configuration = new URL(location.href).searchParams.get('configuration');
     return catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === configuration))
-      ? configuration : catalog.templates[0].defaultConfiguration;
+      ? configuration : defaultConfiguration;
   });
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -53,6 +61,11 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [showWorkspace, setShowWorkspace] = useState(new URL(location.href).searchParams.get('view') === 'saved');
+  const [route, setRoute] = useState(() => location.search);
+  const routeParams = new URLSearchParams(route);
+  const showDocs = routeParams.get('view') === 'docs';
+  const showCommunity = routeParams.get('view') === 'community';
+  const outsideBuilder = showDocs || showCommunity;
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
   const detailHeading = useRef(null);
@@ -71,6 +84,39 @@ function App() {
   feedback.searchParams.set('template', 'usability-feedback.yml');
   feedback.searchParams.set('release_version', `v${version}`);
   feedback.searchParams.set('configuration', configuration.id);
+
+  useEffect(() => {
+    function syncView() { setRoute(location.search); }
+    window.addEventListener('popstate', syncView);
+    return () => window.removeEventListener('popstate', syncView);
+  }, []);
+
+  useEffect(() => {
+    document.title = showDocs ? 'Documentation | Starter Kits' : showCommunity ? 'Community | Starter Kits' : 'Starter Kits';
+    if (location.hash) revealSection(location.hash.slice(1));
+  }, [showDocs, showCommunity]);
+
+  function revealSection(id, atTop = false) {
+    requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      if (atTop) window.scrollTo({ top: 0, behavior: 'instant' });
+      else element.scrollIntoView({ behavior: 'instant' });
+      element.focus({ preventScroll: true });
+    });
+  }
+
+  function navigate(event, destination = event.currentTarget.href) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(destination, location.href);
+    const view = url.searchParams.get('view');
+    if (view !== 'docs' && selection !== defaultConfiguration) url.searchParams.set('configuration', selection);
+    if (url.href !== location.href) history.pushState(null, '', url);
+    setRoute(url.search);
+    if (view === 'saved') setShowWorkspace(true);
+    revealSection(url.hash.slice(1) || (view === 'docs' ? 'docs-title' : view === 'community' ? 'community-title' : 'page-title'), !url.hash);
+  }
 
   function select(id, decision) {
     if (id === selection) return true;
@@ -108,7 +154,8 @@ function App() {
 
   function focusSelection() {
     requestAnimationFrame(() => {
-      detailHeading.current?.focus({ preventScroll: !matchMedia('(max-width: 54rem)').matches });
+      detailHeading.current?.focus({ preventScroll: true });
+      document.getElementById('configure-panel')?.scrollIntoView({ block: 'start' });
     });
   }
 
@@ -168,13 +215,37 @@ function App() {
     }
   }
 
-  return <main>
-    <a className="skip-link" href="#browse-heading">Skip to catalog</a>
-    <header className="site-header"><a className="wordmark" href="./"><span className="brand-sign" aria-hidden="true">{'{ }'}</span>Starter Kits</a>
-      <nav aria-label="Main navigation"><a href="#brief">Start new project</a><a href="#browse-heading">Catalog</a><a href="./benchmark-results.json">Benchmark</a>
-        <button type="button" id="open-project-button" className="secondary" aria-expanded={showImport} onClick={() => setShowImport(!showImport)}>Open existing project</button>
-        <button type="button" className="secondary" aria-expanded={showWorkspace} onClick={() => setShowWorkspace(!showWorkspace)}>Saved projects</button></nav>
+  return <div className="site-shell">
+    <a className="skip-link" href={showDocs ? '#docs-quickstart' : showCommunity ? '#community-title' : '#browse-heading'}>{showDocs ? 'Skip to quickstart' : 'Skip to catalog'}</a>
+    <header className="site-header">
+      <a className="wordmark" href={outsideBuilder ? './#page-title' : '#page-title'} onClick={outsideBuilder ? navigate : undefined}><span className="brand-sign" aria-hidden="true" />Starter Kits</a>
+      <nav aria-label="Main navigation">
+        <a href={outsideBuilder ? './#browse-heading' : '#browse-heading'} aria-current={outsideBuilder ? undefined : 'page'} onClick={outsideBuilder ? navigate : undefined}>Catalog</a>
+        <a href={communityHref} aria-current={showCommunity ? 'page' : undefined} onClick={communityHref.startsWith('?') ? navigate : undefined}>Community</a>
+        <a href="?view=docs" aria-current={showDocs ? 'page' : undefined} onClick={navigate}>Documentation</a>
+      </nav>
+      <div className="site-actions">
+        <button type="button" id="open-project-button" className="secondary" aria-expanded={!outsideBuilder && showImport} onClick={(event) => {
+          if (outsideBuilder) {
+            navigate(event, './');
+            setShowImport(true);
+          } else setShowImport(!showImport);
+        }}>Open existing project</button>
+        <button type="button" className="secondary" aria-expanded={!outsideBuilder && showWorkspace} onClick={(event) => {
+          if (outsideBuilder) navigate(event, '?view=saved#saved-heading');
+          else {
+            setShowWorkspace(!showWorkspace);
+            if (!showWorkspace) revealSection('saved-heading');
+          }
+        }}>Saved projects</button>
+      </div>
     </header>
+    <main>
+    {showDocs && <Documentation onBrowse={navigate} />}
+    {showCommunity && <Suspense fallback={<p role="status">Opening Community…</p>}>
+      <Community listingId={routeParams.get('template')} navigate={navigate} />
+    </Suspense>}
+    <div hidden={outsideBuilder}>
     <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
       <h2 id="switch-title">Switch starters?</h2>
       <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -188,18 +259,18 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <Landing />
-      <form onSubmit={(event) => {
+      <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={(id) => { if (select(id)) focusSelection(); }} onDocs={navigate} />
+      <form className="brief-form" onSubmit={(event) => {
         event.preventDefault();
         setSearchRevision((revision) => revision + 1);
         setSubmittedBrief(brief.trim());
         requestAnimationFrame(() => document.getElementById('browse-heading')?.focus());
       }}>
-        <label htmlFor="brief">Project brief</label>
-        <textarea id="brief" maxLength={1500} rows={3} value={brief} onChange={(event) => setBrief(event.target.value)}
+        <div className="brief-label"><label htmlFor="brief">Project brief</label>
+          <p id="brief-note">Stays in this tab unless you save it.</p></div>
+        <textarea id="brief" aria-describedby="brief-note" maxLength={1500} rows={2} value={brief} onChange={(event) => setBrief(event.target.value)}
           placeholder="A campus help desk with searchable articles…" />
-        <button type="submit" className="primary">Find starters</button>
-        <p className="brief-note">Your brief stays in this tab unless you save it.</p>
+        <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
       </form>
     </section>
     {showImport && <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
@@ -227,53 +298,89 @@ function App() {
       <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommended={recommended || null}
         hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }} />
 
-      <section aria-labelledby="configure-heading" className="configure">
+      <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
         <a className="back-to-catalog" href="#browse-heading">← Back to catalog</a>
-        <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
-        <p className="template-summary">{template.description}</p>
-        <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
-          <a href="#export-heading">Go to download</a></div>
-        <div className="feature-summary">
-          <h3>What’s included</h3>
-          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        <div className="configuration-intro" key={template.id}>
+          <div className="configuration-summary">
+            <p className="stack-label">{stackLabel(template.stack)}</p>
+            <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
+            <p className="template-summary">{template.description}</p>
+            <div className="detail-actions">
+              {liveDemos.has(template.id) && <a className="secondary demo-link"
+                href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
+                Try live demo <span aria-hidden="true">↗</span>
+              </a>}
+              <a href="#export-heading">Go to download <span aria-hidden="true">↓</span></a>
+            </div>
+            <div className="feature-summary">
+              <h3>What’s included</h3>
+              <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+            </div>
+          </div>
+          {template.presentation && <figure className="template-preview">
+            <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
+              <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
+            </a>
+            <figcaption>{template.presentation.demo}</figcaption>
+          </figure>}
         </div>
-        <div className="configuration-heading"><h3>Configuration</h3>
-          <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
-        {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
-        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
-          {template.configurations.map((preset) => {
-            const { deployment, database, auth, chatbot } = preset.modules;
-            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
-              ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
-            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
-              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
-            </button>;
-          })}
-        </div>}
-        <div className="options">
-          {slots.map((slot) => {
-            const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
-            return <label key={slot}>{labels[slot]}
-              {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
-                : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
-                  const next = compatible(slot, event.target.value);
-                  if (next) select(next.id);
-                }}>
-                  {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
-                    {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
-                  </option>)}
-                </select>}
-            </label>;
-          })}
+        <div className="configuration-steps">
+          <div className="configuration-controls">
+            <div className="configuration-heading"><h3>Configuration</h3>
+              <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+            {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+            {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+              {template.configurations.map((preset) => {
+                const { deployment, database, auth, chatbot } = preset.modules;
+                const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+                  ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
+                return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
+                  <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+                </button>;
+              })}
+            </div>}
+            <div className="options">
+              {slots.map((slot) => {
+                const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
+                return <label key={slot}>{labels[slot]}
+                  {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
+                    : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
+                      const next = compatible(slot, event.target.value);
+                      if (next) select(next.id);
+                    }}>
+                      {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
+                        {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
+                      </option>)}
+                    </select>}
+                </label>;
+              })}
+            </div>
+            {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
+            {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+          </div>
+          <div className="export-panel">
+            <div className="section-heading run-heading">
+              <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+              <a href="?view=docs#docs-run" onClick={navigate}>Setup guide</a>
+            </div>
+            <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
+            <div className="action-row download-actions">
+              <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
+                {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
+              </button>
+              <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+                if (fileList) return setFileList(null);
+                setBusy('files');
+                setError('');
+                try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
+                catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
+                finally { setBusy(null); }
+              }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
+            </div>
+            {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
+            {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+          </div>
         </div>
-        {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
-        {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
-        {template.presentation && <figure className="template-preview">
-          <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
-            <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
-          </a>
-          <figcaption>{template.presentation.demo}</figcaption>
-        </figure>}
         <details className="handoff">
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
@@ -333,25 +440,6 @@ function App() {
           <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
-        <div className="export-panel">
-          <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
-          <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
-          <div className="action-row download-actions">
-            <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
-              {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
-            </button>
-            <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
-              if (fileList) return setFileList(null);
-              setBusy('files');
-              setError('');
-              try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
-              catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
-              finally { setBusy(null); }
-            }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
-          </div>
-          {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
-          {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
-        </div>
         <div className="build-feedback">
           {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
           {status && <p className="notice" role="status">{status}</p>}
@@ -359,14 +447,16 @@ function App() {
         {error && <p className="error" role="alert">{error}</p>}
       </section>
     </div>
+    </div>
+    </main>
     <footer>
-      <a href={feedback.href}>Give feedback on this configuration</a>
+      {!outsideBuilder && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href="./benchmark-results.json">Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
       <a href="./third-party-notices.txt">Third-party notices</a>
     </footer>
-  </main>;
+  </div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

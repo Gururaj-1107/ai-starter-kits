@@ -11,29 +11,34 @@ import { stampProject } from './project-version.mjs';
 import { availablePort } from '../tests/tracker-harness.mjs';
 import packageInfo from './package.json' with { type: 'json' };
 
-test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
-  let origin = process.env.PUBLIC_SITE_URL;
-  if (!origin) {
-    const port = await availablePort();
-    origin = `http://127.0.0.1:${port}/`;
-    const child = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--config', 'site/vite.config.mjs',
-      '--host', '127.0.0.1', '--port', String(port), '--strictPort']);
-    t.after(async () => {
-      if (child.exitCode !== null || child.signalCode !== null) return;
-      const exited = once(child, 'exit');
-      child.kill();
-      await exited;
-    });
-    for (let attempt = 0; attempt < 40; attempt++) {
-      assert.equal(child.exitCode, null, 'Site preview exited before responding');
-      if (await fetch(origin).then((response) => response.ok).catch(() => false)) break;
-      await setTimeout(250);
-    }
-  }
+async function previewOrigin(t, base = '/') {
+  if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL;
 
+  const port = await availablePort();
+  const origin = `http://127.0.0.1:${port}${base}`;
+  const child = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--config', 'site/vite.config.mjs',
+    '--host', '127.0.0.1', '--port', String(port), '--strictPort', '--base', base, '--bypass-lock']);
+  let previewError = '';
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { previewError += chunk; });
+  t.after(async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const exited = once(child, 'exit');
+    child.kill();
+    await exited;
+  });
+  for (let attempt = 0; attempt < 40; attempt++) {
+    assert.equal(child.exitCode, null, `Site preview exited before responding.\n${previewError}`);
+    if (await fetch(origin).then((response) => response.ok).catch(() => false)) return origin;
+    await setTimeout(250);
+  }
+  throw new Error('Site preview did not respond');
+}
+
+test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
+  const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
-  const page = await browser.newPage({ acceptDownloads: true });
+  const page = await browser.newPage({ acceptDownloads: true, reducedMotion: 'reduce' });
   const errors = [];
   const externalRequests = [];
   const requested = [];
@@ -108,7 +113,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Authentication').selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
-  await find('A campus knowledge base and help desk', /Help Desk.*Seeded/i, 'help-desk-local');
+  await find('A campus knowledge base and help desk', /Help Desk/, 'help-desk-local');
   await page.getByLabel('Chatbot').selectOption({ label: 'Article Q&A' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
@@ -174,7 +179,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.deepEqual(Object.fromEntries(new URL(feedback).searchParams), {
     template: 'usability-feedback.yml', release_version: `v${packageInfo.version}`, configuration: 'tracker-local',
   });
-  await page.getByRole('button', { name: /Help Desk.*Seeded/i }).click();
+  await page.getByRole('button', { name: /Help Desk/ }).click();
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   await waitForConfigurationFocus();
   assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
@@ -210,6 +215,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     ['A grocery management system with expiry lots and grocery checkout', /Grocery Management System/, 'grocery', /first-expiring allocation/],
     ['Retail e-commerce with a shopping cart and retail fulfillment', /Retail E-commerce/, 'retail', /stock reservation/],
     ['Employee management system with an employee directory and leave approvals', /Employee Management System/, 'employees', /entitlement journal/],
+    ['Real-time team chat with private channels and direct messages', /Real-time Team Chat/, 'chat', /typing, replies, unread counts/],
   ]) {
     const files = await find(brief, name, `${kind}-docker-auth`, null);
     assert.ok(files[`${kind}/migrations/001-${kind}.sql`]);
@@ -218,6 +224,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
       assert.ok(files['grocery/migrations/002-purchasing.sql']);
       assert.ok(files['grocery/purchasing-view.tsx']);
       assert.match(strFromU8(files['AGENTS.md']), /partial deliveries/);
+    }
+    if (kind === 'employees') {
+      assert.ok(files['employees/migrations/002-attendance.sql']);
+      assert.ok(files['employees/style.css']);
+      assert.match(strFromU8(files['AGENTS.md']), /role-scoped attendance/);
     }
   }
   assert.ok(!requested.some((path) => /\/assets\/(print-jobs-|translation-review-)/.test(path)));
@@ -273,7 +284,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const preview = page.getByRole('img', { name: 'Inventory Operations showing stock balances and movement history' });
   await preview.scrollIntoViewIfNeeded();
   assert.ok(await preview.evaluate(async (image) => { await image.decode(); return image.naturalWidth > 0; }));
-  const unavailable = await browser.newPage();
+  const unavailable = await browser.newPage({ reducedMotion: 'reduce' });
   let release;
   const waiting = new Promise((resolve) => { release = resolve; });
   await unavailable.route('**/assets/tracker-*.js', async (route) => { await waiting; await route.abort(); });
@@ -300,4 +311,363 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
+});
+
+test('documentation is linkable and keeps the builder draft when going back', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(8000);
+  const builderUrl = new URL('?configuration=tracker-docker-auth', origin).href;
+  const docsUrl = new URL('?view=docs', origin).href;
+  const quickstartUrl = new URL('#docs-quickstart', docsUrl).href;
+  const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
+  const handoff = page.getByText('Review AI handoff', { exact: true });
+  const task = page.getByRole('textbox', { name: 'Remaining task', exact: true });
+  const docs = page.getByRole('heading', { name: 'Documentation', level: 1, exact: true });
+  const quickstart = page.getByRole('heading', { name: 'Quickstart', level: 2, exact: true });
+
+  await page.goto(builderUrl);
+  await brief.fill('A private project brief');
+  await handoff.click();
+  await task.fill('Draft a keyboard shortcut for the task list.');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await navigation.getByRole('link', { name: 'Documentation', exact: true }).press('Enter');
+  await page.waitForURL(docsUrl);
+  await docs.waitFor();
+
+  const topics = page.getByRole('navigation', { name: 'Documentation sections' });
+  await topics.getByRole('link', { name: 'Quickstart', exact: true }).press('Enter');
+  await page.waitForURL(quickstartUrl);
+  await quickstart.waitFor();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copy Local Node.js commands', exact: true }).click();
+  await page.getByRole('status').filter({ hasText: 'Commands copied.' }).waitFor();
+  const commands = await page.evaluate(() => navigator.clipboard.readText());
+  assert.deepEqual(commands.split(/\r?\n/), ['npm ci', 'npm run build', 'npm start']);
+
+  await page.goBack();
+  await page.waitForURL(docsUrl);
+  await docs.waitFor();
+  await page.goBack();
+  await page.waitForURL(builderUrl);
+  await page.getByRole('heading', { name: 'Configure Task Tracker', exact: true }).waitFor();
+  assert.equal(await brief.inputValue(), 'A private project brief');
+  if (!(await task.isVisible())) await handoff.click();
+  assert.equal(await task.inputValue(), 'Draft a keyboard shortcut for the task list.');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(quickstartUrl);
+  await docs.waitFor();
+  await quickstart.waitFor();
+  await page.waitForFunction(() => {
+    const heading = document.querySelector('#docs-quickstart h2')?.getBoundingClientRect();
+    return heading && heading.top >= 0 && heading.bottom <= innerHeight;
+  });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const catalogLink = page.locator('#documentation').getByRole('link', { name: 'Browse starters', exact: true });
+  await catalogLink.click();
+  await page.getByRole('region', { name: 'Browse starters' }).waitFor();
+  assert.equal(new URL(page.url()).hash, '#browse-heading');
+  assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
+});
+
+test('Grocery live demo runs the storefront, cart, and purchasing entirely in the browser', { timeout: 35_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.goto(origin);
+  const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
+  await brief.fill('An unsaved grocery brief.');
+  const featured = page.getByRole('group', { name: 'Featured starter previews' });
+  const featuredDemo = page.getByRole('link', { name: 'Try live demo', exact: true });
+  await featured.getByRole('button', { name: 'Team chat', exact: true }).press('Enter');
+  assert.equal(await featuredDemo.getAttribute('href'), './chat-demo.html');
+  assert.equal(await featured.getByRole('button', { name: 'Team chat', exact: true }).getAttribute('aria-pressed'), 'true');
+  await featured.getByRole('button', { name: 'Grocery', exact: true }).press('Enter');
+  assert.equal(await featuredDemo.getAttribute('href'), './grocery-demo.html');
+  const requests = [];
+  page.context().on('request', (request) => {
+    if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
+  });
+  const [demo] = await Promise.all([
+    page.waitForEvent('popup'),
+    featuredDemo.click(),
+  ]);
+  const storefront = demo.getByRole('heading', { name: 'Good food starts here.', level: 1 });
+  await storefront.waitFor();
+  await demo.locator('.grocery-store-hero-art').evaluate((photo) => photo.decode());
+  assert.equal(await demo.getByRole('heading', { name: 'Stock position' }).count(), 0);
+  await demo.getByRole('link', { name: 'Shop the market', exact: true }).click();
+  await demo.getByRole('heading', { name: 'Shop all groceries', exact: true }).waitFor();
+  const marketNavigation = demo.getByRole('navigation', { name: 'Market navigation' });
+  await marketNavigation.getByText('Departments', { exact: true }).click();
+  await marketNavigation.getByRole('button', { name: 'Produce', exact: true }).click();
+  await demo.getByRole('heading', { name: 'Produce', exact: true }).waitFor();
+  const search = demo.getByLabel('Find a product', { exact: true });
+  await search.fill('ORG-APL');
+  await demo.getByRole('button', { name: 'Add Organic Apples to cart', exact: true }).waitFor();
+  assert.equal(await demo.getByRole('button', { name: 'Add Greek Yogurt to cart', exact: true }).count(), 0);
+  const appleMatch = demo.getByRole('region', { name: 'Product matches' }).getByRole('button', { name: 'View Organic Apples' });
+  await appleMatch.waitFor();
+  await search.press('ArrowDown');
+  assert.equal(await appleMatch.evaluate((match) => match === document.activeElement), true);
+  await appleMatch.press('Enter');
+  const appleDetails = demo.getByRole('dialog', { name: 'Organic Apples', exact: true });
+  await appleDetails.getByText('012345670029', { exact: true }).waitFor();
+  await appleDetails.getByRole('button', { name: 'Increase quantity to add' }).click();
+  await appleDetails.getByRole('button', { name: 'Add to cart $3.78', exact: true }).click();
+  await appleDetails.getByText('2 in your cart', { exact: true }).waitFor();
+  await demo.keyboard.press('Escape');
+  await appleDetails.waitFor({ state: 'hidden' });
+  await search.and(demo.locator(':focus')).waitFor();
+  await demo.getByRole('button', { name: 'Cart, 2 items', exact: true }).click();
+  await demo.getByRole('button', { name: 'Remove Organic Apples' }).click();
+  await demo.getByRole('button', { name: 'Close cart' }).click();
+  await marketNavigation.getByRole('link', { name: 'Shop all', exact: true }).click();
+  await demo.getByRole('button', { name: 'Add Greek Yogurt to cart', exact: true }).waitFor();
+
+  await demo.getByRole('button', { name: 'Manager', exact: true }).click();
+  await demo.getByRole('heading', { name: 'Stock position' }).waitFor();
+  await demo.getByRole('button', { name: 'Purchasing', exact: true }).click();
+  await demo.getByRole('button', { name: /North Market Produce/ }).click();
+  await demo.getByLabel('Delivery reference').fill('DEMO-123');
+  await demo.getByLabel('Units received').fill('2');
+  await demo.getByLabel('Lot reference').fill('APL-DEMO');
+  await demo.getByRole('button', { name: 'Record delivery' }).click();
+  await demo.getByText('Delivery DEMO-123 recorded.', { exact: true }).waitFor();
+  await demo.getByText(/DEMO-123 ·/).click();
+  await demo.getByText(/APL-DEMO · 2 units/).waitFor();
+
+  await demo.getByRole('button', { name: 'Inventory', exact: true }).click();
+  const milkRow = demo.getByRole('row').filter({ hasText: 'Oat Milk' });
+  await milkRow.getByText('Drinks', { exact: true }).click();
+  await milkRow.getByLabel('Department for Oat Milk').fill('Pantry');
+  await milkRow.getByRole('button', { name: 'Save department' }).click();
+  await demo.getByText('Department updated.', { exact: true }).waitFor();
+  await demo.getByRole('button', { name: 'Cashier', exact: true }).click();
+  assert.equal(await demo.getByRole('button', { name: 'Purchasing', exact: true }).count(), 0);
+  const departments = demo.getByRole('group', { name: 'Product departments' });
+  await departments.getByRole('button', { name: 'Pantry', exact: true }).click();
+  await demo.getByRole('button', { name: 'Add Oat Milk to cart' }).waitFor();
+  await departments.getByRole('button', { name: 'Bakery', exact: true }).click();
+  const breadPhoto = demo.locator('.grocery-store-photo--bread').first();
+  assert.ok(await breadPhoto.evaluate(async (photo) => {
+    const image = new Image();
+    image.src = getComputedStyle(photo).backgroundImage.slice(5, -2);
+    await image.decode();
+    return image.naturalWidth > 0 && new URL(image.src).origin === location.origin;
+  }));
+  await demo.getByRole('button', { name: 'Add Wholegrain Bread to cart' }).click();
+  const cartButton = demo.getByRole('button', { name: /^Cart\b/i });
+  const cart = demo.getByRole('dialog', { name: 'Cart', exact: true });
+  const breadQuantity = cart.getByRole('spinbutton', { name: 'Quantity of Wholegrain Bread', exact: true });
+  const increaseBread = cart.getByRole('button', { name: 'Increase quantity of Wholegrain Bread', exact: true });
+  await cartButton.click();
+  await increaseBread.click();
+  assert.equal(await breadQuantity.inputValue(), '2');
+  assert.equal(await increaseBread.isEnabled(), false);
+  await demo.keyboard.press('Escape');
+  await cart.waitFor({ state: 'hidden' });
+  assert.equal(await cartButton.evaluate((button) => button === document.activeElement), true);
+  await cartButton.click();
+  assert.equal(await breadQuantity.inputValue(), '2');
+  await cart.getByRole('button', { name: 'Decrease quantity of Wholegrain Bread' }).click();
+  assert.equal(await breadQuantity.inputValue(), '1');
+  assert.ok(await increaseBread.isEnabled());
+  await increaseBread.click();
+  await cart.getByLabel('Scan or enter barcode').fill('012345670012');
+  await cart.getByRole('button', { name: 'Add scanned item' }).click();
+  await cart.getByRole('button', { name: 'Complete sale' }).click();
+  const receipt = cart.locator('section').filter({ has: demo.getByRole('heading', { name: 'Last receipt' }) });
+  const receiptId = await receipt.locator('code').innerText();
+  await cart.getByRole('button', { name: 'Close cart' }).click();
+  const inStockOnly = demo.getByLabel('In stock only');
+  await inStockOnly.check();
+  await demo.getByRole('button', { name: 'View Wholegrain Bread', exact: true }).waitFor({ state: 'hidden' });
+  await inStockOnly.uncheck();
+  assert.equal(await demo.getByRole('button', { name: 'Add Wholegrain Bread to cart' }).isEnabled(), false);
+  await demo.getByRole('button', { name: 'Receipts', exact: true }).click();
+  const journal = demo.getByRole('row').filter({ hasText: receiptId.slice(0, 8) });
+  await journal.getByText('Lot allocations', { exact: true }).click();
+  await journal.getByText(/YOG-B42 · 1/).waitFor();
+  await demo.getByRole('button', { name: 'Reset sample data' }).click();
+  await storefront.waitFor();
+  await cartButton.click();
+  await cart.waitFor();
+  assert.equal(await cart.getByRole('heading', { name: 'Last receipt' }).count(), 0);
+  await cart.getByRole('button', { name: 'Close cart' }).click();
+  assert.ok(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
+  assert.deepEqual(requests, []);
+});
+
+test('Retail and Employee live demos share sample work across roles', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const catalog = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await catalog.goto(origin);
+  const requests = [];
+  catalog.context().on('request', (request) => {
+    if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
+  });
+
+  async function openDemo(name) {
+    await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: new RegExp(name) }).click();
+    const [demo] = await Promise.all([
+      catalog.waitForEvent('popup'),
+      catalog.getByRole('link', { name: `Try the ${name} demo`, exact: true }).click(),
+    ]);
+    return demo;
+  }
+
+  const retail = await openDemo('Retail E-commerce');
+  await retail.getByRole('heading', { name: 'Made for the everyday.' }).waitFor();
+  await retail.locator('.retail-editorial').evaluate((photo) => photo.decode());
+  await retail.getByRole('button', { name: 'Shop apparel' }).click();
+  await retail.getByRole('heading', { name: 'Apparel', exact: true }).waitFor();
+  assert.equal(await retail.getByRole('button', { name: 'View Canvas Market Tote' }).count(), 0);
+  await retail.getByRole('navigation', { name: 'Shop navigation' }).getByRole('button', { name: 'Collection' }).click();
+  await retail.getByLabel('Search products').fill('CAN-TOTE');
+  await retail.getByRole('button', { name: 'Save Canvas Market Tote' }).click();
+  await retail.getByRole('button', { name: 'Saved 1', exact: true }).click();
+  await retail.getByRole('heading', { name: 'Saved products', exact: true }).waitFor();
+  const tote = retail.getByRole('button', { name: 'View Canvas Market Tote' });
+  await tote.press('Enter');
+  const product = retail.getByRole('dialog', { name: 'Canvas Market Tote' });
+  await product.getByText('CAN-TOTE · 24 available').waitFor();
+  await product.getByRole('button', { name: 'Increase quantity to add' }).click();
+  await product.getByRole('button', { name: 'Add to bag · $57.00' }).click();
+  await product.getByText('2 in your bag', { exact: true }).waitFor();
+  await retail.keyboard.press('Escape');
+  await tote.and(retail.locator(':focus')).waitFor();
+  await retail.getByRole('button', { name: 'Shopping bag, 2 items', exact: true }).click();
+  const shoppingBag = retail.getByRole('dialog', { name: 'Shopping bag', exact: true });
+  assert.equal(await shoppingBag.getByRole('spinbutton', { name: 'Quantity of Canvas Market Tote' }).inputValue(), '2');
+  const address = 'Demo pickup desk';
+  await shoppingBag.getByLabel('Delivery details').fill(address);
+  await shoppingBag.getByRole('button', { name: 'Place order' }).click();
+  await shoppingBag.waitFor({ state: 'hidden' });
+  await retail.getByRole('heading', { name: 'Your orders' }).waitFor();
+  const retailOrder = retail.locator('article').filter({ hasText: address });
+  await retailOrder.getByText('placed', { exact: true }).waitFor();
+  assert.equal(await retail.getByText('Juniper Studio, 14 Sample Lane', { exact: true }).count(), 0);
+  await retail.getByRole('button', { name: 'Merchant', exact: true }).click();
+  await retailOrder.getByRole('button', { name: 'Mark packed' }).click();
+  await retailOrder.getByLabel('Tracking reference').fill('DEMO-SHIP-47');
+  await retailOrder.getByRole('button', { name: 'Mark shipped' }).click();
+  await retailOrder.getByText('Tracking DEMO-SHIP-47', { exact: true }).waitFor();
+  await retail.getByRole('button', { name: 'Shopper', exact: true }).click();
+  await retail.getByRole('button', { name: 'My orders', exact: true }).click();
+  await retailOrder.getByText('shipped', { exact: true }).waitFor();
+  await retail.getByRole('button', { name: 'Reset sample data' }).click();
+  await retail.getByRole('button', { name: 'My orders', exact: true }).click();
+  await retail.getByText('No orders yet.', { exact: true }).waitFor();
+  assert.ok(await retail.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+  const people = await openDemo('Employee Management System');
+  await people.getByRole('heading', { name: 'People overview' }).waitFor();
+  await people.getByRole('button', { name: 'Open attendance' }).click();
+  await people.getByRole('button', { name: 'Check in', exact: true }).click();
+  await people.getByRole('button', { name: 'Check out', exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Manager', exact: true }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('row', { name: /Maya Chen.*Open/ }).waitFor();
+  assert.equal(await people.getByRole('row', { name: /Noah Martin/ }).count(), 0);
+  await people.getByRole('button', { name: 'Employee', exact: true }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('button', { name: 'Check out', exact: true }).click();
+  await people.getByText('Shift complete', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
+  await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
+  const day = new Date();
+  day.setUTCDate(day.getUTCDate() + 28);
+  while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1);
+  const date = day.toISOString().slice(0, 10);
+  await people.getByLabel('First day').fill(date);
+  await people.getByLabel('Last day').fill(date);
+  await people.getByRole('button', { name: 'Submit leave request' }).click();
+  const leave = people.locator('article').filter({ hasText: `${date} to ${date}` });
+  await leave.getByText('pending', { exact: true }).waitFor();
+
+  await people.getByRole('button', { name: 'Manager', exact: true }).click();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
+  await people.getByRole('heading', { name: 'Leave inbox' }).waitFor();
+  assert.equal(await people.getByRole('heading', { name: 'Noah Martin', exact: true }).count(), 0);
+  await leave.getByLabel('Decision note').fill('Coverage confirmed for the demo.');
+  await leave.getByRole('button', { name: 'Record decision' }).click();
+  await leave.getByText('approved', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'HR', exact: true }).click();
+  await people.getByRole('button', { name: 'Directory', exact: true }).click();
+  await people.getByRole('heading', { name: 'Employee directory' }).waitFor();
+  await people.getByLabel('Filter by department').selectOption('Operations');
+  assert.equal(await people.getByRole('row', { name: /Noah Martin/ }).count(), 0);
+  await people.getByRole('searchbox', { name: 'Find employees and teams' }).fill('logistics');
+  const mayaProfile = people.getByRole('button', { name: "View Maya Chen's profile" });
+  await mayaProfile.click();
+  await people.getByRole('dialog', { name: 'Maya Chen' }).getByText('Ava Kapoor', { exact: true }).waitFor();
+  await people.keyboard.press('Escape');
+  assert.equal(await mayaProfile.evaluate((element) => element === document.activeElement), true);
+  await people.getByRole('button', { name: 'Leave journal', exact: true }).click();
+  await people.getByRole('row', { name: /Maya Chen.*-1.*Approved leave/ }).waitFor();
+  await people.getByRole('button', { name: 'Employee', exact: true }).click();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
+  await leave.getByText('Coverage confirmed for the demo.', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Reset sample data' }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('button', { name: 'Check in', exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
+  await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
+  assert.equal(await leave.count(), 0);
+  assert.ok(await people.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(requests, []);
+});
+
+test('Relayroom live demo exchanges messages and replies across linked tabs', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const catalog = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const network = [];
+  catalog.context().on('request', (request) => {
+    if (['fetch', 'xhr', 'eventsource'].includes(request.resourceType())) network.push(request.url());
+  });
+  await catalog.goto(origin);
+  await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: /Real-time Team Chat/ }).click();
+  const [maya] = await Promise.all([
+    catalog.waitForEvent('popup'), catalog.getByRole('link', { name: 'Try the Real-time Team Chat demo' }).click(),
+  ]);
+  const [noah] = await Promise.all([
+    maya.waitForEvent('popup'), maya.getByRole('link', { name: 'Open teammate view' }).click(),
+  ]);
+  for (const tab of [maya, noah]) {
+    const conversationList = tab.getByRole('button', { name: 'Design studio', exact: true });
+    const messageBox = tab.getByRole('textbox', { name: 'Message', exact: true });
+    await Promise.race([conversationList.waitFor(), messageBox.waitFor()]);
+    if (await conversationList.isVisible()) await conversationList.click();
+    await tab.getByRole('heading', { name: 'Design studio', exact: true }).waitFor();
+  }
+  const history = (tab) => tab.getByRole('log', { name: 'Messages', exact: true });
+  const composer = (tab) => tab.getByRole('textbox', { name: 'Message', exact: true });
+  const send = (tab) => tab.getByRole('button', { name: 'Send message', exact: true }).click();
+  await composer(maya).fill('Ready for our team demo?');
+  await noah.getByText('Maya Chen is typing…', { exact: true }).waitFor({ timeout: 5_000 });
+  await send(maya);
+  const incoming = history(noah).getByText('Ready for our team demo?', { exact: true });
+  await incoming.waitFor();
+  await incoming.locator('xpath=ancestor::li').getByRole('button', { name: 'Reply', exact: true }).click();
+  await composer(noah).fill('Ready from this tab.');
+  await send(noah);
+  const reply = history(maya).getByText('Ready from this tab.', { exact: true });
+  await reply.waitFor();
+  assert.ok(await reply.locator('xpath=ancestor::li').getByRole('blockquote').getByText('Ready for our team demo?').isVisible());
+  await maya.getByRole('button', { name: 'Back to conversations' }).click();
+  await maya.getByRole('searchbox', { name: 'Search conversations' }).fill('design');
+  assert.equal(await maya.getByRole('button', { name: 'Watercooler', exact: true }).count(), 0);
+  assert.ok(await maya.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(network, []);
 });

@@ -56,6 +56,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const approvals = capabilities.includes('approval-requests');
   const quoteComparison = capabilities.includes('quote-comparison');
   const postgres = capabilities.includes('postgres-storage');
+  const assignedRoles = postgres && roles[template.id].length > 0;
   const plantCare = capabilities.includes('care-rounds');
   const portVariable = `${template.id.replaceAll('-', '_').toUpperCase()}_HOST_PORT`;
   const launchFlag = authenticated && template.id === 'tracker' ? ' --authenticated' : chatbot ? ' --chatbot' : '';
@@ -90,8 +91,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
     test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
-    ...(postgres && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}`,
-      'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
+    ...(assignedRoles && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}` }),
+    ...(postgres && { 'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
     ...(approvals && { 'grant-reviewer': 'node --env-file-if-exists=.env approvals/grant-reviewer.mjs' }),
   }, dependencies, devDependencies };
   lock.name = lock.packages[''].name = pkg.name;
@@ -128,13 +129,13 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     ...(authenticated ? ['Set `BETTER_AUTH_SECRET` in `.env` before starting.', ''] : []),
     '```sh', 'docker compose up --build -d', '```', '',
     `Open http://127.0.0.1:3000. Change \`${postgres ? 'APP_HOST_PORT' : portVariable}\` in your environment if the port is occupied. \`docker compose down\` preserves the named ${postgres ? 'Postgres' : 'SQLite'} volume.`);
-  if (postgres) setup.push('', '## Provision roles', '',
+  if (assignedRoles) setup.push('', '## Provision roles', '',
     `After a user registers, verify their identity and use the Account ID shown in the app. Available roles are ${roles[template.id].map((role) => `\`${role}\``).join(' and ')}.`, '',
     '```sh', 'npm run grant-role -- ROLE REGISTERED_USER_ID', '```', '',
     ...(docker ? ['For the container runtime:', '', '```sh', `docker compose exec app node ops/grant-role.mjs ${template.id} ROLE REGISTERED_USER_ID`, '```', ''] : []),
     'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'
-      + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''), '',
-    'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
+      + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''));
+  if (postgres) setup.push('', 'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
   if (plantCare) setup.push('', '## Run a care round', '',
     'Sign in as a coordinator to add a plant, a location, care instructions, a first date, and a repeat interval in days. Caretakers and coordinators can select a round date, review the scheduled tasks, and record care with an optional note.', '',
     'Round dates use UTC. You can look ahead or review an earlier round. A future task can be recorded on or after its scheduled date. Each occurrence has one completion and the next round follows the original cadence.', '',
@@ -143,20 +144,31 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'Sign in as a requester and create a purchase request in USD, EUR, or GBP. All quotes on the request use its currency. Record prices and lead times alongside any scope or delivery notes. Pick a quote from the same request and record a rationale to finalize the decision.', '',
     'Requesters see their own requests. Reviewers can open every request and see the decision, including the seeded Workshop safety kits purchase. The demo is read-only and the seed command can be run again without adding duplicate quotes. Sign in as a requester to try the creation and selection workflow.', '',
     'The starter and the reused Starter Kits PostgreSQL foundation are MIT-licensed. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for bundled code and dependencies.');
-  if (capabilities.includes('grocery-lot-control')) setup.push('', '## Run the grocery desk', '',
-    'Managers register products, receive labeled lots, and discard expired stock. Cashiers record sales. Products can have a unique barcode, a price in USD cents, and a reorder point. The register consumes the earliest sellable expiry first, with undated lots last. Expiry dates are inclusive and use the database day.', '',
-    'Seed demo inventory to see near-expiry yogurt, expired apples, and shelf-stable milk. On a checkout retry the API accepts the same key and cart and returns the original receipt. A changed cart needs a new key.');
+  if (capabilities.includes('grocery-lot-control')) setup.push('', '## Shop and run the grocery desk', '',
+    'Cashiers open directly to the Cedar & Stem storefront. Managers can open it from **Checkout**. Browse by department, filter in-stock products, or search by product name, SKU, or barcode. Open a search match or **Quick view** to check stock and barcode details, choose a quantity, and add it to the cart.', '',
+    'Open **Cart** to change quantities, remove items, or scan a barcode. Choose **Complete sale** to record a receipt. Open **Activity** for recent receipts and their lot allocations.', '',
+    'In **Inventory**, managers register products, assign departments, receive labeled lots, and discard expired stock. Products can have a unique barcode, a price in USD cents, and a reorder point. The register consumes the earliest sellable expiry first, with undated lots last. Expiry dates are inclusive and use the database day.', '',
+    'Seed demo inventory to see near-expiry yogurt, expired apples, and shelf-stable milk. On a checkout retry the API accepts the same key and cart and returns the original receipt. A changed cart needs a new key.', '',
+    'To upgrade an existing Grocery installation, rebuild the app using its existing PostgreSQL volume. Startup applies pending schema upgrades and retains the existing records. Existing products start in the General department.');
   if (capabilities.includes('grocery-purchasing')) setup.push('', '## Replenish stock and receive deliveries', '',
     'In **Purchasing**, add a supplier and place a purchase order for products already registered in **Inventory**. Replenishment subtracts sellable stock and open-order quantities from each reorder point. Add a shortfall to the order draft to prefill its product and quantity. The order queue includes all open and up to 100 recently placed closed orders.', '',
     'Select an order and enter the packing slip reference and the lots that arrived. Enter multiple lots for a product when the delivery has more than one expiry or lot code. A partial delivery keeps unreceived quantities open. Retrying the same delivery key and contents returns the original delivery. Cancel remaining units to close an order while keeping received stock and its lot trace.', '',
-    'Purchasing records orders in this workspace. Share an order with the supplier using your normal ordering process. If you are upgrading a v0.1 Grocery installation, rebuild the app using its existing PostgreSQL volume. Startup applies the purchasing migration to the existing schema and retains its records.');
+    'Purchasing records orders in this workspace. Share an order with the supplier using your normal ordering process.');
   if (capabilities.includes('retail-fulfillment')) setup.push('', '## Run the storefront and fulfillment desk', '',
-    'Merchants add products and restock. Shoppers place orders in USD using synthetic delivery details. Checkout reserves available units, cancellation releases them before packing, and shipping deducts reserved units from physical stock. Merchants pack and ship orders and record a tracking reference.', '',
+    'Shoppers open the Alder & Orbit storefront. Browse collections, filter and sort the catalog, and open a product for its description and available units. The saved list stays in the current shopper view. Open the **Shopping bag**, enter sample delivery details, and place the order. Track it under **My orders**.', '',
+    'Merchants add products and restock. Checkout reserves available units, cancellation releases them before packing, and shipping deducts reserved units from physical stock. Merchants pack and ship orders and record a tracking reference.', '',
     'The seed supplies a small catalog and a shipped order with synthetic history. Checkout records an order using demo delivery details. A production payment integration is a separate implementation task.');
   if (capabilities.includes('employee-leave-desk')) setup.push('', '## Run the people workspace', '',
     'Have employees register and provision their roles. An HR account links each registered account to a directory profile, sets an opening allowance, and assigns an existing manager. Link managers before their direct reports. Staff can view the directory. HR can review all staff leave and managers review their direct reports. An approver cannot decide their own request.', '',
-    'Leave counts Monday through Friday on inclusive dates. Pending and approved requests block overlaps. Approval deducts the balance once and records a journal entry. Holidays and accrual policies are extension points. Seed the HR workspace to see synthetic departments, reporting lines, and a pending request.');
-  if (['grocery','retail','employees'].includes(template.id)) setup.push('',
+    'In **Attendance**, check in and check out of your own shift. Check-in uses the server’s UTC date, with one shift per person per day. Close an open overnight shift before starting a new one. Staff see their own attendance, managers also see their direct reports, and HR sees everyone. The history shows the last 30 days and any older shifts that are still open.', '',
+    'Leave counts Monday through Friday on inclusive dates. Pending and approved requests block overlaps. Approval deducts the balance once and records a journal entry. Holidays and accrual policies are extension points. Seed the workspace to see synthetic departments, reporting lines, attendance records, and a pending request.', '',
+    'To upgrade an existing Employee Management installation, rebuild the app with its existing PostgreSQL volume. Startup applies the attendance migration and retains profiles, roles, requests, and balances.');
+  if (capabilities.includes('realtime-chat')) setup.push('', '## Try Relayroom with two accounts', '',
+    'Register in two separate browser profiles. Both users can start a direct message or create a private channel with people already registered in this installation. The signed-in directory shares display names. The server checks room membership for messages, replies, typing, read markers, and event delivery.', '',
+    'Send a message from one account and watch it appear in the other. Messages and read markers survive restart. Opening an unread room marks the messages you have loaded as read. Use **Load earlier messages** to page through older history.', '',
+    'On the local app, use the Account ID in the account panel to seed a private sample channel for one registered user. Run `npm run seed-demo -- REGISTERED_USER_ID` or `docker compose exec app node ops/seed-demo.mjs chat REGISTERED_USER_ID`.', '',
+    'Use one app process per installation. If you run behind a reverse proxy, allow long-lived requests and disable buffering for `/api/chat/events` so updates arrive promptly. Configure `BETTER_AUTH_URL` and preserve its host header.');
+  if (['grocery','retail','employees','chat'].includes(template.id)) setup.push('',
     'This starter and the reused Starter Kits PostgreSQL foundation use MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.');
   if (capabilities.includes('print-job-tickets')) setup.push('', '## Run the print queue', '',
     'Sign in as a dispatcher to create tickets and record pickup. Sign in as an operator to claim a queued ticket and mark it ready. The operator who claims a ticket is the one who can mark it ready.', '',

@@ -1,7 +1,12 @@
 INSERT INTO retail_products (sku,name,category,description,price_cents,stock) VALUES
   ('CAN-TOTE','Canvas Market Tote','Accessories','Heavyweight canvas with a reinforced base and internal pocket.',2850,24),
   ('DESK-TRAY','Maple Desk Tray','Workspace','A small organizer for keys, pens, and chargers.',3200,12),
-  ('DOT-NOTE','Dot Grid Notebook','Stationery','Lay-flat binding with 160 pages of recycled paper.',1490,56)
+  ('DOT-NOTE','Dot Grid Notebook','Stationery','Lay-flat binding with 160 pages of recycled paper.',1490,56),
+  ('WRK-SHIRT','Workshop Overshirt','Apparel','Rust cotton canvas with a relaxed cut and two patch pockets.',6800,16),
+  ('RIB-CREW','Ribbed Crew','Apparel','A soft ivory rib knit with a straight hem and an easy fit.',4200,18),
+  ('STD-TRSR','Studio Trousers','Apparel','Charcoal cotton twill with a straight leg and front pleats.',7400,11),
+  ('SBL-PACK','Sable Daypack','Accessories','Charcoal canvas, matte zippers, and a padded interior sleeve.',6400,9),
+  ('HBR-CAP','Harbor Cap','Accessories','Navy cotton twill with a curved brim and an adjustable strap.',2400,27)
 ON CONFLICT (sku) DO NOTHING;
 
 INSERT INTO retail_orders (id,shopper_id,checkout_key,fingerprint,delivery,status,tracking,total_cents) VALUES
