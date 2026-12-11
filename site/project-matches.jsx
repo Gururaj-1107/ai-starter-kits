@@ -1,26 +1,27 @@
 import React, { useState } from 'react';
 import { setupFields } from '../catalog/recommend-project.mjs';
 import { workingFeatures } from '../catalog/handoff.mjs';
-import { setupCommands } from './project-plan.mjs';
+import { projectSetup } from './project-setup.mjs';
 
 const sections = [['included', 'Included'], ['next', 'Needs implementation'], ['unclear', 'Unclear']];
 
 function Comparison({ row, onSelect, onRemove, busy }) {
   const { configuration, template, requirementsCovered, traits } = row;
   const featureLabels = workingFeatures(row);
-  const environment = traits.auth === 'account' || traits.database === 'postgres';
-  const runtime = traits.deployment === 'docker' ? 'Docker with Compose'
-    : traits.database === 'postgres' ? 'Pinned Node.js + Docker for PostgreSQL' : 'Pinned Node.js';
+  const setup = projectSetup(row);
   return <article className="match-card">
     <h3>{template.name}</h3>
     <code>{configuration.id}</code>
     <dl>
       {setupFields.map(({ key, label, choices }) => <div key={key}><dt>{label}</dt>
         <dd>{choices.find(([value]) => value === traits[key])?.[1]}</dd></div>)}
-      <div><dt>Setup</dt><dd>{runtime}{environment ? ' and environment configuration' : ''}</dd></div>
+      <div><dt>Tools</dt><dd>{setup.tools}</dd></div>
+      {setup.environment.length > 0 && <div><dt>Environment</dt><dd>{setup.environment.join(', ')}</dd></div>}
+      {setup.rolesSummary && <div><dt>Accounts</dt><dd>{setup.requiredAccounts && `${setup.requiredAccounts} for the walkthrough · `}{setup.rolesSummary}</dd></div>}
+      <div><dt>Sample data</dt><dd>{setup.sample}</dd></div>
     </dl>
     <details><summary>Startup commands and prebuilt features</summary>
-      <pre>{setupCommands(row).join('\n')}</pre>
+      <pre>{setup.startup.join('\n')}</pre>
       <ul>{featureLabels.map((label) => <li key={label}>{label}</li>)}</ul>
     </details>
     {sections.map(([status, heading]) => {

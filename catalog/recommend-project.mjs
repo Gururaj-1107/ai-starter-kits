@@ -9,6 +9,12 @@ const aliases = {
   'study-scheduling': ['weekly study workload', 'plan revision sessions', 'plan my study week', 'study sessions', 'revision schedule', 'track study minutes'],
   'csv-review': ['spot duplicate rows', 'find missing cells', 'clean spreadsheet data', 'clean a csv', 'cleaned csv', 'csv review'],
   'appointment-booking': ['reserve a consultation', 'book a consultation', 'offer available time slots', 'reserve time slots', 'client appointment', 'client appointments', 'bookings'],
+  'assignment-review': ['grade coursework', 'review homework submissions', 'feedback on coursework'],
+  'event-waitlist': ['promote waiting attendees', 'capacity limited workshop', 'event standby list'],
+  'equipment-loans': ['loan equipment', 'borrow gear', 'check out shared equipment', 'track equipment returns'],
+  'volunteer-coverage': ['fill volunteer shifts', 'track shift coverage', 'volunteers sign up'],
+  'approval-requests': ['request a manager decision', 'request sign off', 'submit a purchase for review'],
+  'review-decisions': ['approve or reject requests', 'review another account s requests'],
 };
 const knownExtensions = /\b(?:payment|payments|stripe|notification|notifications|reminder|reminders|calendar sync|pdf|printable|charts|analytics|webhook|webhooks|file uploads|single sign on)\b/;
 const ambiguousKeywords = new Set(['internal tool']);

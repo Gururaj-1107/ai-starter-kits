@@ -11,6 +11,8 @@ import { CatalogView, stackLabel } from './catalog-view.tsx';
 import { BriefReview } from './brief-review.jsx';
 import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
+import { projectSetup } from './project-setup.mjs';
+import { SetupChecklist } from './setup-checklist.jsx';
 import { Workspace } from './workspace.tsx';
 import './fonts.css';
 import './site.css';
@@ -48,6 +50,7 @@ function App() {
   const [requirements, setRequirements] = useState([]);
   const [matchSetup, setMatchSetup] = useState({});
   const [projectName, setProjectName] = useState('');
+  const [setupProgress, setSetupProgress] = useState({});
   const [searchRevision, setSearchRevision] = useState(0);
   const [selection, setSelection] = useState(() => {
     const configuration = new URL(location.href).searchParams.get('configuration');
@@ -92,12 +95,13 @@ function App() {
   }, [matchResult, activeRequirements]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
-  const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex);
+  const setup = projectSetup(resolved);
+  const completedSetup = setupProgress[configuration.id] ?? new Set();
+  const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex, completedSetup);
+  const canPrefillTask = !busy && !taskText.trim() && !taskChecks.trim() && editingTask === null && tasks.length < 8;
   const handoffKey = JSON.stringify([configuration.id, tasks, selectedPromptIndex]);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
   const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
-  const docker = resolved.capabilities.includes('container-runtime');
-  const authenticated = resolved.capabilities.includes('account-sessions');
   const feedback = new URL('https://github.com/Gururaj-1107/ai-starter-kits/issues/new');
   feedback.searchParams.set('template', 'usability-feedback.yml');
   feedback.searchParams.set('release_version', `v${version}`);
@@ -181,6 +185,23 @@ function App() {
     setEditingTask(null);
     setTaskText('');
     setTaskChecks('');
+  }
+
+  function prefillTask({ text, checks = [], area }) {
+    setTaskText(text);
+    setTaskChecks(checks.join('\n'));
+    if (area) setArea(area);
+    handoffDetails.current.open = true;
+    requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
+  }
+
+  function toggleSetupStep(step) {
+    setSetupProgress((current) => {
+      const next = new Set(current[configuration.id]);
+      if (next.has(step)) next.delete(step);
+      else next.add(step);
+      return { ...current, [configuration.id]: next };
+    });
   }
 
   function submitBrief(value) {
@@ -345,6 +366,7 @@ function App() {
         if (!available) { setError('This saved configuration is no longer available.'); return; }
         select(draft.configuration, 'discard');
         setProjectName('');
+        setSetupProgress({});
         setBrief(draft.brief);
         submitBrief(draft.brief);
         setTasks(draft.tasks);
@@ -429,7 +451,7 @@ function App() {
               <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
               <a href="?view=docs#docs-run" onClick={navigate}>Setup guide</a>
             </div>
-            <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
+            <SetupPanel startup={setup.startup} environment={setup.environment} />
             <div className="action-row download-actions">
               <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
                 {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
@@ -452,12 +474,7 @@ function App() {
         </div>
         {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
           coverage={requirementCoverage(resolved, activeRequirements)}
-          features={workingFeatures(resolved)} disabled={Boolean(busy || taskText.trim() || taskChecks.trim() || editingTask !== null || tasks.length >= 8)}
-          onTask={(text) => {
-            setTaskText(text);
-            handoffDetails.current.open = true;
-            requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
-          }} />}
+          features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={(text) => prefillTask({ text })} />}
         <details className="handoff" ref={handoffDetails}>
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
@@ -531,7 +548,8 @@ function App() {
         </details>
         <section className="build-checklist" aria-labelledby="checklist-heading">
           <h3 id="checklist-heading" tabIndex={-1}>Build checklist</h3>
-          <p>Open PROJECT_PLAN.md after extracting the ZIP. It lists setup, prebuilt behavior, and checks for the task you select.</p>
+          <SetupChecklist setup={setup} completed={completedSetup} onToggle={toggleSetupStep}
+            onTask={prefillTask} taskDisabled={!canPrefillTask} />
           <details><summary>Preview PROJECT_PLAN.md</summary><pre className="guide" aria-label="Build checklist preview">{plan}</pre></details>
         </section>
         <div className="build-feedback">

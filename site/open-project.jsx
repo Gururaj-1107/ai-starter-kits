@@ -5,6 +5,7 @@ import { historicalBaseline } from './pilot-baselines.mjs';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { createInspectionHandoff, createResumeHandoff, excerptPaths } from './resume-handoff.mjs';
 import { projectPlanPath, readProjectPlan } from './project-plan.mjs';
+import { RecoveredChecklist } from './setup-checklist.jsx';
 
 function snippet(contents) {
   if (contents === undefined) return 'File removed or absent.';
@@ -21,6 +22,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
   const [choices, setChoices] = useState(new Map());
   const [handoff, setHandoff] = useState(null);
   const [task, setTask] = useState('');
+  const [pendingChoice, setPendingChoice] = useState('');
   const request = useRef(0);
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
@@ -32,6 +34,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     setChoices(new Map());
     setHandoff(null);
     setTask('');
+    setPendingChoice('');
     setError('');
     setLoading(true);
     try {
@@ -49,6 +52,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
         const checklist = readProjectPlan(files.get(projectPlanPath));
+        setPendingChoice(checklist?.next ?? '');
         setOpened({ ...reviewed, files, current, upgrades, checklist, title: file.name });
       }
     } catch (error) {
@@ -102,11 +106,8 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     {opened && <div>
       <h3>{opened.title}</h3>
       <p>{opened.project?.configuration ?? 'Project archive'} · {opened.files.size} files</p>
-      {opened.checklist && <details><summary>Recovered build checklist</summary>
-        <pre aria-label="Recovered build checklist">{opened.checklist.text}</pre>
-        {opened.checklist.next && <button type="button" className="secondary"
-          onClick={() => { setTask(opened.checklist.next); setHandoff(null); }}>Use next unchecked task</button>}
-      </details>}
+      <RecoveredChecklist checklist={opened.checklist} selection={pendingChoice} onSelection={setPendingChoice}
+        onUse={() => { setTask(pendingChoice); setHandoff(null); }} />
       {!opened.baseline ? <>
         <p>Read-only inspection. The original starter baseline could not be verified.</p>
         <details><summary>Files in this archive</summary><ul aria-label="Archive files">

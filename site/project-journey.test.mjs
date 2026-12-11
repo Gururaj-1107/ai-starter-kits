@@ -6,6 +6,7 @@ import { configurationTraits, matchesSetup, parseProjectBrief, recommendProject 
 import { createProjectPlan, projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { describeBaseline, generatedPath, stampProject } from './project-version.mjs';
 import { createInspectionHandoff } from './resume-handoff.mjs';
+import { projectSetup } from './project-setup.mjs';
 
 const catalog = createCatalog(JSON.parse(readFileSync(new URL('../catalog/catalog.json', import.meta.url))));
 const evaluation = [
@@ -77,14 +78,53 @@ test('editable requirements explain extensions and preferences without relaxing 
   assert.equal(recommendProject(catalog, opposite.requirements, opposite.setup).eligible.length, 0);
 });
 
+test('first-workflow wave recommends tested setups and a scoped task for each of the five kits', () => {
+  const briefs = [
+    ['Review homework submissions and give feedback on coursework. Docker Compose.', 'assignments-docker-auth', 2, 'reviewer'],
+    ['Promote waiting attendees for a capacity limited workshop. PostgreSQL.', 'events-docker-auth', 3, 'attendee'],
+    ['Check out shared equipment and track equipment returns. Docker Compose.', 'lending-docker-auth', 2, 'custodian'],
+    ['Fill volunteer shifts and track shift coverage. Docker Compose.', 'volunteers-docker-auth', 2, 'coordinator'],
+    ['Submit a purchase for review and request a manager decision. No Docker. SQLite.', 'approvals-local-auth', 2, 'reviewer'],
+  ];
+  for (const [brief, expected, accounts, role] of briefs) {
+    const { requirements, setup } = parseProjectBrief(brief);
+    const { suggestions } = recommendProject(catalog, requirements, setup);
+    const match = suggestions.find(({ configuration }) => configuration.id === expected);
+    assert.ok(match, brief);
+    assert.ok(match.requirementsCovered.some(({ featureMatches }) => featureMatches.length), brief);
+    const guide = projectSetup(match);
+    assert.equal(guide.requiredAccounts, accounts);
+    assert.ok(guide.rolesSummary.includes(role));
+    assert.ok(match.capabilities.includes(guide.workflow.task.area));
+    assert.ok(match.template.context[guide.workflow.task.area].sources.some((file) => file.endsWith('/client.tsx')));
+    assert.ok(guide.workflow.task.checks.length);
+    assert.deepEqual(guide.steps.at(-1).commands, ['npm test']);
+    assert.match(createProjectPlan(match, '', [], 0), /Confirm the result/);
+  }
+});
+
+test('local Postgres lists Docker for the database and hard no-Docker rules exclude it', () => {
+  const guide = projectSetup(catalog.resolve('inventory-local-auth'));
+  assert.match(guide.tools, /Docker with Compose for PostgreSQL/);
+  assert.deepEqual(guide.environment, ['BETTER_AUTH_SECRET', 'POSTGRES_PASSWORD', 'DATABASE_URL']);
+  assert.deepEqual(guide.startup, ['docker compose up -d db', 'npm ci', 'npm run build', 'npm start']);
+  const impossible = parseProjectBrief('No Docker. PostgreSQL. Inventory stock ledger.');
+  assert.equal(recommendProject(catalog, impossible.requirements, impossible.setup).eligible.length, 0);
+  const compose = projectSetup(catalog.resolve('events-docker-auth'));
+  assert.deepEqual(compose.environment, ['BETTER_AUTH_SECRET', 'POSTGRES_PASSWORD']);
+  assert.deepEqual(compose.startup, ['docker compose up --build -d']);
+});
+
 test('checklists round-trip the selected task and leave baseline identity unchanged', async () => {
   const resolved = catalog.resolve('study-planner-local');
   const tasks = [{ text: 'First task', checks: [] }, { text: 'Print <this> week', checks: ['The requested week prints.'] }];
-  const checklist = createProjectPlan(resolved, 'Class notes\n# unexpected heading', tasks, 1);
+  const checklist = createProjectPlan(resolved, 'Class notes\n# unexpected heading', tasks, 1, new Set(['tools']));
   assert.match(checklist, /^# Class notes # unexpected heading\n/);
   assert.match(checklist, /npm ci\nnpm run build\nnpm start/);
   assert.match(checklist, /prompts\/task-2.md/);
   assert.equal(readProjectPlan(checklist).next, tasks[1].text);
+  assert.equal(readProjectPlan(checklist).setup[0].completed, true);
+  assert.equal(readProjectPlan(checklist).setup[1].completed, false);
   assert.equal(readProjectPlan(checklist.replace('- [ ] Print', '- [x] Print')).next, tasks[0].text);
   assert.equal(readProjectPlan(new Uint8Array([0xff])), null);
   const files = new Map([['project.json', JSON.stringify({ schemaVersion: 1, configuration: 'study-planner-local', template: 'study-planner@0.1.0' })], ['file.mjs', 'hello']]);
