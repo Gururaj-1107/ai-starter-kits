@@ -76,7 +76,8 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
   for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
   if (postgres) for (const path of [...opsFiles, `${template.id}/demo.sql`]) add(path, source(path));
-  else if (!approvals) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
+  const localWorkflow = files.has('tests/local-workflow.test.mjs');
+  if (!postgres && !approvals && !localWorkflow) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
 
   const lock = JSON.parse(source(configuration.lockfile));
   for (const [path, entry] of Object.entries(lock.packages)) {
@@ -90,7 +91,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const pkg = { ...basePackage, name: configuration.id, scripts: {
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
-    test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : 'starter'}.test.mjs`,
+    test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : localWorkflow ? 'local-workflow' : 'starter'}.test.mjs`,
     ...(assignedRoles && { 'grant-role': `node --env-file-if-exists=.env ops/grant-role.mjs ${template.id}` }),
     ...(postgres && { 'seed-demo': `node --env-file-if-exists=.env ops/seed-demo.mjs ${template.id}` }),
     ...(approvals && { 'grant-reviewer': 'node --env-file-if-exists=.env approvals/grant-reviewer.mjs' }),
@@ -136,6 +137,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'For synthetic demo data, run `npm run seed-demo` after startup on a local installation.'
       + (docker ? ` In Compose use \`docker compose exec app node ops/seed-demo.mjs ${template.id}\`.` : ''));
   if (postgres) setup.push('', 'Use the bundled local Postgres for `npm test`. The tests create and drop a temporary database with a generated name.');
+  if (template.id === 'study-planner') setup.push('', '## Plan a week', '',
+    'Load the synthetic plan or add an assignment with a due date. Schedule sessions on or before that deadline and check them off as you finish. The week starts on Monday. The totals show planned and completed minutes. The SQLite file stays on this machine.');
+  if (template.id === 'csv-review') setup.push('', '## Review a dataset', '',
+    'Load the sample or import one UTF-8 CSV of up to 256 KiB, 500 data rows, and 24 columns. Import replaces the current review. Edit or remove flagged rows until the cleaned download is available. The exported CSV escapes formula-like cells for spreadsheet use.');
+  if (template.id === 'appointments') setup.push('', '## Book a service', '',
+    'Accounts register as clients. Grant staff access from the command line after verifying the account. Staff publish 30-minute slots on UTC half-hour boundaries. Clients book and cancel their own future slots. The app displays the schedule in browser local time. One booking can hold each slot.');
   if (plantCare) setup.push('', '## Run a care round', '',
     'Sign in as a coordinator to add a plant, a location, care instructions, a first date, and a repeat interval in days. Caretakers and coordinators can select a round date, review the scheduled tasks, and record care with an optional note.', '',
     'Round dates use UTC. You can look ahead or review an earlier round. A future task can be recorded on or after its scheduled date. Each occurrence has one completion and the next round follows the original cadence.', '',

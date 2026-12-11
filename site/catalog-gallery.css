@@ -66,7 +66,16 @@
 }
 
 .catalog-gallery-search input { padding-inline: 2.6rem 1rem; }
-.catalog-gallery-facets { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.catalog-gallery-facets { min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.genre-switch { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .5rem 1rem; }
+.genre-switch button[aria-pressed="true"] { border-color: currentColor; text-decoration: underline; text-underline-offset: .24em; }
+.catalog-shelf + .catalog-shelf { margin-top: 1.25rem; }
+.catalog-shelf h3 { margin: .85rem 0 .55rem; }
+.brief-review, .task-preview { border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; margin-block: 1rem; }
+.brief-review ol { padding-left: 1.35rem; }
+.brief-review li { margin-block: .75rem; overflow-wrap: anywhere; }
+.brief-review li p { margin-bottom: .35rem; }
+.brief-review .action-row { align-items: end; }
 .catalog-facet { position: relative; min-width: 0; }
 .catalog-facet select {
   appearance: none;

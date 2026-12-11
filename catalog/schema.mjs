@@ -43,6 +43,11 @@ export const templateManifest = z.strictObject({
   name: text,
   description: text,
   stack: id,
+  discovery: z.strictObject({
+    genre: z.enum(['Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community']),
+    audiences: z.array(z.enum(['Students', 'Hackathons', 'Independent Developers', 'Small Teams'])).min(1)
+      .refine((values) => new Set(values).size === values.length),
+  }).optional(),
   presentation: z.strictObject({ screenshot: relativePath, alt: text, demo: text }).optional(),
   files: z.array(fileMapping).default([]),
   capabilities: z.array(id),

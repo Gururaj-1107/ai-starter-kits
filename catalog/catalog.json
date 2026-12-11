@@ -15,6 +15,7 @@
   "templates": [
     {
       "schemaVersion":1,"id":"grocery","version":"0.4.1","name":"Grocery Management System",
+      "discovery": {"genre":"Commerce","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Browse grocery departments and run a barcode-enabled checkout in the Cedar & Stem storefront. Receive supplier orders by lot and sell the earliest-expiring stock first.",
       "presentation": {"screenshot":"previews/grocery.png","alt":"Cedar & Stem grocery storefront with seasonal produce photography and department browsing","demo":"Browse the storefront, add a product to the cart, and record a sample sale. Switch to Manager to receive a supplier delivery."},
       "stack": "react-express-postgres", "capabilities": ["grocery-lot-control","grocery-purchasing"],
@@ -50,6 +51,7 @@
     },
     {
       "schemaVersion":1,"id":"retail","version":"0.2.0","name":"Retail E-commerce",
+      "discovery": {"genre":"Commerce","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Shop the Alder & Orbit collection, save products, and place orders that reserve stock. Follow each order from packing to dispatch.",
       "presentation": {"screenshot":"previews/retail.png","alt":"Alder & Orbit retail storefront with an editorial portrait and shoppable collections","demo":"Browse the collection, save a product, and place an order. Switch to Merchant to pack and ship it."},
       "stack": "react-express-postgres", "capabilities": ["retail-fulfillment"],
@@ -76,6 +78,7 @@
     },
     {
       "schemaVersion":1,"id":"employees","version":"0.2.0","name":"Employee Management System",
+      "discovery": {"genre":"Team Tools","audiences":["Independent Developers","Small Teams"]},
       "description": "Run a people dashboard with an employee directory, attendance, and role-based leave approvals backed by an entitlement journal.",
       "presentation": {"screenshot":"previews/employees.png","alt":"Daymark people dashboard with recent check-ins, leave requests, and team metrics","demo":"Check in as an employee, review attendance as a manager, then switch to HR to browse profiles and the entitlement journal."},
       "stack": "react-express-postgres", "capabilities": ["employee-leave-desk"],
@@ -87,6 +90,7 @@
     },
     {
       "schemaVersion": 1, "id": "chat", "version": "0.1.0", "name": "Real-time Team Chat",
+      "discovery": {"genre":"Team Tools","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Build Relayroom, a team messenger with private channels, direct messages, live typing, replies, and unread counts.",
       "presentation": {"screenshot": "previews/chat.png", "alt": "Relayroom team chat with channels, a live conversation, and a message composer", "demo": "Open a teammate view and send a message from either tab. Try replies, unread counts, and private channels."},
       "stack": "react-express-postgres", "capabilities": ["realtime-chat"],
@@ -106,6 +110,7 @@
     {
       "schemaVersion": 1,
       "id": "tracker",
+      "discovery": {"genre":"Team Tools","audiences":["Students","Hackathons","Independent Developers","Small Teams"]},
       "version": "0.2.0",
       "name": "Task Tracker",
       "description": "Create, update, complete, and delete persistent tasks.",
@@ -131,6 +136,7 @@
     {
       "schemaVersion": 1,
       "id": "help-desk",
+      "discovery": {"genre":"Team Tools","audiences":["Students","Hackathons","Independent Developers","Small Teams"]},
       "version": "0.1.0",
       "name": "Help Desk",
       "description": "Search seeded support articles and optionally answer questions from those articles.",
@@ -156,6 +162,7 @@
     {
       "schemaVersion": 1,
       "id": "approvals",
+      "discovery": {"genre":"Operations","audiences":["Independent Developers","Small Teams"]},
       "version": "0.1.0",
       "name": "Approval Requests",
       "description": "Submit private requests, track decisions, and review pending work with operator-granted access.",
@@ -185,6 +192,7 @@
     },
     {
       "schemaVersion": 1, "id": "supplier-quotes", "version": "0.1.0", "name": "Supplier Quote Comparison",
+      "discovery": {"genre":"Commerce","audiences":["Independent Developers","Small Teams"]},
       "description": "Collect competing supplier quotes for a purchase request, compare price and lead time, and document a final selection.",
       "presentation": { "screenshot": "previews/supplier-quotes.png", "alt": "Supplier Quote Comparison showing three synthetic quotes and the selection rationale", "demo": "Provision a reviewer and seed the workshop purchase to compare quotes and inspect the selection rationale." },
       "stack": "react-express-postgres", "capabilities": ["quote-comparison"],
@@ -198,6 +206,7 @@
     },
     {
       "schemaVersion": 1, "id": "inventory", "version": "0.2.0", "name": "Inventory Operations",
+      "discovery": {"genre":"Operations","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Track warehouse stock with atomic transfers, manager permissions, and movement history.",
       "presentation": { "screenshot": "previews/inventory.png", "alt": "Inventory Operations showing stock balances and movement history", "demo": "Provision a manager, seed the sample stock, and move a kit between the two demo locations." },
       "stack": "react-express-postgres", "capabilities": ["stock-ledger"],
@@ -212,6 +221,7 @@
     },
     {
       "schemaVersion": 1, "id": "print-jobs", "version": "0.1.0", "name": "Print Shop Job Tickets",
+      "discovery": {"genre":"Operations","audiences":["Independent Developers","Small Teams"]},
       "description": "Dispatch print tickets, assign each production job to one operator, and track it through pickup.",
       "presentation": { "screenshot": "previews/print-jobs.png", "alt": "Print shop dispatch queue with synthetic postcard and booklet tickets", "demo": "Provision a dispatcher and an operator, then claim a seeded print ticket and record its pickup." },
       "stack": "react-express-postgres", "capabilities": ["print-job-tickets"],
@@ -225,6 +235,7 @@
     },
     {
       "schemaVersion": 1, "id": "translation-review", "version": "0.1.0", "name": "Translation Review Queue",
+      "discovery": {"genre":"Team Tools","audiences":["Students","Independent Developers","Small Teams"]},
       "description": "Submit translated drafts, capture feedback for each revision, and request changes or approve the latest draft.",
       "presentation": { "screenshot": "previews/translation-review.png", "alt": "Translation reviewer comparing synthetic source text and translated drafts", "demo": "Provision a reviewer, seed the museum and library drafts, and review the pending library notice." },
       "stack": "react-express-postgres", "capabilities": ["translation-reviews"],
@@ -238,6 +249,7 @@
     },
     {
       "schemaVersion": 1, "id": "plant-care", "version": "0.1.0", "name": "Plant Care Rounds",
+      "discovery": {"genre":"Operations","audiences":["Students","Small Teams"]},
       "description": "Schedule recurring plant care, run dated watering and inspection rounds, and record one completion for each task.",
       "presentation": { "screenshot": "previews/plant-care.png", "alt": "Plant Care Rounds with a synthetic greenhouse round and a completed fern care task", "demo": "Provision a caretaker and seed the greenhouse schedules to try a dated care round." },
       "stack": "react-express-postgres", "capabilities": ["care-rounds"],
@@ -251,6 +263,7 @@
     },
     {
       "schemaVersion": 1, "id": "incidents", "version": "0.1.0", "name": "Incident Response",
+      "discovery": {"genre":"Operations","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Run incidents from triage to resolution with responder roles, an audit timeline, and response metrics.",
       "presentation": { "screenshot": "previews/incidents.png", "alt": "Incident Response showing a resolved incident and its timeline", "demo": "Provision a responder and seed the demo incident to inspect its timeline and response metrics." },
       "stack": "react-express-postgres", "capabilities": ["incident-workflow"],
@@ -265,6 +278,7 @@
     },
     {
       "schemaVersion": 1, "id": "assignments", "version": "0.1.0", "name": "Assignment Review",
+      "discovery": {"genre":"Education","audiences":["Students","Small Teams"]},
       "description": "Publish assignments, collect private student responses, and return reviewer feedback.",
       "presentation": { "screenshot": "previews/assignments.png", "alt": "Assignment Review showing coursework and student feedback", "demo": "Provision a reviewer and student, seed the example assignment, and follow a submission through review." },
       "stack": "react-express-postgres", "capabilities": ["assignment-review"],
@@ -278,6 +292,7 @@
     },
     {
       "schemaVersion": 1, "id": "events", "version": "0.1.0", "name": "Event Registration",
+      "discovery": {"genre":"Events & Community","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Publish capacity-limited events, manage attendee cancellations, and promote the waitlist in order.",
       "presentation": { "screenshot": "previews/events.png", "alt": "Event Registration showing confirmed capacity and the waitlist", "demo": "Provision an organizer and attendees, then fill a workshop and cancel a reservation to promote the first waiting attendee." },
       "stack": "react-express-postgres", "capabilities": ["event-waitlist"],
@@ -291,6 +306,7 @@
     },
     {
       "schemaVersion": 1, "id": "lending", "version": "0.1.0", "name": "Equipment Lending",
+      "discovery": {"genre":"Operations","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Track equipment availability, authorized checkouts, returns, and overdue loans.",
       "presentation": { "screenshot": "previews/lending.png", "alt": "Equipment Lending showing available items and returned loans", "demo": "Provision a custodian and borrower, seed a sample asset, and take the asset through checkout and return." },
       "stack": "react-express-postgres", "capabilities": ["equipment-loans"],
@@ -304,6 +320,7 @@
     },
     {
       "schemaVersion": 1, "id": "volunteers", "version": "0.1.0", "name": "Volunteer Scheduling",
+      "discovery": {"genre":"Events & Community","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Publish volunteer shifts, fill open positions, and track coverage and cancellations.",
       "presentation": { "screenshot": "previews/volunteers.png", "alt": "Volunteer Scheduling showing assigned and open shift positions", "demo": "Provision a coordinator and volunteers, seed a sample shift, and see coverage change as a volunteer signs up or cancels." },
       "stack": "react-express-postgres", "capabilities": ["volunteer-coverage"],
@@ -314,6 +331,247 @@
         { "id": "volunteers-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
       ],
       "context": { "volunteer-coverage": { "sources": ["volunteers/server.mjs", "volunteers/client.tsx", "volunteers/migrations/001-volunteers.sql"], "tests": ["tests/ops.test.mjs", "tests/ops-harness.mjs"] } }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "study-planner",
+      "version": "0.1.0",
+      "name": "Study Planner",
+      "description": "Schedule study sessions before assignment deadlines and track weekly planned and completed minutes.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "study-scheduling"
+      ],
+      "keywords": [
+        "study planner",
+        "study sessions",
+        "weekly study workload",
+        "assignment deadlines"
+      ],
+      "files": [
+        {
+          "source": "study-planner/client.tsx",
+          "output": "study-planner/client.tsx"
+        },
+        {
+          "source": "study-planner/server.mjs",
+          "output": "study-planner/server.mjs"
+        },
+        {
+          "source": "study-planner/migrations/001-study.sql",
+          "output": "study-planner/migrations/001-study.sql"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "study-planner-local",
+      "configurations": [
+        {
+          "id": "study-planner-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "study-scheduling": {
+          "sources": [
+            "study-planner/client.tsx",
+            "study-planner/server.mjs",
+            "study-planner/migrations/001-study.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "csv-review",
+      "version": "0.1.0",
+      "name": "CSV Data Review Workbench",
+      "description": "Review missing cells and duplicate rows in CSV data, correct them, and export a cleaned dataset.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Data & Reporting",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Independent Developers",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "csv-review"
+      ],
+      "keywords": [
+        "csv data review",
+        "clean csv",
+        "duplicate rows",
+        "data quality workbench",
+        "cleaned dataset"
+      ],
+      "files": [
+        {
+          "source": "csv-review/client.tsx",
+          "output": "csv-review/client.tsx"
+        },
+        {
+          "source": "csv-review/server.mjs",
+          "output": "csv-review/server.mjs"
+        },
+        {
+          "source": "csv-review/csv.mjs",
+          "output": "csv-review/csv.mjs"
+        },
+        {
+          "source": "csv-review/migrations/001-review.sql",
+          "output": "csv-review/migrations/001-review.sql"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "csv-review-local",
+      "configurations": [
+        {
+          "id": "csv-review-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "csv-review": {
+          "sources": [
+            "csv-review/client.tsx",
+            "csv-review/server.mjs",
+            "csv-review/csv.mjs",
+            "csv-review/migrations/001-review.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "appointments",
+      "version": "0.1.0",
+      "name": "Service Appointment Booking",
+      "description": "Publish service availability, reserve one client per slot, and manage cancellations and staff schedules.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Independent Developers",
+          "Small Teams",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "appointment-booking"
+      ],
+      "keywords": [
+        "service appointment booking",
+        "client bookings",
+        "publish availability",
+        "service scheduling",
+        "staff schedule"
+      ],
+      "files": [
+        {
+          "source": "appointments/client.tsx",
+          "output": "appointments/client.tsx"
+        },
+        {
+          "source": "appointments/server.mjs",
+          "output": "appointments/server.mjs"
+        },
+        {
+          "source": "appointments/migrations/001-appointments.sql",
+          "output": "appointments/migrations/001-appointments.sql"
+        },
+        {
+          "source": "tests/appointment-harness.mjs",
+          "output": "tests/appointment-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "appointments-docker-auth",
+      "configurations": [
+        {
+          "id": "appointments-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "appointment-booking": {
+          "sources": [
+            "appointments/client.tsx",
+            "appointments/server.mjs",
+            "appointments/migrations/001-appointments.sql"
+          ],
+          "tests": [
+            "tests/appointment-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }

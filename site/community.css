@@ -218,3 +218,7 @@
   .community-filters > label, .community-filters > label:first-child { flex: 1 1 100%; }
   .community-hero::after { width: 73%; }
 }
+.community-curated { margin: 1.2rem 0; }
+.community-curated ul { padding: 0; list-style: none; }
+.community-curated li { margin-block: .75rem; border: 1px solid var(--line, #ddd); border-radius: .7rem; padding: 1rem; }
+.community-curated details code { overflow-wrap: anywhere; }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -372,6 +373,64 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   await page.getByRole('region', { name: 'Browse starters' }).waitFor();
   assert.equal(new URL(page.url()).hash, '#browse-heading');
   assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
+});
+
+test('audience shelves, reviewed brief, exact handoff, and repository downloads work without a live API', { timeout: 50_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await page.route('**/api/v1/community/status', (route) => route.fulfill({ status: 503 }));
+  await page.goto(origin);
+  const catalog = page.getByRole('region', { name: 'Browse starters' });
+  await catalog.getByRole('group', { name: 'Starter genres' }).getByRole('button', { name: 'Data & Reporting' }).press('Enter');
+  await catalog.getByLabel('Filter by audience').selectOption('Independent Developers');
+  await catalog.getByRole('searchbox').fill('duplicate');
+  await catalog.getByRole('button', { name: 'CSV Data Review Workbench' }).waitFor();
+  await catalog.getByLabel('Filter by audience').selectOption('Small Teams');
+  await catalog.getByRole('button', { name: 'CSV Data Review Workbench' }).waitFor();
+  await catalog.getByRole('button', { name: 'Clear filters' }).click();
+  const brief = page.getByLabel('Project brief', { exact: true });
+  const find = page.getByRole('button', { name: 'Find starters' });
+  await brief.fill('A moon phase wallpaper');
+  await find.click();
+  await catalog.getByText(/No strong match/).waitFor();
+  await brief.fill('A study planner for assignment deadlines\nAdd a printable weekly view\nPRIVATE UNCLASSIFIED NOTE');
+  await find.click();
+  const starter = catalog.getByRole('button', { name: 'Study Planner' });
+  assert.match(await starter.innerText(), /Recommended/);
+  await starter.click();
+  await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
+  assert.equal(new URL(page.url()).searchParams.get('configuration'), 'study-planner-local');
+  const review = page.getByRole('region', { name: 'Review brief requirements' });
+  await review.getByLabel('Requirement 1').selectOption('Already included');
+  await review.getByLabel('Requirement 2').selectOption('Needs implementation');
+  await review.getByRole('button', { name: 'Use requirement 2 as a task' }).click();
+  await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
+  assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a printable weekly view');
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Preview selected task and tokens' }).click();
+  const prompt = await page.getByLabel('Selected task prompt').textContent();
+  await page.getByRole('status').filter({ hasText: /estimated input tokens for this guide and task/ }).waitFor();
+  const [taskDownload] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download selected handoff' }).click(),
+  ]);
+  const taskFiles = unzipSync(await readFile(await taskDownload.path()));
+  assert.deepEqual(Object.keys(taskFiles).sort(), ['AGENTS.md', 'prompts/task-1.md']);
+  assert.equal(strFromU8(taskFiles['prompts/task-1.md']), prompt);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
+  ]);
+  const files = unzipSync(await readFile(await download.path()));
+  assert.equal(strFromU8(files['prompts/task-1.md']), prompt);
+  assert.doesNotMatch(prompt, /PRIVATE UNCLASSIFIED NOTE|assignment deadlines/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Community' }).click();
+  await page.getByText(/Direct uploads are unavailable/).waitFor();
+  const reviewed = page.getByRole('region', { name: 'Repository-reviewed downloads' });
+  const expected = (await reviewed.locator('code').textContent()).trim();
+  const [curated] = await Promise.all([page.waitForEvent('download'), reviewed.getByRole('link', { name: 'Download ZIP' }).click()]);
+  assert.equal(createHash('sha256').update(await readFile(await curated.path())).digest('hex'), expected);
 });
 
 test('Grocery live demo runs the storefront, cart, and purchasing entirely in the browser', { timeout: 35_000 }, async (t) => {

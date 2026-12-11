@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "appointment-booking-example",
+    "version": "1.0.0",
+    "title": "Appointment Booking example",
+    "description": "Starter Kits reference submission with staff availability, exclusive time slots, and client cancellation.",
+    "sha256": "27b2916876bc3f3e9e6d6100a53b7ed7189811c50058ce25a8fea2f1a5ae6374"
+  }
+]

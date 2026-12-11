@@ -17,6 +17,8 @@ The checked-in Worker configuration uses a placeholder database ID for local dev
 
 ## Preview Community templates locally
 
+The repository-reviewed catalog serves ZIPs as static files on both site variants. It works without D1, R2, or sign-in. Keep direct uploads disabled under the zero-spend release policy.
+
 From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/?view=community). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
 
 ## Stage Community templates
@@ -27,7 +29,7 @@ From the repository root, run `npm run site:build`, then `npm --prefix worker ru
 4. Sign in separately as a maintainer. Download the pending archive and run `node community/review.mjs PATH_TO_ZIP` from the repository root. Match the printed slug, version, and SHA-256 to the submission. Check the screenshot, author rights, and notices. Review the source and start the Docker Compose app in a disposable environment with no real credentials, production volumes, or access to private services. Run the project's documented smoke checks before copying the verified checksum into the approval form.
 5. Request a change, resubmit a corrected archive, and approve it. Open a signed-out window to verify search, screenshots, the download checksum, and the creator's demo link. Unlist the pilot and verify its public detail and download links return HTTP 404.
 
-The default configuration leaves the feature disabled. Before production enablement, confirm the R2 budget and reviewer accounts and repeat the smoke test on staging. Configure production with its own private bucket and reviewer IDs. Turning `COMMUNITY_ENABLED` off disables Community requests without deleting listings or uploads. The static GitHub Pages navigation links to the hosted Worker catalog.
+The default configuration leaves direct uploads disabled. Any future hosted pilot requires a separate budget and release decision. Turning `COMMUNITY_ENABLED` off disables the upload API without deleting listings or uploads. Repository-reviewed downloads stay available.
 
 ## Cloudflare staging
 

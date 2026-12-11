@@ -15,6 +15,7 @@ test('catalog declares distinct configurations with valid pinned modules', () =>
   const configurations = new Set();
 
   for (const template of templates) {
+    assert.ok(template.discovery, `${template.id} needs a genre and at least one audience`);
     assert.ok(template.configurations.some(({ id }) => id === template.defaultConfiguration));
     for (const { id, modules: selection } of template.configurations) {
       assert.ok(!configurations.has(id), `Duplicate configuration ${id}`);

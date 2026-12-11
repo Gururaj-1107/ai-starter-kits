@@ -21,6 +21,7 @@ export async function verifyOperations(kind, origin, grant, setKnownTimes) {
   }
   if (kind === 'assignments') return verifyAssignmentReview(origin, grant);
   if (kind === 'events') return verifyEventRegistration(origin, grant);
+  if (kind === 'appointments') return (await import('./appointment-harness.mjs')).verifyAppointments(origin, grant);
   if (kind === 'lending') return verifyEquipmentLending(origin, grant);
   if (kind === 'volunteers') return verifyVolunteerCoverage(origin, grant);
   if (kind === 'plant-care') {

@@ -7,6 +7,7 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
 import { Landing, SetupPanel } from './builder.tsx';
 import { CatalogView, stackLabel } from './catalog-view.tsx';
+import { BriefReview } from './brief-review.jsx';
 import { Workspace } from './workspace.tsx';
 import './fonts.css';
 import './site.css';
@@ -16,8 +17,7 @@ const catalog = createCatalog(rawCatalog);
 const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
 const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
-const communityHref = location.hostname.endsWith('.github.io')
-  ? 'https://starter-kits.starter-kits-worker.workers.dev/?view=community' : '?view=community';
+const communityHref = '?view=community';
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
@@ -57,6 +57,8 @@ function App() {
   const [taskChecks, setTaskChecks] = useState('');
   const [area, setArea] = useState('');
   const [estimate, setEstimate] = useState(null);
+  const [promptIndex, setPromptIndex] = useState(0);
+  const [promptPreview, setPromptPreview] = useState(null);
   const [guide, setGuide] = useState('');
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
@@ -69,6 +71,7 @@ function App() {
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
   const detailHeading = useRef(null);
+  const handoffDetails = useRef(null);
   const resolved = catalog.resolve(selection);
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
@@ -76,6 +79,8 @@ function App() {
   const recommendations = useMemo(() => recommend(catalog.templates, submittedBrief), [submittedBrief]);
   const recommended = submittedBrief && recommendations[0]?.score > 0 ? recommendations[0].template.id : null;
   const needsReview = tasks.some((task) => task.review === false);
+  const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
+  const handoffKey = JSON.stringify([configuration.id, tasks, selectedPromptIndex]);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
   const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
   const docker = resolved.capabilities.includes('container-runtime');
@@ -213,6 +218,35 @@ function App() {
     } finally {
       setBusy(null);
     }
+  }
+
+  async function previewTask() {
+    setBusy('estimate');
+    setError('');
+    try {
+      const [files, { inputTokens, handoffInput }] = await Promise.all([
+        prepareProject(configuration.id, tasks), import('./tokenizer.mjs'),
+      ]);
+      const agents = files.get('AGENTS.md');
+      const path = `prompts/task-${selectedPromptIndex + 1}.md`;
+      const prompt = files.get(path);
+      setPromptPreview({ key: handoffKey, agents, path, prompt,
+        tokens: inputTokens(handoffInput(new Map([['AGENTS.md', agents], [path, prompt]]))) });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to preview the handoff.'); }
+    finally { setBusy(null); }
+  }
+
+  async function downloadTask() {
+    if (promptPreview?.key !== handoffKey) return;
+    setBusy('download');
+    setError('');
+    try {
+      const { archiveProject, downloadArchive } = await import('./archive.mjs');
+      const files = new Map([['AGENTS.md', promptPreview.agents], [promptPreview.path, promptPreview.prompt]]);
+      downloadArchive(archiveProject(files), `${configuration.id}-handoff-task-${selectedPromptIndex + 1}.zip`);
+    } catch {
+      setError('Unable to download the selected handoff. Try again.');
+    } finally { setBusy(null); }
   }
 
   return <div className="site-shell">
@@ -381,7 +415,14 @@ function App() {
             {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
           </div>
         </div>
-        <details className="handoff">
+        {submittedBrief && <BriefReview key={JSON.stringify([submittedBrief, configuration.id])} brief={submittedBrief} template={template}
+          features={workingFeatures(resolved)} disabled={Boolean(busy || taskText.trim() || taskChecks.trim() || editingTask !== null || tasks.length >= 8)}
+          onTask={(text) => {
+            setTaskText(text);
+            handoffDetails.current.open = true;
+            requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
+          }} />}
+        <details className="handoff" ref={handoffDetails}>
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
           <button type="button" disabled={busy} onClick={() => setGuide(guide ? '' : createHandoff(resolved, []).agents)}>{guide ? 'Hide guide' : 'Preview AGENTS.md'}</button>
@@ -437,6 +478,18 @@ function App() {
               {editingTask !== null && <button type="button" className="secondary" onClick={resetTaskForm}>Cancel edit</button>}
             </div>
           </form>}
+          {tasks.length > 0 && <div className="task-preview">
+            <label>Task to preview <select value={selectedPromptIndex} onChange={(event) => setPromptIndex(Number(event.target.value))}>
+              {tasks.map(({ text }, index) => <option key={index} value={index}>Task {index + 1} · {text.slice(0, 55)}</option>)}
+            </select></label>
+            <button type="button" disabled={busy || needsReview} onClick={previewTask}>Preview selected task and tokens</button>
+            {promptPreview?.key === handoffKey && <>
+              <p role="status">{promptPreview.tokens.toLocaleString()} estimated input tokens for this guide and task (o200k_base).</p>
+              <details><summary>AGENTS.md for this task</summary><pre className="guide" aria-label="Selected task agent guide">{promptPreview.agents}</pre></details>
+              <pre className="guide" aria-label="Selected task prompt">{promptPreview.prompt}</pre>
+              <button type="button" disabled={busy} onClick={downloadTask}>Download selected handoff</button>
+            </>}
+          </div>}
           <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>

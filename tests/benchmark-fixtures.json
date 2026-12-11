@@ -330,6 +330,96 @@
         "Clearing the filter restores all drafts",
         "Reviewing a draft keeps the selected language"
       ]
+    },
+    {
+      "id": "study-week-print",
+      "configuration": "study-planner-local",
+      "audience": "Students",
+      "area": "study-scheduling",
+      "brief": "A study planner for assignment deadlines. Print just the selected week.",
+      "scratchPrompt": "Build a local study planner that saves assignments and dated sessions and tracks weekly completion. Add a print view for the selected week.",
+      "remainingTask": "Add a print layout for the selected week.",
+      "prebuiltChecks": [
+        "Sessions cannot be scheduled after their assignment deadline."
+      ],
+      "remainingChecks": [
+        "Print shows only the selected week and planned and completed totals."
+      ]
+    },
+    {
+      "id": "study-capacity",
+      "configuration": "study-planner-local",
+      "audience": "Hackathons",
+      "area": "study-scheduling",
+      "brief": "A study planner for weekly study workload. Warn when the workload exceeds a chosen weekly budget.",
+      "scratchPrompt": "Build a persistent weekly study planner with assignments, session completion and totals. Warn when planned minutes exceed an editable weekly budget.",
+      "remainingTask": "Add an editable weekly budget and flag over-capacity weeks.",
+      "prebuiltChecks": [
+        "Weekly minutes include only sessions in the selected week."
+      ],
+      "remainingChecks": [
+        "A week warns only when planned minutes exceed its saved budget."
+      ]
+    },
+    {
+      "id": "csv-column-search",
+      "configuration": "csv-review-local",
+      "audience": "Independent Developers",
+      "area": "csv-review",
+      "brief": "A CSV data review workbench for duplicate rows. Add search to the review table.",
+      "scratchPrompt": "Build persistent CSV review with shape checks, missing and duplicate flags, edits and spreadsheet-safe export. Add text search.",
+      "remainingTask": "Add text search across the displayed row cells.",
+      "prebuiltChecks": [
+        "Saving or removing a row recomputes review flags."
+      ],
+      "remainingChecks": [
+        "Search can be combined with the flagged-only filter and does not change exported rows."
+      ]
+    },
+    {
+      "id": "csv-issue-report",
+      "configuration": "csv-review-local",
+      "audience": "Hackathons",
+      "area": "csv-review",
+      "brief": "A CSV data review workbench for a hackathon. Export a compact issue summary.",
+      "scratchPrompt": "Build local CSV import and cleaning with missing and duplicate flags and clean CSV export. Add an issue-summary export.",
+      "remainingTask": "Add a downloadable JSON summary with missing and duplicate counts, with no cell contents.",
+      "prebuiltChecks": [
+        "Malformed CSV leaves the previous dataset intact."
+      ],
+      "remainingChecks": [
+        "The JSON contains current counts only and includes rows with both types in both counts."
+      ]
+    },
+    {
+      "id": "booking-service-filter",
+      "configuration": "appointments-docker-auth",
+      "audience": "Small Teams",
+      "area": "appointment-booking",
+      "brief": "A service appointment booking app with a staff schedule. Filter the schedule by service name.",
+      "scratchPrompt": "Build an authenticated appointment schedule with staff publication, concurrency-safe booking, client isolation and cancel. Filter the staff schedule by service.",
+      "remainingTask": "Add a case-insensitive service filter to the staff schedule.",
+      "prebuiltChecks": [
+        "The database permits only one active client booking per slot."
+      ],
+      "remainingChecks": [
+        "Staff can filter and clear the filter without changing the saved schedule."
+      ]
+    },
+    {
+      "id": "booking-calendar-file",
+      "configuration": "appointments-docker-auth",
+      "audience": "Independent Developers",
+      "area": "appointment-booking",
+      "brief": "A service appointment booking starter for client bookings. Add calendar download for a reserved slot.",
+      "scratchPrompt": "Build staff availability and client booking with single-slot reservation, private ownership and cancellation. Add a calendar download.",
+      "remainingTask": "Generate an iCalendar file for one booking that belongs to the signed-in client.",
+      "prebuiltChecks": [
+        "Clients cannot cancel bookings owned by someone else."
+      ],
+      "remainingChecks": [
+        "The calendar file contains the 30-minute UTC interval and is available only to the owner of an active booking."
+      ]
     }
   ]
 }

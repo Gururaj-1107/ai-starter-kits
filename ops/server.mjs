@@ -18,7 +18,7 @@ export function requireRole(user, ...allowed) {
   if (!allowed.includes(user.role)) throw new Failure(403, 'Your role cannot perform this action.');
 }
 
-export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {}) {
+export async function serve(kind, migration, register, { bodyLimit = '8kb', defaultRole = null } = {}) {
   const port = z.coerce.number().int().min(1).max(65535).parse(process.env.PORT ?? 3000);
   const site = new URL(process.env.BETTER_AUTH_URL ?? `http://127.0.0.1:${port}`);
   if (!['http:', 'https:'].includes(site.protocol)) throw new Error('Configure an HTTP(S) origin.');
@@ -44,7 +44,7 @@ export async function serve(kind, migration, register, { bodyLimit = '8kb' } = {
     if (!session) return res.status(401).json({ error: 'Sign in to continue.' });
     const { rows: [access] } = requiresRole ? await pool.query('SELECT role FROM staff_roles WHERE user_id = $1', [session.user.id])
       : { rows: [{ role: 'member' }] };
-    res.locals.user = { id: session.user.id, email: session.user.email, role: access?.role ?? null,
+    res.locals.user = { id: session.user.id, email: session.user.email, role: access?.role ?? defaultRole,
       ...(!requiresRole && { name: session.user.name }) };
     next();
   });

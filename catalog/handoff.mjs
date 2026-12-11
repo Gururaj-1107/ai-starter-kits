@@ -1,4 +1,7 @@
 const capabilityNames = {
+  'study-scheduling': 'Schedule study sessions before assignment deadlines and track planned and completed minutes by week',
+  'csv-review': 'Import bounded CSV files, flag missing values and duplicates, edit rows, and export spreadsheet-safe CSV',
+  'appointment-booking': 'Staff availability and client-owned bookings with atomic slot reservation and cancellation',
   'task-crud': 'Create, list, edit, complete, filter, and delete tasks',
   'article-search': 'Search the seeded help articles',
   'article-answers': 'Answer from bundled articles and report when none match',
@@ -48,6 +51,8 @@ export function createHandoff(resolved, filePaths, tasks = []) {
   const existing = new Set(filePaths);
   const server = `${template.id}/server.mjs`;
   const client = `${template.id}/client.tsx`;
+  const test = capabilities.includes('postgres-storage') ? 'ops' : capabilities.includes('approval-requests') ? 'approval'
+    : template.files.some(({ output }) => output === 'tests/local-workflow.test.mjs') ? 'local-workflow' : 'starter';
   const command = capabilities.includes('container-runtime') ? 'Docker Compose is available for this configuration.' : 'Run on local Node.js.';
   const agents = [
     `# ${template.name} agent guide`, '',
@@ -56,7 +61,7 @@ export function createHandoff(resolved, filePaths, tasks = []) {
     '## Entry points', '', `- \`${client}\` contains the browser UI.`,
     `- \`${server}\` hosts the UI and API. Migrations live beside the server.`,
     '- `README.md` covers setup and local configuration.',
-    `- \`tests/${capabilities.includes('postgres-storage') ? 'ops' : capabilities.includes('approval-requests') ? 'approval' : 'starter'}.test.mjs\` starts the built server and verifies prebuilt behavior.`, '',
+    '- `tests/' + test + '.test.mjs` starts the built server and verifies prebuilt behavior.', '',
     '## Verify changes', '',
     'Run `npm ci`, `npm run build`, and `npm test`. Apply repository and API changes in the smallest relevant scope.',
     'Keep secrets in the environment and preserve the data ownership checks when authentication is present.',
