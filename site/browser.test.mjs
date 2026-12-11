@@ -113,7 +113,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Authentication').selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
-  await find('A campus knowledge base and help desk', /Help Desk.*Seeded/i, 'help-desk-local');
+  await find('A campus knowledge base and help desk', /Help Desk/, 'help-desk-local');
   await page.getByLabel('Chatbot').selectOption({ label: 'Article Q&A' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
@@ -179,7 +179,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.deepEqual(Object.fromEntries(new URL(feedback).searchParams), {
     template: 'usability-feedback.yml', release_version: `v${packageInfo.version}`, configuration: 'tracker-local',
   });
-  await page.getByRole('button', { name: /Help Desk.*Seeded/i }).click();
+  await page.getByRole('button', { name: /Help Desk/ }).click();
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   await waitForConfigurationFocus();
   assert.equal(await page.getByRole('list', { name: 'Reviewed tasks' }).count(), 0);
@@ -382,13 +382,20 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   await page.goto(origin);
   const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
   await brief.fill('An unsaved grocery brief.');
+  const featured = page.getByRole('group', { name: 'Featured starter previews' });
+  const featuredDemo = page.getByRole('link', { name: 'Try live demo', exact: true });
+  await featured.getByRole('button', { name: 'Team chat', exact: true }).press('Enter');
+  assert.equal(await featuredDemo.getAttribute('href'), './chat-demo.html');
+  assert.equal(await featured.getByRole('button', { name: 'Team chat', exact: true }).getAttribute('aria-pressed'), 'true');
+  await featured.getByRole('button', { name: 'Grocery', exact: true }).press('Enter');
+  assert.equal(await featuredDemo.getAttribute('href'), './grocery-demo.html');
   const requests = [];
   page.context().on('request', (request) => {
     if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
   });
   const [demo] = await Promise.all([
     page.waitForEvent('popup'),
-    page.getByRole('link', { name: 'Try live demo', exact: true }).click(),
+    featuredDemo.click(),
   ]);
   const storefront = demo.getByRole('heading', { name: 'Good food starts here.', level: 1 });
   await storefront.waitFor();

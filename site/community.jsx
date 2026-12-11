@@ -225,10 +225,13 @@ export default function Community({ listingId, navigate }) {
   const showBack = panel !== 'catalog' || listingId;
   const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
   return <section className="community" aria-labelledby="community-title">
-    {showBack && <a href={collection} onClick={(event) => { navigate(event); setPanel('catalog'); setError(''); setMessage(''); }}>← Community catalog</a>}
-    <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog' && template ? template.title
-      : { catalog: 'Community templates', submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review',
-        detail: detail?.submission.title }[panel]}</h1>
+    <header className="community-hero">
+      {showBack && <a href={collection} onClick={(event) => { navigate(event); setPanel('catalog'); setError(''); setMessage(''); }}>← Community catalog</a>}
+      <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog' && template ? template.title
+        : { catalog: 'Community templates', submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review',
+          detail: detail?.submission.title }[panel]}</h1>
+      {panel === 'catalog' && !listingId && <p>Download complete projects with source code, database setup, and Docker Compose.</p>}
+    </header>
     {error && <p role="alert" className="community-message">{error}</p>}
     {message && <p role="status" className="community-message">{message}</p>}
     {capability === null && <p role="status">Checking availability…</p>}
@@ -261,7 +264,6 @@ export default function Community({ listingId, navigate }) {
         {loading ? <p role="status">Loading community templates…</p> : listingId
           ? template && <Listing template={template} />
           : <>
-            <p>Download complete projects with source code, database setup, and Docker Compose.</p>
             <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, offset: 0 }); }}>
               <label>Search templates<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
               <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>

@@ -36,6 +36,7 @@ export default defineConfig({
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
       licenses.push(['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
         ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],
+        ['Bricolage Grotesque', 'site/public/fonts/bricolage-grotesque-OFL.txt'],
         ['Geist', 'site/public/fonts/geist-OFL.txt'], ['IBM Plex Mono', 'site/public/fonts/ibm-plex-mono-OFL.txt']);
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: licenses.map(([name, file]) =>
         `${name}\n${'='.repeat(name.length)}\n${readFileSync(resolve(product, file), 'utf8').trim()}`).join('\n\n') + '\n' });

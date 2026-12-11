@@ -38,6 +38,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- The platform now uses a light editorial layout with a switchable live-starter showcase, a full-width browse gallery, and a two-column configuration and export panel. Bricolage Grotesque is bundled with its license alongside Geist and IBM Plex Mono. The design supports reduced motion and keeps the Docs and Community routes in the same visual system.
+
 - Relayroom adds an original real-time team chat starter. The browser demo shares the exported UI and links sample teammate tabs. The Compose app uses Better Auth, PostgreSQL, and server-sent events. The clean ZIP passed concurrent-send, membership, read-marker, restart, and two-browser delivery checks. The work is based on `starter/pro-systems`, with [Let's Chat](https://github.com/earthcomfy/lets-chat) as the product reference.
 
 - Employee Management v0.2 introduces Daymark, a role-aware people dashboard with a department-filtered directory, profile details, and UTC attendance. The demo and authenticated Compose export share the UI. The clean ZIP and PostgreSQL migration checks verified concurrent check-in, role visibility, restart persistence, and retention of v0.1 profiles, leave requests, and allowances. The separate role dashboards and attendance workflow drew inspiration from [Darsh Jogi’s Employee Management System](https://github.com/Darsh-Jogi/Employee-Management-System).

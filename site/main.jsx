@@ -13,7 +13,8 @@ import './site.css';
 import { Documentation } from './documentation.tsx';
 
 const catalog = createCatalog(rawCatalog);
-const featured = catalog.templates.find(({ id, presentation }) => id === 'grocery' && presentation);
+const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
+const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const communityHref = location.hostname.endsWith('.github.io')
   ? 'https://starter-kits.starter-kits-worker.workers.dev/?view=community' : '?view=community';
@@ -154,7 +155,7 @@ function App() {
   function focusSelection() {
     requestAnimationFrame(() => {
       detailHeading.current?.focus({ preventScroll: true });
-      detailHeading.current?.scrollIntoView({ block: 'nearest' });
+      document.getElementById('configure-panel')?.scrollIntoView({ block: 'start' });
     });
   }
 
@@ -232,7 +233,10 @@ function App() {
         }}>Open existing project</button>
         <button type="button" className="secondary" aria-expanded={!outsideBuilder && showWorkspace} onClick={(event) => {
           if (outsideBuilder) navigate(event, '?view=saved#saved-heading');
-          else setShowWorkspace(!showWorkspace);
+          else {
+            setShowWorkspace(!showWorkspace);
+            if (!showWorkspace) revealSection('saved-heading');
+          }
         }}>Saved projects</button>
       </div>
     </header>
@@ -255,7 +259,7 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={() => { if (featured && select(featured.defaultConfiguration)) focusSelection(); }} onDocs={navigate} />
+      <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={(id) => { if (select(id)) focusSelection(); }} onDocs={navigate} />
       <form className="brief-form" onSubmit={(event) => {
         event.preventDefault();
         setSearchRevision((revision) => revision + 1);
@@ -294,57 +298,89 @@ function App() {
       <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommended={recommended || null}
         hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }} />
 
-      <section aria-labelledby="configure-heading" className="configure">
+      <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
         <a className="back-to-catalog" href="#browse-heading">← Back to catalog</a>
-        <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
-        <p className="template-summary">{template.description}</p>
-        <div className="detail-actions"><p className="stack-label">{stackLabel(template.stack)}</p>
-          {['grocery', 'retail', 'employees', 'chat'].includes(template.id) && <a className="secondary demo-link"
-            href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
-            Try live demo <span aria-hidden="true">↗</span>
-          </a>}
-          <a href="#export-heading">Go to download</a></div>
-        <div className="feature-summary">
-          <h3>What’s included</h3>
-          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        <div className="configuration-intro" key={template.id}>
+          <div className="configuration-summary">
+            <p className="stack-label">{stackLabel(template.stack)}</p>
+            <h2 id="configure-heading" ref={detailHeading} tabIndex={-1}>Configure {template.name}</h2>
+            <p className="template-summary">{template.description}</p>
+            <div className="detail-actions">
+              {liveDemos.has(template.id) && <a className="secondary demo-link"
+                href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
+                Try live demo <span aria-hidden="true">↗</span>
+              </a>}
+              <a href="#export-heading">Go to download <span aria-hidden="true">↓</span></a>
+            </div>
+            <div className="feature-summary">
+              <h3>What’s included</h3>
+              <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+            </div>
+          </div>
+          {template.presentation && <figure className="template-preview">
+            <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
+              <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
+            </a>
+            <figcaption>{template.presentation.demo}</figcaption>
+          </figure>}
         </div>
-        <div className="configuration-heading"><h3>Configuration</h3>
-          <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
-        {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
-        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
-          {template.configurations.map((preset) => {
-            const { deployment, database, auth, chatbot } = preset.modules;
-            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
-              ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
-            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
-              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
-            </button>;
-          })}
-        </div>}
-        <div className="options">
-          {slots.map((slot) => {
-            const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
-            return <label key={slot}>{labels[slot]}
-              {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
-                : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
-                  const next = compatible(slot, event.target.value);
-                  if (next) select(next.id);
-                }}>
-                  {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
-                    {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
-                  </option>)}
-                </select>}
-            </label>;
-          })}
+        <div className="configuration-steps">
+          <div className="configuration-controls">
+            <div className="configuration-heading"><h3>Configuration</h3>
+              <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+            {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+            {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+              {template.configurations.map((preset) => {
+                const { deployment, database, auth, chatbot } = preset.modules;
+                const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+                  ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
+                return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
+                  <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+                </button>;
+              })}
+            </div>}
+            <div className="options">
+              {slots.map((slot) => {
+                const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
+                return <label key={slot}>{labels[slot]}
+                  {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
+                    : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
+                      const next = compatible(slot, event.target.value);
+                      if (next) select(next.id);
+                    }}>
+                      {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
+                        {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
+                      </option>)}
+                    </select>}
+                </label>;
+              })}
+            </div>
+            {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
+            {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+          </div>
+          <div className="export-panel">
+            <div className="section-heading run-heading">
+              <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+              <a href="?view=docs#docs-run" onClick={navigate}>Setup guide</a>
+            </div>
+            <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
+            <div className="action-row download-actions">
+              <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
+                {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
+              </button>
+              <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+                if (fileList) return setFileList(null);
+                setBusy('files');
+                setError('');
+                try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
+                catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
+                finally { setBusy(null); }
+              }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
+            </div>
+            {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
+            {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+          </div>
         </div>
-        {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
-        {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
-        {template.presentation && <figure className="template-preview">
-          <a href={`./${template.presentation.screenshot}`} target="_blank" rel="noreferrer" aria-label={`Open full screenshot of ${template.name}`}>
-            <img src={`./${template.presentation.screenshot}`} alt={template.presentation.alt} loading="lazy" />
-          </a>
-          <figcaption>{template.presentation.demo}</figcaption>
-        </figure>}
         <details className="handoff">
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
@@ -404,28 +440,6 @@ function App() {
           <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
           {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
         </details>
-        <div className="export-panel">
-          <div className="section-heading run-heading">
-            <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
-            <a href="?view=docs#docs-run" onClick={navigate}>Setup guide</a>
-          </div>
-          <SetupPanel docker={docker} authenticated={authenticated} postgres={resolved.capabilities.includes('postgres-storage')} />
-          <div className="action-row download-actions">
-            <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
-              {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
-            </button>
-            <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
-              if (fileList) return setFileList(null);
-              setBusy('files');
-              setError('');
-              try { setFileList([...await prepareProject(configuration.id, tasks)].map(([path]) => path)); }
-              catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
-              finally { setBusy(null); }
-            }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
-          </div>
-          {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
-          {needsReview && <p role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
-        </div>
         <div className="build-feedback">
           {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
           {status && <p className="notice" role="status">{status}</p>}
