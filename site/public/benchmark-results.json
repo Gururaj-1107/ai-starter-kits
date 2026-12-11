@@ -3,14 +3,14 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.6,
+  "medianContextReductionPercent": 97.7,
   "results": [
     {
       "id": "grocery-open-order-export",
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 45454,
+        "full": 46182,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -32,7 +32,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 30801,
+        "full": 31529,
         "focused": 317
       },
       "contextReductionPercent": 99,
@@ -54,11 +54,11 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 21885,
-        "focused": 303
+        "full": 30042,
+        "focused": 308
       },
-      "contextReductionPercent": 98.6,
-      "focusedMinusScratch": 215,
+      "contextReductionPercent": 99,
+      "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Employees see their own leave",
         "Managers review only direct reports",
@@ -76,10 +76,10 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 14828,
+        "full": 15175,
         "focused": 326
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -184,10 +184,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 13470,
+        "full": 13817,
         "focused": 324
       },
-      "contextReductionPercent": 97.6,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 225,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -205,10 +205,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 13254,
+        "full": 13601,
         "focused": 316
       },
-      "contextReductionPercent": 97.6,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -226,7 +226,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 16330,
+        "full": 16677,
         "focused": 345
       },
       "contextReductionPercent": 97.9,
@@ -249,7 +249,7 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 12431,
+        "full": 12778,
         "focused": 326
       },
       "contextReductionPercent": 97.4,
@@ -270,7 +270,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 12514,
+        "full": 12861,
         "focused": 331
       },
       "contextReductionPercent": 97.4,
@@ -291,10 +291,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 12550,
+        "full": 12897,
         "focused": 334
       },
-      "contextReductionPercent": 97.3,
+      "contextReductionPercent": 97.4,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -312,7 +312,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 12404,
+        "full": 12751,
         "focused": 338
       },
       "contextReductionPercent": 97.3,
@@ -333,10 +333,10 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 13775,
+        "full": 14122,
         "focused": 313
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 204,
       "prebuiltChecks": [
         "Only dispatchers create tickets",
@@ -356,7 +356,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 14533,
+        "full": 14880,
         "focused": 309
       },
       "contextReductionPercent": 97.9,

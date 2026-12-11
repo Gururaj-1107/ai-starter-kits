@@ -40,7 +40,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 359,
-        "full": 13183
+        "full": 13530
       },
       "reductionPercent": 97.3
     },
@@ -50,9 +50,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13178
+        "full": 13525
       },
-      "reductionPercent": 97.3
+      "reductionPercent": 97.4
     },
     {
       "id": "inventory-reorder-summary",
@@ -60,9 +60,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13178
+        "full": 13525
       },
-      "reductionPercent": 97.3
+      "reductionPercent": 97.4
     }
   ]
 }

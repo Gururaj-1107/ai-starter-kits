@@ -75,12 +75,12 @@
       "context": {"retail-fulfillment":{"sources":["retail/workspace.tsx","retail/storefront.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}
     },
     {
-      "schemaVersion":1,"id":"employees","version":"0.1.0","name":"Employee Management System",
-      "description": "Maintain an employee directory, route leave to direct managers or HR, and journal weekday entitlement changes.",
-      "presentation": {"screenshot":"previews/employees.png","alt":"HR directory with synthetic employees, reporting lines, and leave balances","demo":"Provision HR, a manager, and an employee, then link employee profiles and approve a leave request."},
+      "schemaVersion":1,"id":"employees","version":"0.2.0","name":"Employee Management System",
+      "description": "Run a people dashboard with an employee directory, attendance, and role-based leave approvals backed by an entitlement journal.",
+      "presentation": {"screenshot":"previews/employees.png","alt":"Daymark people dashboard with recent check-ins, leave requests, and team metrics","demo":"Check in as an employee, review attendance as a manager, then switch to HR to browse profiles and the entitlement journal."},
       "stack": "react-express-postgres", "capabilities": ["employee-leave-desk"],
-      "keywords": ["employee management system","employee directory","leave approvals","hr management","employee self service","personnel management"],
-      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/workspace.tsx","output":"employees/workspace.tsx"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
+      "keywords": ["employee management system","employee directory","leave approvals","hr management","employee self service","personnel management","employee attendance","check in check out"],
+      "files": [{"source":"employees/client.tsx","output":"employees/client.tsx"},{"source":"employees/workspace.tsx","output":"employees/workspace.tsx"},{"source":"employees/style.css","output":"employees/style.css"},{"source":"employees/server.mjs","output":"employees/server.mjs"},{"source":"employees/migrations/001-employees.sql","output":"employees/migrations/001-employees.sql"},{"source":"employees/migrations/002-attendance.sql","output":"employees/migrations/002-attendance.sql"},{"source":"ops/commerce.mjs","output":"ops/commerce.mjs"},{"source":"ops/pro-ui.tsx","output":"ops/pro-ui.tsx"},{"source":"ops/pro.css","output":"ops/pro.css"},{"source":"tests/pro-systems-harness.mjs","output":"tests/pro-systems-harness.mjs"}],
       "defaultConfiguration": "employees-docker-auth",
       "configurations": [{"id":"employees-docker-auth","lockfile":"catalog/ops-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"postgres@0.1.0","auth":"better-auth-pg@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"docker-compose@0.1.0"}}],
       "context": {"employee-leave-desk":{"sources":["employees/workspace.tsx"],"tests":["tests/pro-systems-harness.mjs"]}}

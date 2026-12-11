@@ -38,6 +38,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- Employee Management v0.2 introduces Daymark, a role-aware people dashboard with a department-filtered directory, profile details, and UTC attendance. The demo and authenticated Compose export share the UI. The clean ZIP and PostgreSQL migration checks verified concurrent check-in, role visibility, restart persistence, and retention of v0.1 profiles, leave requests, and allowances. The separate role dashboards and attendance workflow drew inspiration from [Darsh Jogi’s Employee Management System](https://github.com/Darsh-Jogi/Employee-Management-System).
+
 - Community templates add GitHub-authenticated ZIP submissions, a maintainer review queue, and a public download catalog. D1 tracks listings and versions and a private R2 bucket stores the archives and screenshots. The opt-in staging setup and review steps are in `docs/WORKER.md`.
 - The loopback Community preview uses sample contributor and maintainer accounts. Hosted GitHub sign-in requires the staging Worker origin and a registered GitHub OAuth app. Verify both preview roles with `npm --prefix worker run test:d1` after building the site.
 

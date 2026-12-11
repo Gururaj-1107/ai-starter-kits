@@ -220,6 +220,9 @@ async function checkProWorkflow(kind, page, browser, origin, shopper) {
     await order.getByRole('button', { name: 'Mark packed' }).click();
     await order.getByText('packed', { exact: true }).waitFor();
   } else if (kind === 'employees') {
+    await page.getByRole('button', { name: 'Attendance', exact: true }).click();
+    await page.getByRole('button', { name: 'Check out', exact: true }).click();
+    await page.getByText('Shift complete', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Leave desk' }).click();
     const request = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Maya Chen', exact: true }) });
     await request.getByLabel('Decision note').fill('Synthetic coverage confirmed.');
@@ -227,7 +230,7 @@ async function checkProWorkflow(kind, page, browser, origin, shopper) {
     await request.getByText('approved', { exact: true }).waitFor();
     await page.getByRole('button', { name: 'Leave journal' }).click();
     await page.getByRole('row', { name: /Maya Chen.*-3.*Approved leave/ }).waitFor();
-    await page.getByRole('button', { name: 'Directory' }).click();
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
   }
 }
 

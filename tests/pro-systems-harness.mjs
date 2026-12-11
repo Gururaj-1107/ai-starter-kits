@@ -123,7 +123,26 @@ async function employees(origin, grant) {
   await post('employees', employee.cookie, profile, 403);
   await post('employees', hr.cookie, profile);
   await post('employees', hr.cookie, { ...profile, accountId: hr.id, department: 'People' });
+  const { workDate } = await get('workspace', employee.cookie);
+  const checkIn = { action: 'check-in', workDate };
+  const checkOut = { action: 'check-out', workDate };
+  await post('attendance', employee.cookie, checkIn, 403);
   await post('employees', hr.cookie, { ...profile, accountId: employee.id, title: 'Analyst', managerId: manager.id, allowance: 7 });
+  await post('attendance', employee.cookie, { ...checkIn, employeeId: hr.id }, 400);
+  await post('attendance', employee.cookie, { ...checkIn, workDate: '2025-02-01' }, 409);
+  const checkIns = await race('attendance', [[employee.cookie, checkIn], [employee.cookie, checkIn]]);
+  assert.deepEqual(checkIns.map(({ status }) => status).sort(), [200, 409]);
+  await post('attendance', hr.cookie, checkIn, 200);
+  await post('attendance', manager.cookie, checkOut, 409);
+  assert.deepEqual((await get('workspace', employee.cookie)).attendance.map(({ employeeId }) => employeeId), [employee.id]);
+  assert.deepEqual((await get('workspace', manager.cookie)).attendance.map(({ employeeId }) => employeeId), [employee.id]);
+  assert.deepEqual(new Set((await get('workspace', hr.cookie)).attendance.map(({ employeeId }) => employeeId)), new Set([employee.id, hr.id]));
+  await post('attendance', employee.cookie, { ...checkOut, workDate: '2025-02-01' }, 409);
+  await post('attendance', employee.cookie, checkOut, 200);
+  await post('attendance', employee.cookie, checkOut, 409);
+  const [shift] = (await get('workspace', employee.cookie)).attendance;
+  assert.equal(shift.workDate, workDate);
+  assert.ok(shift.checkedOutAt && shift.checkedOutAt >= shift.checkedInAt);
   const request = { startsOn: '2027-02-05', endsOn: '2027-02-09' };
   const first = await post('leave', employee.cookie, request);
   assert.equal(first.units, 3);
@@ -146,7 +165,7 @@ async function employees(origin, grant) {
   const snapshot = await get('workspace', employee.cookie);
   assert.equal(snapshot.directory.find(({ id }) => id === employee.id).balance, 4);
   assert.deepEqual(snapshot.journal.map(({ units }) => units), [-3,7]);
-  return { cookie: hr.cookie, demo: 'Employee directory', verify: async () => assert.deepEqual(await get('workspace', employee.cookie), snapshot),
+  return { cookie: hr.cookie, demo: 'People overview', verify: async () => assert.deepEqual(await get('workspace', employee.cookie), snapshot),
     verifyDemo: async () => assert.equal((await get('workspace', hr.cookie)).directory.filter(({ id }) => id === 'demo-maya').length, 1) };
 }
 

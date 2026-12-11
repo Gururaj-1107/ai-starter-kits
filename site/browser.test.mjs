@@ -224,6 +224,11 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
       assert.ok(files['grocery/purchasing-view.tsx']);
       assert.match(strFromU8(files['AGENTS.md']), /partial deliveries/);
     }
+    if (kind === 'employees') {
+      assert.ok(files['employees/migrations/002-attendance.sql']);
+      assert.ok(files['employees/style.css']);
+      assert.match(strFromU8(files['AGENTS.md']), /role-scoped attendance/);
+    }
   }
   assert.ok(!requested.some((path) => /\/assets\/(print-jobs-|translation-review-)/.test(path)));
   const printFiles = await find('Create print shop job tickets for operators to claim', /Print Shop Job Tickets/, 'print-jobs-docker-auth', null);
@@ -557,6 +562,19 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   assert.ok(await retail.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
   const people = await openDemo('Employee Management System');
+  await people.getByRole('heading', { name: 'People overview' }).waitFor();
+  await people.getByRole('button', { name: 'Open attendance' }).click();
+  await people.getByRole('button', { name: 'Check in', exact: true }).click();
+  await people.getByRole('button', { name: 'Check out', exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Manager', exact: true }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('row', { name: /Maya Chen.*Open/ }).waitFor();
+  assert.equal(await people.getByRole('row', { name: /Noah Martin/ }).count(), 0);
+  await people.getByRole('button', { name: 'Employee', exact: true }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('button', { name: 'Check out', exact: true }).click();
+  await people.getByText('Shift complete', { exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
   await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
   const day = new Date();
   day.setUTCDate(day.getUTCDate() + 28);
@@ -569,18 +587,32 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   await leave.getByText('pending', { exact: true }).waitFor();
 
   await people.getByRole('button', { name: 'Manager', exact: true }).click();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
   await people.getByRole('heading', { name: 'Leave inbox' }).waitFor();
   assert.equal(await people.getByRole('heading', { name: 'Noah Martin', exact: true }).count(), 0);
   await leave.getByLabel('Decision note').fill('Coverage confirmed for the demo.');
   await leave.getByRole('button', { name: 'Record decision' }).click();
   await leave.getByText('approved', { exact: true }).waitFor();
   await people.getByRole('button', { name: 'HR', exact: true }).click();
+  await people.getByRole('button', { name: 'Directory', exact: true }).click();
   await people.getByRole('heading', { name: 'Employee directory' }).waitFor();
+  await people.getByLabel('Filter by department').selectOption('Operations');
+  assert.equal(await people.getByRole('row', { name: /Noah Martin/ }).count(), 0);
+  await people.getByRole('searchbox', { name: 'Find employees and teams' }).fill('logistics');
+  const mayaProfile = people.getByRole('button', { name: "View Maya Chen's profile" });
+  await mayaProfile.click();
+  await people.getByRole('dialog', { name: 'Maya Chen' }).getByText('Ava Kapoor', { exact: true }).waitFor();
+  await people.keyboard.press('Escape');
+  assert.equal(await mayaProfile.evaluate((element) => element === document.activeElement), true);
   await people.getByRole('button', { name: 'Leave journal', exact: true }).click();
   await people.getByRole('row', { name: /Maya Chen.*-1.*Approved leave/ }).waitFor();
   await people.getByRole('button', { name: 'Employee', exact: true }).click();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
   await leave.getByText('Coverage confirmed for the demo.', { exact: true }).waitFor();
   await people.getByRole('button', { name: 'Reset sample data' }).click();
+  await people.getByRole('button', { name: 'Attendance', exact: true }).click();
+  await people.getByRole('button', { name: 'Check in', exact: true }).waitFor();
+  await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
   await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
   assert.equal(await leave.count(), 0);
   assert.ok(await people.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
