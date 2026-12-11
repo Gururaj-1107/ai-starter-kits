@@ -192,7 +192,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('Volunteer scheduling with signup limits and shift coverage', /Volunteer Scheduling/, 'volunteers-docker-auth', null);
   await find('An internal tool for expense approval and a review queue', /Approval Requests/, 'approvals-local-auth', false);
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
-  await page.getByText('docker compose up --build -d', { exact: true }).waitFor();
+  await page.locator('.run-commands').getByText('docker compose up --build -d', { exact: true }).waitFor();
   assert.ok(!requested.some((path) => /\/assets\/supplier-quotes-/.test(path)));
   const quoteFiles = await find('A supplier quote comparison workspace for competing quotes', /Supplier Quote Comparison/, 'supplier-quotes-docker-auth', null);
   assert.ok(quoteFiles['supplier-quotes/migrations/001-supplier-quotes.sql']);
@@ -457,23 +457,46 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   await page.getByLabel('Remaining task').fill('Print the selected week');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('The next week is excluded.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  for (const text of ['Show weekly totals', 'Add a simple course filter']) {
+    await page.getByLabel('Remaining task').fill(text);
+    await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  }
+  const checklist = page.getByRole('region', { name: 'Build checklist', exact: true });
+  await checklist.getByRole('checkbox', { name: /Have the required tools ready/ }).check();
   await page.getByText('Preview PROJECT_PLAN.md', { exact: true }).click();
   await page.getByLabel('Build checklist preview').waitFor();
   const plan = await page.getByLabel('Build checklist preview').textContent();
   assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
+  assert.match(plan, /- \[x\] Have the required tools ready/);
   assert.doesNotMatch(plan, /No Docker/);
   const [project] = await Promise.all([
     page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
   ]);
   const path = await project.path();
-  assert.equal(strFromU8(unzipSync(await readFile(path))['PROJECT_PLAN.md']), plan);
+  const downloadedFiles = unzipSync(await readFile(path));
+  assert.equal(strFromU8(downloadedFiles['PROJECT_PLAN.md']), plan);
   await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
   await inspector.getByText('Recovered build checklist', { exact: true }).click();
+  await inspector.getByText(/Completed: Have the required tools ready/).waitFor();
+  await inspector.getByText(/Pending: Start the extracted project/).waitFor();
   await inspector.getByRole('button', { name: 'Use next unchecked task' }).click();
   assert.equal(await inspector.getByLabel('Remaining task').inputValue(), 'Print the selected week');
+  const revised = new Map(Object.entries(downloadedFiles));
+  revised.set('PROJECT_PLAN.md', plan.replace('- [ ] Print the selected week', '- [x] Print the selected week'));
+  await inspector.getByLabel('Project ZIP').setInputFiles({ name: 'updated-checklist.zip', mimeType: 'application/zip',
+    buffer: Buffer.from(archiveProject(revised)) });
+  await inspector.getByText('Project files match the verified starter baseline.').waitFor();
+  await inspector.getByText('Recovered build checklist', { exact: true }).click();
+  await inspector.getByText('Completed: Print the selected week', { exact: true }).waitFor();
+  await inspector.getByLabel('Next unchecked task').selectOption('Add a simple course filter');
+  await inspector.getByRole('button', { name: 'Use next unchecked task' }).click();
+  assert.equal(await inspector.getByLabel('Remaining task').inputValue(), 'Add a simple course filter');
+  await inspector.getByRole('button', { name: 'Preview resume handoff' }).click();
+  assert.match(await inspector.getByLabel('Resume handoff preview').textContent(), /Add a simple course filter/);
+  assert.doesNotMatch(await inspector.getByLabel('Resume handoff preview').textContent(), /Print the selected week|Have the required tools ready/);
   const unverified = archiveProject(new Map([['README.md', 'User instructions'], ['main.mjs', 'Reviewed example source'],
     ['notes.md', 'PRIVATE DO NOT INCLUDE']]));
   await inspector.getByLabel('Project ZIP').setInputFiles({ name: 'local.zip', mimeType: 'application/zip', buffer: Buffer.from(unverified) });
@@ -485,6 +508,39 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   assert.match(preview, /no verified starter baseline[\s\S]*Reviewed example source/);
   assert.doesNotMatch(preview, /PRIVATE DO NOT INCLUDE|User instructions/);
   assert.equal(await inspector.getByRole('button', { name: 'Download upgraded ZIP' }).count(), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('a role-based first workflow shows its prerequisites and prepares a focused task', { timeout: 40_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await page.goto(origin);
+  const brief = page.getByLabel('Project brief', { exact: true });
+  const find = page.getByRole('button', { name: 'Find starters' });
+  const compare = page.getByRole('region', { name: 'Compare configurations' });
+  await brief.fill('Promote waiting attendees for a capacity limited workshop. PostgreSQL. No Docker.');
+  await find.press('Enter');
+  await compare.getByRole('status').filter({ hasText: /No tested configuration meets these requirements together/ }).waitFor();
+  await compare.getByLabel('Match runtime').selectOption('require:docker');
+  const option = compare.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Event Registration', exact: true }) });
+  await option.getByText(/3 for the walkthrough · attendee, organizer/).waitFor();
+  await option.getByText('BETTER_AUTH_SECRET, POSTGRES_PASSWORD', { exact: true }).waitFor();
+  await option.getByText(/Synthetic data can be seeded/).waitFor();
+  await option.getByRole('button', { name: 'Use configuration events-docker-auth', exact: true }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
+  const checklist = page.getByRole('region', { name: 'Build checklist', exact: true });
+  await checklist.getByRole('heading', { name: 'Fill an event and promote the next attendee' }).waitFor();
+  await checklist.getByRole('checkbox', { name: /Confirm the result: One attendee is confirmed/ }).waitFor();
+  await checklist.getByRole('button', { name: 'Use suggested first task' }).press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
+  assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a capacity summary to the organizer view.');
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Preview selected task and tokens' }).click();
+  const prompt = await page.getByLabel('Selected task prompt').textContent();
+  assert.match(prompt, /events\/client\.tsx[\s\S]*Refresh the counts after a cancellation/);
+  assert.doesNotMatch(prompt, /OPERATOR_ID|BETTER_AUTH_SECRET|POSTGRES_PASSWORD|Confirm the result/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 

@@ -92,6 +92,11 @@
 .match-card small { display: block; }
 .project-steps { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .7rem; }
 .build-checklist { margin-block: 1rem; }
+.setup-checks { padding-inline-start: 1.35rem; }
+.setup-checks li { margin-block: .75rem; }
+.setup-checks label { display: flex; align-items: flex-start; gap: .5rem; overflow-wrap: anywhere; }
+.setup-checks input[type="checkbox"] { margin-top: .25em; flex-shrink: 0; }
+.setup-checks pre, .first-workflow pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .catalog-facet { position: relative; min-width: 0; }
 .catalog-facet select {
   appearance: none;

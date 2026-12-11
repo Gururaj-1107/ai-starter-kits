@@ -1,0 +1,115 @@
+import { roles } from '../ops/roles.mjs';
+
+const firstWorkflows = {
+  assignments: {
+    name: 'Publish, submit, and review',
+    accounts: 2,
+    actions: [
+      'As the reviewer, publish a practice assignment, or open the seeded “Evaluate a public dataset” assignment.',
+      'In a second browser profile, sign in as the student and submit an answer. Return to the reviewer profile and leave feedback.',
+    ],
+    result: 'The student sees the saved feedback on their own submission.',
+    task: { area: 'assignment-review', text: 'Filter the reviewer queue by assignment.',
+      checks: ['Selecting an assignment shows only its submissions.', 'Clearing the filter shows all reviewable submissions.', 'Student visibility stays scoped to their own submissions.'] },
+  },
+  events: {
+    name: 'Fill an event and promote the next attendee',
+    accounts: 3,
+    actions: [
+      'As the organizer, publish a future event with capacity one.',
+      'In two separate attendee profiles, register for the event. Cancel from the confirmed account, then refresh the waitlisted account.',
+    ],
+    result: 'One attendee is confirmed and the other initially waits. The waiting attendee becomes confirmed after cancellation.',
+    task: { area: 'event-waitlist', text: 'Add a capacity summary to the organizer view.',
+      checks: ['Show confirmed places, total capacity, and the waitlist count.', 'Refresh the counts after a cancellation and promotion.', 'Attendee registration and waitlist behavior stay the same.'] },
+  },
+  lending: {
+    name: 'Check out and return an item',
+    accounts: 2,
+    actions: [
+      'As the custodian, add a sample item or use the seeded Field camera. Check it out to the borrower’s registered email with a future due date.',
+      'Open the borrower profile to confirm the loan. Return the item from the custodian profile.',
+    ],
+    result: 'The item becomes available again and the completed loan retains its return time.',
+    task: { area: 'equipment-loans', text: 'Add an overdue-only filter to the custodian’s loan history.',
+      checks: ['Only overdue, unreturned loans appear when the filter is on.', 'Clearing the filter restores the full visible loan history.', 'Borrower visibility remains scoped to their own loans.'] },
+  },
+  volunteers: {
+    name: 'Publish a shift and check its coverage',
+    accounts: 2,
+    actions: [
+      'As the coordinator, publish a future shift with two places, or open the seeded Community garden morning crew shift.',
+      'In a separate volunteer profile, sign up. Refresh the coordinator view to check coverage.',
+    ],
+    result: 'Assigned coverage increases by one and the number of open positions decreases by one.',
+    task: { area: 'volunteer-coverage', text: 'Add a filter that shows only shifts with open positions.',
+      checks: ['Full shifts are hidden when the filter is active.', 'Clearing the filter shows both open and full shifts.', 'Signup rules and capacity checks remain intact.'] },
+  },
+  approvals: {
+    name: 'Submit and decide a request',
+    accounts: 2,
+    actions: [
+      'From the requester profile, submit a sample purchase request.',
+      'In a separate reviewer profile, approve it. Refresh the requester’s list.',
+    ],
+    result: 'The request shows Approved and no longer appears in the pending review queue.',
+    task: { area: 'approval-requests', text: 'Filter the requester’s own list by decision status.',
+      checks: ['Pending, approved, and rejected filters show only matching requests.', 'Clearing the filter shows all of the signed-in requester’s requests.', 'The filter does not expose another account’s requests.'] },
+  },
+};
+
+const builtInSamples = {
+  'help-desk': 'Bundled help articles are available after startup.',
+  'study-planner': 'Use Load sample plan after startup.',
+  'csv-review': 'Use Load sample and replace dataset after startup.',
+  approvals: 'Create a sample request yourself.',
+};
+
+export function projectSetup({ template, capabilities }) {
+  const docker = capabilities.includes('container-runtime');
+  const postgres = capabilities.includes('postgres-storage');
+  const authenticated = capabilities.includes('account-sessions');
+  const kind = template.id;
+  const workflow = firstWorkflows[kind];
+  const roleNames = roles[kind] ?? [];
+  const tools = docker ? 'Docker with Compose for the app'
+    : postgres ? 'Node.js pinned in .nvmrc and Docker with Compose for PostgreSQL'
+      : 'Node.js pinned in .nvmrc';
+  const environment = [
+    ...(authenticated ? ['BETTER_AUTH_SECRET'] : []),
+    ...(postgres ? ['POSTGRES_PASSWORD'] : []),
+    ...(postgres && !docker ? ['DATABASE_URL'] : []),
+  ];
+  const startup = docker ? ['docker compose up --build -d']
+    : [...(postgres ? ['docker compose up -d db'] : []), 'npm ci', 'npm run build', 'npm start'];
+  const grant = kind === 'approvals'
+    ? (docker ? 'docker compose exec approvals node approvals/grant-reviewer.mjs REGISTERED_USER_ID'
+      : 'npm run grant-reviewer -- REGISTERED_USER_ID')
+    : roleNames.length ? (docker ? `docker compose exec app node ops/grant-role.mjs ${kind} ROLE REGISTERED_USER_ID`
+      : 'npm run grant-role -- ROLE REGISTERED_USER_ID') : null;
+  const seedCommand = postgres ? (docker
+    ? `docker compose exec app node ops/seed-demo.mjs ${kind}${kind === 'chat' ? ' REGISTERED_USER_ID' : ''}`
+    : `npm run seed-demo${kind === 'chat' ? ' -- REGISTERED_USER_ID' : ''}`) : null;
+  const sample = seedCommand ? 'Synthetic data can be seeded after startup.'
+    : builtInSamples[kind] ?? 'Create a sample record after startup.';
+  const rolesSummary = kind === 'approvals' ? 'Requester and an operator-granted reviewer'
+    : roleNames.length ? roleNames.join(', ') : authenticated ? 'A registered account' : null;
+  const steps = [
+    { id: 'tools', label: `Have the required tools ready: ${tools}.` },
+    ...(environment.length ? [{ id: 'environment', label: `Copy .env.example to .env and set ${environment.join(', ')} as described in README.md.` }] : []),
+    { id: 'start', label: 'Start the extracted project and open the local URL in README.md.', commands: startup },
+    ...(rolesSummary ? [{
+      id: 'accounts', label: workflow
+        ? `Register ${workflow.accounts} accounts in separate browser profiles for ${rolesSummary}. Copy their Account IDs and grant ${kind === 'approvals' ? 'only the reviewer role' : 'the required roles'} as described in README.md.`
+        : `Prepare sign-in for ${rolesSummary}. Follow README.md for any required role grants.`,
+      commands: grant ? [grant] : [],
+    }] : []),
+    ...(workflow ? workflow.actions.map((label, index) => ({ id: `workflow-${index + 1}`, label })) : []),
+    ...(workflow ? [{ id: 'result', label: `Confirm the result: ${workflow.result}` }] : []),
+    { id: 'verify', label: postgres
+      ? 'On the host, use the pinned Node.js version and the local PostgreSQL verification settings in README.md. If starting from Compose, install dependencies and build on the host before running the test.'
+      : 'Run verification from the extracted folder. For a Compose-only setup, use the pinned Node.js version to install dependencies and build on the host first.',
+    commands: ['npm test'] },
+  ];
+  return { tools, environment, rolesSummary, requiredAccounts: workflow?.accounts, startup, sample, seedCommand, steps, workflow };
+}

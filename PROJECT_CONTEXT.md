@@ -2,14 +2,17 @@
 
 ## Next release checkpoint
 
+- Previous merged development milestone is PR #21 at `75e242f`. The catalog has 20 starters and 27 configurations. The first-workflow wave builds on it with setup details in Compare, progress checkmarks in `PROJECT_PLAN.md`, and recovered setup and task status when reopening a ZIP.
+- Assignment Review, Event Registration, Equipment Lending, Volunteer Scheduling, and Approval Requests now have a first workflow, expected result, and suggested reviewed task. Guided coverage now includes ten starters. The other ten can follow in two waves of five. Observed usability trials and deployment remain separate release decisions.
+
 - Objective is to help students, hackathon teams, independent developers, and small teams run a tested starter and hand off only remaining work to their agent.
 - Baseline is main at `7fe4674` with 17 starters and 24 configurations. PR #20 merged Relayroom, catalog and demos, and opt-in Community uploads. The latest deployed release is v2.0.0.
-- Implemented locally. The development catalog contains 20 starters and 27 configurations. Study Planner and CSV Data Review use local SQLite. Service Appointment Booking uses PostgreSQL, Better Auth, and Compose. The builder now supports genre and audience discovery, requirement review, and a selected-task handoff ZIP. Community has a repository-reviewed static reference package with a verified SHA-256 checksum.
+- Study Planner and CSV Data Review use local SQLite. Service Appointment Booking uses PostgreSQL, Better Auth, and Compose. The builder supports genre and audience discovery, requirement review, and a selected-task handoff ZIP. Community has a repository-reviewed static reference package with a verified SHA-256 checksum.
 - Verified locally on Node 24.23.0. The regression sweep passed 35 checks, including all 27 clean exports. The final targeted reruns covered the selected-task ZIP, simulated Community outage, rendered starter workflows, and rejection of stale CSV row edits. Local Worker Community tests and both database upgrade pilots passed. The six audience benchmark cases recorded 95.5% median reduction in supplied input compared with full project context.
 - Core maintainers own the builder and first-party catalog. The teammate owns hosted Community upload and review. Direct uploads remain disabled by default. This is a development-only update without deployment. [Observed usability trials](docs/USER_TRIALS.md) and a separate release decision are pending.
 - Guided project milestone adds editable brief requirements, hard setup constraints, a three-preset comparison, a named project's `PROJECT_PLAN.md`, and local ZIP checklist recovery. Unverified ZIPs support inspection and explicitly reviewed handoffs. Only the two existing verified upgrade pilots offer file replacement.
 - The 24-brief evaluation matched 20 of 20 supported briefs in the top three and includes ambiguous and incompatible cases. The Study Planner print and CSV search increments passed the same checks on clean extended exports and standalone references. Run `npm run test:increments` to reproduce them. Token reports count supplied input only.
-- The guided pilot covers Task Tracker, Help Desk, Study Planner, CSV Data Review, and Service Appointment Booking. Extend capability review and first-task evidence to the other 15 starters in three waves of five. Existing catalog configurations remain available. No new hosting or paid AI service is required.
+- The original guided pilot covered Task Tracker, Help Desk, Study Planner, CSV Data Review, and Service Appointment Booking. Existing catalog configurations remain available. No new hosting or paid AI service is required.
 
 ## Published v2.0 baseline
 

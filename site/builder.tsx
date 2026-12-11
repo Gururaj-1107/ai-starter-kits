@@ -47,11 +47,11 @@ export function Landing({ featured, onSelectFeatured, onDocs }: {
   </div>;
 }
 
-export function SetupPanel({ docker, authenticated, postgres = false }: { docker: boolean; authenticated: boolean; postgres?: boolean }) {
+export function SetupPanel({ startup, environment }: { startup: string[]; environment: string[] }) {
   const [copied, setCopied] = React.useState(false);
-  const commands = docker ? 'docker compose up --build -d' : `${postgres ? 'docker compose up -d db\n' : ''}npm ci\nnpm run build\nnpm start`;
+  const commands = startup.join('\n');
   return <div className="run-commands">
-    <p>Extract the ZIP. {postgres ? 'Set the database password and auth secret using the README, then run' : authenticated ? 'Set the auth secret using the README, then run' : 'Run'} these commands.</p>
+    <p>Extract the ZIP. {environment.length ? 'Set the required environment variables using the README, then run' : 'Run'} these commands.</p>
     <pre>{commands}</pre>
     <button type="button" className="secondary" onClick={() => {
       void navigator.clipboard?.writeText(commands).then(() => setCopied(true)).catch(() => setCopied(false));
