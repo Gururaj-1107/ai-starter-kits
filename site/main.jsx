@@ -15,9 +15,11 @@ import { Documentation } from './documentation.tsx';
 const catalog = createCatalog(rawCatalog);
 const featured = catalog.templates.find(({ id, presentation }) => id === 'grocery' && presentation);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
-const isDocsView = () => new URLSearchParams(location.search).get('view') === 'docs';
+const communityHref = location.hostname.endsWith('.github.io')
+  ? 'https://starter-kits.starter-kits-worker.workers.dev/?view=community' : '?view=community';
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
+const Community = lazy(() => import('./community.jsx'));
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -58,7 +60,11 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [showWorkspace, setShowWorkspace] = useState(new URL(location.href).searchParams.get('view') === 'saved');
-  const [showDocs, setShowDocs] = useState(isDocsView);
+  const [route, setRoute] = useState(() => location.search);
+  const routeParams = new URLSearchParams(route);
+  const showDocs = routeParams.get('view') === 'docs';
+  const showCommunity = routeParams.get('view') === 'community';
+  const outsideBuilder = showDocs || showCommunity;
   const [switchTo, setSwitchTo] = useState(null);
   const switchDialog = useRef(null);
   const detailHeading = useRef(null);
@@ -79,15 +85,15 @@ function App() {
   feedback.searchParams.set('configuration', configuration.id);
 
   useEffect(() => {
-    function syncView() { setShowDocs(isDocsView()); }
+    function syncView() { setRoute(location.search); }
     window.addEventListener('popstate', syncView);
     return () => window.removeEventListener('popstate', syncView);
   }, []);
 
   useEffect(() => {
-    document.title = showDocs ? 'Documentation | Starter Kits' : 'Starter Kits';
+    document.title = showDocs ? 'Documentation | Starter Kits' : showCommunity ? 'Community | Starter Kits' : 'Starter Kits';
     if (location.hash) revealSection(location.hash.slice(1));
-  }, [showDocs]);
+  }, [showDocs, showCommunity]);
 
   function revealSection(id, atTop = false) {
     requestAnimationFrame(() => {
@@ -106,9 +112,9 @@ function App() {
     const view = url.searchParams.get('view');
     if (view !== 'docs' && selection !== defaultConfiguration) url.searchParams.set('configuration', selection);
     if (url.href !== location.href) history.pushState(null, '', url);
-    setShowDocs(view === 'docs');
+    setRoute(url.search);
     if (view === 'saved') setShowWorkspace(true);
-    revealSection(url.hash.slice(1) || (view === 'docs' ? 'docs-title' : 'page-title'), !url.hash);
+    revealSection(url.hash.slice(1) || (view === 'docs' ? 'docs-title' : view === 'community' ? 'community-title' : 'page-title'), !url.hash);
   }
 
   function select(id, decision) {
@@ -209,29 +215,33 @@ function App() {
   }
 
   return <div className="site-shell">
-    <a className="skip-link" href={showDocs ? '#docs-quickstart' : '#browse-heading'}>{showDocs ? 'Skip to quickstart' : 'Skip to catalog'}</a>
+    <a className="skip-link" href={showDocs ? '#docs-quickstart' : showCommunity ? '#community-title' : '#browse-heading'}>{showDocs ? 'Skip to quickstart' : 'Skip to catalog'}</a>
     <header className="site-header">
-      <a className="wordmark" href={showDocs ? './#page-title' : '#page-title'} onClick={showDocs ? navigate : undefined}><span className="brand-sign" aria-hidden="true" />Starter Kits</a>
+      <a className="wordmark" href={outsideBuilder ? './#page-title' : '#page-title'} onClick={outsideBuilder ? navigate : undefined}><span className="brand-sign" aria-hidden="true" />Starter Kits</a>
       <nav aria-label="Main navigation">
-        <a href={showDocs ? './#browse-heading' : '#browse-heading'} aria-current={showDocs ? undefined : 'page'} onClick={showDocs ? navigate : undefined}>Catalog</a>
+        <a href={outsideBuilder ? './#browse-heading' : '#browse-heading'} aria-current={outsideBuilder ? undefined : 'page'} onClick={outsideBuilder ? navigate : undefined}>Catalog</a>
+        <a href={communityHref} aria-current={showCommunity ? 'page' : undefined} onClick={communityHref.startsWith('?') ? navigate : undefined}>Community</a>
         <a href="?view=docs" aria-current={showDocs ? 'page' : undefined} onClick={navigate}>Documentation</a>
       </nav>
       <div className="site-actions">
-        <button type="button" id="open-project-button" className="secondary" aria-expanded={!showDocs && showImport} onClick={(event) => {
-          if (showDocs) {
+        <button type="button" id="open-project-button" className="secondary" aria-expanded={!outsideBuilder && showImport} onClick={(event) => {
+          if (outsideBuilder) {
             navigate(event, './');
             setShowImport(true);
           } else setShowImport(!showImport);
         }}>Open existing project</button>
-        <button type="button" className="secondary" aria-expanded={!showDocs && showWorkspace} onClick={(event) => {
-          if (showDocs) navigate(event, '?view=saved#saved-heading');
+        <button type="button" className="secondary" aria-expanded={!outsideBuilder && showWorkspace} onClick={(event) => {
+          if (outsideBuilder) navigate(event, '?view=saved#saved-heading');
           else setShowWorkspace(!showWorkspace);
         }}>Saved projects</button>
       </div>
     </header>
     <main>
     {showDocs && <Documentation onBrowse={navigate} />}
-    <div hidden={showDocs}>
+    {showCommunity && <Suspense fallback={<p role="status">Opening Community…</p>}>
+      <Community listingId={routeParams.get('template')} navigate={navigate} />
+    </Suspense>}
+    <div hidden={outsideBuilder}>
     <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
       <h2 id="switch-title">Switch starters?</h2>
       <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -245,7 +255,7 @@ function App() {
       </form>
     </dialog>
     <section className="intro" aria-labelledby="page-title">
-      <Landing featured={showDocs ? undefined : featured} onSelectFeatured={() => { if (featured && select(featured.defaultConfiguration)) focusSelection(); }} onDocs={navigate} />
+      <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={() => { if (featured && select(featured.defaultConfiguration)) focusSelection(); }} onDocs={navigate} />
       <form className="brief-form" onSubmit={(event) => {
         event.preventDefault();
         setSearchRevision((revision) => revision + 1);
@@ -426,7 +436,7 @@ function App() {
     </div>
     </main>
     <footer>
-      {!showDocs && <a href={feedback.href}>Give feedback on this configuration</a>}
+      {!outsideBuilder && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href="./benchmark-results.json">Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>

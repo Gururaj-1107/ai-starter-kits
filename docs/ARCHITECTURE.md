@@ -26,6 +26,12 @@ Cloudflare serves the same static build and routes `/api/*` to the Worker. Bette
 
 The API starts with bounded JSON bodies, 25 projects per account, 10 retained versions per project, and a per-account write budget. GitHub sign-in and explicit storage are optional for browser generation. The existing Pages site remains a static fallback and has no access to cloud drafts.
 
+## Community templates
+
+The Community catalog delivers complete, reviewed ZIPs. Contributors sign in with GitHub and explicitly submit a project ZIP and screenshots. The browser checks the archive before upload. The Worker stores files in a private R2 bucket, verifies their checksums, and records submission state and file references in D1. A pending submission is immutable. Approving it updates the public listing to the approved revision in the same transaction. Unlisting removes public access to its revisions.
+
+Maintainers download and validate the archive and smoke-test the documented setup in a disposable environment. Public downloads stream the approved bytes from R2 as an attachment. Demo links open the creator's HTTPS site. A Worker with Community enabled and storage provisioned serves the catalog and submission routes.
+
 ## PostgreSQL starters
 
 - **Inventory Operations:** The ledger uses a transaction lock to serialize stock changes for a small team. A conditional debit prevents negative balances. Credits and immutable movement rows commit with that debit. An idempotency key makes an identical retry safe.

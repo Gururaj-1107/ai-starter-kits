@@ -1,0 +1,32 @@
+.community { display: grid; gap: 1rem; padding: clamp(1.15rem, 4.5vw, 3.5rem) 0 2.5rem; }
+.community h1 { margin: 0; max-width: 22ch; font-size: clamp(2.2rem, 6vw, 4.25rem); line-height: 1.04; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.community > a { justify-self: start; }
+.community > p, .community-description { color: var(--muted); max-width: 75ch; overflow-wrap: anywhere; }
+.community-description, .community-message { white-space: pre-wrap; }
+.community-actions, .community-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.community-filters { margin-block: .25rem .5rem; }
+.community :is(.primary,.secondary) { text-decoration: none; text-align: center; overflow-wrap: anywhere; }
+.community > :is(.primary,.secondary) { justify-self: start; }
+.community-grid, .community-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.community-grid article { display: grid; align-content: start; min-width: 0; border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; background: var(--panel); }
+.community-grid article > div { display: grid; gap: .5rem; padding: .85rem 1rem; }
+.community-grid h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.community-screenshot { display: block; width: 100%; aspect-ratio: 16/10; object-fit: contain; background: var(--surface); }
+.community-previews .community-screenshot { border: 1px solid var(--line); border-radius: var(--radius); }
+.community-meta { color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+.community-message { padding: .7rem .85rem; border-left: 2px solid var(--notice); background: var(--panel); color: var(--text); }
+.community-message[role="alert"] { border-color: var(--danger); }
+.community-form { width: min(100%, 44rem); }
+.community-form fieldset { display: grid; gap: .8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 0; padding: clamp(.8rem, 3vw, 1.4rem); min-width: 0; }
+.community-form fieldset > button { justify-self: start; }
+.community :is(.community-form,.community-filters) label { display: grid; gap: .25rem; font-weight: 630; }
+.community label small { color: var(--muted); font-weight: 400; }
+.community :is(input, textarea, select) { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: .45rem; padding: .48rem .6rem; color: var(--text); background: var(--surface); }
+.community label.community-checkbox { display: flex; align-items: start; gap: .65rem; font-weight: 500; }
+.community-checkbox input { flex: 0 0 auto; width: auto; margin-top: .35rem; accent-color: var(--accent); }
+.community-submissions { list-style: none; display: grid; gap: .4rem; margin: 0; padding: 0; }
+.community-submissions li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+.community pre { max-width: 100%; margin: 0; padding: .75rem; overflow: auto; border-radius: .45rem; background: var(--surface); }
+@media (max-width: 40rem) {
+  .community-filters > label { flex: 1 1 10rem; min-width: 0; }
+}

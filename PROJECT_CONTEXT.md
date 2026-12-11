@@ -38,6 +38,8 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 ## Work in progress
 
+- Community templates add GitHub-authenticated ZIP submissions, a maintainer review queue, and a public download catalog. D1 tracks listings and versions and a private R2 bucket stores the archives and screenshots. The opt-in staging setup and review steps are in `docs/WORKER.md`.
+
 - Retail v0.2 introduces Alder & Orbit, an editorial storefront with original sample photography, collection filters, product details, a saved list in the tab, and a shopping bag that places orders through the existing reservation flow. The live demo and Compose export share the shopper UI. Verify search, saved products, checkout, merchant fulfillment, and the clean Retail ZIP on the shared branch.
 
 - Grocery v0.4.1 adds live search matches, an in-stock filter, and product quick views with stock, barcode, and quantity controls. The live demo and Compose export share the Cedar & Stem storefront and its barcode checkout. Managers can switch between Inventory, Purchasing, Checkout, and Activity. Verify storefront keyboard navigation, clean ZIP checkout, the site, and both benchmarks on the shared branch.
