@@ -11,6 +11,8 @@ import { createCatalog } from '../catalog/engine.mjs';
 import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { archiveProject } from '../site/archive.mjs';
 import { inspectCommunityPackage } from '../community/package.mjs';
+import { availablePort } from '../tests/tracker-harness.mjs';
+import { startCommunityPreview } from './community-preview.mjs';
 import { cleanCommunity } from './community.mjs';
 
 const prefix = '/api/v1/community';
@@ -113,7 +115,18 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   };
 
   assert.deepEqual(await call('/status'), { enabled: true });
-  assert.deepEqual(await call('/session', { session: reviewer }), { signedIn: true, reviewer: true });
+  assert.deepEqual(await call('/session', { session: reviewer }), {
+    signedIn: true, reviewer: true, githubSignIn: true, demoSignIn: false,
+  });
+  const github = await worker.dispatchFetch(`${origin}/api/auth/sign-in/social`, {
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'github', callbackURL: `${origin}/?view=community` }),
+  });
+  assert.equal(github.status, 200);
+  const authorization = new URL((await github.json()).url);
+  assert.equal(authorization.origin, 'https://github.com');
+  assert.equal(authorization.searchParams.get('redirect_uri'), `${origin}/api/auth/callback/github`);
+  assert.equal((await worker.dispatchFetch(`${origin}/api/v1/community-preview/session`, { method: 'POST' })).status, 404);
   await post('/submissions', undefined, metadata(), 401);
   await call('/queue', { session: owner, status: 403 });
   await call('/submissions', { session: owner, method: 'POST', data: metadata(), origin: 'https://outside.test', status: 403 });
@@ -245,4 +258,38 @@ test('browser contributor and maintainer share a template with an anonymous visi
   ]);
   assert.deepEqual(await readFile(await download.path()), Buffer.from(uploaded));
   assert.ok(await visitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('the loopback Community preview signs in with sample roles and signs out', { timeout: 60_000 }, async (t) => {
+  const preview = await startCommunityPreview({ port: await availablePort() });
+  t.after(() => preview.close());
+  const { origin } = preview;
+  const session = `${origin}/api/v1/community-preview/session`;
+  assert.equal((await fetch(session, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://outside.test' },
+    body: JSON.stringify({ role: 'maintainer' }) })).status, 403);
+  assert.equal((await fetch(`${origin}/api/auth/sign-in/social`, { method: 'POST' })).status, 503);
+
+  const { chromium } = await import('../site/node_modules/playwright/index.mjs');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(`${origin}/?view=community`);
+  await page.getByRole('link', { name: 'Alder & Orbit sample storefront' }).waitFor();
+  const contributor = page.getByRole('button', { name: 'Continue as demo contributor' });
+  const maintainer = page.getByRole('button', { name: 'Continue as demo maintainer' });
+  const queue = page.getByRole('button', { name: 'Maintainer queue' });
+  const signOut = page.getByRole('button', { name: 'Sign out' });
+  await contributor.click();
+  await page.getByRole('button', { name: 'Submit a template' }).waitFor();
+  assert.equal(await queue.count(), 0);
+  assert.equal((await page.request.get(`${origin}/api/v1/community/queue`)).status(), 403);
+  await signOut.click();
+  await maintainer.click();
+  await queue.click();
+  await page.getByRole('heading', { name: 'Maintainer review' }).waitFor();
+  await signOut.click();
+  await contributor.waitFor();
+  assert.equal((await page.request.get(`${origin}/api/v1/community/queue`)).status(), 401);
+  assert.equal(await page.getByRole('button', { name: 'Sign in with GitHub to contribute' }).count(), 0);
+  assert.equal(new URL(page.url()).origin, origin);
 });

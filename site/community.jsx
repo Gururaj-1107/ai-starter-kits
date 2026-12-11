@@ -118,7 +118,7 @@ function Review({ detail, busy, onDecision }) {
 
 export default function Community({ listingId, navigate }) {
   const [capability, setCapability] = useState(null);
-  const [session, setSession] = useState({ signedIn: false, reviewer: false });
+  const [session, setSession] = useState(null);
   const [panel, setPanel] = useState('catalog');
   const [items, setItems] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -141,7 +141,9 @@ export default function Community({ listingId, navigate }) {
     api('/status').then((status) => {
       if (!active) return;
       setCapability(status.enabled);
-      if (status.enabled) api('/session').then((profile) => { if (active) setSession(profile); }).catch(() => {});
+      if (status.enabled) api('/session').then((profile) => { if (active) setSession(profile); }).catch(() => {
+        if (active) setSession({});
+      });
     }).catch(() => { if (active) setCapability(false); });
     return () => { active = false; };
   }, []);
@@ -162,6 +164,13 @@ export default function Community({ listingId, navigate }) {
   function perform(action) {
     setBusy(true); setError(''); setMessage('');
     void action().catch((failure) => setError(failure.message)).finally(() => setBusy(false));
+  }
+
+  function signInToPreview(role) {
+    perform(async () => {
+      await api('/api/v1/community-preview/session', { method: 'POST', data: { role } });
+      setSession(await api('/session'));
+    });
   }
 
   async function openPanel(nextPanel) {
@@ -214,6 +223,7 @@ export default function Community({ listingId, navigate }) {
   }
 
   const showBack = panel !== 'catalog' || listingId;
+  const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
   return <section className="community" aria-labelledby="community-title">
     {showBack && <a href={collection} onClick={(event) => { navigate(event); setPanel('catalog'); setError(''); setMessage(''); }}>← Community catalog</a>}
     <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog' && template ? template.title
@@ -225,22 +235,28 @@ export default function Community({ listingId, navigate }) {
     {capability === false && <p>Community submissions are currently unavailable. <a href="./#browse-heading" onClick={navigate}>Browse Starter Kits</a>.</p>}
     {capability && <>
       <div className="community-actions">
-        {session.signedIn ? <>
+        {session?.signedIn ? <>
           <button className="primary" type="button" disabled={busy} onClick={() => { setPanel('submit'); setDetail(null); setError(''); setMessage(''); }}>Submit a template</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('mine'))}>My submissions</button>
           {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Maintainer queue</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(async () => {
             await api('/api/auth/sign-out', { method: 'POST', data: {} });
-            setSession({ signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog'); setFilters({ ...filters });
+            setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog'); setFilters({ ...filters });
           })}>Sign out</button>
-        </> : <button className="primary" type="button" disabled={busy} onClick={() => perform(async () => {
+        </> : session?.githubSignIn && <button className="primary" type="button" disabled={busy} onClick={() => perform(async () => {
           const callbackURL = new URL(collection, location.href);
           const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL: callbackURL.href } });
           const destination = new URL(result.url);
           if (destination.origin !== 'https://github.com') throw new Error('Invalid GitHub sign-in URL.');
           location.assign(destination.href);
         })}>Sign in with GitHub to contribute</button>}
+        {demoSignIn && !session.signedIn && <>
+          <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('contributor')}>Continue as demo contributor</button>
+          <button className="secondary" type="button" disabled={busy} onClick={() => signInToPreview('maintainer')}>Continue as demo maintainer</button>
+        </>}
       </div>
+      {demoSignIn && <p>Local preview uses sample accounts. Submissions reset when the preview restarts.</p>}
+      {session && !session.signedIn && !session.githubSignIn && !demoSignIn && <p>GitHub sign-in is unavailable on this instance.</p>}
       {panel === 'catalog' && <>
         {loading ? <p role="status">Loading community templates…</p> : listingId
           ? template && <Listing template={template} />

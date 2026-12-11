@@ -39,6 +39,7 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 ## Work in progress
 
 - Community templates add GitHub-authenticated ZIP submissions, a maintainer review queue, and a public download catalog. D1 tracks listings and versions and a private R2 bucket stores the archives and screenshots. The opt-in staging setup and review steps are in `docs/WORKER.md`.
+- The loopback Community preview uses sample contributor and maintainer accounts. Hosted GitHub sign-in requires the staging Worker origin and a registered GitHub OAuth app. Verify both preview roles with `npm --prefix worker run test:d1` after building the site.
 
 - Retail v0.2 introduces Alder & Orbit, an editorial storefront with original sample photography, collection filters, product details, a saved list in the tab, and a shopping bag that places orders through the existing reservation flow. The live demo and Compose export share the shopper UI. Verify search, saved products, checkout, merchant fulfillment, and the clean Retail ZIP on the shared branch.
 

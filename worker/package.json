@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test projects.test.mjs",
     "test:d1": "wrangler deploy --dry-run --outdir ../.verify/worker-integration && node --test d1.test.mjs community.test.mjs",
+    "preview:community": "wrangler deploy --dry-run --outdir ../.verify/worker-integration && node community-preview.mjs",
     "dev": "wrangler dev"
   },
   "devDependencies": {

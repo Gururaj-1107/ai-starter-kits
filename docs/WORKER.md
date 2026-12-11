@@ -15,6 +15,10 @@ npx wrangler dev
 
 The checked-in Worker configuration uses a placeholder database ID for local development. `npm run test:d1` bundles the release Worker and checks the normal authentication and project handlers against local D1 using two fixture accounts. It exercises sign-out, the project cap, and revision retention. The workspace becomes available when the Worker has a matching public origin and OAuth configuration. The browser suite tests ZIP export during a simulated saved-project API outage.
 
+## Preview Community templates locally
+
+From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/?view=community). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
+
 ## Stage Community templates
 
 1. Use the staging Worker and staging OAuth setup below. Create a private R2 Standard bucket for staging. In the ignored staging configuration, add an `r2_buckets` entry with binding `COMMUNITY_FILES` and the staging bucket name.

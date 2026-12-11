@@ -179,7 +179,7 @@ async function saveAsset(sql, bucket, request, row, slot) {
   return json({ slot, sha256: hash }, 201);
 }
 
-export async function handleCommunity(request, env, user) {
+export async function handleCommunity(request, env, user, signIn) {
   const url = new URL(request.url);
   const path = url.pathname.slice(prefix.length);
   const { method } = request;
@@ -202,8 +202,8 @@ export async function handleCommunity(request, env, user) {
       if (slot) return await sendAsset(row, slot, true);
       return json({ template: { ...publicDetail(row), sha256: row.sha256 } });
     }
-    if (path === '/session' && method === 'GET') return json({ signedIn: Boolean(user), reviewer: isReviewer });
-    if (!user) fail(401, 'Sign in with GitHub to continue.');
+    if (path === '/session' && method === 'GET') return json({ signedIn: Boolean(user), reviewer: isReviewer, ...signIn });
+    if (!user) fail(401, 'Sign in to continue.');
     if (method !== 'GET') {
       if (request.headers.get('origin') !== url.origin) fail(403, 'Request origin is not allowed.');
       const minute = Math.floor(Date.now() / 60_000);
