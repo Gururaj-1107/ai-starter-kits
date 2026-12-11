@@ -15,7 +15,7 @@ const ambiguousKeywords = new Set(['internal tool']);
 
 export const setupFields = [
   { key: 'deployment', label: 'Runtime', choices: [['local', 'Local Node.js'], ['docker', 'Docker Compose'], ['no-docker', 'No Docker']] },
-  { key: 'database', label: 'Database', choices: [['sqlite', 'SQLite'], ['postgres', 'PostgreSQL']] },
+  { key: 'database', label: 'Database', choices: [['sqlite', 'SQLite'], ['postgres', 'PostgreSQL'], ['none', 'No database']] },
   { key: 'auth', label: 'Authentication', choices: [['account', 'Sign-in'], ['anonymous', 'No sign-in']] },
 ];
 
@@ -39,11 +39,12 @@ export function parseProjectBrief(brief) {
     else if (required.length || matches.length === 1) setup[key] = required[0] ?? matches[0];
   }
   detect('deployment', [
-    ['no-docker', /\b(?:no docker|without docker|no containers|npm only)\b/],
+    ['no-docker', /\b(?:no docker|without docker|avoid docker|don t use docker|cannot use docker|docker is not allowed|no containers|npm only)\b/],
     ['local', /\blocal node(?: js)?\b/],
-    ['docker', /\b(?:(?:must use|requires?|need|prefer|preferably) (?:to use )?docker|docker (?:is )?required)\b|(?<!no )(?<!without )\bdocker compose\b/],
+    ['docker', /\b(?:(?:must use|requires?|need|prefer|preferably) (?:to use )?docker|docker (?:is )?required)\b|(?<!no )(?<!without )(?<!avoid )(?<!don t use )(?<!cannot use )\bdocker compose\b/],
   ]);
-  detect('database', [['sqlite', /(?<!no )(?<!without )\bsqlite\b/], ['postgres', /(?<!no )(?<!without )\bpostgres(?:ql)?\b/]]);
+  detect('database', [['sqlite', /(?<!no )(?<!without )\bsqlite\b/], ['postgres', /(?<!no )(?<!without )\bpostgres(?:ql)?\b/],
+    ['none', /\b(?:no database|without (?:a )?database)\b/]]);
   detect('auth', [
     ['anonymous', /\b(?:no sign in|no accounts|no login|no authentication|without (?:sign in|accounts|login|authentication))\b/],
     ['account', /(?<!no )(?<!without )\b(?:sign in required|require(?:s)? (?:sign in|accounts|login)|better auth|password protected|with sign in|authenticated accounts)\b/],

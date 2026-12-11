@@ -71,6 +71,10 @@ test('editable requirements explain extensions and preferences without relaxing 
   assert.ok(result.suggestions[0].requirementsCovered.some(({ status, extension }) => status === 'next' && extension === 'reminders'));
   const changed = recommendProject(catalog, ['spot duplicate rows'], { deployment: 'require:local' });
   assert.equal(changed.suggestions[0].configuration.id, 'csv-review-local');
+  const opposite = parseProjectBrief("Study planner. Don't use Docker Compose. No database.");
+  assert.equal(opposite.setup.deployment, 'require:no-docker');
+  assert.equal(opposite.setup.database, 'require:none');
+  assert.equal(recommendProject(catalog, opposite.requirements, opposite.setup).eligible.length, 0);
 });
 
 test('checklists round-trip the selected task and leave baseline identity unchanged', async () => {
