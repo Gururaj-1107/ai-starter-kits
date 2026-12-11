@@ -18,10 +18,17 @@ npm run site:dev
 
 Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
 
+Browse genre shelves or filter by audience, stack, and setup requirements. After you select a match for your brief, decide which requirements are already covered and turn one remaining requirement into a reviewed task. The handoff preview shows the exact prompt and input-token estimate before export.
+
+Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
+
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
 - **Retail E-commerce** pairs the Alder & Orbit storefront and shopping bag with private orders, reserved inventory, and a merchant fulfillment desk.
 - **Employee Management System** links registered staff to a directory and routes leave approvals through reporting lines. Its balance journal records each approved deduction.
+- **Study Planner** assigns dated study sessions and tracks planned and completed minutes each week.
+- **CSV Data Review Workbench** imports a bounded CSV and flags missing and duplicate rows for review and cleanup.
+- **Service Appointment Booking** lets staff publish availability and clients reserve or cancel their own slots.
 - **Help Desk** includes article search and optional article-based Q&A.
 - **Approval Requests** separates requester and reviewer workflows. Its generated README explains reviewer provisioning.
 - **Supplier Quote Comparison** lets requesters compare supplier quotes and record a final selection with a rationale. Reviewers have read-only access.
@@ -40,6 +47,8 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 ## AI handoff and benchmark
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
+
+The benchmark reports six audience cases across Students, Hackathons, Independent Developers, and Small Teams. The focused and full-context inputs describe the same task and acceptance checks. The scratch input is reported separately.
 
 The offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 

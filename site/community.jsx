@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
+import curated from '../community/curated.json';
 import './community.css';
 
 const base = '/api/v1/community';
@@ -235,7 +236,17 @@ export default function Community({ listingId, navigate }) {
     {error && <p role="alert" className="community-message">{error}</p>}
     {message && <p role="status" className="community-message">{message}</p>}
     {capability === null && <p role="status">Checking availability…</p>}
-    {capability === false && <p>Community submissions are currently unavailable. <a href="./#browse-heading" onClick={navigate}>Browse Starter Kits</a>.</p>}
+    {panel === 'catalog' && !listingId && <section className="community-curated" aria-labelledby="curated-title">
+      <h2 id="curated-title">Repository-reviewed downloads</h2>
+      <ul>{curated.map(({ slug, title, description, version, sha256 }) => <li key={slug}>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <p><a href={`./community/${slug}-${version}.zip`} download>Download ZIP</a> · v{version} · MIT</p>
+        <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
+      </li>)}</ul>
+      <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
+    </section>}
+    {capability === false && <p>Direct uploads are unavailable here. Repository-reviewed downloads are available above.</p>}
     {capability && <>
       <div className="community-actions">
         {session?.signedIn ? <>

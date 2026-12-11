@@ -1,6 +1,17 @@
 # Starter Kits working context
 
-## Current checkpoint
+## Next release checkpoint
+
+- Objective is to help students, hackathon teams, independent developers, and small teams run a tested starter and hand off only remaining work to their agent.
+- Baseline is main at `7fe4674` with 17 starters and 24 configurations. PR #20 merged Relayroom, catalog and demos, and opt-in Community uploads. The latest deployed release is v2.0.0.
+- Implemented locally. The development catalog contains 20 starters and 27 configurations. Study Planner and CSV Data Review use local SQLite. Service Appointment Booking uses PostgreSQL, Better Auth, and Compose. The builder now supports genre and audience discovery, requirement review, and a selected-task handoff ZIP. Community has a repository-reviewed static reference package with a verified SHA-256 checksum.
+- Verified locally on Node 24.23.0. The regression sweep passed 35 checks, including all 27 clean exports. The final targeted reruns covered the selected-task ZIP, simulated Community outage, rendered starter workflows, and rejection of stale CSV row edits. Local Worker Community tests and both database upgrade pilots passed. The six audience benchmark cases recorded 95.5% median reduction in supplied input compared with full project context.
+- Core maintainers own the builder and first-party catalog. The teammate owns hosted Community upload and review. Direct uploads remain disabled by default. This is a development-only update without deployment. [Observed usability trials](docs/USER_TRIALS.md) and a separate release decision are pending.
+- Guided project milestone adds editable brief requirements, hard setup constraints, a three-preset comparison, a named project's `PROJECT_PLAN.md`, and local ZIP checklist recovery. Unverified ZIPs support inspection and explicitly reviewed handoffs. Only the two existing verified upgrade pilots offer file replacement.
+- The 24-brief evaluation matched 20 of 20 supported briefs in the top three and includes ambiguous and incompatible cases. The Study Planner print and CSV search increments passed the same checks on clean extended exports and standalone references. Run `npm run test:increments` to reproduce them. Token reports count supplied input only.
+- The guided pilot covers Task Tracker, Help Desk, Study Planner, CSV Data Review, and Service Appointment Booking. Extend capability review and first-task evidence to the other 15 starters in three waves of five. Existing catalog configurations remain available. No new hosting or paid AI service is required.
+
+## Published v2.0 baseline
 
 - Phases 14–20 are complete. [v2.0.0](https://github.com/Gururaj-1107/ai-starter-kits/releases/tag/v2.0.0) points to `fdfefe2d78140b8a7a07fd3fdce4f09940a23c2e`. Linux and Windows [release checks](https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/48578934244) passed. The live browser suite passed on the [Cloudflare app](https://starter-kits.starter-kits-worker.workers.dev/) and [GitHub Pages builder](https://gururaj-1107.github.io/ai-starter-kits/). Production Worker version `b1f4225c-21d3-4b74-b13b-107fc238f917` reports saved projects enabled and rejects unauthenticated project access.
 - The catalog has 16 starters and 23 configurations. PR #16 includes both queue starters from PR #12 and purchasing from PR #17. PRs #6, #8, #9, and #4 are also on `main`. The v1.1.0 baseline at `0945b214a80dab853d58d0579bfad8ca7fcd0f60` remains the source for both verified upgrade pilots.
@@ -21,7 +32,7 @@
 - The catalog adds domain, workflow, stack, and deployment filters with eight results per page. Starter details show working features, tested configurations, and real screens where available. Results open a configuration matching the deployment filter.
 - Verify using `npm run site:dev`, `npm run site:build`, and `npm run test:phase2`. The browser test covers configuration presets, clipboard sharing, a failed source-pack download, anonymous export during a saved-project outage, and ZIP contents. Set `PORTFOLIO_SCREENSHOT_DIR=docs/images` after building to refresh the desktop and mobile examples.
 
-## Approved objective
+## Completed release objectives
 
 Finish the hosted v1.0 gate in Phase 14. Phases 9–13 delivered the typed catalog, browser builder, optional saved-project stack, and PostgreSQL Inventory Operations and Incident Response starters in the release candidate.
 
@@ -36,7 +47,7 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 - Keep anonymous briefs, recommendations, AI handoffs, and ZIP exports local to the browser. Saving to the service requires a deliberate action and a signed-in account. Use the free hosting plan and synthetic QA data.
 - Use this file as a handoff. Update completed gates, verification commands, findings, and the next concrete action before switching sessions. Record credentials by variable name only.
 
-## Work in progress
+## Merged contribution history
 
 - The platform now uses a light editorial layout with a switchable live-starter showcase, a full-width browse gallery, and a two-column configuration and export panel. Bricolage Grotesque is bundled with its license alongside Geist and IBM Plex Mono. The design supports reduced motion and keeps the Docs and Community routes in the same visual system.
 
@@ -53,7 +64,7 @@ Then deliver v2.0 in four phases. Phase 17 opens existing ZIPs in memory and det
 
 - Grocery, Retail, and Employee Management offer live demos from the starter details. They reuse the starter screens with in-memory sample data and a shared demo shell. Role changes keep the sample work in the tab, and reset or reload restores the sample workspace. Generated installs use the authenticated Express API.
 
-- Continue on the shared `starter/pro-systems` branch. PR #16 landed the catalog redesign, advanced starters, Grocery purchasing, and the accepted Print and Translation work. The UI follow-up adds the featured starter gallery, self-hosted Geist and IBM Plex Mono, reduced-motion support, and browser documentation at `?view=docs`. The collaborator owns the merge into `main`.
+- PR #16 landed the catalog redesign, advanced starters, Grocery purchasing, and the accepted Print and Translation work. PR #20 merged the featured starter gallery, self-hosted Geist and IBM Plex Mono, reduced-motion support, and browser documentation at `?view=docs` into `main`.
 
 - Grocery Management System [#13](https://github.com/Gururaj-1107/ai-starter-kits/issues/13), Retail E-commerce [#14](https://github.com/Gururaj-1107/ai-starter-kits/issues/14), and Employee Management System [#15](https://github.com/Gururaj-1107/ai-starter-kits/issues/15) use the v1.1 PostgreSQL role foundation. Grocery v0.2 includes purchasing, shortfall-to-order drafts, partial multi-lot receiving, and expiry-window filters. Each starter has one Compose export, synthetic data, browser workflow checks, and a focused handoff fixture.
 - Print Shop Job Tickets and Translation Review Queue are tracked in proposals [#10](https://github.com/Gururaj-1107/ai-starter-kits/issues/10) and [#11](https://github.com/Gururaj-1107/ai-starter-kits/issues/11). The contribution builds on the reconciled v1.1 role registry and adds one Compose configuration per starter. Clean-export checks cover exclusive print claims, translation decisions and revision feedback, and database persistence.

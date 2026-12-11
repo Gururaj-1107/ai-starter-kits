@@ -3,14 +3,18 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.7,
+  "medianContextReductionPercent": 97.6,
+  "audienceCases": {
+    "count": 6,
+    "medianContextReductionPercent": 95.5
+  },
   "results": [
     {
       "id": "grocery-open-order-export",
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 46431,
+        "full": 46470,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -32,7 +36,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 31778,
+        "full": 31817,
         "focused": 317
       },
       "contextReductionPercent": 99,
@@ -54,7 +58,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 30291,
+        "full": 30330,
         "focused": 308
       },
       "contextReductionPercent": 99,
@@ -76,7 +80,7 @@
       "configuration": "chat-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 29199,
+        "full": 29238,
         "focused": 331
       },
       "contextReductionPercent": 98.9,
@@ -98,7 +102,7 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 15424,
+        "full": 15463,
         "focused": 326
       },
       "contextReductionPercent": 97.9,
@@ -206,7 +210,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 14066,
+        "full": 14105,
         "focused": 324
       },
       "contextReductionPercent": 97.7,
@@ -227,7 +231,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 13850,
+        "full": 13889,
         "focused": 316
       },
       "contextReductionPercent": 97.7,
@@ -248,7 +252,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 16926,
+        "full": 16965,
         "focused": 345
       },
       "contextReductionPercent": 98,
@@ -271,7 +275,7 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 13027,
+        "full": 13066,
         "focused": 326
       },
       "contextReductionPercent": 97.5,
@@ -292,7 +296,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 13110,
+        "full": 13149,
         "focused": 331
       },
       "contextReductionPercent": 97.5,
@@ -313,7 +317,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 13146,
+        "full": 13185,
         "focused": 334
       },
       "contextReductionPercent": 97.5,
@@ -334,7 +338,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 13000,
+        "full": 13039,
         "focused": 338
       },
       "contextReductionPercent": 97.4,
@@ -355,7 +359,7 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 14371,
+        "full": 14410,
         "focused": 313
       },
       "contextReductionPercent": 97.8,
@@ -378,7 +382,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 15129,
+        "full": 15168,
         "focused": 309
       },
       "contextReductionPercent": 98,
@@ -394,6 +398,114 @@
         "The pending count uses the active language filter",
         "Clearing the filter restores all drafts",
         "Reviewing a draft keeps the selected language"
+      ]
+    },
+    {
+      "id": "study-week-print",
+      "configuration": "study-planner-local",
+      "audience": "Students",
+      "counts": {
+        "scratch": 51,
+        "full": 6000,
+        "focused": 292
+      },
+      "contextReductionPercent": 95.1,
+      "focusedMinusScratch": 241,
+      "prebuiltChecks": [
+        "Sessions cannot be scheduled after their assignment deadline."
+      ],
+      "remainingChecks": [
+        "Print shows only the selected week and planned and completed totals."
+      ]
+    },
+    {
+      "id": "study-capacity",
+      "configuration": "study-planner-local",
+      "audience": "Hackathons",
+      "counts": {
+        "scratch": 51,
+        "full": 6003,
+        "focused": 295
+      },
+      "contextReductionPercent": 95.1,
+      "focusedMinusScratch": 244,
+      "prebuiltChecks": [
+        "Weekly minutes include only sessions in the selected week."
+      ],
+      "remainingChecks": [
+        "A week warns only when planned minutes exceed its saved budget."
+      ]
+    },
+    {
+      "id": "csv-column-search",
+      "configuration": "csv-review-local",
+      "audience": "Independent Developers",
+      "counts": {
+        "scratch": 55,
+        "full": 6895,
+        "focused": 307
+      },
+      "contextReductionPercent": 95.5,
+      "focusedMinusScratch": 252,
+      "prebuiltChecks": [
+        "Saving or removing a row recomputes review flags."
+      ],
+      "remainingChecks": [
+        "Search can be combined with the flagged-only filter and does not change exported rows."
+      ]
+    },
+    {
+      "id": "csv-issue-report",
+      "configuration": "csv-review-local",
+      "audience": "Hackathons",
+      "counts": {
+        "scratch": 52,
+        "full": 6902,
+        "focused": 314
+      },
+      "contextReductionPercent": 95.5,
+      "focusedMinusScratch": 262,
+      "prebuiltChecks": [
+        "Malformed CSV leaves the previous dataset intact."
+      ],
+      "remainingChecks": [
+        "The JSON contains current counts only and includes rows with both types in both counts."
+      ]
+    },
+    {
+      "id": "booking-service-filter",
+      "configuration": "appointments-docker-auth",
+      "audience": "Small Teams",
+      "counts": {
+        "scratch": 54,
+        "full": 13358,
+        "focused": 303
+      },
+      "contextReductionPercent": 97.7,
+      "focusedMinusScratch": 249,
+      "prebuiltChecks": [
+        "The database permits only one active client booking per slot."
+      ],
+      "remainingChecks": [
+        "Staff can filter and clear the filter without changing the saved schedule."
+      ]
+    },
+    {
+      "id": "booking-calendar-file",
+      "configuration": "appointments-docker-auth",
+      "audience": "Independent Developers",
+      "counts": {
+        "scratch": 57,
+        "full": 13371,
+        "focused": 316
+      },
+      "contextReductionPercent": 97.6,
+      "focusedMinusScratch": 259,
+      "prebuiltChecks": [
+        "Clients cannot cancel bookings owned by someone else."
+      ],
+      "remainingChecks": [
+        "The calendar file contains the 30-minute UTC interval and is available only to the owner of an active booking."
       ]
     }
   ]

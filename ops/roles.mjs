@@ -5,6 +5,7 @@ export const roles = {
   'plant-care': ['caretaker', 'coordinator'],
   assignments: ['student', 'reviewer'],
   events: ['attendee', 'organizer'],
+  appointments: ['client', 'staff'],
   lending: ['borrower', 'custodian'],
   volunteers: ['volunteer', 'coordinator'],
   grocery: ['manager', 'cashier'],

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,11 +13,28 @@ import { availablePort, checkAccountIsolation, newSecret, request, waitForTracke
 import { checkApprovalPersistence, checkApprovalWorkflow } from '../tests/approval-harness.mjs';
 import { verifyOperations } from '../tests/ops-harness.mjs';
 import { archiveProject } from './archive.mjs';
+import { inspectCommunityPackage } from '../community/package.mjs';
 
 const raw = JSON.parse(readFileSync('catalog/catalog.json', 'utf8'));
 const catalog = createCatalog(raw);
 const sources = Object.fromEntries(sourcePaths(catalog).map((path) => [path, readFileSync(path, 'utf8')]));
 const configurations = catalog.templates.flatMap(({ configurations }) => configurations);
+
+test('repository-reviewed downloads match their reviewed package metadata and checksums', () => {
+  const entries = JSON.parse(readFileSync('community/curated.json', 'utf8'));
+  const references = new Set();
+  for (const entry of entries) {
+    assert.match(entry.slug, /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+    assert.match(entry.version, /^\d+\.\d+\.\d+$/);
+    assert.ok(entry.title && entry.description);
+    const name = `${entry.slug}-${entry.version}`;
+    assert.ok(!references.has(name), 'Duplicate curated listing');
+    references.add(name);
+    const bytes = readFileSync(`site/public/community/${name}.zip`);
+    assert.deepEqual(inspectCommunityPackage(bytes), { schemaVersion: 1, slug: entry.slug, version: entry.version, license: 'MIT' });
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256);
+  }
+});
 
 test('invalid module graphs and output paths fail before an export is offered', () => {
   const tracker = raw.templates.find(({ id }) => id === 'tracker');
@@ -50,7 +67,7 @@ async function checkRuntime(configuration, origin) {
   assert.equal(html.status, 200);
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
-  if (template.id === 'approvals') return;
+  if (['approvals', 'study-planner', 'csv-review'].includes(template.id)) return;
   if (capabilities.includes('account-sessions')) {
     return checkAccountIsolation(origin);
   }
@@ -105,6 +122,32 @@ async function checkApprovalUI(origin, grant) {
   } finally {
     await browser.close();
   }
+}
+
+async function checkNewLocalUI(origin, kind) {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(origin);
+    if (kind === 'study-planner') {
+      await page.getByRole('button', { name: 'Load sample plan' }).click();
+      await page.getByRole('status').filter({ hasText: /70 min planned.*40 min completed/ }).waitFor();
+      const open = page.getByRole('checkbox', { name: 'Completed' }).last();
+      await open.click();
+      await page.getByRole('status').filter({ hasText: /70 min planned.*70 min completed/ }).waitFor();
+      assert.ok(await open.isChecked());
+    } else {
+      await page.getByRole('button', { name: 'Load sample and replace dataset' }).click();
+      await page.getByRole('status').filter({ hasText: /3 rows.*3 need review/ }).waitFor();
+      await page.getByRole('button', { name: 'Remove row 2' }).click();
+      await page.getByRole('button', { name: 'Edit row 2' }).click();
+      await page.getByLabel('Team', { exact: true }).fill('Support');
+      await page.getByRole('button', { name: 'Save row' }).click();
+      await page.getByRole('link', { name: 'Download cleaned CSV' }).waitFor();
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally { await browser.close(); }
 }
 
 async function starterSession(browser, origin, cookie, viewport) {
@@ -413,6 +456,15 @@ for (const configuration of configurations) {
           await checkPlantCareUI(origin, persist);
         } else if (kind === 'supplier-quotes') {
           await checkSupplierQuotesUI(origin, persist);
+        } else if (kind === 'appointments' && process.env.PLAYWRIGHT_CHROMIUM_CHANNEL) {
+          const { chromium } = await import('playwright');
+          const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
+          try {
+            const page = await starterSession(browser, origin, persist.cookie, { width: 390, height: 844 });
+            await page.getByRole('heading', { name: 'Staff schedule' }).waitFor();
+            await page.getByRole('heading', { name: 'Sample consultation' }).waitFor();
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          } finally { await browser.close(); }
         } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees','chat'].includes(kind)) await captureStarter(kind, origin, persist);
         if (persist.verifyDemo) testCleanInstall();
       } else {
@@ -477,6 +529,10 @@ for (const configuration of configurations) {
       await checkRuntime(configuration, origin);
       if (configuration.id === 'approvals-local-auth' && process.env.PLAYWRIGHT_CHROMIUM_CHANNEL) {
         await checkApprovalUI(origin, (id) => npm('run', 'grant-reviewer', '--', id));
+      }
+      const { template } = catalog.resolve(configuration.id);
+      if (process.env.PLAYWRIGHT_CHROMIUM_CHANNEL && ['study-planner', 'csv-review'].includes(template.id)) {
+        await checkNewLocalUI(origin, template.id);
       }
     }
   });

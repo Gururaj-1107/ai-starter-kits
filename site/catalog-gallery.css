@@ -66,7 +66,32 @@
 }
 
 .catalog-gallery-search input { padding-inline: 2.6rem 1rem; }
-.catalog-gallery-facets { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.catalog-gallery-facets { min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.genre-switch { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .5rem 1rem; }
+.genre-switch button[aria-pressed="true"] { border-color: currentColor; text-decoration: underline; text-underline-offset: .24em; }
+.catalog-shelf + .catalog-shelf { margin-top: 1.25rem; }
+.catalog-shelf h3 { margin: .85rem 0 .55rem; }
+.brief-review, .task-preview { border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; margin-block: 1rem; }
+.brief-review ol { padding-left: 1.35rem; }
+.brief-review li { margin-block: .75rem; overflow-wrap: anywhere; }
+.brief-review li p { margin-bottom: .35rem; }
+.brief-review .action-row { align-items: end; }
+.project-matches { margin-block: 1.2rem 2rem; }
+.match-controls, .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
+.match-grid { margin-block-start: .8rem; }
+.match-requirements label, .match-controls label, .project-matches form label {
+  display: grid; gap: .25rem; min-width: 0; margin-block: .45rem;
+}
+.project-matches form { align-items: end; }
+.project-matches input, .project-matches select { min-width: 0; max-width: 100%; }
+.match-card, .build-checklist { min-width: 0; border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; }
+.match-card :is(pre, code, dd, small, li) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.match-card dl { display: grid; gap: .28rem; }
+.match-card dl div { display: grid; grid-template-columns: minmax(5.2rem, .6fr) 1fr; }
+.match-card dd { margin: 0; }
+.match-card small { display: block; }
+.project-steps { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .7rem; }
+.build-checklist { margin-block: 1rem; }
 .catalog-facet { position: relative; min-width: 0; }
 .catalog-facet select {
   appearance: none;
