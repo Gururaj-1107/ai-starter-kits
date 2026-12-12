@@ -1,4 +1,8 @@
 const capabilityNames = {
+  'feedback-roadmap': 'Collect feature requests, vote once per account and publish roadmap stages',
+  'equipment-lending': 'Reserve shared equipment and manage checkout, overdue loans and returns',
+  'incident-status': 'Record service availability and incident timelines with maintenance windows on one local console',
+  'hackathon-team': 'Match skills to team roles and track team milestones on one organizer laptop',
   'study-scheduling': 'Schedule study sessions before assignment deadlines and track planned and completed minutes by week',
   'csv-review': 'Import bounded CSV files, flag missing values and duplicates, edit rows, and export spreadsheet-safe CSV',
   'appointment-booking': 'Staff availability and client-owned bookings with atomic slot reservation and cancellation',

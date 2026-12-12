@@ -7,7 +7,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env tracker/server.mjs",
-    "test": "node --test tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
+    "test": "node --test site/doctor.test.mjs tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
     "site:dev": "vite --config site/vite.config.mjs",
     "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",
@@ -16,7 +16,7 @@
     "benchmark": "node site/benchmark.mjs",
     "benchmark:resume": "node site/resume-benchmark.mjs",
     "benchmark:delivery": "node site/delivery-benchmark.mjs",
-    "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local|study-planner-local|csv-review-local|reading-library-local|budget-ledger-local|grant-tracker-local|accessibility-remediation-local|field-inspection-local|dataset-labeling-local|recipe-scaling-local|public-changelog-local\" site/export.test.mjs"
+    "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local|study-planner-local|csv-review-local|reading-library-local|budget-ledger-local|grant-tracker-local|accessibility-remediation-local|field-inspection-local|dataset-labeling-local|hackathon-team-local|incident-status-local|recipe-scaling-local|public-changelog-local\" site/export.test.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.30",

@@ -1,6 +1,32 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  'feedback-roadmap': {
+    name: 'Customer feedback',
+    accounts: 2,
+    actions: ['Submit and vote on a feature as a customer. Advance it as maintainer.'],
+    result: 'The roadmap shows one vote and the new stage after refresh.',
+    task: { area: 'feedback-roadmap', text: 'Sort roadmap requests by vote count.', checks: ['Equal counts have a stable order.'] },
+  },
+  'equipment-lending': {
+    name: 'Equipment lending',
+    accounts: 2,
+    actions: ['Add an item as custodian. Reserve it as a borrower, then check it out and return it as custodian.'],
+    result: 'A second borrower cannot reserve the same item until return.',
+    task: { area: 'equipment-lending', text: 'Add a custodian filter for overdue loans.', checks: ['Borrower visibility remains unchanged.'] },
+  },
+  'incident-status': {
+    name: 'Incident status',
+    actions: ['Register a service, report an outage and resolve it with a note.'],
+    result: 'The service returns to operational outside maintenance and both timeline entries remain.',
+    task: { area: 'incident-status', text: 'Filter the timeline by event type.', checks: ['Filtering does not change service status.'] },
+  },
+  'hackathon-team': {
+    name: 'Hackathon team',
+    actions: ['Create a team and add participants with skills. Filter by skill, assign a role and complete a milestone.'],
+    result: 'Each participant has one assignment and completed milestones survive a reload.',
+    task: { area: 'hackathon-team', text: 'Show missing skills per team.', checks: ['Assigned skills are excluded from the missing list.'] },
+  },
   'recipe-scaling': {
     name: "Scale a recipe without rounding",
     actions: ["Save a four-serving recipe with 1.5 cups of an ingredient.","Scale it to three servings and reopen the original recipe."],
@@ -164,6 +190,8 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  'hackathon-team': 'Use Load sample data to add a team and participant.',
+  'incident-status': 'Use Load sample data to register a sample service.',
   'recipe-scaling': 'Use Load sample data after startup.',
   'public-changelog': 'Use Load sample data after startup.',
   'accessibility-remediation': 'Use Load sample data after startup.',

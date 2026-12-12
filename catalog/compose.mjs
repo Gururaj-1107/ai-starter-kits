@@ -2,7 +2,9 @@ import { isSafeProjectPath } from './schema.mjs';
 import { createHandoff } from './handoff.mjs';
 import { roles } from '../ops/roles.mjs';
 
-const common = ['package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
+import { fixes } from './repairs.mjs';
+
+const common = ['catalog/doctor.mjs', 'package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
 const opsFiles = ['ops/database.mjs', 'ops/roles.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -89,6 +91,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const basePackage = JSON.parse(source('package.json'));
   delete basePackage.scripts;
   const pkg = { ...basePackage, name: configuration.id, scripts: {
+    doctor: 'node doctor.mjs',
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
     test: postgres ? 'node --env-file-if-exists=.env --test tests/ops.test.mjs' : `node --test tests/${approvals ? 'approval' : localWorkflow ? 'local-workflow' : 'starter'}.test.mjs`,
@@ -119,6 +122,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
       : `# ${item.key}=${item.default ?? item.placeholder ?? ''}`,
   ]);
   add('.env.example', `${envLines.join('\n')}\n`);
+  add('doctor.mjs',source('catalog/doctor.mjs').replace('/*REMEDIES*/{}',json(fixes).trim()));
   const setup = ['## Run locally', '', 'Use Node ' + pkg.engines.node + '.', ''];
   if (authenticated) setup.push('Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a fresh random value of at least 32 characters.',
     '', '`node -e "console.log(require(\'node:crypto\').randomBytes(32).toString(\'hex\'))"`', '');
@@ -189,6 +193,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     ...(docker ? ['For Docker Compose:', '', '```sh', 'docker compose exec approvals node approvals/grant-reviewer.mjs REGISTERED_USER_ID', '```', ''] : []),
     'The reviewer can refresh their account to open the queue. Requesters see their own requests. Reviewers see other accounts’ pending requests, and decisions are final.', '',
     'For a deployment behind an HTTPS reverse proxy, set `BETTER_AUTH_URL` to the external origin and preserve its Host header when proxying requests.');
+  setup.unshift('## Before starting on Windows, macOS or Linux', '',
+    'Extract the ZIP. Open PowerShell or Terminal in the folder containing package.json.',
+    'Use Node '+pkg.engines.node+' for the optional preflight. Configure required environment variables below first.',
+    'After installing local dependencies, run `npm run doctor` before starting the app.'+
+    (docker?' It checks Compose by default. For host Node use `npm run doctor -- --local`.':''),
+    'For a local repair prompt, paste the single JSON line from `node doctor.mjs --json` into Run your project. Never paste .env or logs.', '');
   add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
   add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
     `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');

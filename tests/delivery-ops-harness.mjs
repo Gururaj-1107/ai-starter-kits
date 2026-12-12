@@ -8,6 +8,41 @@ export async function verifyDeliveryOps(kind, origin, grant) {
   const get=async (route,cookie,status=200)=>(await request(origin,route,{cookie,status})).data;
   const post=async (route,cookie,body,status=200)=>(await request(origin,route,{method:'POST',cookie,body,status})).data;
   const adminId=(await get('me',admin)).id;
+  if (kind==='feedback-roadmap') {
+    const {id}=await post('ideas',member,{title:'Export report'},201);
+    await post('ideas',other,{title:' EXPORT   report '},409);
+    await post('ideas/'+id+'/vote',member);
+    await post('ideas/'+id+'/vote',member,undefined,409);
+    await post('ideas/'+id+'/vote',other);
+    const path='ideas/'+id+'/advance';
+    await post(path,member,{stage:'proposed'},403);
+    await grant('maintainer',adminId);
+    await post(path,admin,{stage:'proposed'});
+    await post(path,admin,{stage:'proposed'},409);
+    return {cookie:member,verify:async()=>{
+      const idea=(await get('ideas',member)).find(row=>row.id===id);
+      assert.equal(idea.votes,2);
+      assert.equal(idea.stage,'planned');
+    },verifyDemo:async()=>assert.equal((await get('ideas',other)).filter(i=>i.title==='Sample dark mode').length,1)};
+  }
+  if (kind==='equipment-lending') {
+    await grant('custodian',adminId);
+    await post('items',member,{label:'Camera'},403);
+    const {id}=await post('items',admin,{label:'Camera'},201);
+    const path='items/'+id+'/reserve';
+    await post(path,member,{days:0},400);
+    const loan=await post(path,member,{days:2},201);
+    await post(path,other,{days:1},409);
+    assert.equal((await get('items',other))[0].holder,null);
+    const route='loans/'+loan.id;
+    await post(route+'/checkout',other,undefined,403);
+    await post(route+'/return',admin,undefined,409);
+    await post(route+'/checkout',admin);
+    await post(route+'/return',admin);
+    await post(path,other,{days:3},201);
+    return {cookie:member,verify:async()=>assert.equal((await get('items',other)).find(i=>i.id===id).mine,true),
+      verifyDemo:async()=>assert.equal((await get('items',admin)).filter(i=>i.label==='Sample projector').length,1)};
+  }
   if (kind==='resource-directory') {
     const draft={title:'City library',summary:'Library with public workshops',url:'https://example.org/'};
     await post('resources',member,{...draft,url:'javascript:alert(1)'},400);

@@ -68,7 +68,7 @@ async function checkRuntime(configuration, origin) {
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
   if (['approvals', 'study-planner', 'csv-review', 'reading-library', 'budget-ledger', 'grant-tracker',
-    'accessibility-remediation', 'field-inspection', 'dataset-labeling', 'recipe-scaling', 'public-changelog'].includes(template.id)) return;
+    'accessibility-remediation', 'field-inspection', 'dataset-labeling', 'hackathon-team', 'incident-status', 'recipe-scaling', 'public-changelog'].includes(template.id)) return;
   if (capabilities.includes('account-sessions')) {
     return checkAccountIsolation(origin);
   }
@@ -412,6 +412,11 @@ for (const configuration of configurations) {
       writeFileSync(filename, contents);
     }
 
+    function preflight(environment) {
+      const report=JSON.parse(execFileSync(process.execPath,['doctor.mjs','--json'],{cwd,env:environment,encoding:'utf8'}));
+      assert.equal(report.configuration,configuration.id);
+      assert.deepEqual(report.failures,[]);
+    }
     const port = await availablePort();
     const origin = `http://127.0.0.1:${port}`;
     const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret(),
@@ -432,6 +437,7 @@ for (const configuration of configurations) {
       };
       stop = async () => { docker('down', '--volumes', '--rmi', 'local'); };
       if (configuration.id.includes('-docker-')) {
+        preflight(pgEnv);
         docker('up', '--build', '--detach', '--wait');
         await waitForTracker(origin);
         assert.equal((await fetch(origin)).status, 200);
@@ -473,6 +479,7 @@ for (const configuration of configurations) {
         testCleanInstall();
       }
     } else if (files.has('compose.yaml')) {
+      preflight(env);
       const project = `starter-test-${randomBytes(5).toString('hex')}`;
       const docker = (...args) => {
         try {
@@ -512,6 +519,7 @@ for (const configuration of configurations) {
         }
       };
       npm('ci', '--no-fund');
+      preflight(env);
       npm('run', 'build');
       npm('test');
       const pkg = JSON.parse(strFromU8(entries['package.json']));

@@ -178,8 +178,16 @@
       "remainingTask": "Export below-threshold inventory rows as a CSV report.",
       "brief": "Build an inventory app with role-controlled stock movements and reorder thresholds. Export the low-stock view as CSV.",
       "scratchPrompt": "Build React, Express and PostgreSQL inventory operations with products, locations, role-controlled stock movements, atomic transfers, idempotent writes, a movement audit log, and manager-configured thresholds. Export low-stock rows to CSV.",
-      "prebuiltChecks": ["Concurrent withdrawals cannot make stock negative", "Transfers and movement history are atomic", "Managers can set reorder thresholds"],
-      "remainingChecks": ["The CSV includes SKU, location, stock, and threshold", "Rows match the below-threshold view", "CSV escaping preserves literal values"]
+      "prebuiltChecks": [
+        "Concurrent withdrawals cannot make stock negative",
+        "Transfers and movement history are atomic",
+        "Managers can set reorder thresholds"
+      ],
+      "remainingChecks": [
+        "The CSV includes SKU, location, stock, and threshold",
+        "Rows match the below-threshold view",
+        "CSV escaping preserves literal values"
+      ]
     },
     {
       "id": "incidents-incident-export",
@@ -615,6 +623,62 @@
       ],
       "remainingChecks": [
         "The date appears only on completed assignments and scope is unchanged."
+      ]
+    },
+    {
+      "id": "hackathon-team-first-change",
+      "configuration": "hackathon-team-local",
+      "area": "hackathon-team",
+      "brief": "Hackathon Team Manager. Show missing skills per team.",
+      "scratchPrompt": "Build this starter workflow. Match skills to team roles and track team milestones on one organizer laptop. Show missing skills per team.",
+      "remainingTask": "Show missing skills per team.",
+      "prebuiltChecks": [
+        "Each participant has one assignment and completed milestones survive a reload."
+      ],
+      "remainingChecks": [
+        "Assigned skills are excluded from the missing list."
+      ]
+    },
+    {
+      "id": "incident-status-first-change",
+      "configuration": "incident-status-local",
+      "area": "incident-status",
+      "brief": "Incident Status Dashboard. Filter the timeline by event type.",
+      "scratchPrompt": "Build this starter workflow. Record service availability and incident timelines with maintenance windows on one local console. Filter the timeline by event type.",
+      "remainingTask": "Filter the timeline by event type.",
+      "prebuiltChecks": [
+        "The service returns to operational outside maintenance and both timeline entries remain."
+      ],
+      "remainingChecks": [
+        "Filtering does not change service status."
+      ]
+    },
+    {
+      "id": "equipment-lending-first-change",
+      "configuration": "equipment-lending-docker-auth",
+      "area": "equipment-lending",
+      "brief": "Equipment Reservation Desk. Add a custodian filter for overdue loans.",
+      "scratchPrompt": "Build this starter workflow. Reserve shared equipment and manage checkout, overdue loans and returns. Add a custodian filter for overdue loans.",
+      "remainingTask": "Add a custodian filter for overdue loans.",
+      "prebuiltChecks": [
+        "A second borrower cannot reserve the same item until return."
+      ],
+      "remainingChecks": [
+        "Borrower visibility remains unchanged."
+      ]
+    },
+    {
+      "id": "feedback-roadmap-first-change",
+      "configuration": "feedback-roadmap-docker-auth",
+      "area": "feedback-roadmap",
+      "brief": "Customer Feedback Roadmap. Sort roadmap requests by vote count.",
+      "scratchPrompt": "Build this starter workflow. Collect feature requests, vote once per account and publish roadmap stages. Sort roadmap requests by vote count.",
+      "remainingTask": "Sort roadmap requests by vote count.",
+      "prebuiltChecks": [
+        "The roadmap shows one vote and the new stage after refresh."
+      ],
+      "remainingChecks": [
+        "Equal counts have a stable order."
       ]
     }
   ]
