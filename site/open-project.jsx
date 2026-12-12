@@ -26,6 +26,12 @@ function ChangedLines({ before, after }) {
 }
 
 export default function OpenProject({ prepareProject, configurationIds, makeHandoff, taskAreas, onClose }) {
+  const [folderPicker] = useState(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.setAttribute('webkitdirectory', '');
+    return input.webkitdirectory === true;
+  });
   const [opened, setOpened] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -94,8 +100,9 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     <p>Open a project folder or ZIP. Verified Starter Kits exports show changes from the original. Files stay in this tab.</p>
     <p><a href="./resume-benchmark.json">Resume and upgrade benchmark results</a></p>
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={(event) => void open(event.target.files?.[0])} /></label>
-    {'webkitdirectory' in HTMLInputElement.prototype && <label>Project folder <input type="file" webkitdirectory=""
-      onChange={(event) => void open(Array.from(event.target.files), true)} /></label>}
+    {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
+      onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
+      : <p>This browser supports ZIP import for existing projects.</p>}
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
     {opened && <div>

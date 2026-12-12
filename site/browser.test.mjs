@@ -317,11 +317,14 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.deepEqual(externalRequests, []);
 });
 
-test('download, edit, reopen a folder, and restore a reviewed handoff without network writes', { timeout: 55_000 }, async (t) => {
+for (const forceZip of [false, true]) test(`download, edit, reopen a project, and restore a reviewed handoff without network writes (${forceZip ? 'ZIP fallback' : 'native picker'})`, { timeout: 55_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
+  if (forceZip) await page.addInitScript(() => {
+    Object.defineProperty(HTMLInputElement.prototype, 'webkitdirectory', { configurable: true, get: () => undefined });
+  });
   const api = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url()); });
   await page.goto(`${origin}?configuration=tracker-local`);
@@ -348,9 +351,29 @@ test('download, edit, reopen a folder, and restore a reviewed handoff without ne
   }
   await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
   const panel = page.getByRole('region', { name: 'Open existing project' });
-  await panel.getByLabel('Project folder').setInputFiles(root);
-  await panel.getByText('Skipped files', { exact: true }).click();
-  await panel.getByText('.env', { exact: true }).waitFor();
+  const folderPicker = await page.evaluate(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.setAttribute('webkitdirectory', '');
+    return input.webkitdirectory === true;
+  });
+  async function reopen() {
+    if (folderPicker) {
+      await panel.getByLabel('Project folder').setInputFiles(root);
+      return;
+    }
+    await panel.getByText('This browser supports ZIP import for existing projects.', { exact: true }).waitFor();
+    const edited = new Map(Object.entries(files));
+    edited.set('tracker/client.tsx', await readFile(client));
+    for (const name of ['alpha.txt', 'beta.txt', 'gamma.txt']) edited.set(name, await readFile(join(root, name)));
+    await panel.getByLabel('Project ZIP').setInputFiles({ name: 'edited-project.zip', mimeType: 'application/zip',
+      buffer: Buffer.from(archiveProject(edited)) });
+  }
+  await reopen();
+  if (folderPicker) {
+    await panel.getByText('Skipped files', { exact: true }).click();
+    await panel.getByText('.env', { exact: true }).waitFor();
+  }
   await panel.getByText('Preview changed lines', { exact: true }).click();
   await panel.getByText(/\+ \/\/ Reviewed local change/).waitFor();
   assert.equal(await panel.getByLabel('Remaining task').inputValue(), 'Filter overdue tasks by owner');
@@ -373,7 +396,7 @@ test('download, edit, reopen a folder, and restore a reviewed handoff without ne
   await page.setViewportSize({ width: 1280, height: 800 });
   await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
   await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
-  await panel.getByLabel('Project folder').setInputFiles(root);
+  await reopen();
   await panel.getByText('Resume checkpoint', { exact: true }).click();
   await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
   await panel.getByRole('list', { name: 'Selections that need review' }).getByText(/File changed/).waitFor();
