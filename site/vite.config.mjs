@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
 import { sourcePaths } from '../catalog/compose.mjs';
+import { checkQualityCoverage } from '../community/quality-catalog.mjs';
 import { pages } from './routes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,7 @@ export default defineConfig({
   plugins: [{
     name: 'production-site-metadata',
     apply: 'build',
+    async buildStart() { await checkQualityCoverage(); },
     transformIndexHtml() {
       return [{
         tag: 'meta',

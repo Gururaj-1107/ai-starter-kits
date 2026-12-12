@@ -9,6 +9,7 @@ import { convertV4MiniflareOptions, Miniflare } from 'miniflare';
 import { createCatalog } from '../catalog/engine.mjs';
 import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { archiveBytes } from '../community/contract.mjs';
+import { qualityRubric } from '../community/quality.mjs';
 import { archiveProject } from '../site/archive.mjs';
 
 const host = '127.0.0.1';
@@ -51,7 +52,9 @@ async function seedListing(worker, origin, contributor, maintainer) {
   await call(`/submissions/${id}/archive`, contributor, { method: 'PUT', body: archive, type: 'application/zip' });
   await call(`/submissions/${id}/1`, contributor, { method: 'PUT', body: photo, type: 'image/png' });
   await call(`/submissions/${id}/submit`, contributor);
-  await call(`/submissions/${id}/review`, maintainer, { data: { decision: 'approve', sha256: sha256(archive), verified: true } });
+  const quality = { rubricVersion: 1, testedConfiguration: 'Local preview fixture',
+    factors: Object.fromEntries(qualityRubric.map(({ id }) => [id, { rating: 0, note: 'Sample scorecard for the local preview.' }])) };
+  await call(`/submissions/${id}/review`, maintainer, { data: { decision: 'approve', sha256: sha256(archive), verified: true, quality } });
 }
 
 function sendJson(response, status, data, headers = {}) {
@@ -87,7 +90,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
       await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }

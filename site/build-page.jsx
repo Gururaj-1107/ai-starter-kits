@@ -10,6 +10,8 @@ import { SetupChecklist } from './setup-checklist.jsx';
 import { projectPlanPath } from './project-plan.mjs';
 import { routeHref, siteHref } from './routes.mjs';
 import { DeliveryPanel } from './delivery-panel.jsx';
+import { QualityBreakdown } from './quality-score';
+import { starterQuality } from './template-quality.mjs';
 import { deliveryPath, deliveryStatus, editDeliveryTask, newDeliveryTask, removeDeliveryTask } from './delivery-plan.mjs';
 
 const DecisionWalkthrough = lazy(() => import('./decision-walkthrough.jsx'));
@@ -72,6 +74,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         <p className="stack-label">{stackLabel(template.stack)}</p>
         <h1 id="configure-heading" tabIndex={-1}>Configure {template.name}</h1>
         <p className="template-summary">{template.description}</p>
+        <QualityBreakdown score={starterQuality(template)} version={template.version} />
         <div className="detail-actions">
           {liveDemo && <a className="secondary demo-link"
             href={routeHref('demo', { starter: template.id })} aria-label={`Try the ${template.name} demo`} onClick={navigate}>

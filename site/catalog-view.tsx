@@ -1,9 +1,12 @@
 import React, { useRef, useState } from 'react';
 import { siteHref } from './routes.mjs';
+import { QualityBadge } from './quality-score';
+import { starterQuality } from './template-quality.mjs';
 import './catalog-gallery.css';
 
 type Starter = {
   id: string;
+  version: string;
   name: string;
   description: string;
   stack: string;
@@ -191,7 +194,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     <div className="catalog-gallery-grid">
       {cards.map(({ template, matches, metadata }) => <button key={template.id} className="catalog-gallery-card" type="button"
         aria-pressed={template.id === selected} aria-labelledby={`title-${template.id}`}
-        aria-describedby={`summary-${template.id} details-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
+        aria-describedby={`summary-${template.id} details-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
         onClick={() => onSelect(!filters.deployment && recommendedConfigurations[template.id]
           || catalogConfiguration(template, filters.deployment))} disabled={busy}>
         <span className="catalog-gallery-media" data-starter={template.id} aria-hidden="true">{template.presentation
@@ -202,6 +205,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
           <span className="catalog-gallery-arrow" aria-hidden="true">→</span>
           <span className="catalog-gallery-description" id={`summary-${template.id}`}>{template.description}</span>
           <span className="catalog-gallery-meta" id={`details-${template.id}`}><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
+          <QualityBadge score={starterQuality(template)} id={`score-${template.id}`} />
           {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={`match-${template.id}`}>
             {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}

@@ -14,6 +14,7 @@ import { checkApprovalPersistence, checkApprovalWorkflow } from '../tests/approv
 import { verifyOperations } from '../tests/ops-harness.mjs';
 import { archiveProject } from './archive.mjs';
 import { inspectCommunityPackage } from '../community/package.mjs';
+import { describeBaseline } from './project-version.mjs';
 
 const raw = JSON.parse(readFileSync('catalog/catalog.json', 'utf8'));
 const catalog = createCatalog(raw);
@@ -419,6 +420,15 @@ for (const configuration of configurations) {
     }
     const port = await availablePort();
     const origin = `http://127.0.0.1:${port}`;
+    async function recordQualityEvidence(session) {
+      const directory = process.env.STARTER_QUALITY_EVIDENCE_DIR;
+      if (!directory || catalog.resolve(configuration.id).template.defaultConfiguration !== configuration.id) return;
+      const { collectBrowserEvidence } = await import('../community/browser-evidence.mjs');
+      const { baselineId } = await describeBaseline(files);
+      const browser = await collectBrowserEvidence(origin, { session });
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(directory, `${configuration.id}.json`), JSON.stringify({ baselineId, browser }, null, 2));
+    }
     const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: newSecret(),
       TRACKER_HOST_PORT: String(port), HELP_DESK_HOST_PORT: String(port), APPROVALS_HOST_PORT: String(port) };
     for (const key of ['DATABASE_PATH', 'TRACKER_MODE', 'HELP_DESK_CHATBOT', 'NODE_TEST_CONTEXT']) delete env[key];
@@ -474,6 +484,7 @@ for (const configuration of configurations) {
           } finally { await browser.close(); }
         } else if (process.env.STARTER_PREVIEW_DIR || ['grocery','retail','employees','chat'].includes(kind)) await captureStarter(kind, origin, persist);
         if (persist.verifyDemo) testCleanInstall();
+        await recordQualityEvidence(persist.cookie);
       } else {
         docker('up', '--detach', '--wait', 'db');
         testCleanInstall();
@@ -535,7 +546,7 @@ for (const configuration of configurations) {
         await exited;
       };
       await waitForTracker(origin, () => assert.equal(child.exitCode, null, errors));
-      await checkRuntime(configuration, origin);
+      const result = await checkRuntime(configuration, origin);
       if (configuration.id === 'approvals-local-auth' && process.env.PLAYWRIGHT_CHROMIUM_CHANNEL) {
         await checkApprovalUI(origin, (id) => npm('run', 'grant-reviewer', '--', id));
       }
@@ -543,6 +554,7 @@ for (const configuration of configurations) {
       if (process.env.PLAYWRIGHT_CHROMIUM_CHANNEL && ['study-planner', 'csv-review'].includes(template.id)) {
         await checkNewLocalUI(origin, template.id);
       }
+      await recordQualityEvidence(result?.owner);
     }
   });
 }

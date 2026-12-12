@@ -200,6 +200,10 @@ test('routed pages support deep links and the checklist fits desktop and phone l
   await page.goto(new URL('?configuration=grocery-docker-auth', origin).href);
   await page.getByRole('heading', { name: 'Configure Grocery Management System', level: 1 }).waitFor();
   assert.equal(new URL(page.url()).pathname, new URL('build/', origin).pathname);
+  const breakdown = page.locator('.quality-breakdown');
+  await breakdown.locator('summary').press('Enter');
+  assert.equal(await breakdown.locator('.quality-factors dt').count(), 14);
+  assert.match(await breakdown.innerText(), /grocery-docker-auth/);
   const checkbox = page.getByRole('checkbox', { name: 'Have the required tools ready' });
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -790,6 +794,7 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await find.click();
   const starter = catalog.getByRole('button', { name: 'Study Planner' });
   assert.match(await starter.innerText(), /Recommended/);
+  assert.match(await starter.innerText(), /Quality score · \d+(?:\.\d)?\/100/);
   await starter.click();
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'study-planner-local');
@@ -819,6 +824,8 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await followHeader(page, 'Community');
   await page.getByText(/Direct uploads are unavailable/).waitFor();
   const reviewed = page.getByRole('region', { name: 'Repository-reviewed downloads' });
+  await reviewed.getByText('View breakdown', { exact: true }).click();
+  assert.equal(await reviewed.locator('.quality-factors dt').count(), 14);
   const expected = (await reviewed.locator('code').textContent()).trim();
   const [curated] = await Promise.all([page.waitForEvent('download'), reviewed.getByRole('link', { name: 'Download ZIP' }).click()]);
   assert.equal(createHash('sha256').update(await readFile(await curated.path())).digest('hex'), expected);
