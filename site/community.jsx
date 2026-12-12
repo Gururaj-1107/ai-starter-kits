@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
+import { routeHref, siteHref } from './routes.mjs';
 import './community.css';
 
 const base = '/api/v1/community';
-const collection = '?view=community';
 const labels = { draft: 'Draft', pending: 'In review', changes_requested: 'Changes requested', published: 'Published', withdrawn: 'Withdrawn' };
 
 async function api(path, { method = 'GET', data, file, headers } = {}) {
@@ -72,14 +72,63 @@ function Screenshot({ src, alt }) {
   return <img className="community-screenshot" src={src} alt={alt} loading="lazy" />;
 }
 
-function Listing({ template }) {
+function ShareLink({ href, label }) {
+  const [status, setStatus] = useState(null);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(href);
+      setStatus('copied');
+    } catch {
+      setStatus('manual');
+    }
+  }
+
+  return <div className="community-share">
+    <button className="secondary" type="button" onClick={copy}>{label}</button>
+    {status === 'copied' && <p role="status">Link copied.</p>}
+    {status === 'manual' && <label>Link to share
+      <input readOnly type="url" value={href} autoFocus onFocus={(event) => event.currentTarget.select()} />
+    </label>}
+  </div>;
+}
+
+function CreatorByline({ template, navigate }) {
+  const creator = template.creator;
+  return creator ? <a className="community-byline" href={routeHref('community', { creator: creator.id })}
+    onClick={navigate}>{creator.name}</a> : template.author;
+}
+
+function TemplateGrid({ templates, navigate, showCreator = true }) {
+  const Title = showCreator ? 'h2' : 'h3';
+  return <div className="community-grid">{templates.map((item) => <article key={item.id}>
+    <Screenshot src={item.screenshots[0]} alt={`${item.title} preview`} />
+    <div>
+      <p className="community-meta">{item.category} · v{item.version}</p>
+      <Title className="community-card-title"><a href={routeHref('community', { template: item.id })} onClick={navigate}>{item.title}</a></Title>
+      {showCreator && <p className="community-meta">By <CreatorByline template={item} navigate={navigate} /></p>}
+    </div>
+  </article>)}</div>;
+}
+
+function PublishedTemplateActions({ listingId, navigate }) {
+  const href = routeHref('community', { template: listingId });
+  return <div className="community-actions">
+    <a className="secondary" href={href} onClick={navigate}>View public template</a>
+    <ShareLink key={href} href={href} label="Copy template link" />
+  </div>;
+}
+
+function Listing({ template, navigate }) {
+  const href = routeHref('community', { template: template.id });
   return <>
-    <p className="community-meta">{template.category} · v{template.version} · MIT · by {template.author}</p>
+    <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
     <p className="community-description">{template.description}</p>
     <div className="community-actions">
       <a className="primary" href={template.archiveUrl}>Download ZIP</a>
-      {template.demoUrl && <a className="secondary" href={template.demoUrl} target="_blank" rel="noopener noreferrer">Open live demo ↗</a>}
-      {template.sourceUrl && <a className="secondary" href={template.sourceUrl} target="_blank" rel="noopener noreferrer">View source ↗</a>}
+      {template.demoUrl && <a className="secondary" href={template.demoUrl}>Open live demo →</a>}
+      {template.sourceUrl && <a className="secondary" href={template.sourceUrl}>View source →</a>}
+      <ShareLink key={href} href={href} label="Copy template link" />
     </div>
     <div className="community-previews">{template.screenshots.map((src, index) => <Screenshot src={src} key={src} alt={`${template.title} preview ${index + 1}`} />)}</div>
     <p className="community-meta">React · Node.js · PostgreSQL · Docker Compose</p>
@@ -117,25 +166,39 @@ function Review({ detail, busy, onDecision }) {
   </>;
 }
 
-export default function Community({ listingId, navigate }) {
+export default function Community({ listingId, creatorId: requestedCreatorId, navigate }) {
+  const creatorId = listingId ? null : requestedCreatorId;
+  const isPublicDetail = Boolean(listingId || creatorId);
   const [capability, setCapability] = useState(null);
   const [session, setSession] = useState(null);
   const [panel, setPanel] = useState('catalog');
   const [items, setItems] = useState([]);
-  const [templates, setTemplates] = useState([]);
-  const [template, setTemplate] = useState(null);
+  const [publicPage, setPublicPage] = useState(null);
   const [detail, setDetail] = useState(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [filters, setFilters] = useState({ q: '', category: '', offset: 0 });
-  const [next, setNext] = useState(null);
+  const [creatorPage, setCreatorPage] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
   const heading = useRef(null);
+  const offset = creatorId ? (creatorPage?.id === creatorId ? creatorPage.offset : 0) : filters.offset;
+  const publicPath = listingId ? `/templates/${encodeURIComponent(listingId)}`
+    : creatorId ? `/creators/${encodeURIComponent(creatorId)}?offset=${offset}`
+    : `/templates?${new URLSearchParams(filters)}`;
+  const page = publicPage?.path === publicPath ? publicPage.value : null;
+  const template = page?.template;
+  const creator = creatorId ? page?.creator : null;
 
-  useEffect(() => { heading.current?.focus(); }, [panel, listingId]);
+  useEffect(() => { heading.current?.focus(); }, [panel, listingId, creatorId]);
+
+  useEffect(() => {
+    setPanel('catalog');
+    setDetail(null);
+    setMessage('');
+    setError('');
+  }, [listingId, creatorId]);
 
   useEffect(() => {
     let active = true;
@@ -152,15 +215,18 @@ export default function Community({ listingId, navigate }) {
   useEffect(() => {
     if (!capability || panel !== 'catalog') return;
     let active = true;
-    setLoading(true); setTemplate(null); setError('');
-    const path = listingId ? `/templates/${encodeURIComponent(listingId)}` : `/templates?${new URLSearchParams(filters)}`;
-    api(path).then((result) => {
-      if (!active) return;
-      if (listingId) setTemplate(result.template);
-      else { setTemplates(result.templates); setNext(result.nextOffset); }
-    }).catch((failure) => { if (active) setError(failure.message); }).finally(() => { if (active) setLoading(false); });
+    setPublicPage(null);
+    setError('');
+    api(publicPath).then((value) => {
+      if (active) setPublicPage({ path: publicPath, value });
+    }).catch((failure) => { if (active) setError(failure.message); });
     return () => { active = false; };
-  }, [capability, listingId, filters, panel]);
+  }, [capability, publicPath, panel]);
+
+  function goToPage(nextOffset) {
+    if (creatorId) setCreatorPage({ id: creatorId, offset: nextOffset });
+    else setFilters({ ...filters, offset: nextOffset });
+  }
 
   function perform(action) {
     setBusy(true); setError(''); setMessage('');
@@ -223,30 +289,33 @@ export default function Community({ listingId, navigate }) {
     });
   }
 
-  const showBack = panel !== 'catalog' || listingId;
+  const showBack = panel !== 'catalog' || isPublicDetail;
+  const portfolioHref = creator ? routeHref('community', { creator: creator.id }) : null;
   const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
   return <section className="community" aria-labelledby="community-title">
-    <header className="community-hero">
-      {showBack && <a href={collection} onClick={(event) => { navigate(event); setPanel('catalog'); setError(''); setMessage(''); }}>← Community catalog</a>}
-      <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog' && template ? template.title
-        : { catalog: 'Community templates', submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review',
-          detail: detail?.submission.title }[panel]}</h1>
-      {panel === 'catalog' && !listingId && <p>Download complete projects with source code, database setup, and Docker Compose.</p>}
+    <header className="community-hero" data-portfolio={Boolean(creatorId && panel === 'catalog')}>
+      {showBack && <a href={routeHref('community')} onClick={(event) => { navigate(event); if (event.defaultPrevented) { setPanel('catalog'); setError(''); setMessage(''); } }}>← Community catalog</a>}
+      <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog'
+        ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
+        : { submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review', detail: detail?.submission.title }[panel]}</h1>
+      {panel === 'catalog' && !isPublicDetail && <p>Download complete projects with source code, database setup, and Docker Compose.</p>}
     </header>
     {error && <p role="alert" className="community-message">{error}</p>}
     {message && <p role="status" className="community-message">{message}</p>}
     {capability === null && <p role="status">Checking availability…</p>}
-    {panel === 'catalog' && !listingId && <section className="community-curated" aria-labelledby="curated-title">
+    {panel === 'catalog' && !isPublicDetail && <section className="community-curated" aria-labelledby="curated-title">
       <h2 id="curated-title">Repository-reviewed downloads</h2>
       <ul>{curated.map(({ slug, title, description, version, sha256 }) => <li key={slug}>
         <h3>{title}</h3>
         <p>{description}</p>
-        <p><a href={`./community/${slug}-${version}.zip`} download>Download ZIP</a> · v{version} · MIT</p>
+        <p><a href={siteHref(`community/${slug}-${version}.zip`)} download>Download ZIP</a> · v{version} · MIT</p>
         <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
       </li>)}</ul>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
     </section>}
-    {capability === false && <p>Direct uploads are unavailable here. Repository-reviewed downloads are available above.</p>}
+    {capability === false && (isPublicDetail
+      ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
+      : <p>Direct uploads are unavailable here. Repository-reviewed downloads are available above.</p>)}
     {capability && <>
       <div className="community-actions">
         {session?.signedIn ? <>
@@ -255,11 +324,11 @@ export default function Community({ listingId, navigate }) {
           {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Maintainer queue</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(async () => {
             await api('/api/auth/sign-out', { method: 'POST', data: {} });
-            setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog'); setFilters({ ...filters });
+            setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog');
           })}>Sign out</button>
         </> : session?.githubSignIn && <button className="primary" type="button" disabled={busy} onClick={() => perform(async () => {
-          const callbackURL = new URL(collection, location.href);
-          const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL: callbackURL.href } });
+          const callbackURL = routeHref('community');
+          const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL } });
           const destination = new URL(result.url);
           if (destination.origin !== 'https://github.com') throw new Error('Invalid GitHub sign-in URL.');
           location.assign(destination.href);
@@ -272,30 +341,31 @@ export default function Community({ listingId, navigate }) {
       {demoSignIn && <p>Local preview uses sample accounts. Submissions reset when the preview restarts.</p>}
       {session && !session.signedIn && !session.githubSignIn && !demoSignIn && <p>GitHub sign-in is unavailable on this instance.</p>}
       {panel === 'catalog' && <>
-        {loading ? <p role="status">Loading community templates…</p> : listingId
-          ? template && <Listing template={template} />
-          : <>
-            <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, offset: 0 }); }}>
-              <label>Search templates<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-              <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>
-                <option value="">All categories</option>{communityCategories.map((entry) => <option key={entry}>{entry}</option>)}
-              </select></label>
-              <button type="submit" className="secondary">Search</button>
-            </form>
-            <div className="community-grid">{templates.map((item) => <article key={item.id}>
-              <Screenshot src={item.screenshots[0]} alt={`${item.title} preview`} />
-              <div>
-                <p className="community-meta">{item.category} · v{item.version}</p>
-                <h2><a href={`${collection}&template=${item.id}`} onClick={navigate}>{item.title}</a></h2>
-                <p className="community-meta">By {item.author}</p>
-              </div>
-            </article>)}</div>
-            {!templates.length && !error && <p>No published templates match this search.</p>}
-            <div className="community-actions">
-              {filters.offset > 0 && <button className="secondary" onClick={() => setFilters({ ...filters, offset: filters.offset - 24 })}>Previous page</button>}
-              {next !== null && <button className="secondary" onClick={() => setFilters({ ...filters, offset: next })}>Next page</button>}
-            </div>
-          </>}
+        {!isPublicDetail && <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, offset: 0 }); }}>
+          <label>Search templates<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+          <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">All categories</option>{communityCategories.map((entry) => <option key={entry}>{entry}</option>)}
+          </select></label>
+          <button type="submit" className="secondary">Search</button>
+        </form>}
+        {!page && !error && <p role="status">Loading community templates…</p>}
+        {template && <Listing template={template} navigate={navigate} />}
+        {creator && <section className="community-portfolio" aria-labelledby="published-templates-heading">
+          <div className="community-portfolio-heading">
+            <h2 id="published-templates-heading">Published templates</h2>
+            <ShareLink key={portfolioHref} href={portfolioHref} label="Copy portfolio link" />
+          </div>
+          <TemplateGrid templates={page.templates} navigate={navigate} showCreator={false} />
+          {!page.templates.length && <p>No published templates on this page.</p>}
+        </section>}
+        {!isPublicDetail && page && <>
+          <TemplateGrid templates={page.templates} navigate={navigate} />
+          {!page.templates.length && <p>No published templates match this search.</p>}
+        </>}
+        {page?.templates && <div className="community-actions">
+          {offset > 0 && <button className="secondary" onClick={() => goToPage(Math.max(0, offset - 24))}>Previous page</button>}
+          {page.nextOffset !== null && <button className="secondary" onClick={() => goToPage(page.nextOffset)}>Next page</button>}
+        </div>}
       </>}
       {panel === 'submit' && <>
         <p>Include a React, Node.js, and PostgreSQL project, Docker Compose, setup instructions, an npm lockfile, and an MIT license.</p>
@@ -312,11 +382,14 @@ export default function Community({ listingId, navigate }) {
             setPanel('detail');
           })}>{item.title} · v{item.version}</button>
           <span>{item.unlisted && item.status === 'published' ? 'Unlisted' : labels[item.status]}</span>
+          {panel === 'mine' && item.isPublic && <PublishedTemplateActions listingId={item.listingId} navigate={navigate} />}
         </li>)}
       </ul>}
       {panel === 'detail' && detail && <>
         <p className="community-meta">v{detail.submission.version} · {labels[detail.submission.status]}</p>
         {detail.submission.reviewNote && <p className="community-message">{detail.submission.reviewNote}</p>}
+        {!detail.reviewing && detail.submission.isPublic &&
+          <PublishedTemplateActions listingId={detail.submission.listingId} navigate={navigate} />}
         {!detail.reviewing && detail.submission.status === 'draft' && <ProjectForm detail={detail} busy={busy} onUpload={send} />}
         {!detail.reviewing && ['draft', 'pending', 'changes_requested'].includes(detail.submission.status) &&
           <button type="button" className="secondary" disabled={busy} onClick={() => perform(async () => {

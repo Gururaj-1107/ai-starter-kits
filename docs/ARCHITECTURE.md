@@ -4,6 +4,10 @@
 
 The Vite site loads versioned catalog metadata first. Choosing a configuration resolves a fixed, tested module graph. A separate Vite module holds each starter’s source pack. The browser imports that pack on demand, composes a deterministic file map, and writes a ZIP. Token ranks load only when estimating a handoff. Share links contain the configuration ID and leave the brief in the tab.
 
+The site emits static HTML entry points for Catalog, Compare, Configure, Open, Saved Projects, Log In, Documentation, Community, and Live Demo. They share the same browser entry module and support direct URLs on Workers and a Pages repository prefix. Navigation keeps the active brief, checklist, and ZIP inspection in tab memory. The route reader also accepts legacy query links such as `?view=docs` and `?configuration=tracker-local`.
+
+Live demos use a full-page layout with the template’s own workspace controls and links back to the catalog and configuration. The preview route loads only the selected workspace. Vite scopes site and demo styles at build time so returning from a workspace restores the catalog layout and keeps its in-memory draft. The standalone demo HTML links use the same components.
+
 ```mermaid
 flowchart LR
   B[Browser builder] --> M[Catalog metadata]
@@ -33,6 +37,8 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 ## Community templates
 
 The Community catalog delivers complete, reviewed ZIPs. Contributors sign in with GitHub and explicitly submit a project ZIP and screenshots. The browser checks the archive before upload. The Worker stores files in a private R2 bucket, verifies their checksums, and records submission state and file references in D1. A pending submission is immutable. Approving it updates the public listing to the approved revision in the same transaction. Unlisting removes public access to its revisions.
+
+Approval also creates a stable public creator ID and byline for the contributor. The creator portfolio at `/community/?creator=ID` lists the contributor's current public templates. The guest API returns the public creator ID and byline. A portfolio becomes unavailable when its last listed template is unlisted. Contributors can share the canonical template link from My submissions for the current public revision.
 
 Maintainers download and validate the archive and smoke-test the documented setup in a disposable environment. Public downloads stream the approved bytes from R2 as an attachment. Demo links open the creator's HTTPS site. A Worker with Community enabled and storage provisioned serves the catalog and submission routes.
 

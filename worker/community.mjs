@@ -8,11 +8,19 @@ const prefix = '/api/v1/community';
 const day = 86_400_000;
 const rankVersion = (version) => version.split('.').map((part) => part.padStart(6, '0')).join('.');
 const retainedBytes = 5 * 1024 * 1024 * 1024;
-const projectFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
+const pageSize = 24;
+const currentlyPublic = "l.unlisted=0 AND l.published_id=s.id AND s.status='published'";
+const templateFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
   s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
-  s.screenshot_count AS screenshotCount, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted`;
+  s.screenshot_count AS screenshotCount`;
+const publicFields = `${templateFields}, c.id AS creatorId, c.name AS creatorName`;
+const projectFields = `${templateFields}, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
+  (${currentlyPublic}) AS isPublic`;
 const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
+const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner_id`;
 const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)\/(archive|1|2|3))?)?$/;
+const creatorPath = /^\/creators\/([^/]+)$/;
+const creatorIdPattern = /^[a-f0-9]{32}$/;
 const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|review|archive|1|2|3))?)?$/;
 
 class CommunityError extends Error {
@@ -27,7 +35,7 @@ export function communityAvailable(env) {
 }
 
 export function communityPublic(request, path) {
-  return request.method === 'GET' && (path === '/status' || publicPath.test(path));
+  return request.method === 'GET' && (path === '/status' || publicPath.test(path) || creatorPath.test(path));
 }
 
 async function readBytes(request, limit) {
@@ -63,13 +71,19 @@ async function readJson(request, schema) {
 }
 
 function publicDetail(row) {
-  const { id, listingId, title, description, category, author, version, demoUrl, sourceUrl, screenshotCount } = row;
+  const { id, listingId, title, description, category, author, version, demoUrl, sourceUrl,
+    screenshotCount, creatorId, creatorName } = row;
   const base = `${prefix}/templates/${listingId}/${id}`;
   return {
     id: listingId, title, description, category, author, version, demoUrl, sourceUrl, license: 'MIT',
+    creator: { id: creatorId, name: creatorName },
     archiveUrl: `${base}/archive`,
     screenshots: Array.from({ length: screenshotCount }, (_, index) => `${base}/${index + 1}`),
   };
+}
+
+function submissionDetail(row) {
+  return { ...row, isPublic: Boolean(row.isPublic) };
 }
 
 function attachments(bucket, sql) {
@@ -89,17 +103,47 @@ function attachments(bucket, sql) {
   };
 }
 
+function pageOffset(url) {
+  const offset = Number(url.searchParams.get('offset') ?? 0);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 500) fail(400, 'Invalid page.');
+  return offset;
+}
+
+function templatePage(rows, offset) {
+  return {
+    templates: rows.slice(0, pageSize).map(publicDetail),
+    nextOffset: rows.length > pageSize ? offset + pageSize : null,
+  };
+}
+
 async function browse(sql, url) {
   const search = (url.searchParams.get('q') ?? '').trim().toLowerCase().slice(0, 100);
   const category = url.searchParams.get('category') ?? '';
   if (category && !communityCategories.includes(category)) fail(400, 'Choose a listed category.');
-  const offset = Number(url.searchParams.get('offset') ?? 0);
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 500) fail(400, 'Invalid page.');
-  const { results } = await sql(`SELECT ${projectFields} ${joined}
-    WHERE l.unlisted=0 AND l.published_id=s.id AND s.status='published'
-      AND (?='' OR s.category=?) AND instr(lower(s.title || ' ' || s.description || ' ' || l.author),?)>0
-    ORDER BY s.updated_at DESC, s.id LIMIT 25 OFFSET ?`, category, category, search, offset).all();
-  return json({ templates: results.slice(0, 24).map(publicDetail), nextOffset: results.length === 25 ? offset + 24 : null });
+  const offset = pageOffset(url);
+  const { results } = await sql(`SELECT ${publicFields} ${withCreator}
+    WHERE ${currentlyPublic} AND (?='' OR s.category=?)
+      AND instr(lower(s.title || ' ' || s.description || ' ' || l.author || ' ' || c.name),?)>0
+    ORDER BY s.updated_at DESC, s.id LIMIT ? OFFSET ?`, category, category, search, pageSize + 1, offset).all();
+  return json(templatePage(results, offset));
+}
+
+async function creatorPortfolio(sql, url, id) {
+  if (!creatorIdPattern.test(id)) missing();
+  const offset = pageOffset(url);
+  const { results } = await sql(`WITH portfolio AS (
+      SELECT ${publicFields}, s.updated_at AS updatedAt ${withCreator}
+      WHERE c.id=? AND ${currentlyPublic}
+    ), creator AS (
+      SELECT creatorId, creatorName FROM portfolio LIMIT 1
+    ), page AS (
+      SELECT * FROM portfolio ORDER BY updatedAt DESC, id LIMIT ? OFFSET ?
+    )
+    SELECT creator.creatorId AS portfolioId, creator.creatorName AS portfolioName, page.*
+    FROM creator LEFT JOIN page ON 1=1 ORDER BY page.updatedAt DESC, page.id`, id, pageSize + 1, offset).all();
+  if (!results.length) missing();
+  const { portfolioId, portfolioName } = results[0];
+  return json({ creator: { id: portfolioId, name: portfolioName }, ...templatePage(results.filter(({ id }) => id !== null), offset) });
 }
 
 async function createDraft(sql, request, user) {
@@ -190,12 +234,14 @@ export async function handleCommunity(request, env, user, signIn) {
   const isReviewer = Boolean(user && (env.COMMUNITY_REVIEWER_IDS ?? '').split(',').map((id) => id.trim()).includes(user.id));
   const sendAsset = attachments(env.COMMUNITY_FILES, sql);
   try {
+    const creatorMatch = method === 'GET' && creatorPath.exec(path);
+    if (creatorMatch) return await creatorPortfolio(sql, url, creatorMatch[1]);
     const publicMatch = method === 'GET' && publicPath.exec(path);
     if (publicMatch) {
       const [, id, revision, slot] = publicMatch;
       if (!id) return await browse(sql, url);
       if (!idPattern.test(id) || (revision && !idPattern.test(revision))) missing();
-      const row = await sql(`SELECT ${projectFields}, a.sha256 ${joined}
+      const row = await sql(`SELECT ${publicFields}, a.sha256 ${withCreator}
         JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
         WHERE l.id=? AND l.unlisted=0 AND s.status='published' AND s.id=COALESCE(?,l.published_id)`, id, revision ?? null).first();
       if (!row) missing();
@@ -217,7 +263,7 @@ export async function handleCommunity(request, env, user, signIn) {
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
         ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
-      return json({ submissions: results });
+      return json({ submissions: results.map(submissionDetail) });
     }
     const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
     if (unlist && method === 'POST') {
@@ -234,7 +280,7 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!id && method === 'GET') {
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE l.owner_id=? ORDER BY s.created_at DESC LIMIT 100`, user.id).all();
-      return json({ submissions: results });
+      return json({ submissions: results.map(submissionDetail) });
     }
     if (!idPattern.test(id)) missing();
     const row = await sql(`SELECT ${projectFields},l.owner_id AS ownerId ${joined} WHERE s.id=?`, id).first();
@@ -242,7 +288,7 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!action && method === 'GET') {
       const { ownerId, ...submission } = row;
       const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
-      return json({ submission, assets: results });
+      return json({ submission: submissionDetail(submission), assets: results });
     }
     if (['archive','1','2','3'].includes(action)) {
       if (method === 'GET') return await sendAsset(row, action, false);

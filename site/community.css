@@ -59,6 +59,14 @@
   text-wrap: pretty;
 }
 
+.community-hero[data-portfolio='true'] {
+  border-color: #dce3d7;
+  background: #edf2e7;
+  color: #18261e;
+}
+.community-hero[data-portfolio='true']::after { display: none; }
+.community-hero[data-portfolio='true'] > a { color: #315e43; }
+
 .community > p, .community-description {
   max-width: 75ch;
   color: var(--muted);
@@ -71,6 +79,13 @@
 .community-actions:empty, .community-grid:empty { display: none; }
 .community :is(.primary, .secondary) { text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .community > :is(.primary, .secondary) { justify-self: start; }
+
+.community-portfolio { display: grid; gap: .9rem; }
+.community-portfolio-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .65rem 1rem; }
+.community-share { display: grid; justify-items: start; gap: .35rem; min-width: 0; }
+.community-share:has(input) { flex: 1 1 min(25rem, 100%); width: min(100%, 25rem); }
+.community-share :is(label, p) { color: var(--muted); font-size: .86rem; }
+.community-share label { display: grid; gap: .2rem; width: 100%; }
 
 .community-filters {
   padding: clamp(.85rem, 2vw, 1.2rem);
@@ -101,16 +116,17 @@
 .community-grid article:is(:hover, :focus-within) { border-color: #ac98e1; }
 .community-grid article:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .community-grid article > div { display: grid; gap: .4rem; padding: .85rem 1rem 1rem; }
-.community-grid h2 {
+.community-card-title {
   font: 690 1.35rem/1.12 var(--display, Geist, sans-serif);
   letter-spacing: -.035em;
   overflow-wrap: anywhere;
 }
 
-.community-grid h2 a { color: var(--text); text-decoration: none; }
-.community-grid article:is(:hover, :focus-within) h2 a { color: var(--accent); }
-.community-grid h2 a::after { position: absolute; inset: 0; content: ''; }
-.community-grid h2 a:focus-visible { outline: none; }
+.community-card-title a { color: var(--text); text-decoration: none; }
+.community-grid article:is(:hover, :focus-within) .community-card-title a { color: var(--accent); }
+.community-card-title a::after { position: absolute; inset: 0; content: ''; }
+.community-card-title a:focus-visible { outline: none; }
+.community-grid .community-byline { position: relative; z-index: 1; }
 
 .community-screenshot {
   display: block;
@@ -194,7 +210,7 @@
   background: var(--panel);
 }
 
-.community-submissions li span { color: var(--muted); font: .78rem var(--mono); }
+.community-submissions li > span { color: var(--muted); font: .78rem var(--mono); }
 .community pre {
   max-width: 100%;
   margin: 0;

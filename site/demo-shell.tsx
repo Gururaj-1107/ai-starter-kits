@@ -1,13 +1,14 @@
 import React, { useMemo, useState, type ComponentType } from 'react';
 import type { User, call } from '../ops/client';
 import { OperationsRequest } from '../ops/pro-ui';
+import { DemoLinks, type DemoProps } from './live-demo';
 import './demo-shell.css';
 
 type Persona<Role> = { role: Role; label: string; hint: string; id?: string };
 
 export function DemoShell<Role extends string>({
-  title, configuration, description, personas, createDemo, Desk, storefrontRole,
-}: {
+  title, configuration, description, personas, createDemo, Desk, storefrontRole, navigate,
+}: DemoProps & {
   title: string;
   configuration: string;
   description: string;
@@ -20,11 +21,9 @@ export function DemoShell<Role extends string>({
   const [requestFor, setRequestFor] = useState(() => createDemo());
   const [revision, setRevision] = useState(0);
   const request = useMemo(() => requestFor(persona.role), [requestFor, persona.role]);
-  const catalog = `./?configuration=${configuration}`;
   const storefront = persona.role === storefrontRole;
   return <main className={storefront ? 'demo-storefront' : undefined}>
     {!storefront && <header className="demo-header">
-      <a href={catalog}>← Starter Kits catalog</a>
       <h1>{title}</h1>
       <p>{description}</p>
     </header>}
@@ -38,13 +37,12 @@ export function DemoShell<Role extends string>({
         {!storefront && <><p>{persona.hint}</p><p>Changes stay in this tab and clear on reload.</p></>}
       </div>
       <div className="demo-actions">
-        {storefront && <a href={catalog}>← Starter Kits catalog</a>}
         <button type="button" onClick={() => {
           const next = createDemo();
           setRequestFor(() => next);
           setRevision((previous) => previous + 1);
         }}>Reset sample data</button>
-        <a href={`${catalog}#export-heading`}>Use this starter →</a>
+        <DemoLinks configuration={configuration} navigate={navigate} />
       </div>
     </section>
     <OperationsRequest.Provider value={request}>

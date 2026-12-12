@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import React, { type MouseEventHandler, useState } from 'react';
+import { routeHref } from './routes.mjs';
 import './documentation.css';
 
 const sections = [
@@ -57,7 +58,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
             <li><h3>Pick a configuration</h3><p>Check the working features and choose a tested combination of database, sign-in, and deployment.</p></li>
             <li><h3>Download the ZIP</h3><p>Extract it into a project folder and open the included <code>README.md</code> for the setup steps.</p></li>
           </ol>
-          <a className="docs-action" href="./#browse-heading" onClick={onBrowse}>Browse starters <span aria-hidden="true">→</span></a>
+          <a className="docs-action" href={routeHref('catalog')} onClick={onBrowse}>Browse starters <span aria-hidden="true">→</span></a>
         </section>
 
         <section className="docs-article" id="docs-run" aria-labelledby="docs-run-heading" tabIndex={-1}>

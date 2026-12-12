@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { siteHref } from './routes.mjs';
 import { inspectArchive, inspectFolder, privateProjectPath } from './project-import.mjs';
 import { applyUpgrade, compareUpgrade, describeBaseline, readProjectManifest, reviewProject, stampProject } from './project-version.mjs';
 import { historicalBaseline } from './pilot-baselines.mjs';
@@ -94,11 +95,11 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
 
   return <section className="project-import configure-panel" aria-labelledby="open-project-heading">
     <div className="action-row">
-      <h2 id="open-project-heading" tabIndex={-1} ref={heading}>Open existing project</h2>
+      <h1 id="open-project-heading" tabIndex={-1} ref={heading}>Open existing project</h1>
       <button type="button" className="secondary" onClick={onClose}>Close project</button>
     </div>
     <p>Open a project folder or ZIP. Verified Starter Kits exports show changes from the original. Files stay in this tab.</p>
-    <p><a href="./resume-benchmark.json">Resume and upgrade benchmark results</a></p>
+    <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a></p>
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={(event) => void open(event.target.files?.[0])} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>

@@ -1,19 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import type { ProjectDraft } from './builder';
+import { signInWithGitHub, workspaceMode, workspaceRequest as api } from './workspace-auth';
 
 type Summary = { id: string; title: string; version: number; updatedAt: number };
 type Saved = Summary & { draft: ProjectDraft };
 type Revision = { version: number; title: string };
-
-async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  const response = await fetch(`/api/${path}`, {
-    method, credentials: 'same-origin',
-    ...(data !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? 'Saved projects are unavailable.');
-  return result;
-}
 
 export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen }: {
   draft: ProjectDraft;
@@ -39,11 +30,9 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
     let active = true;
     async function initialize() {
       try {
-        const status = await api<{ savedProjects?: boolean }>('v1/status');
-        if (!status.savedProjects) { if (active) setMode('unavailable'); return; }
-        const session = await api<{ user?: unknown } | null>('auth/get-session');
+        const next = await workspaceMode();
         if (!active) return;
-        if (!session?.user) { setMode('anonymous'); return; }
+        if (next !== 'ready') { setMode(next); return; }
         const result = await api<{ projects: Summary[] }>('v1/projects');
         if (active) { setItems(result.projects); setMode('ready'); }
       } catch { if (active) setMode('unavailable'); }
@@ -69,20 +58,12 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
   }
 
   return <section className="configure workspace-account" aria-labelledby="saved-heading">
-    <h2 id="saved-heading" tabIndex={-1}>Saved projects</h2>
+    <h1 id="saved-heading" tabIndex={-1}>Saved projects</h1>
     {mode === 'checking' && <p role="status">Checking the workspace…</p>}
     {mode === 'unavailable' && <p>Saved projects are unavailable here. You can build and download projects in this browser.</p>}
     {mode === 'anonymous' && <>
       <p>Sign in to save drafts and open them on another device.</p>
-      <button className="primary" disabled={busy} onClick={() => perform(async () => {
-        const callbackURL = new URL(location.href);
-        callbackURL.searchParams.set('view', 'saved');
-        callbackURL.hash = '';
-        const result = await api<{ url: string }>('auth/sign-in/social', 'POST', { provider: 'github', callbackURL: callbackURL.href });
-        const destination = new URL(result.url);
-        if (destination.origin !== 'https://github.com') throw new Error('The sign-in URL is invalid.');
-        location.assign(destination.href);
-      })}>Sign in with GitHub</button>
+      <button className="primary" disabled={busy} onClick={() => perform(signInWithGitHub)}>Sign in with GitHub</button>
     </>}
     {mode === 'ready' && <>
       <p>Saving uploads the current brief and reviewed tasks to your private workspace.</p>

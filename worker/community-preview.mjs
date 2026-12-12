@@ -87,9 +87,9 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
-      await db.batch(sql.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
+      await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
     const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const { test: accounts } = await auth.$context;
@@ -130,8 +130,8 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
           response.writeHead(result.status, headers).end(bytes);
           return;
         }
-        const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-        if (!/^(?:[a-z0-9_-]+\.html|third-party-notices\.txt|(?:assets|previews|fonts)\/[a-z0-9_.-]+)$/i.test(path)) {
+        const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
+        if (!/^(?:[a-z0-9_-]+\.html|[a-z0-9-]+\/index\.html|(?:third-party-notices\.txt|[a-z-]+\.json)|(?:assets|previews|fonts|community|showcase)\/[a-z0-9_.-]+)$/i.test(path)) {
           response.writeHead(404).end();
           return;
         }
@@ -156,7 +156,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
 if (import.meta.main) {
   const preview = await startCommunityPreview();
-  console.log(`Local Community catalog: ${preview.origin}/?view=community`);
+  console.log(`Local Community catalog: ${preview.origin}/community/`);
   await new Promise((complete) => process.once('SIGINT', complete));
   await preview.close();
 }

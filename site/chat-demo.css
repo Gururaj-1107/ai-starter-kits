@@ -1,11 +1,11 @@
-body.relayroom-demo {
+body {
   margin: 0;
   background: #0d101a;
   color: #f2f3fb;
   font: 400 1rem/1.5 system-ui, sans-serif;
 }
 
-.relayroom-demo .relayroom-preview {
+.relayroom-preview {
   width: min(100% - 2rem, 87rem);
   max-width: none;
   margin: 0 auto;
@@ -20,7 +20,7 @@ body.relayroom-demo {
   font-size: .82rem;
 }
 
-.relayroom-preview-links,
+.relayroom-preview .demo-links,
 .relayroom-preview-controls,
 .relayroom-preview-actions,
 .relayroom-preview-controls fieldset {
@@ -30,9 +30,9 @@ body.relayroom-demo {
   gap: .35rem .65rem;
 }
 
-.relayroom-preview-links,
+.relayroom-preview .demo-links,
 .relayroom-preview-controls { justify-content: space-between; }
-.relayroom-preview-links { padding: .1rem 0 .65rem; }
+.relayroom-preview .demo-links { padding: .1rem 0 .65rem; }
 .relayroom-preview-bar a { color: #d1c6ff; font-weight: 650; text-underline-offset: .2em; }
 .relayroom-preview-controls fieldset { min-inline-size: 0; padding: 0; border: 0; margin: 0; background: transparent; }
 .relayroom-preview-controls legend { float: left; margin-inline-end: .32rem; padding: 0; color: #bec4da; font-weight: 650; }
@@ -53,8 +53,8 @@ body.relayroom-demo {
 .relayroom-preview-bar p { margin: .45rem 0 0; color: #bec4da; }
 
 @media (max-width: 38rem) {
-  .relayroom-demo .relayroom-preview { width: min(100% - 1rem, 87rem); }
-  .relayroom-preview-links { padding-bottom: .5rem; }
+  .relayroom-preview { width: min(100% - 1rem, 87rem); }
+  .relayroom-preview .demo-links { padding-bottom: .5rem; }
   .relayroom-preview-controls { gap: .55rem; }
 }
 

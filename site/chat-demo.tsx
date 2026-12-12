@@ -1,42 +1,46 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { ChatWorkspace } from '../chat/workspace';
 import { createChatDemo, demoPeople } from './chat-demo-data';
+import { DemoLinks, type DemoProps } from './live-demo';
 import './chat-demo.css';
 
-const catalog = './?configuration=chat-docker-auth';
-const fragment = new URLSearchParams(location.hash.slice(1));
-const fromLink = fragment.get('demo') ?? '';
 const demoPattern = /^([a-z0-9]{8,10})-[a-f0-9-]{36}$/;
-const stamp = demoPattern.exec(fromLink)?.[1];
-const session = stamp ? fromLink : `${Date.now().toString(36)}-${crypto.randomUUID()}`;
-const started = stamp ? Number.parseInt(stamp, 36) : Date.now();
-const initialPerson = demoPeople.find(({ id }) => id === fragment.get('person')) ?? demoPeople[0];
-const initialRoom = fragment.get('room') ?? '';
 
-function demoAddress(personId: string, roomId?: string) {
+function readSession() {
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const linked = fragment.get('demo') ?? '';
+  const stamp = demoPattern.exec(linked)?.[1];
+  const started = stamp ? Number.parseInt(stamp, 36) : Date.now();
+  return {
+    session: stamp ? linked : `${started.toString(36)}-${crypto.randomUUID()}`,
+    started,
+    person: demoPeople.find(({ id }) => id === fragment.get('person')) ?? demoPeople[0],
+    room: fragment.get('room') ?? '',
+  };
+}
+
+function demoAddress(session: string, personId: string, roomId?: string) {
   const locationURL = new URL(location.href);
   locationURL.hash = new URLSearchParams({ demo: session, person: personId, ...(roomId ? { room: roomId } : {}) }).toString();
   return locationURL.href;
 }
 
-function ChatDemo() {
-  const [person, setPerson] = useState(initialPerson);
-  const [room, setRoom] = useState(initialRoom);
+export default function ChatDemo({ navigate }: DemoProps) {
+  const [initial] = useState(readSession);
+  const { session, started } = initial;
+  const [person, setPerson] = useState(initial.person);
+  const [room, setRoom] = useState(initial.room);
   const [revision, setRevision] = useState(0);
   const [demo] = useState(() => createChatDemo(session, started));
   const transport = useMemo(() => demo.transport(person), [demo, person]);
   const teammate = demo.teammate(room, person.id);
 
   useEffect(() => () => demo.close(), [demo]);
-  useEffect(() => { history.replaceState(history.state, '', demoAddress(person.id, room)); }, [person, room]);
+  useEffect(() => { history.replaceState(history.state, '', demoAddress(session, person.id, room)); }, [session, person, room]);
 
   return <main className="relayroom-preview">
     <header className="relayroom-preview-bar">
-      <div className="relayroom-preview-links">
-        <a href={catalog}>‹ Starter Kits catalog</a>
-        <a href={`${catalog}#export-heading`}>Use this starter <span aria-hidden="true">↗</span></a>
-      </div>
+      <DemoLinks configuration="chat-docker-auth" navigate={navigate} />
       <div className="relayroom-preview-controls">
         <fieldset>
           <legend>View as</legend>
@@ -44,7 +48,7 @@ function ChatDemo() {
             onClick={() => setPerson(choice)}>{choice.name}</button>)}
         </fieldset>
         <div className="relayroom-preview-actions">
-          {demo.linkedTabs && <a href={demoAddress(teammate.personId, teammate.roomId)} target="_blank" rel="noopener">Open teammate view <span aria-hidden="true">↗</span></a>}
+          {demo.linkedTabs && <a href={demoAddress(session, teammate.personId, teammate.roomId)} target="_blank" rel="noopener">Open teammate view (new tab)</a>}
           <button type="button" onClick={() => { demo.reset(); setRoom(''); setRevision((previous) => previous + 1); }}>Reset sample data</button>
         </div>
       </div>
@@ -54,5 +58,3 @@ function ChatDemo() {
     <ChatWorkspace key={`${person.id}-${revision}`} transport={transport} initialRoomId={room} onRoomChange={setRoom} />
   </main>;
 }
-
-createRoot(document.getElementById('root')!).render(<ChatDemo />);

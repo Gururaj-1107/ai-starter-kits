@@ -1,0 +1,236 @@
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
+import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
+import { requirementCoverage } from '../catalog/recommend-project.mjs';
+import { slots } from '../catalog/schema.mjs';
+import { SetupPanel } from './builder';
+import { stackLabel } from './catalog-view';
+import { BriefReview } from './brief-review.jsx';
+import { SetupChecklist } from './setup-checklist.jsx';
+import { projectPlanPath } from './project-plan.mjs';
+import { routeHref, siteHref } from './routes.mjs';
+
+const DecisionWalkthrough = lazy(() => import('./decision-walkthrough.jsx'));
+const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publishing-desk']);
+const labels = {
+  frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
+  chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
+  'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
+  postgres: 'PostgreSQL', 'better-auth-pg': 'Better Auth',
+  local: 'Local Node.js', 'docker-compose': 'Docker Compose',
+};
+const moduleName = (reference) => labels[reference.split('@')[0]] ?? reference;
+
+function ScreenshotPreview({ name, presentation }) {
+  const dialog = useRef(null);
+  const image = siteHref(presentation.screenshot);
+  return <>
+    <button type="button" aria-haspopup="dialog" aria-label={`Open full screenshot of ${name}`}
+      onClick={() => dialog.current.showModal()}>
+      <img src={image} alt={presentation.alt} loading="lazy" />
+    </button>
+    <dialog ref={dialog} className="screenshot-dialog" aria-label={`Screenshot of ${name}`}>
+      <form method="dialog"><button type="submit" className="secondary">Close screenshot</button></form>
+      <img src={image} alt={presentation.alt} loading="lazy" />
+    </dialog>
+  </>;
+}
+
+export function BuildPage({ project, editor, actions, navigate, revealSection }) {
+  const { resolved, setup, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
+  const { template, configuration } = resolved;
+  const { tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask,
+    handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough } = editor;
+  const { select, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask,
+    setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex, previewTask,
+    downloadTask, estimateTokens, toggleSetupStep, setWalkthrough } = actions;
+  useEffect(() => {
+    if (!document.getElementById('configure-panel')?.closest('[hidden]')) {
+      revealSection(location.hash.slice(1) || 'configure-heading', !location.hash);
+    }
+  }, []);
+  return <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
+    <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
+    <nav className="project-steps" aria-label="Project steps">
+      <a href={routeHref('compare')} onClick={navigate}>Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a>
+    </nav>
+    <div className="configuration-intro" key={template.id}>
+      <div className="configuration-summary">
+        <p className="stack-label">{stackLabel(template.stack)}</p>
+        <h1 id="configure-heading" tabIndex={-1}>Configure {template.name}</h1>
+        <p className="template-summary">{template.description}</p>
+        <div className="detail-actions">
+          {liveDemo && <a className="secondary demo-link"
+            href={routeHref('demo', { starter: template.id })} aria-label={`Try the ${template.name} demo`} onClick={navigate}>
+            Try live demo <span aria-hidden="true">↗</span>
+          </a>}
+          {walkthroughStarters.has(template.id) && <button type="button" className="secondary" id="try-walkthrough"
+            aria-expanded={walkthrough === template.id} onClick={() => setWalkthrough(template.id)}>Try sample walkthrough</button>}
+          <a href="#export-heading">Go to download <span aria-hidden="true">↓</span></a>
+        </div>
+        <div className="feature-summary">
+          <h3>What’s included</h3>
+          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
+        </div>
+      </div>
+      {template.presentation && <figure className="template-preview">
+        <ScreenshotPreview name={template.name} presentation={template.presentation} />
+        <figcaption>{template.presentation.demo}</figcaption>
+      </figure>}
+    </div>
+    {walkthrough === template.id && <Suspense fallback={<p role="status">Opening walkthrough…</p>}>
+      <DecisionWalkthrough key={template.id} starter={template.id} close={() => {
+        setWalkthrough(null);
+        requestAnimationFrame(() => document.getElementById('try-walkthrough')?.focus());
+      }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
+    </Suspense>}
+    <div className="configuration-steps">
+      <div className="configuration-controls">
+        <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>Customize configuration</h3>
+          <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+        <label>Project name <input value={projectName} maxLength={80} placeholder={template.name}
+          onChange={(event) => setProjectName(event.target.value)} /></label>
+        {!eligible &&
+          <p className="note">This preset does not meet the required setup in Compare.</p>}
+        {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+          {template.configurations.map((preset) => {
+            const { deployment, database, auth, chatbot } = preset.modules;
+            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+              ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
+            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
+              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+            </button>;
+          })}
+        </div>}
+        <div className="options">
+          {slots.map((slot) => {
+            const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
+            return <label key={slot}>{labels[slot]}
+              {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
+                : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
+                  const next = compatible(slot, event.target.value);
+                  if (next) select(next.id);
+                }}>
+                  {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
+                    {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
+                  </option>)}
+                </select>}
+            </label>;
+          })}
+        </div>
+        {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
+        {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+      </div>
+      <div className="export-panel">
+        <div className="section-heading run-heading">
+          <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
+          <a href={routeHref('docs', null, '#docs-run')} onClick={navigate}>Setup guide</a>
+        </div>
+        <SetupPanel startup={setup.startup} environment={setup.environment} />
+        <div className="action-row download-actions">
+          <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
+            {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
+          </button>
+          <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+            if (fileList) return setFileList(null);
+            setBusy('files');
+            setError('');
+            try {
+              const files = await prepareProject(configuration.id, tasks);
+              setFileList([...files.keys(), projectPlanPath]);
+            }
+            catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
+            finally { setBusy(null); }
+          }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
+        </div>
+        {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
+        {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+      </div>
+    </div>
+    {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
+      coverage={requirementCoverage(resolved, activeRequirements)}
+      features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
+    <details className="handoff" ref={handoffDetails}>
+      <summary>Review AI handoff</summary>
+      <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
+      <button type="button" disabled={busy} onClick={() => setGuide(guide ? '' : createHandoff(resolved, []).agents)}>{guide ? 'Hide guide' : 'Preview AGENTS.md'}</button>
+      {guide && <pre className="guide" aria-label="AGENTS.md preview">{guide}</pre>}
+      {tasks.length > 0 && <ol className="reviewed" aria-label="Reviewed tasks">
+        {tasks.map((task, index) => <li key={`${index}-${task.text}`}>
+          <span>{task.text}</span>
+          {task.review === false && <div className="pending-review">
+            {task.checks.length > 0 && <ul>{task.checks.map((check, item) => <li key={item}>{check}</li>)}</ul>}
+            <label>Area for task {index + 1} <select value={contexts.some(({ id }) => id === task.area) ? task.area : contexts[0]?.id}
+              onChange={(event) => setTasks(tasks.map((entry, item) => item === index ? { ...entry, area: event.target.value } : entry))}>
+              {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select></label>
+            <button type="button" disabled={Boolean(busy) || editingTask !== null} onClick={() => setTasks(tasks.map((entry, item) => item === index
+              ? { ...entry, area: contexts.some(({ id }) => id === entry.area) ? entry.area : contexts[0]?.id, review: true } : entry))}>
+              Confirm task {index + 1} for this configuration
+            </button>
+          </div>}
+          <button type="button" disabled={Boolean(busy) || editingTask !== null} aria-label={`Edit task ${index + 1}`} onClick={() => {
+            setEditingTask(index);
+            setArea(task.area);
+            setTaskText(task.text);
+            setTaskChecks(task.checks.join('\n'));
+            requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
+          }}>Edit</button>
+          <button type="button" disabled={Boolean(busy) || editingTask !== null} aria-label={`Remove task ${index + 1}`} onClick={() => {
+            setTasks(tasks.filter((_, item) => item !== index));
+            setEstimate(null);
+          }}>Remove</button>
+        </li>)}
+      </ol>}
+      {(tasks.length < 8 || editingTask !== null) && <form className="task-form" onSubmit={(event) => {
+        event.preventDefault();
+        if (!taskText.trim() || checksInvalid) return;
+        const reviewed = { area: selectedArea, text: taskText.trim(), checks };
+        setTasks(editingTask === null ? [...tasks, reviewed] : tasks.map((task, index) => index === editingTask ? reviewed : task));
+        resetTaskForm();
+        setEstimate(null);
+      }}>
+        <label>Relevant area <select value={selectedArea} onChange={(event) => setArea(event.target.value)} disabled={busy}>
+          {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select></label>
+        <label>Remaining task <textarea id="remaining-task" rows={3} maxLength={700} required disabled={busy} value={taskText}
+          onChange={(event) => setTaskText(event.target.value)} /></label>
+        <label>Acceptance checks (optional, one per line) <textarea rows={3} maxLength={2407} disabled={busy} value={taskChecks}
+          aria-invalid={checksInvalid} aria-describedby={checksInvalid ? 'invalid-checks' : undefined}
+          onChange={(event) => setTaskChecks(event.target.value)} /></label>
+        {checksInvalid && <p id="invalid-checks" className="error" role="alert">Enter up to eight checks with at most 300 characters per line.</p>}
+        <div className="action-row">
+          <button type="submit" className="primary" disabled={busy || !taskText.trim() || checksInvalid}>
+            {editingTask === null ? 'Add reviewed task' : 'Save reviewed task'}
+          </button>
+          {editingTask !== null && <button type="button" className="secondary" onClick={resetTaskForm}>Cancel edit</button>}
+        </div>
+      </form>}
+      {tasks.length > 0 && <div className="task-preview">
+        <label>Task to preview <select value={selectedPromptIndex} onChange={(event) => setPromptIndex(Number(event.target.value))}>
+          {tasks.map(({ text }, index) => <option key={index} value={index}>Task {index + 1} · {text.slice(0, 55)}</option>)}
+        </select></label>
+        <button type="button" disabled={busy || needsReview} onClick={previewTask}>Preview selected task and tokens</button>
+        {promptPreview?.key === handoffKey && <>
+          <p role="status">{promptPreview.tokens.toLocaleString()} estimated input tokens for this guide and task (o200k_base).</p>
+          <details><summary>AGENTS.md for this task</summary><pre className="guide" aria-label="Selected task agent guide">{promptPreview.agents}</pre></details>
+          <pre className="guide" aria-label="Selected task prompt">{promptPreview.prompt}</pre>
+          <button type="button" disabled={busy} onClick={downloadTask}>Download selected handoff</button>
+        </>}
+      </div>}
+      <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
+      {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}
+    </details>
+    <section className="build-checklist" aria-labelledby="checklist-heading">
+      <h3 id="checklist-heading" tabIndex={-1}>Build checklist</h3>
+      <SetupChecklist setup={setup} completed={completedSetup} onToggle={toggleSetupStep}
+        onTask={prefillTask} taskDisabled={!canPrefillTask} />
+      <details><summary>Preview PROJECT_PLAN.md</summary><pre className="guide" aria-label="Build checklist preview">{plan}</pre></details>
+    </section>
+    <div className="build-feedback">
+      {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
+      {status && <p className="notice" role="status">{status}</p>}
+    </div>
+    {error && <p className="error" role="alert">{error}</p>}
+  </section>;
+}

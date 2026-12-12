@@ -1,19 +1,45 @@
 import { readFileSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
 import { sourcePaths } from '../catalog/compose.mjs';
+import { pages } from './routes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const product = realpathSync(resolve(root, '..'));
 const manifestPath = resolve(product, 'catalog/catalog.json');
 const sourceIndex = 'virtual:starter-sources';
 const packPrefix = 'virtual:starter-pack/';
+const operationsStyles = new Set(['grocery', 'retail', 'employees', 'ops']);
+
+const scopePreviewStyles = {
+  postcssPlugin: 'starter-preview-styles',
+  Once(styles) {
+    const file = styles.source.input.file;
+    if (!file) return;
+    const [directory, name] = relative(product, file).split(sep);
+    let scope;
+    if (directory === 'chat' || (directory === 'site' && name === 'chat-demo.css')) scope = ':root[data-live-demo="chat"]';
+    else if (operationsStyles.has(directory) || (directory === 'site' && name === 'demo-shell.css')) scope = ':root[data-live-demo]:not([data-live-demo="chat"])';
+    else if (directory === 'site' && name !== 'fonts.css') scope = ':root:not([data-live-demo])';
+    if (!scope) return;
+
+    // The site and the demo workspaces share a document but use different global styles.
+    const prefix = `:where(${scope})`;
+    const rootSelector = /^(?::root|html)(?![\w-])/;
+    styles.walkRules((rule) => {
+      if (rule.parent?.type === 'atrule' && rule.parent.name.endsWith('keyframes')) return;
+      rule.selectors = rule.selectors.map((selector) => rootSelector.test(selector)
+        ? selector.replace(rootSelector, prefix) : `${prefix} ${selector}`);
+    });
+  },
+};
 
 export default defineConfig({
   root,
   base: './',
+  css: { postcss: { plugins: [scopePreviewStyles] } },
   esbuild: { jsx: 'automatic' },
   build: {
     outDir: resolve(root, '../site-dist'),
@@ -41,6 +67,14 @@ export default defineConfig({
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: licenses.map(([name, file]) =>
         `${name}\n${'='.repeat(name.length)}\n${readFileSync(resolve(product, file), 'utf8').trim()}`).join('\n\n') + '\n' });
     },
+  }, {
+    name: 'starter-route-shells',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: { order: 'post', handler(_options, bundle) {
+      const source = bundle['index.html'].source.replace(/\b(src|href)="\.\//g, '$1="../');
+      for (const page of pages) this.emitFile({ type: 'asset', fileName: `${page}/index.html`, source });
+    } },
   }, {
     name: 'starter-sources',
     resolveId(name) { if (name === sourceIndex || name.startsWith(packPrefix)) return `\0${name}`; },

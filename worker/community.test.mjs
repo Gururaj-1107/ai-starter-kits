@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const fixtureManifest = { schemaVersion: 1, slug: 'community-retail', version: '1.0.0', license: 'MIT' };
 const metadata = (manifest = fixtureManifest) => ({ manifest, title: 'Community retail pilot',
   description: 'A complete demonstration storefront with inventory and order fulfillment.', category: 'Retail',
-  demoUrl: 'https://example.test/retail', screenshotCount: 1, rightsConfirmed: true });
+  demoUrl: 'https://example.test/retail', sourceUrl: 'https://example.test/retail-source', screenshotCount: 1, rightsConfirmed: true });
 
 async function project() {
   const catalog = createCatalog(JSON.parse(await read('catalog/catalog.json')));
@@ -35,7 +35,12 @@ function packageBytes(files, manifest = fixtureManifest) {
   return archiveProject(new Map([...files, ['starterkit.json', JSON.stringify(manifest)]]));
 }
 
-async function setup(t) {
+async function applyMigration(db, migration) {
+  const contents = await read(`worker/migrations/${migration}`);
+  await db.batch(contents.trim().split(/;\s*(?=(?:CREATE|INSERT)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
+}
+
+async function setup(t, { legacy = false } = {}) {
   const secret = randomBytes(32).toString('hex');
   const reviewerId = 'fixture-maintainer';
   const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
@@ -49,9 +54,9 @@ async function setup(t) {
   t.after(() => worker.dispose());
   const db = await worker.getD1Database('DB');
   for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql']) {
-    const contents = await read(`worker/migrations/${migration}`);
-    await db.batch(contents.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
+    await applyMigration(db, migration);
   }
+  if (!legacy) await applyMigration(db, '0004_community_creators.sql');
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
   const signIn = async (id, name) => {
@@ -131,6 +136,7 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await call('/queue', { session: owner, status: 403 });
   await call('/submissions', { session: owner, method: 'POST', data: metadata(), origin: 'https://outside.test', status: 403 });
   const first = await draft();
+  assert.equal((await call(`/submissions/${first}`, { session: owner })).submission.isPublic, false);
   await post('/submissions', owner, metadata(), 409);
   await call(`/submissions/${first}`, { session: stranger, status: 404 });
   const bytes = packageBytes(files);
@@ -155,6 +161,12 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   assert.equal(page.templates.length, 1);
   assert.deepEqual((await call('/templates?category=Education')).templates, []);
   const [listing] = page.templates;
+  const { creator } = listing;
+  assert.match(creator.id, /^[a-f0-9]{32}$/);
+  assert.equal(creator.name, 'Casey Creator');
+  assert.equal((await call(`/submissions/${second}`, { session: owner })).submission.isPublic, true);
+  const portfolio = await call(`/creators/${creator.id}`);
+  assert.deepEqual(portfolio, { creator, templates: [listing], nextOffset: null });
   const published = await call(`/templates/${listing.id}/${second}/archive`, { download: true });
   assert.deepEqual(published.bytes, Buffer.from(bytes));
   assert.match(published.response.headers.get('Content-Disposition'), /^attachment;/);
@@ -165,13 +177,26 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   const updated = packageBytes(files, manifest);
   await filesFor(third, updated);
   assert.equal((await call(`/templates/${listing.id}`)).template.version, '1.0.0');
+  assert.deepEqual((await call(`/creators/${creator.id}`)).templates, [listing]);
+  async function visibility() {
+    const { submissions } = await call('/submissions', { session: owner });
+    return Object.fromEntries(submissions.map(({ id, isPublic }) => [id, isPublic]));
+  }
+  assert.deepEqual(await visibility(), { [first]: false, [second]: true, [third]: false });
   await post(`/submissions/${third}/review`, reviewer, { decision: 'approve', sha256: sha(updated), verified: true });
-  assert.equal((await call(`/templates/${listing.id}`)).template.sha256, sha(updated));
+  const current = (await call(`/templates/${listing.id}`)).template;
+  assert.equal(current.sha256, sha(updated));
+  assert.deepEqual(current.creator, creator);
+  assert.deepEqual(await visibility(), { [first]: false, [second]: false, [third]: true });
+  assert.equal((await call(`/submissions/${second}`, { session: owner })).submission.isPublic, false);
+  assert.equal((await call(`/creators/${creator.id}`)).templates[0].version, '1.1.0');
   const expectedAsset = await db.prepare('SELECT sha256 FROM community_assets WHERE submission_id=? AND slot=?').bind(third, 'archive').first();
   assert.equal(expectedAsset.sha256, sha(updated));
   await post(`/listings/${listing.id}/unlist`, reviewer);
   await call(`/templates/${listing.id}`, { status: 404 });
   await call(`/templates/${listing.id}/${second}/archive`, { status: 404 });
+  await call(`/creators/${creator.id}`, { status: 404 });
+  assert.deepEqual(await visibility(), { [first]: false, [second]: false, [third]: false });
 
   const stale = (await post('/submissions', stranger, metadata(), 201)).id;
   await put(stale, 'archive', bytes, 201, { session: stranger });
@@ -187,7 +212,70 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   assert.deepEqual(retained.bytes, Buffer.from(updated));
 });
 
-test('browser contributor and maintainer share a template with an anonymous visitor', { timeout: 60_000 }, async (t) => {
+test('the creator migration backfills separate public portfolios and paginates approved templates', async (t) => {
+  const { worker, db, reviewer } = await setup(t, { legacy: true });
+  const call = client(worker);
+  const ownerId = 'fixture-owner';
+  const author = 'Casey Creator';
+  function seedListing(title, time, { owner = ownerId, status = 'published', unlisted = false } = {}) {
+    const listingId = randomUUID();
+    const submissionId = randomUUID();
+    const statements = [
+      db.prepare('INSERT INTO community_listings(id, owner_id, slug, author) VALUES(?,?,?,?)')
+        .bind(listingId, owner, `legacy-${time}`, author),
+      db.prepare(`INSERT INTO community_submissions(id, listing_id, version, version_rank, title, description, category,
+        screenshot_count, status, created_at, updated_at) VALUES(?,?,'1.0.0','000001000000000000',?,'Reviewed sample',
+        'Retail',1,'pending',?,?)`).bind(submissionId, listingId, title, time, time),
+    ];
+    if (status === 'published') {
+      statements.push(db.prepare("UPDATE community_submissions SET status='published' WHERE id=?").bind(submissionId));
+      if (unlisted) statements.push(db.prepare('UPDATE community_listings SET unlisted=1 WHERE id=?').bind(listingId));
+    }
+    return { listingId, statements };
+  }
+  const published = Array.from({ length: 25 }, (_, index) => seedListing(`Retail starter ${index + 1}`, index + 1));
+  const other = seedListing('Other storefront', 26, { owner: 'fixture-stranger' });
+  const hidden = seedListing('Unlisted storefront', 27, { unlisted: true });
+  const pending = seedListing('Pending storefront', 28, { status: 'pending' });
+  await db.batch([...published, other, hidden, pending].flatMap(({ statements }) => statements));
+  await applyMigration(db, '0004_community_creators.sql');
+
+  const [first] = (await call('/templates?q=Retail starter')).templates;
+  const [otherListing] = (await call('/templates?q=Other storefront')).templates;
+  assert.match(first.creator.id, /^[a-f0-9]{32}$/);
+  assert.match(otherListing.creator.id, /^[a-f0-9]{32}$/);
+  assert.equal(first.creator.name, otherListing.creator.name);
+  assert.notEqual(first.creator.id, otherListing.creator.id);
+  assert.equal(first.author, author);
+  const path = `/creators/${first.creator.id}`;
+  const firstPage = await call(path);
+  assert.deepEqual(Object.keys(firstPage).sort(), ['creator', 'nextOffset', 'templates']);
+  assert.deepEqual(Object.keys(firstPage.creator).sort(), ['id', 'name']);
+  assert.deepEqual(firstPage.creator, first.creator);
+  assert.deepEqual(firstPage.templates.map(({ id }) => id), published.slice(1).reverse().map(({ listingId }) => listingId));
+  assert.equal(firstPage.nextOffset, 24);
+  for (const template of firstPage.templates) {
+    assert.deepEqual(template.creator, first.creator);
+    assert.deepEqual(Object.keys(template).sort(), [
+      'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'id', 'license',
+      'screenshots', 'sourceUrl', 'title', 'version',
+    ]);
+  }
+  const nextPage = await call(`${path}?offset=${firstPage.nextOffset}`);
+  assert.deepEqual(nextPage.templates.map(({ id }) => id), [published[0].listingId]);
+  assert.equal(nextPage.nextOffset, null);
+  assert.deepEqual((await call(`/creators/${otherListing.creator.id}`)).templates, [otherListing]);
+  await call(`${path}?offset=-1`, { status: 400 });
+  await call('/creators/unknown', { status: 404 });
+  for (const { listingId } of [hidden, pending]) await call(`/templates/${listingId}`, { status: 404 });
+
+  await call(`/listings/${first.id}/unlist`, { session: reviewer, method: 'POST' });
+  const remaining = await call(path);
+  assert.equal(remaining.templates.some(({ id }) => id === first.id), false);
+  assert.deepEqual(remaining.creator, firstPage.creator);
+});
+
+test('a contributor shares an approved template and an anonymous visitor opens its creator portfolio', { timeout: 60_000 }, async (t) => {
   const { worker, owner, reviewer } = await setup(t);
   const files = await project();
   const uploaded = packageBytes(files);
@@ -195,9 +283,15 @@ test('browser contributor and maintainer share a template with an anonymous visi
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const fileTypes = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
+  const pagesPrefix = '/ai-starter-kits';
 
-  async function pageFor(session) {
+  async function pageFor(session, { blockClipboard = false } = {}) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    if (blockClipboard) await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: () => Promise.reject(new Error('Clipboard is unavailable in this fixture.')) },
+      });
+    });
     await page.route(`${origin}/**`, async (route) => {
       const request = route.request();
       const path = new URL(request.url()).pathname;
@@ -210,13 +304,15 @@ test('browser contributor and maintainer share a template with an anonymous visi
         await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers),
           body: Buffer.from(await response.arrayBuffer()) });
       } else {
-        const file = path === '/' ? 'index.html' : path.slice(1);
-        if (!/^(index\.html|assets\/[a-z0-9_.-]+)$/i.test(file)) { await route.abort(); return; }
+        if (!path.startsWith(`${pagesPrefix}/`)) { await route.abort(); return; }
+        const sitePath = path.slice(pagesPrefix.length);
+        const file = sitePath === '/community/' ? 'community/index.html' : sitePath.slice(1);
+        if (!/^(index\.html|community\/index\.html|assets\/[a-z0-9_.-]+)$/i.test(file)) { await route.abort(); return; }
         await route.fulfill({ body: await readFile(new URL(`../site-dist/${file}`, import.meta.url)),
           contentType: fileTypes[file.split('.').at(-1)] ?? 'application/octet-stream' });
       }
     });
-    await page.goto(`${origin}/?view=community`);
+    await page.goto(`${origin}${pagesPrefix}/community/`);
     return page;
   }
 
@@ -227,6 +323,8 @@ test('browser contributor and maintainer share a template with an anonymous visi
     await contributor.getByLabel('Template name').fill(metadata().title);
     await contributor.getByLabel('Description').fill(metadata().description);
     await contributor.getByLabel('Category').selectOption('Retail');
+    await contributor.getByLabel('Live demo URL').fill(metadata().demoUrl);
+    await contributor.getByLabel('Source URL').fill(metadata().sourceUrl);
     await contributor.getByLabel('Project ZIP').setInputFiles({ name: 'project.zip', mimeType: 'application/zip', buffer: Buffer.from(uploaded) });
     await contributor.getByLabel('Screenshots').setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: screenshot });
     await contributor.getByLabel('I can publish this project', { exact: false }).check();
@@ -251,12 +349,42 @@ test('browser contributor and maintainer share a template with an anonymous visi
   await maintainer.getByLabel('I checked the archive', { exact: false }).check();
   await maintainer.getByRole('button', { name: 'Approve and publish' }).click();
   await maintainer.getByText('Template published.').waitFor();
-  const visitor = await pageFor();
-  await visitor.getByRole('link', { name: 'Community retail pilot' }).click();
+  const [listing] = (await client(worker)('/templates')).templates;
+  const communityUrl = `${origin}${pagesPrefix}/community/`;
+  const templateUrl = `${communityUrl}?template=${listing.id}`;
+  const portfolioUrl = `${communityUrl}?creator=${listing.creator.id}`;
+
+  await contributor.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await contributor.getByRole('button', { name: 'My submissions' }).click();
+  await contributor.getByRole('link', { name: 'View public template', exact: true }).waitFor();
+  assert.equal(await contributor.getByRole('link', { name: 'View public template', exact: true }).getAttribute('href'), templateUrl);
+  await contributor.getByRole('button', { name: 'Copy template link', exact: true }).click();
+  await contributor.getByText('Link copied.', { exact: true }).waitFor();
+  assert.equal(await contributor.evaluate(() => navigator.clipboard.readText()), templateUrl);
+
+  const visitor = await pageFor(undefined, { blockClipboard: true });
+  await visitor.getByRole('link', { name: /Casey Creator/ }).click();
+  await visitor.getByRole('heading', { name: /Casey Creator/ }).waitFor();
+  assert.equal(visitor.url(), portfolioUrl);
+  await visitor.getByRole('button', { name: 'Copy portfolio link', exact: true }).click();
+  const sharingField = visitor.getByLabel('Link to share', { exact: true });
+  await sharingField.waitFor();
+  assert.equal(await sharingField.inputValue(), portfolioUrl);
+  assert.equal(await sharingField.evaluate((input) => input.readOnly), true);
+  await visitor.reload();
+  await visitor.getByRole('heading', { name: /Casey Creator/ }).waitFor();
+  await visitor.getByRole('link', { name: 'Community retail pilot', exact: true }).click();
+  assert.equal(visitor.url(), templateUrl);
+  await visitor.getByRole('link', { name: /Open live demo/ }).waitFor();
+  assert.equal(await visitor.getByRole('link', { name: /Open live demo/ }).getAttribute('href'), metadata().demoUrl);
+  assert.equal(await visitor.getByRole('link', { name: /View source/ }).getAttribute('href'), metadata().sourceUrl);
   const [download] = await Promise.all([
-    visitor.waitForEvent('download'), visitor.getByRole('link', { name: 'Download ZIP' }).click(),
+    visitor.waitForEvent('download'), visitor.getByRole('link', { name: 'Download ZIP', exact: true }).click(),
   ]);
   assert.deepEqual(await readFile(await download.path()), Buffer.from(uploaded));
+  await visitor.goBack();
+  await visitor.getByRole('heading', { name: /Casey Creator/ }).waitFor();
+  assert.equal(visitor.url(), portfolioUrl);
   assert.ok(await visitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 

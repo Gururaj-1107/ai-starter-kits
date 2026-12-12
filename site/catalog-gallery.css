@@ -11,7 +11,7 @@
   margin-bottom: 1.25rem;
 }
 
-.catalog-gallery-heading h2 {
+.catalog-gallery-heading h1 {
   font-family: var(--display, Geist, sans-serif);
   font-size: clamp(2.1rem, 4.1vw, 3.65rem);
   line-height: .98;
@@ -94,9 +94,13 @@
 .build-checklist { margin-block: 1rem; }
 .setup-checks { padding-inline-start: 1.35rem; }
 .setup-checks li { margin-block: .75rem; }
-.setup-checks label { display: flex; align-items: flex-start; gap: .5rem; overflow-wrap: anywhere; }
-.setup-checks input[type="checkbox"] { margin-top: .25em; flex-shrink: 0; }
+.setup-checks label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; overflow-wrap: anywhere; }
+.setup-checks input[type="checkbox"] { inline-size: 1rem; block-size: 1rem; margin: .25em 0 0; }
 .setup-checks pre, .first-workflow pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 42rem) {
+  .match-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .catalog-facet { position: relative; min-width: 0; }
 .catalog-facet select {
   appearance: none;
