@@ -60,7 +60,7 @@ export default defineConfig({
     },
     generateBundle() {
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
-      licenses.push(['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
+      licenses.push(['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
         ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],
         ['Bricolage Grotesque', 'site/public/fonts/bricolage-grotesque-OFL.txt'],
         ['Geist', 'site/public/fonts/geist-OFL.txt'], ['IBM Plex Mono', 'site/public/fonts/ibm-plex-mono-OFL.txt']);

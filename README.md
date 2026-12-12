@@ -26,7 +26,7 @@ Extract the ZIP and follow its README. Run `npm run doctor` before startup. Comp
 
 For help, paste only the JSON line from `node doctor.mjs --json` into **Troubleshoot startup** in the builder or reopened project. Reports contain only version, configuration, mode and failure codes. Never paste logs or environment values. Review the proposed repair prompt locally. Reproduce the [repair comparison](site/public/repair-benchmark.json) with `node site/repair-benchmark.mjs`. It measures supplied text only and excludes agent activity.
 
-Browse 38 starters with 45 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 42 starters with 49 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
@@ -78,9 +78,19 @@ The benchmark reports six audience cases across Students, Hackathons, Independen
 
 The offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 
+## Continue a project
+
+Choose **Continue project** and open a local folder or ZIP. Try **Analyze project** after describing the next task. A browser worker parses eligible JS and TS files with Babel, highlights changed dependencies, and recommends up to one, two, or three excerpts in Minimal, Balanced, or Extended mode. Custom leaves the choices to you. Review every excerpt and the final token count. Static analysis cannot follow every runtime import or resolve arbitrary aliases. A file hit does not guarantee the exact lines you need.
+
+Compare a second ZIP for a path-level snapshot diff. Save decisions in a portable v3 checkpoint. Prior v1 and v2 checkpoints remain readable. Recent project history stores only explicitly remembered configuration IDs in IndexedDB.
+
+For trusted current exports, stop the app and run `npm run verify` on the host after setup. Review verification.json and import it under Verification. The report is self-reported, unsigned and scoped to the tracked files at run start. Inspect changes and record acceptance checks yourself. Do not run scripts from unknown archives.
+
+[Context benchmark](site/public/context-benchmark.json) compares eight synthetic tasks with manually labeled file lists. Run `node site/context-benchmark.mjs` for input estimates and independent fixture checks. These checks do not evaluate an agent completing the changes.
+
 ## Reopen and upgrade a project
 
-Use **Open existing project** to inspect a folder or ZIP locally. Versioned downloads record the baseline and file hashes so the builder can identify additions, removals, and edits. Trusted source versions support line previews. Retained fingerprint snapshots support file-level comparisons for exports from `b87175f` and `09793de`. Upgrade pilots remain available for `tracker-local` and `inventory-docker-auth` from v1.1.
+Use **Open existing project** to inspect a folder or ZIP locally. Versioned downloads record the baseline and file hashes so the builder can identify additions, removals, and edits. Trusted source versions support line previews. Retained fingerprint snapshots support file-level comparisons for exports from `b87175f` and `09793de`. Upgrade pilots cover `tracker-local` and `inventory-docker-auth` from v1.1, plus Study Planner, CSV Review, Equipment Lending and local Approval Requests from b34652b. Additional fingerprints cover be09228 and b34652b.
 
 The resume editor exports a separate handoff ZIP with `AGENTS.md` and the selected task prompt. Choose and review optional excerpts or changed lines, and set an estimated input budget. Download a checkpoint to recover the task, setup progress, and references to selected files. Changed or missing files are flagged on restore. Reproduce ten scenarios with `npm run benchmark:resume -- --check`. [Resume benchmark report](site/public/resume-benchmark.json)
 

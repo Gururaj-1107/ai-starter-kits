@@ -371,6 +371,7 @@ function App() {
             </div>}
           </form>
         </CatalogView>
+        <a className="back-to-catalog" href={routeHref('compare',catalogFilters.current)} onClick={navigate}>Compare configurations</a>
       </div>}
       {visited.has('compare') && <div className="compare-page" hidden={route.page !== 'compare'}>
         <ProjectMatches key={searchRevision} active={Boolean(submittedBrief)} requirements={requirements} onRequirements={setRequirements}

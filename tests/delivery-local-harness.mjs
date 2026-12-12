@@ -4,6 +4,27 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if(kind==='subscription-planner'){
+    const row={name:'=example',category:'Tools',cycle:'monthly',cents:250,renewal:'2030-02-14'};
+    await send('subscriptions',{...row,renewal:'2030-02-30'},400);
+    const {id}=await send('subscriptions',row);
+    assert.equal((await get('budget')).annual,3000);
+    assert.ok((await (await fetch(origin+'/api/budget.csv')).text()).includes("'=example"));
+    await send('cancel',{id});
+    await restart();
+    assert.equal((await get('budget')).annual,0);
+    return;
+  }
+  if(kind==='experiment-tracker'){
+    const {id}=await send('experiments',{title:'Optimize',metric:'ms'});
+    const run={experiment:id,parameters:'{"seed":1}',notes:'cold start',value:32};
+    await send('runs',{...run,parameters:'[]'},400);
+    await send('runs',run);
+    await send('runs',{...run,value:24});
+    await restart();
+    assert.deepEqual((await get('history'))[0].runs.map(r=>r.value),[32,24]);
+    return;
+  }
   if (kind==='hackathon-team') {
     const {id:team}=await send('teams',{name:'Red'});
     const {id:person}=await send('people',{name:'Jay',skills:'CSS'});

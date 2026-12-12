@@ -5,6 +5,7 @@ import { applyUpgrade, compareUpgrade, describeBaseline, readProjectManifest, re
 import { historicalBaseline } from './pilot-baselines.mjs';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { ResumeEditor } from './resume-editor.jsx';
+import { History } from './continue.jsx';
 import { Diagnostics } from './diagnostics.jsx';
 import { catalogBaseline, changePreview } from './resume-review.mjs';
 import { projectPlanPath, readProjectPlan } from './project-plan.mjs';
@@ -114,10 +115,16 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
+    <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
     {opened && <div>
       <h3>{opened.title}</h3>
+      <nav className="project-steps" aria-label="Continuation workspace">
+        <a href="#open-project-heading">Overview</a><a href="#workspace-changes">Changes</a>
+        {opened.known&&<a href="#continue-tasks">Tasks</a>}<a href="#resume-heading">AI handoff</a><a href="#local-checks" onClick={()=>{document.getElementById("local-checks").open=true;}}>Verification</a>
+      </nav>
+      <div id="workspace-changes"/>
       {configurationIds.has(opened.project?.configuration) && <Diagnostics key={opened.project.configuration} configuration={opened.project.configuration} legacy/>}
       <p>{opened.project?.configuration ?? 'Project archive'} · {opened.files.size} files</p>
       {opened.skipped.length > 0 && <details><summary>Skipped files</summary>
@@ -154,7 +161,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
         <h4 id="upgrade-heading">Review starter upgrade</h4>
         <p>Your original ZIP stays intact. Back up your database and follow the upgraded README before using existing data.</p>
         <ul>{opened.upgrades.map(({ path, status, blockedBy }) => <li key={path}>
-          <code>{path}</code> {status === 'apply' ? <span>Update from starter</span> :
+          <code>{path}</code> {!opened.current.files.has(path)?'Removal':!opened.baseline.files.has(path)?'New file':path.endsWith('.sql')?'Review migration':path.startsWith('package')?'Dependency update':'Updated'} / {status === 'apply' ? <span>Update from starter</span> :
             <><label>Resolve {path} <select value={choices.get(path) ?? ''} onChange={(event) =>
               setChoices(new Map(choices).set(path, event.target.value))}>
               <option value="">Choose a version</option><option value="local">Keep my change</option>

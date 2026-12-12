@@ -6,8 +6,8 @@ export const pageHeadings = {
   open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 
-const navigation = [['catalog', 'Catalog'], ['compare', 'Compare'], ['community', 'Community'], ['docs', 'Documentation']];
-const tools = [['open', 'Open existing project'], ['saved', 'Saved projects']];
+const navigation = [['catalog', 'Catalog'], ['start', 'Start a project'], ['community', 'Community'], ['docs', 'Documentation']];
+const tools = [['open', 'Continue project'], ['saved', 'My workspace']];
 
 export function SiteHeader({ page, navigate }) {
   const [expanded, setExpanded] = useState(false);
@@ -16,7 +16,7 @@ export function SiteHeader({ page, navigate }) {
     if (event.defaultPrevented) setExpanded(false);
   };
   function links(items, className) {
-    return items.map(([key, label]) => <a key={key} className={className} href={routeHref(key)}
+    return items.map(([key, label]) => <a key={key} className={className} href={key==='start'?routeHref('catalog',null,'#brief'):routeHref(key)}
       aria-current={page === key ? 'page' : undefined} onClick={follow}>{label}</a>);
   }
   return <header className="site-header" data-menu-open={expanded}>
