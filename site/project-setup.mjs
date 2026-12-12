@@ -1,6 +1,10 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  restaurant: {"name": "Restaurant Service", "accounts": 3, "actions": ["Add a dish as manager. Order as server, start cooking as kitchen, then serve and settle as server."], "result": "Only the manager sees the daily sales totals.", "task": {"area": "restaurant", "text": "Add a printable table bill.", "checks": ["The bill uses the price recorded on the order."]}},
+  recruitment: {"name": "Recruitment Pipeline", "accounts": 3, "actions": ["Open a job as recruiter, add an applicant, schedule a reviewer and evaluate as that reviewer."], "result": "Other reviewers cannot see the applicant.", "task": {"area": "recruitment", "text": "Add a recruiter filter by hiring stage.", "checks": ["Reviewers cannot access recruiter reports."]}},
+  construction: {"name": "Construction Cost Planner", "accounts": 1, "actions": ["Create a project and record a material expense."], "result": "The variance CSV includes the signed difference in cents.", "task": {"area": "construction", "text": "Add a cost breakdown by supplier.", "checks": ["Supplier totals match the project actual cost."]}},
+  practice: {"name": "Coding Practice Journal", "accounts": 1, "actions": ["Add a problem and log a retry."], "result": "The weak topic and next revision date appear.", "task": {"area": "practice", "text": "Filter the collection to problems due today.", "checks": ["Future revisions are excluded."]}},
   'service-sla': {
     name: 'Service Request and SLA Management', accounts: 3,
     actions: ['Submit a request as customer, assign an agent as dispatcher and record a response.'],
@@ -215,6 +219,8 @@ const firstWorkflows = {
 
 const builtInSamples = {
   'experiment-tracker': 'Use Load sample data after startup.',
+  practice: 'Use Load sample data after startup.',
+  construction: 'Use Load sample data after startup.',
   'subscription-planner': 'Use Load sample data after startup.',
   'hackathon-team': 'Use Load sample data to add a team and participant.',
   'incident-status': 'Use Load sample data to register a sample service.',

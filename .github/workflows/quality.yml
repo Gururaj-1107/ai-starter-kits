@@ -9,10 +9,23 @@ permissions:
   contents: read
 
 jobs:
+  contributor:
+    name: Catalog and feature contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts && npm ci --prefix site --ignore-scripts
+      - run: node catalog/feature.mjs validate && node --test site/architect.test.mjs
   linux:
     name: Linux integration
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 32
     env:
       PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
     steps:
@@ -49,7 +62,7 @@ jobs:
   windows:
     name: Windows exports
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

@@ -1,0 +1,60 @@
+grocery|A grocery management system with stock lots
+retail|Run a retail e-commerce store
+employees|An employee management system for a small team
+chat|Real time chat between colleagues
+tracker|Track chores for my housemates
+help-desk|Make a help desk for students
+approvals|Submit a purchase for review
+supplier-quotes|Supplier quote comparison across vendors
+inventory|We need inventory for parts
+print-jobs|Print shop job tickets and queue management
+translation-review|Set up a translation review queue
+plant-care|Record plant care rounds
+incidents|Report an incident at work
+assignments|Review each assignment
+events|Event registration for college clubs
+lending|A desk for equipment lending
+volunteers|Build volunteer scheduling for a community center
+study-planner|Plan my study week before exams
+csv-review|CSV data review with corrections
+appointments|Service appointment booking for a workshop
+reading-library|Personal reading library
+budget-ledger|Keep a budget ledger on my laptop
+grant-tracker|Grant application tracker for volunteers
+classroom-quiz|A classroom quiz for teachers
+publishing-desk|Content publishing desk and editorial review
+accessibility-remediation|Manage accessibility remediation work
+field-inspection|Keep field inspection notes
+dataset-labeling|A dataset labeling tool for a research project
+conference-review|Conference proposal review for a committee
+procedure-acknowledgment|Track procedure acknowledgment by staff
+recipe-scaling|Recipe scaling for a cafeteria
+public-changelog|Post a public changelog for an app
+resource-directory|Build a community resource directory
+training-matrix|Maintain a volunteer training matrix
+hackathon-team|Form a hackathon team and assign skills
+incident-status|Publish incident status updates
+equipment-lending|Equipment reservation desk with custodians
+feedback-roadmap|Collect customer feedback and track progress
+subscription-planner|Plan subscription renewals
+experiment-tracker|Track research experiment runs
+hackathon-judging|Hackathon judging by independent reviewers
+service-sla|Prioritize service requests with SLA deadlines
+practice|Prepare for competitive programming contests
+construction|Track construction costs for a renovation
+recruitment|I need applicant tracking with reviewers
+restaurant|Track kitchen tickets during dinner
+practice|Coding practice for students. No Docker.
+construction|Our construction budget in SQLite
+recruitment|A recruitment pipeline with sign-in
+restaurant|Restaurant orders and billing in PostgreSQL
+study-planner|Weekly study workload. Calendar export.
+grant-tracker|Grant application tracker. Recent activity.
+hackathon-team|Hackathon team manager. CSV summary.
+help-desk|Let visitors find support articles
+tracker|A checklist without sign-in
+study-planner|Study sessions with assignment deadlines
+recruitment|Schedule interviews for an open job
+practice|Keep a practice journal of contest problems
+restaurant|Restaurant billing in Docker
+construction|Record material purchases for a building

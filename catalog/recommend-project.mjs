@@ -5,6 +5,9 @@ const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `
 
 // Each phrase refers to behavior covered by its starter's exported tests.
 const aliases = {
+  calendar:['calendar export','export calendar','download calendar','ics export','export ics'],
+  reporting:['csv reporting','csv summary','summary csv','summary by category'],
+  activity:['activity history','recent activity','activity log'],
   'task-crud': ['checklist', 'to do list', 'track chores', 'complete tasks', 'track tasks', 'task list'],
   'article-search': ['find support articles', 'help articles', 'searchable articles', 'support articles', 'self service faq', 'knowledge base'],
   'article-answers': ['answer questions from articles', 'question answering', 'article answers', 'article chatbot', 'answer from help articles'],
@@ -82,7 +85,7 @@ export function requirementCoverage(resolved, requirements) {
   return requirements.map((requirement) => {
     const text = normalize(requirement);
     const setup = parseProjectBrief(requirement).setup;
-    const capabilitiesToCheck = [...new Set([...template.capabilities, 'article-answers'])];
+    const capabilitiesToCheck = [...new Set([...template.capabilities, ...(resolved.features??[]).map(f=>f.id), 'article-answers'])];
     const featureMatches = capabilitiesToCheck.flatMap((capability) => {
       if (!capabilities.includes(capability)) return [];
       const phrases = [...(aliases[capability] ?? []), ...(capability === primary ? template.keywords : [])];
@@ -117,7 +120,7 @@ export function recommendProject(catalog, requirements, setup) {
   const required = setupFields.filter(({ key }) => setup[key]?.startsWith('require:') || setup[key] === 'conflict');
   const eligible = rows.filter(({ traits }) => required.every(({ key }) => matchesSetup(traits, key, setup[key])))
     .sort((a, b) => b.coverage - a.coverage || b.preferred - a.preferred || b.evidence - a.evidence
-      || Number(b.configuration.id === b.template.defaultConfiguration) - Number(a.configuration.id === a.template.defaultConfiguration)
+      || a.features.length-b.features.length || Number(b.configuration.id === b.template.defaultConfiguration) - Number(a.configuration.id === a.template.defaultConfiguration)
       || a.configuration.id.localeCompare(b.configuration.id));
   const blockers = eligible.length ? [] : required.map(({ key, label, choices }) => {
     const value = setup[key].split(':')[1];

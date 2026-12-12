@@ -4,6 +4,7 @@ import {serveLocal,InvalidInput} from '../local-workspace/server.mjs';
 const text=z.string().trim().min(1).max(120);
 const id=z.coerce.number().int().positive();
 serveLocal('hackathon-team',new URL('./migrations/001-init.sql',import.meta.url),(app,db)=>{
+  // feature registrations
   app.get('/api/board',(_req,res)=>res.json({
     teams:db.prepare('SELECT * FROM teams').all(),
     people:db.prepare('SELECT * FROM people').all(),

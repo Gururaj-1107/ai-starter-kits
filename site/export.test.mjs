@@ -38,7 +38,7 @@ test('repository-reviewed downloads match their reviewed package metadata and ch
 
 test('invalid module graphs and output paths fail before an export is offered', () => {
   const tracker = raw.templates.find(({ id }) => id === 'tracker');
-  const broken = structuredClone({ ...raw, templates: [{ ...tracker,
+  const broken = structuredClone({ ...raw, features:[], templates: [{ ...tracker,
     configurations: tracker.configurations.filter(({ id }) => id === tracker.defaultConfiguration) }] });
   broken.modules.find(({ id }) => id === 'express').requires = ['account-sessions'];
   assert.throws(() => createCatalog(broken), /needs exactly one provider/);
@@ -68,7 +68,7 @@ async function checkRuntime(configuration, origin) {
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
   if (['approvals', 'study-planner', 'csv-review', 'reading-library', 'budget-ledger', 'grant-tracker',
-    'accessibility-remediation', 'field-inspection', 'dataset-labeling', 'experiment-tracker','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling', 'public-changelog'].includes(template.id)) return;
+    'accessibility-remediation', 'field-inspection', 'dataset-labeling', 'experiment-tracker','practice','construction','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling', 'public-changelog'].includes(template.id)) return;
   if (capabilities.includes('account-sessions')) {
     return checkAccountIsolation(origin);
   }
@@ -546,3 +546,39 @@ for (const configuration of configurations) {
     }
   });
 }
+
+test('customized study-planner-local export builds, tests and serves its chosen header',{timeout:120000},async t=>{
+  const {buildPlan,describe}=await import('./architect.mjs');
+  const {files}=await buildPlan(catalog,{
+    schemaVersion:1,name:'Study & Review',slug:'study-review',description:'Prepare for exams',theme:'Plum',dark:true,
+    agent:'Cursor',configuration:'study-planner-local-calendar-reporting',...describe('Study planner. Add a printable view.')
+  },(id,tasks)=>composeProject(catalog,sources,id,{tasks}));
+  const entries=unzipSync(archiveProject(files));
+  mkdirSync('.verify',{recursive:true});
+  const cwd=mkdtempSync(join('.verify','architect-'));
+  const port=await availablePort();
+  const env={...process.env,PORT:String(port),HOST:'127.0.0.1'};
+  for(const key of ['NODE_TEST_CONTEXT','DATABASE_PATH'])delete env[key];
+  let child;
+  t.after(async()=>{
+    if(child&&child.exitCode===null&&child.signalCode===null){
+      const done=once(child,'exit');child.kill();await done;
+    }
+    rmSync(cwd,{recursive:true,force:true,maxRetries:4,retryDelay:250});
+  });
+  for(const [path,data] of Object.entries(entries)){
+    assert.ok(isSafeProjectPath(path));
+    const file=join(cwd,path);
+    mkdirSync(dirname(file),{recursive:true});writeFileSync(file,data);
+  }
+  for(const command of [['ci','--no-fund'],['run','build'],['test']]){
+    execFileSync(process.execPath,[process.env.npm_execpath,...command],{cwd,env,stdio:'pipe'});
+  }
+  child=spawn(process.execPath,['study-planner/server.mjs'],{cwd,env});
+  const origin='http://127.0.0.1:'+port;
+  await waitForTracker(origin);
+  const html=await (await fetch(origin)).text();
+  assert.ok(html.includes('Study &amp; Review'));
+  assert.match(html,/project-brand/);
+  assert.equal((await fetch(origin+'/api/features/calendar')).status,200);
+});

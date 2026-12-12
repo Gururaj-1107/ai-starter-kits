@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
-  home: 'page-title', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
+  home: 'page-title', plan: 'plan-heading', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
   open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 
-const navigation = [['catalog', 'Catalog'], ['start', 'Start a project'], ['community', 'Community'], ['docs', 'Documentation']];
+const navigation = [['catalog', 'Catalog'], ['plan', 'Start a project'], ['community', 'Community'], ['docs', 'Documentation']];
 const tools = [['open', 'Continue project'], ['saved', 'My workspace']];
 
 export function SiteHeader({ page, navigate }) {
@@ -16,7 +16,7 @@ export function SiteHeader({ page, navigate }) {
     if (event.defaultPrevented) setExpanded(false);
   };
   function links(items, className) {
-    return items.map(([key, label]) => <a key={key} className={className} href={key==='start'?routeHref('catalog',null,'#brief'):routeHref(key)}
+    return items.map(([key, label]) => <a key={key} className={className} href={routeHref(key)}
       aria-current={page === key ? 'page' : undefined} onClick={follow}>{label}</a>);
   }
   return <header className="site-header" data-menu-open={expanded}>

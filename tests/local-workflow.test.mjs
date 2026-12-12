@@ -8,7 +8,7 @@ import test from 'node:test';
 import { availablePort, request, waitForTracker } from './tracker-harness.mjs';
 
 test('local workflow validates input and preserves reviewed data after restart', async (t) => {
-  const { template } = JSON.parse(await readFile('project.json', 'utf8'));
+  const { template, features } = JSON.parse(await readFile('project.json', 'utf8'));
   const kind = template.split('@')[0];
   const directory = await mkdtemp(join(tmpdir(), 'starter-local-'));
   const port = await availablePort();
@@ -66,8 +66,9 @@ test('local workflow validates input and preserves reviewed data after restart',
     const restart = async () => { await stop(); await start(); };
     if (['accessibility-remediation', 'field-inspection', 'dataset-labeling'].includes(kind)) {
       await (await import('./resume-local-harness.mjs')).verifyResumeLocal(kind, origin, restart);
-    } else if (['experiment-tracker','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling','public-changelog'].includes(kind)) {
+    } else if (['experiment-tracker','practice','construction','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling','public-changelog'].includes(kind)) {
       await (await import('./delivery-local-harness.mjs')).verifyDeliveryLocal(kind, origin, restart);
     } else await (await import('./discovery-local-harness.mjs')).discoveryLocal[kind](origin, restart);
   }
+  if(features?.length) await (await import('../features/check.mjs')).verifyFeatures(origin,features,async()=>{await stop();await start();},kind);
 });

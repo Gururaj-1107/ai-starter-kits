@@ -109,7 +109,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
           {template.configurations.map((preset) => {
             const { deployment, database, auth, chatbot } = preset.modules;
-            const extras = [moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+            const extras = [...(preset.features??[]).map(ref=>ref.split('@')[0]), moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
               ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
             return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
               <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>

@@ -1,11 +1,14 @@
+import {blueprintSchema,blueprintLimit} from '../catalog/blueprint.mjs';
 import { z } from 'zod';
 
 const version = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const draftSchema = z.strictObject({
+  blueprint:blueprintSchema.optional(),
   schemaVersion: z.literal(1), configuration: z.string().max(100), brief: z.string().max(1500),
   tasks: z.array(z.strictObject({ text: z.string().trim().min(1).max(700), area: z.string().max(100).optional(),
     checks: z.array(z.string().max(300)).max(8) })).max(8),
-});
+ }).refine(draft=>!draft.blueprint||(draft.configuration===draft.blueprint.configuration&&
+  new TextEncoder().encode(JSON.stringify(draft.blueprint)).length<=blueprintLimit));
 const createSchema = z.strictObject({ title: z.string().trim().min(1).max(100), draft: draftSchema });
 const updateSchema = createSchema.extend({ version });
 const restoreSchema = z.strictObject({ version, restoreVersion: version });

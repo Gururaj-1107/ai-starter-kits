@@ -1,0 +1,37 @@
+.architect {max-width: 68rem; margin: 3.5rem auto 6rem; padding-inline:clamp(.65rem,3vw,2rem);overflow-wrap:anywhere}
+.architect h1 {font: 720 clamp(2.3rem,5vw,4.4rem)/1 var(--display);letter-spacing:-.045em;margin:.65rem 0 1.6rem}
+.architect h2,.architect h3 {font: 670 1.55rem/1.15 var(--display);letter-spacing:-.02em;margin:.75rem 0}
+.arc-kicker {font:600 .76rem var(--mono);color:var(--accent);letter-spacing:.06em}
+.arc-progress {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;list-style:none;margin:0 0 1.4rem;padding:0}
+.arc-progress li {border-top:4px solid var(--line);padding-top:.5rem}
+.arc-progress li[aria-current] {border-color:var(--accent);color:var(--accent)}
+.arc-progress button {padding:0;color:inherit;background:none;border:0;font-weight:650;text-align:left}
+.arc-progress li[aria-current] button {opacity:1}
+.arc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));align-items:start;gap:1rem}
+.arc-block,.arc-pick {background:white;border:1px solid var(--line);border-radius:var(--radius);margin:.8rem 0;padding:clamp(1rem,3vw,1.65rem);min-width:0}
+.arc-info {background:linear-gradient(135deg,#eeebff,#fdf9ed)}
+.architect label {display:grid;gap:.4rem;margin:.8rem 0;min-width:0}
+.architect input,.architect select,.architect textarea {width:100%;min-width:0;max-width:100%;padding:.65rem}
+.architect .arc-line {display:flex;align-items:center;gap:.7rem}
+.arc-line input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none}
+.arc-row {display:grid;grid-template-columns:1fr 9rem auto;gap:.65rem;margin:.7rem 0}
+.arc-actions,.arc-nodes {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.6rem 0}
+.arc-nodes {flex-direction:column;align-items:stretch;max-height:19rem;flex-wrap:nowrap;overflow:auto;padding:.35rem}
+.architect button:not(.primary,.arc-progress button){color:var(--text);font-weight:550;border:1px solid #c8c3da;border-radius:.75rem;padding:.65rem 1rem;background:white}
+.architect button:not(.primary,.arc-progress button):is(:hover,[aria-pressed=true]) {color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.arc-end {justify-content:flex-end;margin-top:1.5rem}
+.arc-pick {display:grid;gap:.7rem;text-align:left;height:100%}
+.arc-pick strong,.arc-sample strong {display:block;font:700 1.5rem/1.15 var(--display)}
+.arc-pick span {font-weight:400}
+.arc-sample {padding:1rem 1rem 3rem;border-radius:1rem}
+.architect pre,.arc-diagram {overflow:auto;background:var(--surface);padding:.7rem}
+.architect summary {cursor:pointer;font-weight:650;margin:.6rem 0}
+@media(max-width:640px){
+ .arc-row {grid-template-columns:1fr auto}
+ .arc-row input {grid-column:1/-1}
+ .arc-progress {grid-template-columns:repeat(5,1fr);font-size:.8rem}
+ .arc-progress li:not([aria-current]) button {font-size:0}
+ .arc-progress li:not([aria-current]) button::first-letter {font-size:.9rem}
+ .arc-progress li[aria-current] {grid-column:span 3}
+ .arc-progress {grid-template-columns:repeat(7,1fr)}
+}

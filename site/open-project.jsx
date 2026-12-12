@@ -29,7 +29,7 @@ function ChangedLines({ before, after }) {
   </details>;
 }
 
-export default function OpenProject({ prepareProject, configurationIds, makeHandoff, taskAreas, onClose }) {
+export default function OpenProject({ onPlan,prepareProject, configurationIds, makeHandoff, taskAreas, onClose }) {
   const [folderPicker] = useState(() => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -86,7 +86,18 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
         setTask(delivery ? active?.text ?? '' : checklist?.next ?? '');
         setChecks(delivery ? active?.checks.join('\n') ?? '' : checklist?.checkedTask === checklist?.next ? checklist?.checks.join('\n') ?? '' : '');
         setSession(id);
-        setOpened({ ...reviewed, files, current, upgrades, checklist, delivery, known, title, skipped });
+        let blueprint=null;
+        if(known&&files.has('BLUEPRINT.json')){
+          try{
+            const {parseBlueprint}=await import('../catalog/blueprint.mjs');
+            const value=parseBlueprint(new TextDecoder('utf-8',{fatal:true}).decode(files.get('BLUEPRINT.json')));
+            if(value.configuration===project.configuration)blueprint=value;
+          }catch{/* An invalid plan must not prevent file review. */}
+        }
+        const changed=new Set(reviewed.changes.map(c=>c.path));
+        const touched=delivery?.tasks.filter(t=>taskAreas(project.configuration).some(a=>
+          a.id===t.area&&[...a.sources,...a.tests].some(p=>changed.has(p))))??[];
+        setOpened({ ...reviewed,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped });
       }
     } catch (error) {
       if (id === request.current) setError(error instanceof Error ? error.message : 'Unable to open the ZIP.');
@@ -120,6 +131,12 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     {error && <p role="alert">{error}</p>}
     {opened && <div>
       <h3>{opened.title}</h3>
+      {opened.blueprint?<section><h4>Project blueprint</h4>
+        <p>Next ready task / {opened.active?.text??'None'}</p>
+        <p>Tasks whose files changed / {opened.touched.map(t=>t.text).join(', ')||'None detected'}. Verify each change before marking it complete.</p>
+        <button className="secondary" onClick={()=>onPlan(opened.blueprint)}>Reopen blueprint</button>
+        <p>This opens a fresh starter plan. Keep the original ZIP for your code edits.</p>
+      </section>:opened.files.has('BLUEPRINT.json')&&<p>Blueprint unavailable or invalid. Continue with file review.</p>}
       <nav className="project-steps" aria-label="Continuation workspace">
         <a href="#open-project-heading">Overview</a><a href="#workspace-changes">Changes</a>
         {opened.known&&<a href="#continue-tasks">Tasks</a>}<a href="#resume-heading">AI handoff</a><a href="#local-checks" onClick={()=>{document.getElementById("local-checks").open=true;}}>Verification</a>

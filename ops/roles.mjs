@@ -1,4 +1,6 @@
 export const roles = {
+  recruitment:['recruiter','reviewer'],
+  restaurant:['manager','server','kitchen'],
   inventory: ['operator', 'manager'],
   incidents: ['observer', 'responder'],
   'supplier-quotes': ['requester', 'reviewer'],

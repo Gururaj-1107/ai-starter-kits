@@ -4,6 +4,34 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if(kind==='practice'){
+    const row={title:'Island count',topic:'Graphs',difficulty:'medium'};
+    const {id}=await send('problems',row);
+    await send('problems',{...row,title:'=formula'},400);
+    await send('attempts',{id,result:'retry'});
+    const csv=await (await fetch(origin+'/api/problems.csv')).text();
+    assert.match(csv,/Island count,Graphs,medium/);
+    await send('import',{csv:csv+'\nSum,Sets,easy\nbad'},400);
+    assert.equal((await send('import',{csv:csv+'\nSum,Sets,easy'})).added,1);
+    await restart();
+    const data=await get('desk');
+    assert.equal(data.weak[0].misses,1);
+    assert.ok(data.problems.find(p=>p.id===id).revision);
+    return;
+  }
+  if(kind==='construction'){
+    const {id:project}=await send('projects',{title:'=School',budget:500});
+    const {id}=await send('milestones',{project,title:'Frame',due:'2030-01-01'});
+    await send('finish',{id});
+    const cost={project,supplier:'Local',material:'Timber',cents:550};
+    await send('expenses',{...cost,cents:-1},400);
+    await send('expenses',cost);
+    await restart();
+    assert.equal((await get('desk')).projects[0].variance,50);
+    assert.equal((await get('desk')).milestones[0].done,1);
+    assert.match(await (await fetch(origin+'/api/report.csv')).text(),/'=School",500,550,50/);
+    return;
+  }
   if(kind==='subscription-planner'){
     const row={name:'=example',category:'Tools',cycle:'monthly',cents:250,renewal:'2030-02-14'};
     await send('subscriptions',{...row,renewal:'2030-02-30'},400);

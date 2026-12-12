@@ -7,7 +7,7 @@ import { handleProjects } from './projects.mjs';
 test('private drafts enforce ownership, optimistic updates, retention, and deletion', async (t) => {
   const database = new DatabaseSync(':memory:');
   t.after(() => database.close());
-  for (const file of ['0001_auth.sql', '0002_projects.sql']) database.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
+  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql']) database.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
   const user = database.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES (?, ?, ?, 1, '2026-12-09', '2026-12-09')");
   user.run('a', 'A', 'a@example.com'); user.run('b', 'B', 'b@example.com');
   const db = { prepare(sql) { return { bind(...args) { const statement = database.prepare(sql); return {
@@ -26,6 +26,17 @@ test('private drafts enforce ownership, optimistic updates, retention, and delet
   assert.equal((await call('', 'POST', { title: 'Draft', draft }, 'a', 'https://elsewhere.test')).status, 403);
   assert.equal((await call('', 'POST', { title: 'Draft', draft: { ...draft, configuration: 'unsupported' } })).status, 400);
   assert.equal((await call('', 'POST', { title: 'Draft', draft, oversized: 'x'.repeat(33_000) })).status, 400);
+  const blueprint={schemaVersion:1,name:'Private',slug:'private',description:'',audience:'',roles:'',
+    setup:{},configuration:'tracker-local',theme:'Ocean',dark:false,agent:'Codex',
+    requirements:[{text:'Add filters',area:'',check:'',priority:'required',decision:'auto',afterPrevious:false}]};
+  const save=plan=>call('','POST',{title:'Plan',draft:{...draft,blueprint:plan}});
+  assert.equal((await save({...blueprint,configuration:'other'})).status,400);
+  assert.equal((await save({...blueprint,path:'unsafe'})).status,400);
+  const saved=await save(blueprint);
+  assert.equal(saved.status,201);
+  assert.deepEqual((await call('/'+saved.data.id)).data.draft.blueprint,blueprint);
+  assert.equal((await call('/'+saved.data.id,'GET',undefined,'b')).status,404);
+  await call('/'+saved.data.id,'DELETE',{version:1});
   const created = await call('', 'POST', { title: 'Original', draft });
   assert.equal(created.status, 201);
   const id = '/' + created.data.id;
