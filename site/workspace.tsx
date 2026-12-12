@@ -15,7 +15,13 @@ async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> 
   return result;
 }
 
-export function Workspace({ draft, readyToSave, onOpen }: { draft: ProjectDraft; readyToSave: boolean; onOpen: (draft: ProjectDraft) => void }) {
+export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen }: {
+  draft: ProjectDraft;
+  readyToSave: boolean;
+  exporting: boolean;
+  onLocalExport: () => Promise<void>;
+  onOpen: (draft: ProjectDraft) => void;
+}) {
   const [mode, setMode] = useState<'checking' | 'unavailable' | 'anonymous' | 'ready'>('checking');
   const [items, setItems] = useState<Summary[]>([]);
   const [selected, setSelected] = useState<Saved | null>(null);
@@ -23,6 +29,7 @@ export function Workspace({ draft, readyToSave, onOpen }: { draft: ProjectDraft;
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
 
   async function list() {
     setItems((await api<{ projects: Summary[] }>('v1/projects')).projects);
@@ -51,10 +58,14 @@ export function Workspace({ draft, readyToSave, onOpen }: { draft: ProjectDraft;
     setRevisions((await api<{ versions: Revision[] }>(`v1/projects/${saved.id}/versions`)).versions);
   }
 
-  function perform(task: () => Promise<void>) {
+  function perform(task: () => Promise<void>, saving = false) {
     setBusy(true);
     setError('');
-    void task().catch((failure: Error) => setError(failure.message)).finally(() => setBusy(false));
+    if (saving) setSaveFailed(false);
+    void task().catch((failure: Error) => {
+      setError(failure.message);
+      if (saving) setSaveFailed(true);
+    }).finally(() => setBusy(false));
   }
 
   return <section className="configure workspace-account" aria-labelledby="saved-heading">
@@ -86,7 +97,7 @@ export function Workspace({ draft, readyToSave, onOpen }: { draft: ProjectDraft;
           const saved = await api<Saved>(selected ? `v1/projects/${selected.id}` : 'v1/projects', selected ? 'PUT' : 'POST',
             selected ? { ...body, version: selected.version } : body);
           await open(saved); await list();
-        });
+        }, true);
       }}>
         <label>Project name <input required maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <button className="primary" disabled={busy || !readyToSave}>{selected ? 'Save current draft as a new version' : 'Save current draft'}</button>
@@ -115,5 +126,11 @@ export function Workspace({ draft, readyToSave, onOpen }: { draft: ProjectDraft;
       </>}
     </>}
     {error && <p className="error" role="alert">{error}</p>}
+    {(mode === 'unavailable' || saveFailed) && <div className="local-recovery">
+      <p>Download the configured starter, build checklist, and reviewed tasks from this browser.</p>
+      {!readyToSave && <p>Review carried tasks before downloading.</p>}
+      <button type="button" className="secondary" disabled={busy || exporting || !readyToSave}
+        onClick={onLocalExport}>{exporting ? 'Preparing project…' : 'Download work locally'}</button>
+    </div>}
   </section>;
 }

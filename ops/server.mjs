@@ -18,7 +18,7 @@ export function requireRole(user, ...allowed) {
   if (!allowed.includes(user.role)) throw new Failure(403, 'Your role cannot perform this action.');
 }
 
-export async function serve(kind, migration, register, { bodyLimit = '8kb', defaultRole = null } = {}) {
+export async function serve(kind, migration, register, { bodyLimit = '8kb', defaultRole = null, publicRoutes } = {}) {
   const port = z.coerce.number().int().min(1).max(65535).parse(process.env.PORT ?? 3000);
   const site = new URL(process.env.BETTER_AUTH_URL ?? `http://127.0.0.1:${port}`);
   if (!['http:', 'https:'].includes(site.protocol)) throw new Error('Configure an HTTP(S) origin.');
@@ -39,6 +39,7 @@ export async function serve(kind, migration, register, { bodyLimit = '8kb', defa
   });
   app.get('/api/health', (_req, res) => res.json({ ready: true }));
   app.all('/api/auth/*splat', auth.handler);
+  publicRoutes?.(app, pool);
   app.use('/api', async (req, res, next) => {
     const session = await auth.session(req.headers);
     if (!session) return res.status(401).json({ error: 'Sign in to continue.' });

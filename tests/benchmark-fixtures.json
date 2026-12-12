@@ -420,6 +420,76 @@
       "remainingChecks": [
         "The calendar file contains the 30-minute UTC interval and is available only to the owner of an active booking."
       ]
+    },
+    {
+      "id": "library-bibliography",
+      "configuration": "reading-library-local",
+      "area": "paper-reading",
+      "brief": "Research reading library with a reading list. Export a bibliography.",
+      "scratchPrompt": "Build a DOI reading library with topics, annotations and reading stages. Export a filtered bibliography.",
+      "remainingTask": "Export the currently filtered papers as a bibliography.",
+      "prebuiltChecks": [
+        "A DOI is canonicalized and is unique."
+      ],
+      "remainingChecks": [
+        "Only visible papers appear, each with a title and DOI."
+      ]
+    },
+    {
+      "id": "ledger-monthly-csv",
+      "configuration": "budget-ledger-local",
+      "area": "monthly-budget",
+      "brief": "A personal budget ledger to track monthly expenses. Export category totals.",
+      "scratchPrompt": "Build a budget ledger with income, expense categories, and accurate monthly totals. Export each month as CSV.",
+      "remainingTask": "Export one month’s expense category totals as CSV.",
+      "prebuiltChecks": [
+        "Amounts persist in integer cents."
+      ],
+      "remainingChecks": [
+        "Only the selected month is exported and totals match the UI."
+      ]
+    },
+    {
+      "id": "grants-due-filter",
+      "configuration": "grant-tracker-local",
+      "area": "grant-progress",
+      "brief": "A grant application tracker for funding opportunities. Show upcoming deadlines.",
+      "scratchPrompt": "Build a grant tracker with deadlines, document readiness and status history. Filter upcoming open grants.",
+      "remainingTask": "Show open application deadlines in the next seven days.",
+      "prebuiltChecks": [
+        "Submitting requires documents to be marked ready."
+      ],
+      "remainingChecks": [
+        "Overdue and submitted applications are excluded."
+      ]
+    },
+    {
+      "id": "quiz-attempt-count",
+      "configuration": "classroom-quiz-docker-auth",
+      "area": "quiz-attempts",
+      "brief": "A classroom quiz. Add a teacher-only attempt count.",
+      "scratchPrompt": "Build a scored classroom quiz with teacher publication, private answer keys and owned single attempts. Show teacher-only attempt counts.",
+      "remainingTask": "Show the count of submitted attempts for each quiz owned by a teacher.",
+      "prebuiltChecks": [
+        "Learners may submit only once and see only their own scores."
+      ],
+      "remainingChecks": [
+        "The count updates after submission and remains private to the owning teacher."
+      ]
+    },
+    {
+      "id": "publishing-timestamp",
+      "configuration": "publishing-desk-docker-auth",
+      "area": "article-publishing",
+      "brief": "A content publishing desk with editorial review. Show the public release time.",
+      "scratchPrompt": "Build private drafting, editorial review and stable approved public article revisions. Show the public release time.",
+      "remainingTask": "Show the published revision timestamp on the public article page.",
+      "prebuiltChecks": [
+        "Private drafts do not replace the public snapshot."
+      ],
+      "remainingChecks": [
+        "The public timestamp changes only when a revision is published."
+      ]
     }
   ]
 }

@@ -14,4 +14,6 @@ export const roles = {
   chat: [],
   'print-jobs': ['dispatcher', 'operator'],
   'translation-review': ['contributor', 'reviewer'],
+  'classroom-quiz': ['teacher', 'learner'],
+  'publishing-desk': ['author', 'publisher'],
 };

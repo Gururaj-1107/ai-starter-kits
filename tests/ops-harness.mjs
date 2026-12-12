@@ -3,6 +3,9 @@ import { setTimeout } from 'node:timers/promises';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
+  if (['classroom-quiz', 'publishing-desk'].includes(kind)) {
+    return (await import('./discovery-ops-harness.mjs')).verifyDiscoveryOps(kind, origin, grant);
+  }
   if (kind === 'chat') {
     const { verifyChat } = await import('./chat-harness.mjs');
     return verifyChat(origin);

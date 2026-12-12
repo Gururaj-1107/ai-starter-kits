@@ -402,9 +402,9 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await starter.click();
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'study-planner-local');
-  const review = page.getByRole('region', { name: 'Review brief requirements' });
+  const review = page.getByRole('region', { name: 'Starter fit report' });
   await review.getByLabel('Requirement 1').selectOption('Already included');
-  await review.getByLabel('Requirement 2').selectOption('Needs implementation');
+  await review.getByRole('combobox', { name: /^Requirement 2\b/ }).selectOption('Needs implementation');
   await review.getByRole('button', { name: 'Use requirement 2 as a task' }).click();
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a printable weekly view');
@@ -441,6 +441,7 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   await page.goto(origin);
   await page.getByLabel('Project brief', { exact: true }).fill('A checklist app. Require Docker. No Docker.');
   await page.getByRole('button', { name: 'Find starters' }).press('Enter');
+  await page.getByRole('button', { name: 'Compare matches and requirements' }).press('Enter');
   const compare = page.getByRole('region', { name: 'Compare configurations' });
   await compare.getByRole('status').filter({ hasText: /conflicting requirements/ }).waitFor();
   await compare.getByLabel('Match runtime').selectOption('require:no-docker');
@@ -522,6 +523,7 @@ test('a role-based first workflow shows its prerequisites and prepares a focused
   const compare = page.getByRole('region', { name: 'Compare configurations' });
   await brief.fill('Promote waiting attendees for a capacity limited workshop. PostgreSQL. No Docker.');
   await find.press('Enter');
+  await page.getByRole('button', { name: 'Compare matches and requirements' }).press('Enter');
   await compare.getByRole('status').filter({ hasText: /No tested configuration meets these requirements together/ }).waitFor();
   await compare.getByLabel('Match runtime').selectOption('require:docker');
   const option = compare.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Event Registration', exact: true }) });
@@ -542,6 +544,106 @@ test('a role-based first workflow shows its prerequisites and prepares a focused
   assert.match(prompt, /events\/client\.tsx[\s\S]*Refresh the counts after a cancellation/);
   assert.doesNotMatch(prompt, /OPERATOR_ID|BETTER_AUTH_SECRET|POSTGRES_PASSWORD|Confirm the result/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
+test('browse-first decision flow shares public filters and keeps walkthroughs and reviewed handoff local', { timeout: 45_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const requests = [];
+  page.on('request', (request) => requests.push(new URL(request.url()).pathname));
+  await page.goto(origin);
+  const catalog = page.getByRole('region', { name: 'Browse starters' });
+  const compare = page.getByRole('region', { name: 'Compare configurations' });
+  assert.equal(await compare.count(), 0);
+  assert.ok(await page.evaluate(() => document.querySelector('#browse-heading').compareDocumentPosition(document.querySelector('#compare-heading'))
+    & Node.DOCUMENT_POSITION_FOLLOWING));
+  assert.ok(!requests.some((path) => path.includes('decision-walkthrough')));
+  await catalog.getByRole('button', { name: 'Education', exact: true }).click();
+  await catalog.getByLabel('Filter by audience').selectOption('Students');
+  await catalog.getByRole('searchbox').fill('classroom');
+  await catalog.getByLabel('Project brief').fill('A classroom quiz. Docker Compose. Add printable score reports. INTERNAL SAMPLE NOTE');
+  await catalog.getByRole('button', { name: 'Find starters' }).click();
+  assert.equal(await compare.count(), 0);
+  const link = new URL(page.url());
+  assert.equal(link.searchParams.get('genre'), 'Education');
+  assert.equal(link.searchParams.get('audience'), 'Students');
+  assert.doesNotMatch(link.href, /classroom|score|INTERNAL/i);
+  const shared = await browser.newPage();
+  await shared.goto(link.href);
+  assert.equal(await shared.getByLabel('Filter by audience').inputValue(), 'Students');
+  assert.equal(await shared.getByRole('button', { name: 'Education', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await shared.getByLabel('Project brief').inputValue(), '');
+  await shared.close();
+  await catalog.getByRole('button', { name: 'Compare matches and requirements' }).click();
+  await compare.getByRole('heading', { name: 'Classroom Quiz', exact: true }).waitFor();
+  await compare.getByText('tests/discovery-ops-harness.mjs', { exact: true }).waitFor();
+  await compare.getByRole('button', { name: 'Use configuration classroom-quiz-docker-auth' }).click();
+  const report = page.getByRole('region', { name: 'Starter fit report' });
+  assert.equal(await report.getByLabel('Requirement 1').inputValue(), 'Already included');
+  await report.getByRole('button', { name: 'Use requirement 3 as a task' }).click();
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Try sample walkthrough' }).click();
+  const quiz = page.getByRole('dialog', { name: 'Classroom Quiz walkthrough' });
+  await quiz.getByRole('radio', { name: 'basalt' }).check();
+  await quiz.getByRole('button', { name: 'Submit answer' }).click();
+  await quiz.getByRole('status').filter({ hasText: '1 of 1 correct' }).waitFor();
+  await quiz.getByRole('button', { name: 'Reset sample' }).click();
+  assert.equal(await quiz.getByRole('radio', { name: 'basalt' }).isChecked(), false);
+  await quiz.getByRole('button', { name: 'Use this starter' }).click();
+  await page.waitForFunction(() => document.activeElement?.id === 'customize-heading');
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click()]);
+  const files = unzipSync(await readFile(await zip.path()));
+  assert.match(strFromU8(files['prompts/task-1.md']), /Add printable score reports/);
+  assert.doesNotMatch(strFromU8(files['prompts/task-1.md']), /INTERNAL SAMPLE NOTE|Earth science practice/);
+  for (const [id, action, expected] of [
+    ['study-planner-local', ['Mark session complete'], '30 of 30 planned minutes'],
+    ['publishing-desk-docker-auth', ['Request editorial review', 'Approve this revision', 'Publish approved revision'], 'Published · Public view'],
+  ]) {
+    await page.goto(`${origin}?configuration=${id}`);
+    await page.getByRole('button', { name: 'Try sample walkthrough' }).click();
+    const walkthrough = page.getByRole('dialog', { name: /walkthrough$/ });
+    for (const name of action) await walkthrough.getByRole('button', { name }).click();
+    await walkthrough.getByRole('status').filter({ hasText: expected }).waitFor();
+    await page.keyboard.press('Escape');
+    await walkthrough.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.activeElement?.id === 'try-walkthrough');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  assert.ok(!requests.some((path) => path.startsWith('/api/')));
+});
+
+test('a rejected workspace save can still download the current configuration and reviewed task', { timeout: 35_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.route('**/api/v1/status', (route) => route.fulfill({ json: { savedProjects: true } }));
+  await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: { user: { id: 'test-user' } } }));
+  let saves = 0;
+  await page.route('**/api/v1/projects', (route) => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { projects: [] } });
+    saves++;
+    return route.fulfill({ status: 503, json: { error: 'Workspace temporarily unavailable.' } });
+  });
+  await page.goto(`${origin}?configuration=reading-library-local`);
+  await page.getByLabel('Project brief').fill('PRIVATE BRIEF');
+  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByLabel('Remaining task').fill('Add a bibliography export.');
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Saved projects', exact: true }).click();
+  const saved = page.getByRole('region', { name: 'Saved projects' });
+  await saved.getByLabel('Project name').fill('Local reading library');
+  await saved.getByRole('button', { name: 'Save current draft', exact: true }).click();
+  await saved.getByRole('alert').filter({ hasText: 'Workspace temporarily unavailable.' }).waitFor();
+  const [zip] = await Promise.all([page.waitForEvent('download'), saved.getByRole('button', { name: 'Download work locally' }).click()]);
+  assert.equal(saves, 1);
+  assert.equal(zip.suggestedFilename(), 'reading-library-local.zip');
+  const files = unzipSync(await readFile(await zip.path()));
+  assert.match(strFromU8(files['prompts/task-1.md']), /Add a bibliography export/);
+  assert.doesNotMatch(strFromU8(files['PROJECT_PLAN.md']), /PRIVATE BRIEF/);
+  assert.equal(await page.getByLabel('Project brief').inputValue(), 'PRIVATE BRIEF');
 });
 
 test('Grocery live demo runs the storefront, cart, and purchasing entirely in the browser', { timeout: 35_000 }, async (t) => {

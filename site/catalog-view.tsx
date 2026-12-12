@@ -36,6 +36,11 @@ const taxonomy: Record<string, [domain: string, workflow: string]> = {
   chat: ['Collaboration', 'Team messaging'],
   'print-jobs': ['Production', 'Job tickets'],
   'translation-review': ['Localization', 'Translation review'],
+  'reading-library': ['Education', 'Research reading'],
+  'budget-ledger': ['Personal finance', 'Expense tracking'],
+  'grant-tracker': ['Operations', 'Grant applications'],
+  'classroom-quiz': ['Education', 'Scored quizzes'],
+  'publishing-desk': ['Publishing', 'Editorial review'],
 };
 const readable = (id: string) => id.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase());
 export function stackLabel(stack: string) {
@@ -62,6 +67,19 @@ type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
 const genres = ['Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
 const audiences = ['Students', 'Hackathons', 'Independent Developers', 'Small Teams'];
+const shareableFilters = { genre: genres, audience: audiences };
+export function catalogLinkFilters(params: URLSearchParams) {
+  return Object.fromEntries(Object.entries(shareableFilters).flatMap(([key, options]) => {
+    const value = params.get(key);
+    return value && options.includes(value) ? [[key, value]] : [];
+  }));
+}
+function linkFilter(key: keyof typeof shareableFilters, value: string) {
+  const url = new URL(location.href);
+  if (value) url.searchParams.set(key, value);
+  else url.searchParams.delete(key);
+  history.replaceState(null, '', url);
+}
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const pageSize = 8;
 
@@ -72,17 +90,18 @@ function catalogConfiguration(starter: Starter, deployment: string) {
   return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
 }
 
-export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect }: {
+export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect, children }: {
   entries: Recommendation[];
   recommendedConfigurations: Record<string, string>;
   selected: string;
   hasBrief: boolean;
   busy: boolean;
   onSelect: (id: string) => void;
+  children: React.ReactNode;
 }) {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState(empty);
-  const [genre, setGenre] = useState('');
+  const [filters, setFilters] = useState(() => ({ ...empty, audience: catalogLinkFilters(new URLSearchParams(location.search)).audience ?? '' }));
+  const [genre, setGenre] = useState(() => catalogLinkFilters(new URLSearchParams(location.search)).genre ?? '');
   const [page, setPage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const query = normalize(search);
@@ -118,7 +137,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       <span className="catalog-size">{entries.length} {entries.length === 1 ? 'starter' : 'starters'}</span></div>
     <div className="genre-switch" role="group" aria-label="Starter genres">
       {['', ...genres].map((label) => <button key={label} className="secondary" type="button" aria-pressed={genre === label}
-        onClick={() => { setGenre(label); setPage(0); }}>{label || 'All genres'}</button>)}
+        onClick={() => { setGenre(label); linkFilter('genre', label); setPage(0); }}>{label || 'All genres'}</button>)}
     </div>
     <div className="catalog-gallery-tools">
       <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
@@ -126,15 +145,24 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </label>
       <div className="catalog-gallery-facets">{facets.map(({ key, label }) => <div className="catalog-facet" key={key}>
         <select aria-label={`Filter by ${label.toLowerCase()}`} data-active={Boolean(filters[key])} value={filters[key]}
-          onChange={(event) => { setFilters({ ...filters, [key]: event.target.value }); setPage(0); }}>
+          onChange={(event) => {
+            const value = event.target.value;
+            setFilters({ ...filters, [key]: value });
+            if (key === 'audience') linkFilter(key, value);
+            setPage(0);
+          }}>
           <option value="">{key === 'audience' ? 'All audiences' : `Any ${label.toLowerCase()}`}</option>
           {(key === 'audience' ? audiences : [...new Set(annotated.flatMap(({ metadata }) => metadata[key]))].sort((a, b) => a.localeCompare(b)))
             .map((value) => <option key={value}>{value}</option>)}
         </select>
       </div>)}</div>
       {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
-        <button type="button" className="text-button" onClick={() => { setSearch(''); setFilters(empty); setGenre(''); setPage(0); }}>Clear filters</button></div>}
+        <button type="button" className="text-button" onClick={() => {
+          setSearch(''); setFilters(empty); setGenre(''); setPage(0);
+          linkFilter('genre', ''); linkFilter('audience', '');
+        }}>Clear filters</button></div>}
     </div>
+    {children}
     {hasBrief && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search.</p>}
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>

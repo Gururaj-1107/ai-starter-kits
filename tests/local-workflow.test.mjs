@@ -47,7 +47,7 @@ test('local workflow validates input and preserves reviewed data after restart',
     assert.equal((await request(origin, 'plan?week=2030-01-14')).data.planned, 0);
     for (let i = 0; i < 2; i++) await request(origin, 'demo', { method: 'POST' });
     assert.equal((await request(origin, url)).data.assignments.filter(({ title }) => title === 'Practice statistics').length, 1);
-  } else {
+  } else if (kind === 'csv-review') {
     assert.equal(kind, 'csv-review');
     const { data } = await request(origin, 'dataset', { method: 'PUT', body: { csv: 'Name,Team\r\n"Ray, Jr.",Design\r\n"Ray, Jr.",Design\r\nLee,\r\n' } });
     assert.deepEqual(data.rows.map(({ duplicate, missing }) => [duplicate, missing]), [[true, false], [true, false], [false, true]]);
@@ -62,5 +62,5 @@ test('local workflow validates input and preserves reviewed data after restart',
     const result = await fetch(`${origin}/api/export`);
     assert.equal(result.status, 200);
     assert.equal(await result.text(), '"Name","Team"\r\n"Ray, Jr.","Design"\r\n"Lee","\'=1+1"\r\n');
-  }
+  } else await (await import('./discovery-local-harness.mjs')).discoveryLocal[kind](origin, async () => { await stop(); await start(); });
 });

@@ -1,6 +1,48 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  'reading-library': {
+    name: 'Save and annotate a paper',
+    actions: ['Add a paper using its title and DOI, or load the sample library.',
+      'Filter by topic, then change the reading stage and save an annotation.'],
+    result: 'The paper keeps its reading stage and annotation after a refresh.',
+    task: { area: 'paper-reading', text: 'Export the currently filtered papers as a bibliography.',
+      checks: ['Only visible papers are included.', 'Each entry contains its DOI and title.'] },
+  },
+  'budget-ledger': {
+    name: 'Check a month’s income and expenses',
+    actions: ['Add an income and an expense in the same month, or load the sample ledger.',
+      'Select their month and check the balance and expense categories.'],
+    result: 'The balance is income minus expenses, with the selected month’s expenses grouped by category.',
+    task: { area: 'monthly-budget', text: 'Export one month’s category totals as CSV.',
+      checks: ['Only the selected month is included.', 'The exported totals match the on-screen totals.'] },
+  },
+  'grant-tracker': {
+    name: 'Prepare and submit a grant application',
+    actions: ['Add an application with a deadline, or load the sample applications.',
+      'Mark its documents ready and change the status to Submitted.'],
+    result: 'The application shows Submitted and records the status change in its history.',
+    task: { area: 'grant-progress', text: 'Add a filter for open applications due in the next seven days.',
+      checks: ['Overdue and submitted applications are excluded.', 'Clearing the filter restores the full list.'] },
+  },
+  'classroom-quiz': {
+    name: 'Publish a quiz and check a score',
+    accounts: 2,
+    actions: ['As a teacher, publish a short quiz with one correct answer per question.',
+      'In a separate learner profile, submit an answer and view the result.'],
+    result: 'The learner sees their own score and the quiz accepts one attempt per learner.',
+    task: { area: 'quiz-attempts', text: 'Show a teacher-only count of submitted attempts for each owned quiz.',
+      checks: ['The count changes after a learner submits.', 'Learners cannot read the count endpoint.'] },
+  },
+  'publishing-desk': {
+    name: 'Review a draft and publish an article',
+    accounts: 2,
+    actions: ['As the author, create a draft and request editorial review.',
+      'In a separate publisher profile, approve and publish the revision. Open its public link signed out.'],
+    result: 'The public link shows the approved revision and stays unchanged while the author edits a new draft.',
+    task: { area: 'article-publishing', text: 'Add a publication timestamp to the public article view.',
+      checks: ['Display the time of the published revision.', 'Editing a private draft leaves the public timestamp unchanged.'] },
+  },
   assignments: {
     name: 'Publish, submit, and review',
     accounts: 2,
@@ -62,6 +104,9 @@ const builtInSamples = {
   'help-desk': 'Bundled help articles are available after startup.',
   'study-planner': 'Use Load sample plan after startup.',
   'csv-review': 'Use Load sample and replace dataset after startup.',
+  'reading-library': 'Use Load sample data after startup.',
+  'budget-ledger': 'Use Load sample data after startup.',
+  'grant-tracker': 'Use Load sample data after startup.',
   approvals: 'Create a sample request yourself.',
 };
 

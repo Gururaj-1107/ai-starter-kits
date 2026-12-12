@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createCatalog } from '../catalog/engine.mjs';
+import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { configurationTraits, matchesSetup, parseProjectBrief, recommendProject } from '../catalog/recommend-project.mjs';
 import { createProjectPlan, projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { describeBaseline, generatedPath, stampProject } from './project-version.mjs';
@@ -76,6 +77,77 @@ test('editable requirements explain extensions and preferences without relaxing 
   assert.equal(opposite.setup.deployment, 'require:no-docker');
   assert.equal(opposite.setup.database, 'require:none');
   assert.equal(recommendProject(catalog, opposite.requirements, opposite.setup).eligible.length, 0);
+});
+
+test('30 discovery briefs verify the expanded catalog and its fit evidence', () => {
+  const cases = [
+    ['Save papers by DOI. SQLite. No Docker.', 'reading-library-local'],
+    ['Build a reading library with paper annotations. No sign-in.', 'reading-library-local'],
+    ['I want to track research papers, preferably SQLite.', 'reading-library-local'],
+    ['A reading list for class. Add email reminders.', 'reading-library-local'],
+    ['Track monthly expenses. No Docker.', 'budget-ledger-local'],
+    ['A budget ledger with expense categories. SQLite.', 'budget-ledger-local'],
+    ['Track income and expenses. No accounts.', 'budget-ledger-local'],
+    ['Build an expense ledger and export analytics.', 'budget-ledger-local'],
+    ['Track grant deadlines for nonprofit funding. Local Node.js.', 'grant-tracker-local'],
+    ['A grant pipeline for a neighborhood organization.', 'grant-tracker-local'],
+    ['Manage funding opportunities and grant applications. No sign-in.', 'grant-tracker-local'],
+    ['Grant application tracker. Send reminders.', 'grant-tracker-local'],
+    ['Publish a quiz using Docker Compose.', 'classroom-quiz-docker-auth'],
+    ['Scored assessments with private quiz scores. Sign-in required.', 'classroom-quiz-docker-auth'],
+    ['Create a multiple choice quiz. PostgreSQL.', 'classroom-quiz-docker-auth'],
+    ['Score a quiz and print a certificate.', 'classroom-quiz-docker-auth'],
+    ['Article drafts with editorial review. PostgreSQL.', 'publishing-desk-docker-auth'],
+    ['Publish approved articles using Docker Compose.', 'publishing-desk-docker-auth'],
+    ['I need a content publishing desk with sign-in.', 'publishing-desk-docker-auth'],
+    ['Set up article approval and send notifications.', 'publishing-desk-docker-auth'],
+    ['A quiet workspace for later', null],
+    ['Prefer SQLite for something I will brainstorm', null],
+    ['Dashboard with nice charts', null],
+    ['Add printable reports in Docker Compose', null],
+    ['A system with simple screens and a few buttons', null],
+    ['Reading library. PostgreSQL. No Docker.', false],
+    ['Monthly budget. Require Docker. No Docker.', false],
+    ['Funding opportunities. No database.', false],
+    ['Classroom quiz. Require accounts. No accounts.', false],
+    ['Editorial publishing. Require PostgreSQL and SQLite.', false],
+  ];
+  const matches = new Map();
+  let supported = 0;
+  let topThree = 0;
+  for (const [brief, expected] of cases) {
+    const { requirements, setup } = parseProjectBrief(brief);
+    const { eligible, suggestions, blockers } = recommendProject(catalog, requirements, setup);
+    assert.ok(suggestions.length <= 3, brief);
+    for (const { traits } of eligible) {
+      for (const [field, constraint] of Object.entries(setup)) {
+        if (constraint.startsWith('require:') || constraint === 'conflict') assert.ok(matchesSetup(traits, field, constraint), brief);
+      }
+    }
+    if (typeof expected !== 'string') {
+      assert.deepEqual(suggestions, [], brief);
+      assert.equal(Boolean(blockers.length), expected === false, brief);
+      continue;
+    }
+    supported++;
+    const matching = suggestions.find(({ configuration }) => configuration.id === expected);
+    if (!matching) continue;
+    topThree++;
+    const evidence = matching.requirementsCovered.flatMap(({ featureMatches }) => featureMatches);
+    assert.ok(evidence.length && evidence.every(({ context }) => context.tests.length), brief);
+    matches.set(expected, evidence);
+  }
+  assert.equal(cases.length, 30);
+  assert.ok(topThree / supported >= .9, `${topThree}/${supported} supported briefs ranked in the top three`);
+  const sources = Object.fromEntries(sourcePaths(catalog).map((path) => [path, readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')]));
+  assert.equal(matches.size, 5);
+  for (const [configuration, evidence] of matches) {
+    const files = composeProject(catalog, sources, configuration);
+    for (const { context } of evidence) {
+      assert.ok([...context.sources, ...context.tests].every((path) => files.has(path)), configuration);
+    }
+  }
+  console.log(`Discovery matched ${topThree}/${supported} supported briefs in the top three, with 10 ambiguous and incompatible cases checked.`);
 });
 
 test('first-workflow wave recommends tested setups and a scoped task for each of the five kits', () => {
