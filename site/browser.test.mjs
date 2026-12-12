@@ -886,9 +886,12 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   await featuredDemo.click();
   await page.waitForURL(new URL('demo/?starter=grocery', origin).href);
   assert.equal(page.context().pages().length, 1);
-  const demo = page.frameLocator('iframe');
+  const demo = page;
   const storefront = demo.getByRole('heading', { name: 'Good food starts here.', level: 1 });
   await storefront.waitFor();
+  assert.equal(page.frames().length, 1);
+  assert.equal(await page.getByRole('navigation', { name: 'Main navigation' }).isVisible(), false);
+  assert.match(await page.locator('html').evaluate((root) => getComputedStyle(root).fontFamily), /system-ui/);
   await demo.locator('.grocery-store-hero-art').evaluate((photo) => photo.decode());
   assert.equal(await demo.getByRole('heading', { name: 'Stock position' }).count(), 0);
   await demo.getByRole('link', { name: 'Shop the market', exact: true }).click();
@@ -991,8 +994,9 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   assert.equal(await cart.getByRole('heading', { name: 'Last receipt' }).count(), 0);
   await cart.getByRole('button', { name: 'Close cart' }).click();
   assert.ok(await demo.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
-  await followHeader(page, 'Catalog');
+  await demo.getByRole('link', { name: /Starter Kits catalog/ }).click();
   assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
+  assert.match(await page.locator('html').evaluate((root) => getComputedStyle(root).fontFamily), /Geist/);
   assert.deepEqual(requests, []);
 });
 
@@ -1008,11 +1012,13 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   });
 
   async function openDemo(name) {
-    if (!new URL(catalog.url()).pathname.endsWith('/catalog/')) await followHeader(catalog, 'Catalog');
+    if (!new URL(catalog.url()).pathname.endsWith('/catalog/')) await catalog.getByRole('link', { name: /Starter Kits catalog/ }).click();
     await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: new RegExp(name) }).click();
     await catalog.getByRole('link', { name: `Try the ${name} demo`, exact: true }).click();
     assert.equal(catalog.context().pages().length, 1);
-    return catalog.frameLocator('iframe');
+    assert.equal(catalog.frames().length, 1);
+    assert.equal(await catalog.getByRole('navigation', { name: 'Main navigation' }).isVisible(), false);
+    return catalog;
   }
 
   const retail = await openDemo('Retail E-commerce');
@@ -1129,9 +1135,11 @@ test('Relayroom live demo exchanges messages and replies across linked tabs', { 
   await catalog.goto(new URL('catalog/', origin).href);
   await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: /Real-time Team Chat/ }).click();
   await catalog.getByRole('link', { name: 'Try the Real-time Team Chat demo' }).click();
-  await catalog.waitForURL(new URL('demo/?starter=chat', origin).href);
+  await catalog.waitForURL((url) => url.pathname === new URL('demo/', origin).pathname && url.searchParams.get('starter') === 'chat');
   assert.equal(catalog.context().pages().length, 1);
-  const maya = catalog.frameLocator('iframe');
+  assert.equal(catalog.frames().length, 1);
+  assert.equal(await catalog.getByRole('navigation', { name: 'Main navigation' }).isVisible(), false);
+  const maya = catalog;
   const [noah] = await Promise.all([
     catalog.waitForEvent('popup'), maya.getByRole('link', { name: 'Open teammate view (new tab)' }).click(),
   ]);

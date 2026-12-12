@@ -6,6 +6,8 @@ The Vite site loads versioned catalog metadata first. Choosing a configuration r
 
 The site emits static HTML entry points for Catalog, Compare, Configure, Open, Saved Projects, Documentation, Community, and Live Demo. They share the same browser entry module and support direct URLs on Workers and a Pages repository prefix. Navigation keeps the active brief, checklist, and ZIP inspection in tab memory. The route reader also accepts legacy query links such as `?view=docs` and `?configuration=tracker-local`.
 
+Live demos use a full-page layout with the template’s own workspace controls and links back to the catalog and configuration. The preview route loads only the selected workspace. Vite scopes site and demo styles at build time so returning from a workspace restores the catalog layout and keeps its in-memory draft. The standalone demo HTML links use the same components.
+
 ```mermaid
 flowchart LR
   B[Browser builder] --> M[Catalog metadata]

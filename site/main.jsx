@@ -12,7 +12,8 @@ import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { projectSetup } from './project-setup.mjs';
 import { Workspace } from './workspace.tsx';
-import { DemoPage, pageHeadings, SiteHeader } from './page-shell.jsx';
+import { pageHeadings, SiteHeader } from './page-shell.jsx';
+import { LiveDemo } from './live-demo.tsx';
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
@@ -69,6 +70,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [route, setRoute] = useState(initialRoute);
+  const demo = route.page === 'demo' && featured.find(({ id }) => id === route.url.searchParams.get('starter'));
   const [visited, setVisited] = useState(() => new Set([initialRoute.page]));
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});
@@ -107,9 +109,10 @@ function App() {
   }, []);
 
   useEffect(() => {
-    document.title = pageTitles[route.page] ? `${pageTitles[route.page]} | Starter Kits` : 'Starter Kits';
-    revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
-  }, [route.page, route.url.hash]);
+    const title = demo ? `${demo.name} demo` : pageTitles[route.page];
+    document.title = title ? `${title} | Starter Kits` : 'Starter Kits';
+    if (!demo) revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
+  }, [demo, route.page, route.url.hash]);
 
   useEffect(() => {
     if (route.page !== 'build') return;
@@ -304,8 +307,7 @@ function App() {
     } finally { setBusy(null); }
   }
 
-  const demo = featured.find(({ id }) => id === route.url.searchParams.get('starter'));
-  return <div className="site-shell">
+  const site = <div className="site-shell" hidden={Boolean(demo)}>
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
@@ -325,7 +327,10 @@ function App() {
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
       </section>}
-      {route.page === 'demo' && <DemoPage starter={demo} navigate={navigate} />}
+      {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
+        <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
+        <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
+      </section>}
       {route.page === 'docs' && <Documentation onBrowse={navigate} />}
       {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
         <Community listingId={route.url.searchParams.get('template')} navigate={navigate} />
@@ -406,6 +411,11 @@ function App() {
       <a href={siteHref('third-party-notices.txt')}>Third-party notices</a>
     </footer>
   </div>;
+
+  return <>
+    {site}
+    {demo && <LiveDemo key={demo.id} starter={demo.id} navigate={navigate} />}
+  </>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);

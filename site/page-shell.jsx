@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { routeHref, siteHref } from './routes.mjs';
+import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
   home: 'page-title', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
@@ -28,17 +28,4 @@ export function SiteHeader({ page, navigate }) {
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
     <div id="site-tools" className="site-actions">{links(tools, 'secondary')}</div>
   </header>;
-}
-
-export function DemoPage({ starter, navigate }) {
-  return <section className="demo-page" aria-labelledby="demo-heading">
-    <div className="section-heading">
-      <h1 id="demo-heading" tabIndex={-1}>{starter ? `${starter.name} demo` : 'Demo unavailable'}</h1>
-      <div className="action-row">
-        <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
-        {starter && <a href={routeHref('build', { configuration: starter.defaultConfiguration })} onClick={navigate}>Use this starter</a>}
-      </div>
-    </div>
-    {starter && <iframe title={`Interactive ${starter.name} demo`} src={siteHref(`${starter.id}-demo.html?embed=1`)} />}
-  </section>;
 }
