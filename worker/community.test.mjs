@@ -11,6 +11,7 @@ import { createCatalog } from '../catalog/engine.mjs';
 import { composeProject, sourcePaths } from '../catalog/compose.mjs';
 import { archiveProject } from '../site/archive.mjs';
 import { inspectCommunityPackage } from '../community/package.mjs';
+import { qualityReport, qualityReviewSchema, qualityRubric } from '../community/quality.mjs';
 import { availablePort } from '../tests/tracker-harness.mjs';
 import { startCommunityPreview } from './community-preview.mjs';
 import { cleanCommunity } from './community.mjs';
@@ -24,6 +25,28 @@ const fixtureManifest = { schemaVersion: 1, slug: 'community-retail', version: '
 const metadata = (manifest = fixtureManifest) => ({ manifest, title: 'Community retail pilot',
   description: 'A complete demonstration storefront with inventory and order fulfillment.', category: 'Retail',
   demoUrl: 'https://example.test/retail', sourceUrl: 'https://example.test/retail-source', screenshotCount: 1, rightsConfirmed: true });
+const score = (rating = 4) => ({ rubricVersion: 1, testedConfiguration: 'Fixture Docker Compose',
+  factors: Object.fromEntries(qualityRubric.map(({ id }) => [id, { rating, note: 'Fixture evidence.' }])) });
+
+test('the rubric applies all 100 points and accepts only complete evidenced integer ratings', () => {
+  const reviewedOn = '2026-12-12';
+  assert.equal(qualityRubric.length, 14);
+  assert.equal(qualityRubric.reduce((total, { weight }) => total + weight, 0), 100);
+  assert.equal(qualityReport({ ...score(0), reviewedOn }).total, 0);
+  assert.equal(qualityReport({ ...score(5), reviewedOn }).total, 100);
+  const review = score(0);
+  review.factors.reliability.rating = 4;
+  assert.equal(qualityReport({ ...review, reviewedOn }).total, 5.6);
+  assert.equal(qualityReviewSchema.safeParse(review).success, true);
+  for (const rating of [-1, 6, 4.5, '4']) {
+    review.factors.reliability.rating = rating;
+    assert.equal(qualityReviewSchema.safeParse(review).success, false);
+  }
+  review.factors.reliability = { rating: 4, note: ' ' };
+  assert.equal(qualityReviewSchema.safeParse(review).success, false);
+  delete review.factors.reliability;
+  assert.equal(qualityReviewSchema.safeParse(review).success, false);
+});
 
 async function project() {
   const catalog = createCatalog(JSON.parse(await read('catalog/catalog.json')));
@@ -56,7 +79,10 @@ async function setup(t, { legacy = false } = {}) {
   for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql']) {
     await applyMigration(db, migration);
   }
-  if (!legacy) await applyMigration(db, '0004_community_creators.sql');
+  if (!legacy) {
+    await applyMigration(db, '0004_community_creators.sql');
+    await applyMigration(db, '0005_community_quality.sql');
+  }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
   const signIn = async (id, name) => {
@@ -148,7 +174,7 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await put(first, 'archive', bytes, 409);
   assert.deepEqual((await call('/templates')).templates, []);
   await post(`/submissions/${first}/review`, owner, { decision: 'request_changes', note: 'Fixture feedback' }, 403);
-  await post(`/submissions/${first}/review`, reviewer, { decision: 'approve', sha256: 'a'.repeat(64), verified: true }, 409);
+  await post(`/submissions/${first}/review`, reviewer, { decision: 'approve', sha256: 'a'.repeat(64), verified: true, quality: score() }, 409);
   await post(`/submissions/${first}/review`, reviewer, { decision: 'request_changes', note: 'Add a setup example.' });
   assert.equal((await call(`/submissions/${first}`, { session: owner })).submission.reviewNote, 'Add a setup example.');
 
@@ -156,12 +182,17 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await filesFor(second, bytes);
   const { submission } = await call(`/submissions/${second}`, { session: reviewer });
   await call(`/templates/${submission.listingId}/${second}/archive`, { status: 404 });
-  await post(`/submissions/${second}/review`, reviewer, { decision: 'approve', sha256: sha(bytes), verified: true });
+  const approve = { decision: 'approve', sha256: sha(bytes), verified: true };
+  await post(`/submissions/${second}/review`, reviewer, approve, 400);
+  await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: { ...score(), total: 100 } }, 400);
+  await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: score() });
   const page = await call('/templates?q=retail&category=Retail');
   assert.equal(page.templates.length, 1);
   assert.deepEqual((await call('/templates?category=Education')).templates, []);
   const [listing] = page.templates;
   const { creator } = listing;
+  assert.equal(listing.quality.total, 80);
+  assert.equal(Object.hasOwn(listing.quality, 'factors'), false);
   assert.match(creator.id, /^[a-f0-9]{32}$/);
   assert.equal(creator.name, 'Casey Creator');
   assert.equal((await call(`/submissions/${second}`, { session: owner })).submission.isPublic, true);
@@ -183,9 +214,12 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
     return Object.fromEntries(submissions.map(({ id, isPublic }) => [id, isPublic]));
   }
   assert.deepEqual(await visibility(), { [first]: false, [second]: true, [third]: false });
-  await post(`/submissions/${third}/review`, reviewer, { decision: 'approve', sha256: sha(updated), verified: true });
+  await post(`/submissions/${third}/review`, reviewer, { decision: 'approve', sha256: sha(updated), verified: true, quality: score(5) });
   const current = (await call(`/templates/${listing.id}`)).template;
   assert.equal(current.sha256, sha(updated));
+  assert.equal(current.quality.total, 100);
+  assert.equal(current.quality.factors.length, 14);
+  assert.equal((await call(`/templates/${listing.id}/${second}`)).template.quality.total, 80);
   assert.deepEqual(current.creator, creator);
   assert.deepEqual(await visibility(), { [first]: false, [second]: false, [third]: true });
   assert.equal((await call(`/submissions/${second}`, { session: owner })).submission.isPublic, false);
@@ -213,7 +247,7 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
 });
 
 test('the creator migration backfills separate public portfolios and paginates approved templates', async (t) => {
-  const { worker, db, reviewer } = await setup(t, { legacy: true });
+  const { worker, db, owner, reviewer } = await setup(t, { legacy: true });
   const call = client(worker);
   const ownerId = 'fixture-owner';
   const author = 'Casey Creator';
@@ -228,6 +262,8 @@ test('the creator migration backfills separate public portfolios and paginates a
         'Retail',1,'pending',?,?)`).bind(submissionId, listingId, title, time, time),
     ];
     if (status === 'published') {
+      statements.push(db.prepare("INSERT INTO community_assets(submission_id,slot,object_key,content_type,size,sha256) VALUES(?,'archive',?,'application/zip',1,?)")
+        .bind(submissionId, `legacy/${submissionId}.zip`, 'b'.repeat(64)));
       statements.push(db.prepare("UPDATE community_submissions SET status='published' WHERE id=?").bind(submissionId));
       if (unlisted) statements.push(db.prepare('UPDATE community_listings SET unlisted=1 WHERE id=?').bind(listingId));
     }
@@ -239,6 +275,7 @@ test('the creator migration backfills separate public portfolios and paginates a
   const pending = seedListing('Pending storefront', 28, { status: 'pending' });
   await db.batch([...published, other, hidden, pending].flatMap(({ statements }) => statements));
   await applyMigration(db, '0004_community_creators.sql');
+  await applyMigration(db, '0005_community_quality.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
@@ -258,7 +295,7 @@ test('the creator migration backfills separate public portfolios and paginates a
     assert.deepEqual(template.creator, first.creator);
     assert.deepEqual(Object.keys(template).sort(), [
       'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'id', 'license',
-      'screenshots', 'sourceUrl', 'title', 'version',
+      'quality', 'screenshots', 'sourceUrl', 'title', 'version',
     ]);
   }
   const nextPage = await call(`${path}?offset=${firstPage.nextOffset}`);
@@ -268,6 +305,17 @@ test('the creator migration backfills separate public portfolios and paginates a
   await call(`${path}?offset=-1`, { status: 400 });
   await call('/creators/unknown', { status: 404 });
   for (const { listingId } of [hidden, pending]) await call(`/templates/${listingId}`, { status: 404 });
+
+  const revision = await db.prepare('SELECT published_id AS id FROM community_listings WHERE id=?').bind(first.id).first();
+  const existing = (await call(`/templates/${first.id}`)).template;
+  assert.equal(existing.quality, null);
+  const scorePath = `/submissions/${revision.id}/review`;
+  const backfill = { decision: 'score_published', sha256: existing.sha256, verified: true, quality: score(3) };
+  await call(scorePath, { session: owner, method: 'POST', data: backfill, status: 403 });
+  await call(scorePath, { session: reviewer, method: 'POST', data: { ...backfill, sha256: 'f'.repeat(64) }, status: 409 });
+  await call(scorePath, { session: reviewer, method: 'POST', data: backfill });
+  await call(scorePath, { session: reviewer, method: 'POST', data: backfill, status: 409 });
+  assert.equal((await call(`/templates/${first.id}`)).template.quality.total, 60);
 
   await call(`/listings/${first.id}/unlist`, { session: reviewer, method: 'POST' });
   const remaining = await call(path);
@@ -347,8 +395,13 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await review();
   await maintainer.getByLabel('Verified ZIP checksum').fill(sha(uploaded));
   await maintainer.getByLabel('I checked the archive', { exact: false }).check();
+  await maintainer.getByLabel('Tested configuration', { exact: true }).fill('Fixture Docker Compose');
+  for (const { label } of qualityRubric) {
+    await maintainer.getByLabel(`${label} rating`, { exact: true }).selectOption('4');
+    await maintainer.getByLabel(`${label} evidence`, { exact: true }).fill('Fixture evidence.');
+  }
   await maintainer.getByRole('button', { name: 'Approve and publish' }).click();
-  await maintainer.getByText('Template published.').waitFor();
+  await maintainer.getByText('Template and quality score published.').waitFor();
   const [listing] = (await client(worker)('/templates')).templates;
   const communityUrl = `${origin}${pagesPrefix}/community/`;
   const templateUrl = `${communityUrl}?template=${listing.id}`;
@@ -376,6 +429,9 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await visitor.getByRole('link', { name: 'Community retail pilot', exact: true }).click();
   assert.equal(visitor.url(), templateUrl);
   await visitor.getByRole('link', { name: /Open live demo/ }).waitFor();
+  await visitor.getByText('View breakdown', { exact: true }).click();
+  await visitor.getByText('Quality score · 80/100', { exact: true }).waitFor();
+  await visitor.getByText('Scalability', { exact: true }).waitFor();
   assert.equal(await visitor.getByRole('link', { name: /Open live demo/ }).getAttribute('href'), metadata().demoUrl);
   assert.equal(await visitor.getByRole('link', { name: /View source/ }).getAttribute('href'), metadata().sourceUrl);
   const [download] = await Promise.all([

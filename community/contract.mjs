@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { qualityReviewSchema } from './quality.mjs';
 
 export const communityCategories = ['Retail', 'Operations', 'People', 'Education', 'Other'];
 export const archiveBytes = 16 * 1024 * 1024;
@@ -33,7 +34,8 @@ export const submissionSchema = z.strictObject({
 });
 
 export const decisionSchema = z.discriminatedUnion('decision', [
-  z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true) }),
+  z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
+  z.strictObject({ decision: z.literal('score_published'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
   z.strictObject({ decision: z.literal('request_changes'), note: z.string().trim().min(1).max(2000) }),
 ]);
 

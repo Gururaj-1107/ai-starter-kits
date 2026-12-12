@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
+import { evidenceNoteLength, qualityRubric } from '../community/quality.mjs';
+import { curatedQuality } from './template-quality.mjs';
+import { QualityBadge, QualityBreakdown } from './quality-score';
 import { routeHref, siteHref } from './routes.mjs';
 import './community.css';
 
@@ -107,6 +110,7 @@ function TemplateGrid({ templates, navigate, showCreator = true }) {
       <p className="community-meta">{item.category} · v{item.version}</p>
       <Title className="community-card-title"><a href={routeHref('community', { template: item.id })} onClick={navigate}>{item.title}</a></Title>
       {showCreator && <p className="community-meta">By <CreatorByline template={item} navigate={navigate} /></p>}
+      <QualityBadge score={item.quality} />
     </div>
   </article>)}</div>;
 }
@@ -124,6 +128,7 @@ function Listing({ template, navigate }) {
   return <>
     <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
     <p className="community-description">{template.description}</p>
+    <QualityBreakdown score={template.quality} version={template.version} />
     <div className="community-actions">
       <a className="primary" href={template.archiveUrl}>Download ZIP</a>
       {template.demoUrl && <a className="secondary" href={template.demoUrl}>Open live demo →</a>}
@@ -136,33 +141,60 @@ function Listing({ template, navigate }) {
   </>;
 }
 
-function Review({ detail, busy, onDecision }) {
+function Review({ detail, busy, onDecision, backfill = false }) {
   const [digest, setDigest] = useState('');
   const [verified, setVerified] = useState(false);
   const [note, setNote] = useState('');
   const checksum = detail.assets.find(({ slot }) => slot === 'archive')?.sha256;
   const assetUrl = (slot) => `${base}/submissions/${detail.submission.id}/${slot}`;
+  function score(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const factors = Object.fromEntries(qualityRubric.map(({ id }) => [id, {
+      rating: Number(form.get(`rating-${id}`)), note: form.get(`note-${id}`),
+    }]));
+    onDecision({
+      decision: backfill ? 'score_published' : 'approve',
+      sha256: digest.trim().toLowerCase(),
+      verified,
+      quality: { rubricVersion: 1, testedConfiguration: form.get('configuration'), factors },
+    });
+  }
   return <>
     <p className="community-description">{detail.submission.description}</p>
     <a className="secondary" href={assetUrl('archive')}>Download submission ZIP</a>
     <div className="community-previews">{detail.assets.filter(({ slot }) => slot !== 'archive').map(({ slot }) =>
       <Screenshot key={slot} src={assetUrl(slot)} alt={`Submitted screenshot ${slot}`} />)}</div>
     <p className="community-meta">Expected checksum <code>{checksum}</code></p>
-    <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'approve', sha256: digest.trim().toLowerCase(), verified }); }}>
+    <form className="community-form" onSubmit={score}>
       <fieldset disabled={busy}>
         <label>Verified ZIP checksum<input value={digest} onChange={(event) => setDigest(event.target.value)} required pattern="[0-9a-fA-F]{64}" maxLength={64} /></label>
         <label className="community-checkbox"><input type="checkbox" checked={verified} onChange={(event) => setVerified(event.target.checked)} required />
           I checked the archive, licensing, screenshots, and Docker setup in an isolated environment.
         </label>
-        <button type="submit" className="primary" disabled={!verified || digest.trim().toLowerCase() !== checksum}>Approve and publish</button>
+        <label>Tested configuration<input name="configuration" maxLength={120} placeholder="Docker Compose, seeded PostgreSQL" required /></label>
+        <h2>Quality score</h2>
+        <p>Rate each factor from 0 to 5. Use 0 for absent or unverified evidence, 1–2 for substantial gaps, 3 for meeting expectations, 4 for strong evidence, and 5 for comprehensive evidence. These notes are public.</p>
+        <div className="quality-review-fields">{qualityRubric.map(({ id, label, weight, guidance }) => <fieldset key={id}>
+          <legend>{label} · {weight} points</legend>
+          <p>{guidance}</p>
+          <label>{label} rating<select aria-label={`${label} rating`} name={`rating-${id}`} required defaultValue="">
+            <option value="" disabled>Select a rating</option>
+            {[0, 1, 2, 3, 4, 5].map((rating) => <option key={rating}>{rating}</option>)}
+          </select></label>
+          <label>{label} evidence<textarea name={`note-${id}`} maxLength={evidenceNoteLength} rows={2} required /></label>
+        </fieldset>)}</div>
+        <button type="submit" className="primary" disabled={!verified || digest.trim().toLowerCase() !== checksum}>
+          {backfill ? 'Publish quality score' : 'Approve and publish'}
+        </button>
       </fieldset>
     </form>
-    <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'request_changes', note }); }}>
+    {!backfill && <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'request_changes', note }); }}>
       <fieldset disabled={busy}>
         <label>Review feedback<textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={3} required /></label>
         <button type="submit" className="secondary">Request changes</button>
       </fieldset>
-    </form>
+    </form>}
   </>;
 }
 
@@ -309,6 +341,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         <h3>{title}</h3>
         <p>{description}</p>
         <p><a href={siteHref(`community/${slug}-${version}.zip`)} download>Download ZIP</a> · v{version} · MIT</p>
+        <QualityBreakdown score={curatedQuality(slug, version)} version={version} />
         <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
       </li>)}</ul>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
@@ -382,12 +415,15 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
             setPanel('detail');
           })}>{item.title} · v{item.version}</button>
           <span>{item.unlisted && item.status === 'published' ? 'Unlisted' : labels[item.status]}</span>
+          {item.status === 'published' && <QualityBadge score={item.quality} />}
           {panel === 'mine' && item.isPublic && <PublishedTemplateActions listingId={item.listingId} navigate={navigate} />}
         </li>)}
       </ul>}
       {panel === 'detail' && detail && <>
         <p className="community-meta">v{detail.submission.version} · {labels[detail.submission.status]}</p>
         {detail.submission.reviewNote && <p className="community-message">{detail.submission.reviewNote}</p>}
+        {detail.submission.status === 'published' &&
+          <QualityBreakdown score={detail.submission.quality} version={detail.submission.version} />}
         {!detail.reviewing && detail.submission.isPublic &&
           <PublishedTemplateActions listingId={detail.submission.listingId} navigate={navigate} />}
         {!detail.reviewing && detail.submission.status === 'draft' && <ProjectForm detail={detail} busy={busy} onUpload={send} />}
@@ -396,11 +432,12 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
             await api(`/submissions/${detail.submission.id}/withdraw`, { method: 'POST' }); await openPanel('mine');
             setMessage('Submission withdrawn.');
           })}>Withdraw submission</button>}
-        {detail.reviewing && detail.submission.status === 'pending' &&
-          <Review key={detail.submission.id} detail={detail} busy={busy} onDecision={(data) => perform(async () => {
+        {detail.reviewing && (detail.submission.status === 'pending' || (detail.submission.isPublic && !detail.submission.quality)) &&
+          <Review key={detail.submission.id} detail={detail} busy={busy} backfill={detail.submission.isPublic} onDecision={(data) => perform(async () => {
             await api(`/submissions/${detail.submission.id}/review`, { method: 'POST', data });
             await openPanel('queue');
-            setMessage(data.decision === 'approve' ? 'Template published.' : 'Feedback sent to the contributor.');
+            const messages = { approve: 'Template and quality score published.', score_published: 'Quality score published.', request_changes: 'Feedback sent to the contributor.' };
+            setMessage(messages[data.decision]);
           })} />}
         {detail.reviewing && detail.submission.status === 'published' &&
           <button type="button" className="secondary" disabled={busy} onClick={() => {
