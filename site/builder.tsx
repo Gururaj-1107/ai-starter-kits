@@ -16,10 +16,10 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
   return <div className="landing-hero">
     <div className="landing-copy">
       <h1 id="page-title" tabIndex={-1}>Big ideas.<br /><span>Working code.</span></h1>
-      <p>Start with a tested full-stack app. Try it live, then download the source, setup guide, and handoff for your coding agent.</p>
+      <p>Start with a tested full-stack project. Try it live, download the source, and make it your own.</p>
       <div className="landing-actions">
-        <a href={routeHref('catalog')} className="primary landing-cta" onClick={navigate}>Explore starters <span aria-hidden="true">→</span></a>
-        <a href={routeHref('docs', null, '#docs-quickstart')} className="landing-docs-link" onClick={navigate}>Read the quickstart <span aria-hidden="true">→</span></a>
+        <a href={routeHref('login')} className="primary landing-cta" onClick={navigate}>Get started <span aria-hidden="true">→</span></a>
+        <a href={routeHref('catalog')} className="landing-catalog-link" onClick={navigate}>Browse starters</a>
       </div>
     </div>
     {featured && active && <figure className="landing-showcase">
@@ -29,10 +29,6 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
             aria-controls="featured-preview" onClick={() => setPreviewId(starter.id)}>{previewNames[starter.id] ?? starter.name}</button>)}
         </div>
         <div className="landing-window" id="featured-preview">
-          <div className="landing-toolbar">
-            <span className="landing-dots" aria-hidden="true"><i /><i /><i /></span>
-            <code>{active.defaultConfiguration}.zip</code>
-          </div>
           <img key={active.id} src={siteHref(active.presentation.screenshot)} alt={active.presentation.alt ?? `${active.name} interface`}
             fetchPriority={active.id === featured[0]?.id ? 'high' : 'auto'} />
         </div>

@@ -43,6 +43,48 @@ async function followHeader(page, name) {
   await link.click();
 }
 
+test('Get started and Log in lead to GitHub sign-in with a hosted fallback', { timeout: 35_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 } });
+  const loginUrl = new URL('login/', origin).href;
+  const heading = page.getByRole('heading', { name: 'Log in to Starter Kits', exact: true });
+  const headerLogin = page.locator('.site-header').getByRole('link', { name: 'Log in', exact: true });
+  const authorizeUrl = 'https://github.com/login/oauth/authorize?client_id=fixture';
+  const authRequests = [];
+  await page.route('**/api/v1/status', (route) => route.fulfill({ json: { savedProjects: true } }));
+  await page.route('**/api/auth/get-session', (route) => route.fulfill({ contentType: 'application/json', body: 'null' }));
+  await page.route('**/api/auth/sign-in/social', (route) => {
+    authRequests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { url: authorizeUrl } });
+  });
+  await page.route(authorizeUrl, (route) => route.fulfill({ body: 'GitHub authorization fixture' }));
+  await page.goto(origin);
+  await headerLogin.waitFor();
+  assert.equal(await headerLogin.getAttribute('href'), loginUrl);
+  assert.equal(await page.getByRole('button', { name: 'Menu', exact: true }).getAttribute('aria-expanded'), 'false');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.getByRole('link', { name: 'Get started', exact: true }).click();
+  await heading.waitFor();
+  assert.equal(page.url(), loginUrl);
+  assert.equal(authRequests.length, 0);
+  await page.getByRole('button', { name: 'Continue with GitHub', exact: true }).click();
+  await page.waitForURL(authorizeUrl);
+  assert.deepEqual(authRequests, [{ provider: 'github', callbackURL: new URL('saved/', origin).href }]);
+  assert.equal(page.context().pages().length, 1);
+
+  await page.route('**/api/v1/status', (route) => route.fulfill({ json: { savedProjects: false } }));
+  await page.goto(origin);
+  await headerLogin.click();
+  const hostedLogin = page.getByRole('link', { name: 'Log in on hosted Starter Kits', exact: true });
+  await hostedLogin.waitFor();
+  assert.equal(new URL(await hostedLogin.getAttribute('href')).hostname, 'starter-kits.starter-kits-worker.workers.dev');
+  await page.getByRole('link', { name: 'Browse as a guest', exact: true }).click();
+  await page.getByRole('heading', { name: 'Browse starters', exact: true }).waitFor();
+  assert.equal(authRequests.length, 1);
+});
+
 test('project links stay in the desktop header and open from the mobile menu', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });

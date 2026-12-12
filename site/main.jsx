@@ -12,6 +12,7 @@ import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { projectSetup } from './project-setup.mjs';
 import { Workspace } from './workspace.tsx';
+import { LoginPage } from './login.tsx';
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
 import { LiveDemo } from './live-demo.tsx';
 import { readRoute, routeHref, siteHref } from './routes.mjs';
@@ -29,7 +30,7 @@ const Community = lazy(() => import('./community.jsx'));
 const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
 const pageTitles = {
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
-  saved: 'Saved projects', docs: 'Documentation', community: 'Community', demo: 'Live demo',
+  saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
 };
 const initialRoute = readRoute(location.href);
 if (initialRoute.url.href !== location.href) history.replaceState(history.state, '', initialRoute.url);
@@ -111,7 +112,9 @@ function App() {
   useEffect(() => {
     const title = demo ? `${demo.name} demo` : pageTitles[route.page];
     document.title = title ? `${title} | Starter Kits` : 'Starter Kits';
-    if (!demo) revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
+    if (!demo && (route !== initialRoute || route.url.hash)) {
+      revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
+    }
   }, [demo, route.page, route.url.hash]);
 
   useEffect(() => {
@@ -327,6 +330,7 @@ function App() {
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
       </section>}
+      {route.page === 'login' && <LoginPage navigate={navigate} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
         <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>

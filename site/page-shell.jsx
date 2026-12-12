@@ -3,7 +3,7 @@ import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
   home: 'page-title', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
-  open: 'open-project-heading', saved: 'saved-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
+  open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 
 const navigation = [['catalog', 'Catalog'], ['compare', 'Compare'], ['community', 'Community'], ['docs', 'Documentation']];
@@ -23,9 +23,12 @@ export function SiteHeader({ page, navigate }) {
     <a className="wordmark" href={routeHref('home')} onClick={follow}>
       <span className="brand-sign" aria-hidden="true" />Starter Kits
     </a>
-    <button className="secondary site-menu-toggle" type="button" aria-expanded={expanded}
-      aria-controls="site-navigation site-tools" onClick={() => setExpanded(!expanded)}>Menu</button>
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
-    <div id="site-tools" className="site-actions">{links(tools, 'secondary')}</div>
+    <div className="site-account-actions">
+      <div id="site-tools" className="site-actions">{links(tools, 'secondary')}</div>
+      <a className="primary site-login" href={routeHref('login')} aria-current={page === 'login' ? 'page' : undefined} onClick={follow}>Log in</a>
+      <button className="secondary site-menu-toggle" type="button" aria-expanded={expanded}
+        aria-controls="site-navigation site-tools" onClick={() => setExpanded(!expanded)}>Menu</button>
+    </div>
   </header>;
 }

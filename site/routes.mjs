@@ -1,4 +1,4 @@
-export const pages = ['catalog', 'compare', 'build', 'open', 'saved', 'docs', 'community', 'demo'];
+export const pages = ['catalog', 'compare', 'build', 'open', 'saved', 'login', 'docs', 'community', 'demo'];
 
 const legacySections = {
   '#browse-heading': 'catalog', '#compare-heading': 'compare', '#configure-heading': 'build',

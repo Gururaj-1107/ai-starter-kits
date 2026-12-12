@@ -2,7 +2,7 @@
 
 ## Next release checkpoint
 
-- `feature/site-routing` starts from the Resume a Project merge (`a9a467f`). The homepage shows featured starters, and the catalog, comparison, configuration, ZIP inspection, saved projects, documentation, Community, and live demos have direct routes. The checklist uses a checkbox-sized column. Live demos use the full page and keep the catalog draft in tab memory when returning. Legacy share URLs still resolve. Verify the static route entry points on Workers and GitHub Pages before release.
+- `feature/site-routing` starts from the Resume a Project merge (`a9a467f`). The homepage features starters and links to the GitHub login page. The catalog, comparison, configuration, ZIP inspection, saved projects, documentation, Community, and live demos have direct routes. The checklist uses a checkbox-sized column. Live demos use the full page and keep the catalog draft in tab memory when returning. Legacy share URLs still resolve. Verify the static route entry points on Workers and GitHub Pages before release.
 
 - Resume a Project adds browser-local folder and ZIP review, scoped context suggestions, bounded line previews where source is known, and an editable token budget. The downloadable checkpoint restores task and setup progress and requires a fresh selection for changed or missing files.
 - The catalog adds Accessibility Remediation Board, Field Inspection Log, Dataset Labeling Queue, Conference Proposal Review, and Procedure Acknowledgment. The source tree has 30 starters and 37 configurations. The browser recognizes exports from `b87175f` using its 32-configuration fingerprint snapshot and preserves the two source-backed upgrade pilots.
