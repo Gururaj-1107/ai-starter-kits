@@ -27,3 +27,15 @@ Open the printed URL, download an affected configuration, and follow the README 
 - Check that each affected ZIP extracts, installs, builds, and passes its own tests. Document the setup and operator steps and link them from the handoff.
 - Update the exported tests when behavior changes. Run `npm run benchmark -- --check`. When the measured inputs change, regenerate the report with `npm run benchmark -- --write` and include it in the pull request.
 - For a guided-catalog wave, add one realistic brief, compatible preset comparison, and first task per starter. Link each coverage claim to a working feature and name the exported check that exercises it. Keep requirements that the starter cannot cover visible as remaining or unclear work.
+
+## Starter commands
+
+From the repository root, run `npm run starter:create -- my-kit sqlite` or replace sqlite with postgres. Choose an unused lowercase ID. This copies a working example into a new folder with draft.json. It does not register or publish anything.
+
+Replace the sample domain code, copy the adjusted manifest entry into catalog/catalog.json and remove draft.json before submission. Register capability labels, discovery metadata, first workflow and context fixtures. Replace example harness references with domain-specific tests. For Postgres register the roles and demo seed. For SQLite register the local workflow and Windows export selection. Update catalog count assertions and generated benchmark outputs. Keep local verification independent of hosted accounts.
+
+- `npm run starter:inspect -- experiment-tracker` shows the resolved stack and setup.
+- `node catalog/starter.mjs validate` prints a JSON report and exits nonzero on validation errors. Keyword overlaps are review suggestions.
+- `npm run starter:test -- experiment-tracker` checks clean exported installations for one starter. PostgreSQL configurations require Docker.
+
+Submit changes through a pull request. Community submissions remain subject to maintainer review.
