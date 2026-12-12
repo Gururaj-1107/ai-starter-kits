@@ -475,3 +475,10 @@ footer a { color: var(--muted); }
 .repair-tools summary:focus-visible { outline: 3px solid #298361; outline-offset: 3px; }
 .repair-tools textarea, .repair-tools pre { display: block; width: 100%; max-width: 100%; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere; padding: .6rem; }
 .repair-tools li { margin-block: .5rem; }
+
+.intelligence {padding:1rem; border:1px solid #8ca799; border-radius:1rem; margin-block:1rem; overflow-wrap:anywhere; min-width:0;}
+.intelligence h5 {font-size:1.1rem;margin:0;}
+.intelligence article {border-top:1px solid #8ca799; padding-block:.6rem;}
+.intelligence details {max-height:22rem; overflow:auto;}
+.intelligence input {max-width:100%; min-width:0;}
+.intelligence summary:focus-visible {outline:2px solid currentColor;}

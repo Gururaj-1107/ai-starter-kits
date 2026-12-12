@@ -20,6 +20,7 @@ const fields = {
   selections: z.array(reference).max(3).refine((items) => new Set(items.map(({ path }) => path)).size === items.length),
 };
 const schema = z.discriminatedUnion('schemaVersion', [
+  z.strictObject({ schemaVersion: z.literal(3), ...fields, delivery: deliverySchema.optional(), decisions: z.string().max(1500) }),
   z.strictObject({ schemaVersion: z.literal(1), ...fields }),
   z.strictObject({ schemaVersion: z.literal(2), ...fields, delivery: deliverySchema }),
 ]);
@@ -27,12 +28,13 @@ export const checkpointLimit = 128 * 1024;
 
 export async function catalogBaseline(project) {
   if (project.schemaVersion !== 2) return null;
-  const [older, newer, delivery] = await Promise.all([
+  const [older, newer, delivery, run] = await Promise.all([
+    import('./baselines/catalog-b34652b.json', { with: { type: 'json' } }),
     import('./baselines/catalog-be09228.json', { with: { type: 'json' } }),
     import('./baselines/catalog-b87175f.json', { with: { type: 'json' } }),
     import('./baselines/catalog-09793de.json', { with: { type: 'json' } }),
   ]);
-  return [delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
+  return [run.default, delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
     .flatMap(({ entries }) => entries).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
 }
 
@@ -89,7 +91,7 @@ export async function createCheckpoint(opened, draft, selections) {
   const references = await Promise.all(selections.map(async ({ path, mode }) => ({ path, mode, hash: await sha256(files.get(path)) })));
   const configuration = opened.project?.configuration ?? null;
   if (draft.delivery && draft.delivery.configuration !== configuration) throw new Error('This delivery plan belongs to a different configuration.');
-  return schema.parse({ schemaVersion: draft.delivery ? 2 : 1, configuration,
+  return schema.parse({ schemaVersion: draft.decisions !== undefined ? 3 : draft.delivery ? 2 : 1, configuration,
     baseline: opened.baseline?.baselineId ?? null, ...draft,
     setup: (opened.checklist?.setup ?? []).map(({ text, completed }) => ({ text, completed })), selections: references });
 }

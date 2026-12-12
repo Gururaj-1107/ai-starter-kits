@@ -18,8 +18,9 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
       <h1 id="page-title" tabIndex={-1}>Start with a<br /><span>working app.</span></h1>
       <p>Explore full-stack projects you can run yourself. Try a live demo, then download the source, database setup, and run instructions.</p>
       <div className="landing-actions">
-        <a href={routeHref('login')} className="primary landing-cta" onClick={navigate}>Get started <span aria-hidden="true">→</span></a>
-        <a href={routeHref('catalog')} className="landing-catalog-link" onClick={navigate}>Browse starters</a>
+        <a href={routeHref('catalog')} className="primary landing-cta" onClick={navigate}>Browse starters</a>
+        <a href={routeHref('catalog',null,'#brief')} onClick={navigate}>Describe your project</a>
+        <a href={routeHref('open')} onClick={navigate}>Continue project</a>
       </div>
       <a className="landing-overview-link" href={routeHref('home', null, '#overview-heading')} onClick={navigate}>
         See the walkthrough <span aria-hidden="true">↓</span>

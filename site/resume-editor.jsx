@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { createInspectionHandoff, createResumeHandoff } from './resume-handoff.mjs';
 import { changePreview, checkpointLimit, createCheckpoint, restoreCheckpoint, reviewFiles } from './resume-review.mjs';
+import { Intelligence, Evidence } from './continue.jsx';
 import { DeliveryPanel } from './delivery-panel.jsx';
 import { deliveryStatus } from './delivery-plan.mjs';
 
 export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
   const [delivery, setDelivery] = useState(opened.delivery);
   const [area, setArea] = useState(areas.find(({ id }) => id === opened.delivery?.tasks.find((entry) => entry.text === task)?.area)?.id ?? areas[0]?.id ?? '');
+  const [decisions,setDecisions]=useState('');
+  const [sourceTokens,setSourceTokens]=useState(0);
   const [budget, setBudget] = useState(4000);
   const [selected, setSelected] = useState([]);
   const [stale, setStale] = useState([]);
@@ -48,6 +51,10 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         if (opened.baseline.baselineId !== opened.current?.baselineId) handoff.agents = opened.baseline.files.get('AGENTS.md') ?? handoff.agents;
         files = createResumeHandoff(opened.files, handoff, paths, diffs);
       }
+      if(paths.length){
+        const types=[...new Set(paths.map(path=>path.endsWith('.sql')?'SQL migration':path.startsWith('tests/')?'verification':/tsx|jsx|css/.test(path)?'UI':'application code'))];
+        files.set('AGENTS.md',files.get('AGENTS.md')+'\nSelected architecture areas: '+types.join(', ')+'. Excerpts show up to 1,600 characters each. Review the full file before editing.\n');
+      }
       const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
       const estimate = inputTokens(handoffInput(files));
       const contributions = selected.map(({ path }) => ({ path, tokens: inputTokens(diffs.get(path) ?? excerpt(opened.files.get(path))) }))
@@ -56,9 +63,11 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
     });
   }
 
-  const evidence = areas.find(({ id }) => id === (delivery?.tasks.find((task) => task.id === delivery.selected)?.area ?? area))?.tests
+  const evidence = areas.find(({ id }) => id === (planned?.area ?? area))?.tests
     .filter((path) => opened.files.has(path)) ?? [];
   return <>
+    <Evidence opened={opened} task={task} evidence={evidence}/>
+    <div id="continue-tasks"/>
     {opened.known && <DeliveryPanel configuration={filename} tasks={delivery?.tasks ?? []} selected={delivery?.selected}
       disabled={busy} evidence={evidence} areaLabels={areas}
       setTasks={(tasks) => setDelivery({ ...delivery, tasks })} onSelect={(id) => setDelivery({ ...delivery, selected: id })}
@@ -83,6 +92,8 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         <label>Acceptance checks, one per line <textarea maxLength={2400} value={checks} onChange={(event) => setChecks(event.target.value)} /></label>
         <label>Handoff input budget <select value={budget} onChange={(event) => setBudget(Number(event.target.value))}>
           {[2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
+        <Intelligence opened={opened} task={task} context={areas.find(c=>c.id===area)} budget={budget}
+          setSelected={setSelected} onAnalysis={setSourceTokens}/>
         <label>Optional excerpts, choose up to three <select multiple size={5} value={selected.map(({ path }) => path)} onChange={(event) => {
           const paths = Array.from(event.target.selectedOptions, ({ value }) => value);
           if (paths.length > 3) { setError('Select up to three project files.'); return; }
@@ -110,12 +121,14 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
       {visible.estimate > budget && <><p>Raise the budget or remove context before exporting. The task and checks stay in the handoff.</p>
         <ul aria-label="Selected context by size">{visible.contributions.map(({ path, tokens }) =>
           <li key={path}><code>{path}</code> · {tokens} estimated tokens</li>)}</ul></>}
+      {sourceTokens>0&&<p>Compared with {sourceTokens.toLocaleString()} eligible source tokens, this handoff uses {Math.abs(Math.round(100*(1-visible.estimate/sourceTokens)))}% {visible.estimate>sourceTokens?'more':'less'} estimated input. Agent usage varies.</p>}
       <pre aria-label="Resume handoff preview">{[...visible.files.values()].join('\n\n')}</pre>
       <button type="button" className="primary" disabled={Boolean(blocked) || visible.estimate > budget || busy}
         onClick={() => downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}>Download handoff ZIP</button>
     </>}
     <details className="resume-checkpoint">
       <summary>Resume checkpoint</summary>
+      <label>Implementation decisions (local checkpoint only)<textarea value={decisions} onChange={e=>setDecisions(e.target.value)} maxLength={1500}/></label>
       <p>Save the task, checks, setup progress, and references to files you reviewed.</p>
       {!!setup.length && <fieldset><legend>Setup progress</legend>{setup.map(({ text, completed }, index) =>
         <label key={index}><input type="checkbox" checked={completed} onChange={(event) => {
@@ -124,7 +137,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         }} />{text}</label>)}</fieldset>}
       <button type="button" className="secondary" disabled={busy || !task.trim()} onClick={() => void perform(async () => {
         const checkpoint = await createCheckpoint({ ...opened, checklist: { ...opened.checklist, setup } },
-          { task, checks: currentChecks(), area, budget, ...(delivery && { delivery }) }, selected);
+          { task, checks: currentChecks(), area, budget, ...(decisions.trim() && {decisions}), ...(delivery && { delivery }) }, selected);
         downloadArchive(JSON.stringify(checkpoint, null, 2), `${filename}-checkpoint.json`, 'application/json');
       })}>Download resume checkpoint</button>
       <label>Open checkpoint <input type="file" accept=".json,application/json" disabled={busy} onChange={(event) => {
@@ -139,6 +152,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           setChecks(draft.checks.join('\n'));
           setArea(areas.find(({ id }) => id === draft.area)?.id ?? areas[0]?.id ?? '');
           setBudget(draft.budget);
+          setDecisions(draft.decisions??'');
           setSetup(draft.setup);
           setSelected(restored.selected);
           setStale(restored.stale);

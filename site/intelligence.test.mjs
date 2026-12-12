@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {analyze,recommendFiles} from './analysis.mjs';
+import {verifyEvidence} from './workspace-review.mjs';
+import {createCheckpoint,restoreCheckpoint} from './resume-review.mjs';
+import {createCatalog} from '../catalog/engine.mjs';
+import {composeProject,sourcePaths} from '../catalog/compose.mjs';
+import {describeBaseline,compareUpgrade,applyUpgrade,reviewProject,stampProject} from './project-version.mjs';
+import {historicalBaseline} from './pilot-baselines.mjs';
+
+const read=p=>readFileSync(p,'utf8');
+const catalog=createCatalog(JSON.parse(read('catalog/catalog.json')));
+const sources=Object.fromEntries(sourcePaths(catalog).map(p=>[p,read(p)]));
+test('imports, cycles, routes, changes, limitations and private files',()=>{
+  const graph=analyze(new Map([['server.ts',"export * from './shared'; app.get('/api/items', read); import(other)"],
+    ['shared.ts',"import './server';"],['.env','PRIVATE'],['invalid.ts','const :;'],['secrets.ts','hidden']]),['shared.ts']);
+  assert.equal(graph.nodes.length,3);
+  assert.deepEqual(graph.nodes.find(n=>n.path==='server.ts').routes,['get /api/items']);
+  assert.ok(graph.affected.includes('server.ts'));
+  assert.equal(graph.warnings.length,2);
+  assert.equal(recommendFiles(graph,'items',{},'Minimal').selected[0].path,'server.ts');
+  assert.deepEqual(recommendFiles(graph,'items',{},'Custom').selected,[]);
+});
+test('checkpoints with decisions and verification reports expire on edits',async()=>{
+  const files=await stampProject(composeProject(catalog,sources,'tracker-local'));
+  const baseline=await describeBaseline(files);
+  const {configuration,template}=baseline.project;
+  const opened={files,baseline,project:baseline.project,changes:[]};
+  const draft=await createCheckpoint(opened,{task:'Change filter',checks:[],area:'',budget:2000,decisions:'Keep SQLite'},[]);
+  assert.equal(draft.schemaVersion,3);
+  assert.equal((await restoreCheckpoint(opened,JSON.stringify(draft))).draft.decisions,'Keep SQLite');
+  const hashes={...baseline.hashes};
+  delete hashes['.env.example'];
+  const report={configuration,template,hashes,time:new Date().toISOString(),version:1,checks:{doctor:'pass',build:'pass',test:'pass'}};
+  const check=()=>verifyEvidence(opened,JSON.stringify(report));
+  assert.equal((await check()).stale,false);
+  files.set('tracker/server.mjs','// edited');
+  assert.equal((await check()).stale,true);
+  report.configuration='other';
+  await assert.rejects(check);
+});
+for(const id of ['tracker-local','inventory-docker-auth','study-planner-local','csv-review-local','approvals-local-auth','lending-docker-auth']){
+  test('upgrade and retain local edits: '+id,async()=>{
+    const old=await historicalBaseline(id);
+    const target=await describeBaseline(composeProject(catalog,sources,id));
+    const files=await stampProject(old.files);
+    files.set('README.md','Local notes');
+    const review=await reviewProject(files,[old]);
+    const changes=compareUpgrade(review,target);
+    assert.ok(changes.some(c=>c.path==='README.md'&&c.status==='conflict'));
+    await assert.rejects(applyUpgrade(files,target,changes,new Map()));
+    const upgraded=await applyUpgrade(files,target,changes,new Map([['README.md','local']]));
+    assert.equal(upgraded.get('README.md'),'Local notes');
+    assert.ok(upgraded.has('verify.mjs'));
+    assert.equal((await reviewProject(upgraded,[target])).baseline.baselineId,target.baselineId);
+  });
+}
+
+test('generated verification runs in a separate trusted project and imports without logs',async t=>{
+  const {mkdtempSync,writeFileSync,rmSync,mkdirSync}=await import('node:fs');
+  const {execFileSync}=await import('node:child_process');
+  const {join,dirname}=await import('node:path');
+  const {tmpdir}=await import('node:os');
+  const cwd=mkdtempSync(join(tmpdir(),'verify-script-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const files=composeProject(catalog,sources,'tracker-local');
+  const pkg=JSON.parse(files.get('package.json'));
+  for(const name of ['doctor','build','test'])pkg.scripts[name]='node -e "console.log(12345)"';
+  files.set('package.json',JSON.stringify(pkg));
+  const stamped=await stampProject(files);
+  for(const [path,text] of stamped){
+    mkdirSync(dirname(join(cwd,path)),{recursive:true});
+    writeFileSync(join(cwd,path),text);
+  }
+  execFileSync(process.execPath,[process.env.npm_execpath,'run','verify'],{cwd});
+  const report=read(join(cwd,'verification.json'));
+  const baseline=await describeBaseline(files);
+  const evidence=await verifyEvidence({project:baseline.project,files:stamped,baseline,changes:[]},report);
+  assert.equal(evidence.stale,false);
+  assert.equal(evidence.checks.test,'pass');
+  assert.ok(!report.includes('12345"'));
+});
+
+test('contributor CLI scaffolds both foundations without replacing existing work',t=>{
+  for(const [stack,base] of [['sqlite','incident-status'],['postgres','feedback-roadmap']]){
+    const cwd=mkdtempSync(join(tmpdir(),'starter-draft-'));
+    t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+    mkdirSync(join(cwd,'catalog'));
+    copyFileSync('catalog/catalog.json',join(cwd,'catalog/catalog.json'));
+    cpSync(base,join(cwd,base),{recursive:true});
+    const run=()=>execFileSync(process.execPath,[resolve('catalog/starter.mjs'),'create','example-kit',stack],{cwd,stdio:'pipe'});
+    run();
+    assert.equal(JSON.parse(read(join(cwd,'example-kit/draft.json'))).id,'example-kit');
+    assert.match(read(join(cwd,'example-kit/server.mjs')),/example-kit/);
+    assert.throws(run);
+  }
+});
