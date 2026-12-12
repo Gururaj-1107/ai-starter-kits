@@ -174,22 +174,57 @@
   line-height: 1;
 }
 .landing-overview h2:focus-visible { outline-color: #d4c0ff; }
-.landing-overview p {
+.landing-overview-copy p {
   max-width: 33ch;
   margin-block-start: .85rem;
   color: #ded8eb;
   line-height: 1.6;
 }
-.landing-overview video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+.walkthrough { min-width: 0; }
+.walkthrough-screen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
   border: 1px solid #a69ab946;
   border-radius: .75rem;
-  background: #141321;
+  background: #f6f5f1;
 }
-.landing-overview video:focus-visible { outline-color: #d4c0ff; }
+.walkthrough-screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.walkthrough-screen img, .walkthrough-caption p { opacity: 0; }
+.walkthrough-screen img[data-active='true'], .walkthrough-caption p[data-active='true'] { opacity: 1; }
+.walkthrough-caption { display: grid; margin-block: .65rem; }
+.walkthrough-caption p {
+  grid-area: 1 / 1;
+  align-self: center;
+  color: #ded8eb;
+  font-size: .86rem;
+}
+.walkthrough-controls, .walkthrough-steps { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.walkthrough-controls { justify-content: space-between; }
+.walkthrough-controls button {
+  padding: .43rem .68rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: #ffffff0d;
+  color: #eee7f8;
+  font-size: .82rem;
+  font-weight: 600;
+}
+.walkthrough-controls button:hover { background: #ffffff24; }
+.walkthrough-controls button:focus-visible { outline-color: #d4c0ff; }
+.walkthrough-steps button[aria-pressed='true'] {
+  border-color: #d3bbff;
+  background: #d9c8ff;
+  color: #251b35;
+}
+.walkthrough-controls .walkthrough-playback { border-color: #a69ab96b; }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes landing-enter { from { opacity: .7; transform: translateY(.65rem); } }
@@ -198,14 +233,21 @@
   .landing-showcase { animation: landing-enter .53s var(--ease, ease-out) .08s both; }
   .landing-window img { animation: landing-preview-enter .25s ease-out both; }
   .landing-stage { transition: background-color .42s var(--ease, ease-out); }
-  .landing-options button, .landing-preview-actions a, .landing-catalog-link { transition: color .18s ease, background-color .18s ease; }
+  .landing-options button, .landing-preview-actions a, .landing-catalog-link, .walkthrough-controls button { transition: color .18s ease, background-color .18s ease; }
+  .walkthrough-screen img {
+    transform: scale(1.025);
+    transition: opacity .85s ease-in-out, transform 1.15s cubic-bezier(.22, 1, .36, 1);
+  }
+  .walkthrough-screen img[data-active='true'] { transform: scale(1); }
+  .walkthrough-caption p { transform: translateY(.22rem); transition: opacity .48s ease, transform .62s var(--ease, ease-out); }
+  .walkthrough-caption p[data-active='true'] { transform: translateY(0); }
 }
 
 @media (max-width: 58rem) {
   .landing-hero, .landing-overview { grid-template-columns: minmax(0, 1fr); }
   .landing-copy h1 { font-size: clamp(3.3rem, 9vw, 5.3rem); }
   .landing-showcase { width: 100%; }
-  .landing-overview p { max-width: 52ch; }
+  .landing-overview-copy p { max-width: 52ch; }
 }
 
 @media (max-width: 36rem) {

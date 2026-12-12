@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { routeHref, siteHref } from './routes.mjs';
 import './landing.css';
 
@@ -22,7 +22,7 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
         <a href={routeHref('catalog')} className="landing-catalog-link" onClick={navigate}>Browse starters</a>
       </div>
       <a className="landing-overview-link" href={routeHref('home', null, '#overview-heading')} onClick={navigate}>
-        Watch the walkthrough <span aria-hidden="true">↓</span>
+        See the walkthrough <span aria-hidden="true">↓</span>
       </a>
     </div>
     {featured && active && <figure className="landing-showcase">
@@ -45,42 +45,6 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
       </figcaption>
     </figure>}
   </div>;
-}
-
-export function LandingOverview() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const visibleFraction = 0.5;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio < visibleFraction) return;
-      observer.disconnect();
-      if (!motion.matches) void video.play().catch(() => {});
-    }, { threshold: visibleFraction });
-    const stopObserving = () => observer.disconnect();
-    video.addEventListener('play', stopObserving, { once: true });
-    observer.observe(video);
-    return () => {
-      stopObserving();
-      video.removeEventListener('play', stopObserving);
-      video.pause();
-    };
-  }, []);
-
-  return <section className="landing-overview" aria-labelledby="overview-heading">
-    <div className="landing-overview-copy">
-      <h2 id="overview-heading" tabIndex={-1}>From demo<br />to download.</h2>
-      <p id="overview-description">Follow the Grocery starter. Find it in the catalog, try the live storefront, and see the setup commands and files you get in the ZIP.</p>
-    </div>
-    <video ref={videoRef} controls muted playsInline preload="none" width="1280" height="720"
-      aria-label="Starter Kits walkthrough" aria-describedby="overview-description"
-      poster={siteHref('showcase/starter-kits-walkthrough.webp')}>
-      <source src={siteHref('showcase/starter-kits-walkthrough.mp4')} type="video/mp4" />
-    </video>
-  </section>;
 }
 
 export function SetupPanel({ startup, environment }: { startup: string[]; environment: string[] }) {

@@ -43,69 +43,60 @@ async function followHeader(page, name) {
   await link.click();
 }
 
-test('the homepage walkthrough starts muted in view and respects a manual pause', { timeout: 30_000 }, async (t) => {
+test('the homepage slideshow advances in view and respects a manual pause', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 320, height: 620 }, reducedMotion: 'no-preference' });
-  const movieUrl = new URL('showcase/starter-kits-walkthrough.mp4', origin).href;
-  const videoRequests = [];
-  page.on('request', (request) => { if (request.url() === movieUrl) videoRequests.push(request); });
-
+  await page.clock.install();
   await page.goto(origin);
-  const video = page.getByLabel('Starter Kits walkthrough', { exact: true });
-  await video.waitFor();
-  assert.equal(await video.evaluate((element) => element.paused), true);
-  assert.equal(videoRequests.length, 0);
+  const slides = page.getByRole('group', { name: 'Starter Kits walkthrough', exact: true });
+  const browse = slides.getByRole('button', { name: 'Browse', exact: true });
+  const live = slides.getByRole('button', { name: 'Try live', exact: true });
+  await browse.waitFor();
+  await page.clock.fastForward(6000);
+  assert.equal(await browse.getAttribute('aria-pressed'), 'true');
 
-  await page.getByRole('link', { name: 'Watch the walkthrough', exact: true }).click();
-  await page.waitForFunction(() => {
-    const video = document.querySelector('.landing-overview video');
-    return video && !video.paused && video.currentTime > 0;
-  });
-  assert.equal(await video.evaluate((element) => element.muted), true);
-  assert.ok(videoRequests.length > 0);
-  await video.evaluate((element) => element.pause());
+  await page.getByRole('link', { name: 'See the walkthrough', exact: true }).click();
+  await slides.locator('.walkthrough-screen').scrollIntoViewIfNeeded();
+  await page.clock.runFor(5000);
+  await slides.getByRole('button', { name: 'Try live', pressed: true }).waitFor();
+  const image = slides.getByRole('img', { name: /Cedar & Stem grocery storefront/ });
+  assert.ok(parseFloat(await image.evaluate((element) => getComputedStyle(element).transitionDuration)) >= 0.5);
+  await slides.getByRole('button', { name: 'Pause slideshow' }).click();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.waitForFunction(() => document.querySelector('.landing-overview video').getBoundingClientRect().top >= innerHeight);
-  await video.scrollIntoViewIfNeeded();
-  assert.equal(await video.evaluate(async (element) => {
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    return element.paused;
-  }), true);
+  await slides.locator('.walkthrough-screen').scrollIntoViewIfNeeded();
+  await page.clock.runFor(5000);
+  assert.equal(await live.getAttribute('aria-pressed'), 'true');
+  const play = slides.getByRole('button', { name: 'Play slideshow' });
+  await play.click();
+  await page.clock.runFor(5000);
+  await slides.getByRole('button', { name: 'Download', pressed: true }).waitFor();
+  await page.clock.runFor(5000);
+  await play.waitFor();
 });
 
-test('the homepage walkthrough plays on demand with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
+test('the homepage slideshow supports manual steps with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 320, height: 844 }, reducedMotion: 'reduce' });
-  const movieUrl = new URL('showcase/starter-kits-walkthrough.mp4', origin).href;
-  const videoRequests = [];
-  page.on('request', (request) => { if (request.url() === movieUrl) videoRequests.push(request); });
-
+  await page.clock.install();
   await page.goto(origin);
-  await page.getByRole('link', { name: 'Watch the walkthrough', exact: true }).click();
+  await page.getByRole('link', { name: 'See the walkthrough', exact: true }).click();
   assert.equal(new URL(page.url()).hash, '#overview-heading');
-  const video = page.getByLabel('Starter Kits walkthrough', { exact: true });
-  await video.waitFor();
-  assert.equal(await video.locator('source').getAttribute('src'), movieUrl);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  assert.equal(videoRequests.length, 0);
+  const slides = page.getByRole('group', { name: 'Starter Kits walkthrough', exact: true });
+  await slides.getByRole('button', { name: 'Play slideshow' }).waitFor();
+  await page.clock.fastForward(6000);
+  assert.equal(await slides.getByRole('button', { name: 'Browse', exact: true }).getAttribute('aria-pressed'), 'true');
 
-  const playback = await video.evaluate(async (element) => {
-    const initial = { controls: element.controls, paused: element.paused, autoplay: element.autoplay };
-    await element.play();
-    await new Promise((resolve) => element.addEventListener('timeupdate', resolve, { once: true }));
-    element.pause();
-    return { ...initial, duration: element.duration, currentTime: element.currentTime };
-  });
-  assert.equal(playback.controls, true);
-  assert.equal(playback.paused, true);
-  assert.equal(playback.autoplay, false);
-  assert.ok(playback.duration > 8 && playback.duration < 16);
-  assert.ok(playback.currentTime > 0);
-  assert.ok(videoRequests.length > 0);
+  await slides.getByRole('button', { name: 'Download', exact: true }).click();
+  const image = slides.getByRole('img', { name: 'Grocery project setup commands and ZIP file preview' });
+  await image.evaluate((element) => element.decode());
+  assert.equal(await image.getAttribute('src'), new URL('showcase/download-grocery.webp', origin).href);
+  assert.equal(await image.evaluate((element) => getComputedStyle(element).transitionDuration), '0s');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await slides.locator('video').count(), 0);
 });
 
 test('Get started and Log in lead to GitHub sign-in with a hosted fallback', { timeout: 35_000 }, async (t) => {

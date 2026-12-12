@@ -16,7 +16,7 @@ const reviewerId = 'sample-maintainer';
 const read = (path, encoding) => readFile(new URL(`../${path}`, import.meta.url), encoding);
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const contentTypes = { html: 'text/html', css: 'text/css', js: 'text/javascript', txt: 'text/plain', svg: 'image/svg+xml',
-  png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4' };
+  png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2' };
 
 async function seedListing(worker, origin, contributor, maintainer) {
   const catalog = createCatalog(JSON.parse(await read('catalog/catalog.json', 'utf8')));
