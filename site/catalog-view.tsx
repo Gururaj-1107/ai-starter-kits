@@ -20,6 +20,10 @@ type Starter = {
 type Recommendation = { template: Starter; matches: string[]; score: number };
 
 const taxonomy: Record<string, [domain: string, workflow: string]> = {
+  'service-sla': ['Operations', 'Service requests'],
+  'hackathon-judging': ['Events & Community', 'Hackathon judging'],
+  'experiment-tracker': ['Education', 'Research experiment'],
+  'subscription-planner': ['Data & Reporting', 'Subscription renewals'],
   'feedback-roadmap': ['Product development', 'Customer feedback'],
   'equipment-lending': ['Equipment', 'Equipment reservations'],
   'incident-status': ['Service operations', 'Incident status'],

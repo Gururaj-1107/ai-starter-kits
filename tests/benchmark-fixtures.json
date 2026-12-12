@@ -680,6 +680,62 @@
       "remainingChecks": [
         "Equal counts have a stable order."
       ]
+    },
+    {
+      "id": "subscription-planner-first-change",
+      "configuration": "subscription-planner-local",
+      "area": "subscription-planner",
+      "brief": "Subscription and Expense Planner. Add an upcoming renewals filter.",
+      "scratchPrompt": "Build this starter workflow. Track recurring subscriptions, compare monthly and annual costs and export a CSV. Add an upcoming renewals filter.",
+      "remainingTask": "Add an upcoming renewals filter.",
+      "prebuiltChecks": [
+        "The annual projection falls by twelve payments."
+      ],
+      "remainingChecks": [
+        "Cancelled subscriptions stay hidden from upcoming renewals."
+      ]
+    },
+    {
+      "id": "experiment-tracker-first-change",
+      "configuration": "experiment-tracker-local",
+      "area": "experiment-tracker",
+      "brief": "Research Experiment Tracker. Sort runs by metric.",
+      "scratchPrompt": "Build this starter workflow. Compare numeric metrics across reproducible experiment runs with parameters and notes. Sort runs by metric.",
+      "remainingTask": "Sort runs by metric.",
+      "prebuiltChecks": [
+        "Both parameter sets appear in the JSON export."
+      ],
+      "remainingChecks": [
+        "The JSON history preserves the original order."
+      ]
+    },
+    {
+      "id": "hackathon-judging-first-change",
+      "configuration": "hackathon-judging-docker-auth",
+      "area": "hackathon-judging",
+      "brief": "Hackathon Judging Platform. Export published results as CSV.",
+      "scratchPrompt": "Build this starter workflow. Assign judges to team submissions and publish weighted results. Export published results as CSV.",
+      "remainingTask": "Export published results as CSV.",
+      "prebuiltChecks": [
+        "The published weighted score is visible to teams."
+      ],
+      "remainingChecks": [
+        "Unpublished submissions stay private."
+      ]
+    },
+    {
+      "id": "service-sla-first-change",
+      "configuration": "service-sla-docker-auth",
+      "area": "service-sla",
+      "brief": "Service Request and SLA Management. Add a dispatcher filter for missed deadlines.",
+      "scratchPrompt": "Build this starter workflow. Assign private service requests and monitor priority response deadlines. Add a dispatcher filter for missed deadlines.",
+      "remainingTask": "Add a dispatcher filter for missed deadlines.",
+      "prebuiltChecks": [
+        "The customer sees the response while other customers cannot access it."
+      ],
+      "remainingChecks": [
+        "Only overdue requests appear with the filter enabled."
+      ]
     }
   ]
 }

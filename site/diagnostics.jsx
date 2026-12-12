@@ -50,7 +50,7 @@ export function RunGuide({setup,resolved}){
   const {configuration,capabilities}=resolved;
   const container=capabilities.includes('container-runtime');
   const windows=os==='Windows';
-  const historical=!['hackathon-team','incident-status','equipment-lending','feedback-roadmap'].includes(resolved.template.id);
+  const historical=!['hackathon-judging','subscription-planner','experiment-tracker','service-sla'].includes(resolved.template.id);
   return <>
     <details className="repair-tools">
       <summary>Check requirements and first run</summary>
@@ -59,7 +59,7 @@ export function RunGuide({setup,resolved}){
       {setup.workflow && <p>Included: {setup.workflow.result} Suggested extension: {setup.workflow.task.text}</p>}
       <p>Tests cover the exported workflow. They cannot verify your local environment. <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/workflows/quality.yml">Check current CI</a></p>
       <p><code>{configuration.id}</code> / {historical?
-        <>Previous export tested at <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/48975087736">be09228</a>. This export has changed.</>:
+        <>Previous export tested at <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/48990139955">PR #27</a>. This export has changed.</>:
         'New configuration. No previous release evidence.'}</p>
       <label>Operating system <select aria-label="Operating system" value={os} onChange={e=>setOs(e.target.value)}>
         {['Windows','macOS','Linux'].map(name=><option key={name}>{name}</option>)}

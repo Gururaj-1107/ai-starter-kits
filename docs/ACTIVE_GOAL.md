@@ -1,15 +1,17 @@
-# Developer experience milestone
-Baseline PR #26 (be09228), 34 starters and 41 configurations. This change adds four workflows and startup diagnostics. Target 38 starters and 45 configurations. Owner branch work/gururaj. No deployment.
+# Developer workspace milestone
+Baseline b34652b (PR #27). Owner work/gururaj. Target 42 starters and 49 configurations. Keep deployment separate.
 
-## Handoff
-- Context split, equipment reservations, customer voting, hackathon teams and service status implemented. SQLite apps are single-operator. PostgreSQL apps need separate accounts and role grants.
-- Run guide and no-Docker discovery implemented. doctor.mjs is generated from catalog/doctor.mjs and catalog/repairs.mjs. Reports are local failure codes. Older exports use their original README. Preserve the be09228 fingerprint archive.
-- Local evidence during development includes four new clean ZIPs, two upgrade pilots, both increments, historical fingerprints and four benchmark checks. The existing Equipment Lending app remains separate from self-service Equipment Reservation Desk.
-- Check gh pr list and gh run list before resuming. Require Linux integration and Windows exports on the reviewed PR revision before merging. If merged, confirm main and work/gururaj sync. The merged PR and its CI runs are authoritative for final results.
-- Next research step after integration is six observed first-use trials per USER_TRIALS.md. Check discovery, successful local startup, recovery and usefulness of repair prompts. No real user results yet. Publishing remains separate.
+- Implemented dependency analysis, three suggestion depths plus manual review, local decisions and checkpoints, report import, snapshot comparison and six upgrade paths. New kits cover subscriptions, experiments, judging and service deadlines.
+- Verified locally during development: four new exports, 20 browser journeys, six file upgrade comparisons and eight synthetic context cases. Use the PR checks for final branch evidence. Only the two original pilots exercise database upgrades. No human usage or agent totals measured.
+- Check git status, gh pr list and gh run list. Teammate PR #28 was a draft at last inspection. Avoid publishing or merging unfinished contributions.
+- Before merge require Linux integration and Windows exports on the reviewed revision. After merge synchronize owner and main branches. Next step is the six observed sessions in USER_TRIALS.md, including returning to a modified project. No deployment approved.
 
 ## Template quality scores
 
 - `feature/template-quality-scores` starts from PR #27 on `main`. The scorecard covers all 38 default starter configurations, the repository-reviewed ZIP, and maintainer-approved Community revisions. Review evidence, ratings, and coverage using [TEMPLATE_QUALITY.md](TEMPLATE_QUALITY.md).
 - Local verification collected browser measurements and layout evidence for all 39 static scorecards. The unit, site browser, and Worker integration suites passed. The Worker tests cover atomic approval, current and historical scores, unlisting, and a checksum-bound legacy backfill.
 - Before the hosted rollout, apply D1 migration `0005_community_quality.sql`, rehearse approval and legacy backfill on staging, and check existing published Community templates for missing scorecards. Follow the release process in [WORKER.md](WORKER.md).
+
+## AI templates on work/vaidy
+
+Integrating PR #29 from main with the score badges. Add three local starters and in-browser demos for resume review, document questions, and personal planning. Verify new and incoming scorecards before shipping.

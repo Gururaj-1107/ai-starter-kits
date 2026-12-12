@@ -8,6 +8,37 @@ export async function verifyDeliveryOps(kind, origin, grant) {
   const get=async (route,cookie,status=200)=>(await request(origin,route,{cookie,status})).data;
   const post=async (route,cookie,body,status=200)=>(await request(origin,route,{method:'POST',cookie,body,status})).data;
   const adminId=(await get('me',admin)).id;
+  if (kind==='hackathon-judging'||kind==='service-sla') {
+    const judging=kind==='hackathon-judging';
+    const path=judging?'entries':'tickets';
+    // Better Auth throttles bursts of sign-ups from one loopback address.
+    await new Promise(done=>setTimeout(done,11000));
+    const outsider=await register(origin,'observer');
+    await grant(judging?'organizer':'dispatcher',adminId);
+    const staff=(await get('me',other)).id;
+    await grant(judging?'judge':'agent',staff);
+    const {id}=await post(path,member,judging?{title:'Orbit',summary:'Student tools'}:{subject:'Private issue',priority:'urgent'},201);
+    const route=path+'/'+id+'/';
+    assert.deepEqual(await get(path,outsider),[]);
+    await post(route+'assign',member,{},403);
+    const assignment=judging?{judge:staff}:{agent:staff};
+    await post(route+'assign',admin,assignment);
+    await post(route+'assign',admin,assignment,409);
+    if(judging){
+      await post(route+'publish',admin,{},409);
+      await post(route+'rate',other,{impact:11,craft:5},400);
+      await post(route+'rate',other,{impact:10,craft:5});
+      await post(route+'publish',admin,{});
+    }else{
+      await post(route+'respond',other,{response:'Fixed'});
+      await post(route+'respond',other,{response:'Duplicate'},409);
+    }
+    return {cookie:member,verify:async()=>{
+      const row=(await get(path,member)).find(x=>x.id===id);
+      if(judging)assert.equal(Number((await get(path,outsider))[0].result),8);
+      else {assert.equal(row.response,'Fixed');assert.deepEqual(await get(path,outsider),[]);}
+    },verifyDemo:async()=>assert.equal((await get(path,admin)).filter(r=>(r.title??r.subject).startsWith('Sample')).length,1)};
+  }
   if (kind==='feedback-roadmap') {
     const {id}=await post('ideas',member,{title:'Export report'},201);
     await post('ideas',other,{title:' EXPORT   report '},409);

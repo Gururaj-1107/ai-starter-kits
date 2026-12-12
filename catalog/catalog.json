@@ -2079,6 +2079,334 @@
         ]
       }
     }
-  }
+  },
+    {
+      "schemaVersion": 1,
+      "id": "subscription-planner",
+      "version": "0.1.0",
+      "name": "Subscription and Expense Planner",
+      "description": "Track recurring subscriptions, compare monthly and annual costs and export a CSV.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Data & Reporting",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "subscription-planner"
+      ],
+      "keywords": [
+        "subscription renewals",
+        "recurring expenses",
+        "subscription planner"
+      ],
+      "files": [
+        {
+          "source": "subscription-planner/client.tsx",
+          "output": "subscription-planner/client.tsx"
+        },
+        {
+          "source": "subscription-planner/server.mjs",
+          "output": "subscription-planner/server.mjs"
+        },
+        {
+          "source": "subscription-planner/migrations/001-init.sql",
+          "output": "subscription-planner/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "subscription-planner-local",
+      "configurations": [
+        {
+          "id": "subscription-planner-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "subscription-planner": {
+          "sources": [
+            "subscription-planner/client.tsx",
+            "subscription-planner/server.mjs",
+            "subscription-planner/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "experiment-tracker",
+      "version": "0.1.0",
+      "name": "Research Experiment Tracker",
+      "description": "Compare numeric metrics across reproducible experiment runs with parameters and notes.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "experiment-tracker"
+      ],
+      "keywords": [
+        "research experiment",
+        "experiment runs",
+        "metric comparison"
+      ],
+      "files": [
+        {
+          "source": "experiment-tracker/client.tsx",
+          "output": "experiment-tracker/client.tsx"
+        },
+        {
+          "source": "experiment-tracker/server.mjs",
+          "output": "experiment-tracker/server.mjs"
+        },
+        {
+          "source": "experiment-tracker/migrations/001-init.sql",
+          "output": "experiment-tracker/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "experiment-tracker-local",
+      "configurations": [
+        {
+          "id": "experiment-tracker-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "experiment-tracker": {
+          "sources": [
+            "experiment-tracker/client.tsx",
+            "experiment-tracker/server.mjs",
+            "experiment-tracker/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "hackathon-judging",
+      "version": "0.1.0",
+      "name": "Hackathon Judging Platform",
+      "description": "Assign judges to team submissions and publish weighted results.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Hackathons",
+          "Students"
+        ]
+      },
+      "capabilities": [
+        "hackathon-judging"
+      ],
+      "keywords": [
+        "hackathon judging",
+        "weighted judging",
+        "judge assignment"
+      ],
+      "files": [
+        {
+          "source": "hackathon-judging/client.tsx",
+          "output": "hackathon-judging/client.tsx"
+        },
+        {
+          "source": "hackathon-judging/server.mjs",
+          "output": "hackathon-judging/server.mjs"
+        },
+        {
+          "source": "hackathon-judging/migrations/001-init.sql",
+          "output": "hackathon-judging/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "hackathon-judging-docker-auth",
+      "configurations": [
+        {
+          "id": "hackathon-judging-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "hackathon-judging": {
+          "sources": [
+            "hackathon-judging/client.tsx",
+            "hackathon-judging/server.mjs",
+            "hackathon-judging/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "service-sla",
+      "version": "0.1.0",
+      "name": "Service Request and SLA Management",
+      "description": "Assign private service requests and monitor priority response deadlines.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "service-sla"
+      ],
+      "keywords": [
+        "service requests",
+        "sla deadlines",
+        "customer escalation"
+      ],
+      "files": [
+        {
+          "source": "service-sla/client.tsx",
+          "output": "service-sla/client.tsx"
+        },
+        {
+          "source": "service-sla/server.mjs",
+          "output": "service-sla/server.mjs"
+        },
+        {
+          "source": "service-sla/migrations/001-init.sql",
+          "output": "service-sla/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "service-sla-docker-auth",
+      "configurations": [
+        {
+          "id": "service-sla-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "service-sla": {
+          "sources": [
+            "service-sla/client.tsx",
+            "service-sla/server.mjs",
+            "service-sla/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    }
   ]
 }

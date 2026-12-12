@@ -20,6 +20,8 @@ export const roles = {
   'procedure-acknowledgment': ['member', 'coordinator'],
   'resource-directory': ['contributor', 'moderator'],
   'equipment-lending': ['borrower', 'custodian'],
+  'hackathon-judging': ['team','judge','organizer'],
+  'service-sla': ['customer','agent','dispatcher'],
   'feedback-roadmap': ['customer', 'maintainer'],
   'training-matrix': ['volunteer', 'coordinator'],
 };

@@ -98,7 +98,7 @@ test('the homepage slideshow supports manual steps with reduced motion under a r
   assert.equal(await slides.locator('video').count(), 0);
 });
 
-test('Get started and Log in lead to GitHub sign-in with a hosted fallback', { timeout: 35_000 }, async (t) => {
+test('Guest browsing and Log in support GitHub sign-in with a hosted fallback', { timeout: 35_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -120,7 +120,9 @@ test('Get started and Log in lead to GitHub sign-in with a hosted fallback', { t
   assert.equal(await headerLogin.getAttribute('href'), loginUrl);
   assert.equal(await page.getByRole('button', { name: 'Menu', exact: true }).getAttribute('aria-expanded'), 'false');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('link', { name: 'Get started', exact: true }).click();
+  await page.getByRole('link', { name: 'Browse starters', exact: true }).click();
+  await page.getByRole('heading',{name:'Browse starters'}).waitFor();
+  await headerLogin.click();
   await heading.waitFor();
   assert.equal(page.url(), loginUrl);
   assert.equal(authRequests.length, 0);
@@ -149,8 +151,8 @@ test('project links stay in the desktop header and open from the mobile menu', {
   const header = page.locator('.site-header');
   const menu = header.getByRole('button', { name: 'Menu', exact: true });
   const brand = header.getByRole('link', { name: 'Starter Kits', exact: true });
-  const open = header.getByRole('link', { name: 'Open existing project', exact: true });
-  const saved = header.getByRole('link', { name: 'Saved projects', exact: true });
+  const open = header.getByRole('link', { name: 'Continue project', exact: true });
+  const saved = header.getByRole('link', { name: 'My workspace', exact: true });
   const docs = header.getByRole('link', { name: 'Documentation', exact: true });
   await open.waitFor();
   await page.evaluate(() => document.fonts.ready);
@@ -187,13 +189,14 @@ test('routed pages support deep links and the checklist fits desktop and phone l
   assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
   assert.equal(await page.getByRole('searchbox', { name: 'Search starters' }).count(), 0);
   assert.equal(await page.getByRole('region', { name: 'Compare configurations' }).count(), 0);
-  await followHeader(page, 'Compare');
+  await followHeader(page, 'Catalog');
+  await page.getByRole('link',{name:'Compare configurations',exact:true}).click();
   const compareUrl = new URL('compare/', origin).href;
   assert.equal(page.url(), compareUrl);
   await page.reload();
   await page.getByRole('heading', { name: 'Compare configurations', level: 1 }).waitFor();
   await page.goBack();
-  await page.getByRole('group', { name: 'Featured starter previews' }).waitFor();
+  await page.getByRole('heading', { name: 'Browse starters' }).waitFor();
   await page.goForward();
   await page.getByRole('heading', { name: 'Compare configurations', level: 1 }).waitFor();
 
@@ -442,7 +445,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.route('**/api/v1/status', (route) => route.fulfill({
     status: 503, json: { error: 'Saved projects are temporarily unavailable.' },
   }));
-  await followHeader(page, 'Saved projects');
+  await followHeader(page, 'My workspace');
   await page.getByText('You can build and download projects in this browser.', { exact: false }).waitFor();
   const [offlineDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download work locally' }).click()]);
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
@@ -452,7 +455,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const custom = await stampProject(baseline);
   custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
   custom.set('notes.md', 'Keep the team checklist scopes.');
-  await followHeader(page, 'Open existing project');
+  await followHeader(page, 'Continue project');
   const importPanel = page.getByRole('region', { name: 'Open existing project' });
   await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
   await importPanel.getByText('added (1)', { exact: true }).click();
@@ -542,7 +545,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
     const content = Array.from({ length: 15 }, (_, index) => createHash('sha512').update(`${name}${index}`).digest('hex')).join('\n');
     await writeFile(join(root, `${name}.txt`), content);
   }
-  await followHeader(page, 'Open existing project');
+  await followHeader(page, 'Continue project');
   const panel = page.getByRole('region', { name: 'Open existing project' });
   const folderPicker = await page.evaluate(() => {
     const input = document.createElement('input');
@@ -605,7 +608,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   await page.reload();
   await page.setViewportSize({ width: 1280, height: 800 });
   await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
-  await followHeader(page, 'Open existing project');
+  await followHeader(page, 'Continue project');
   await reopen();
   await panel.getByText('Resume checkpoint', { exact: true }).click();
   await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
@@ -872,7 +875,7 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   const path = await project.path();
   const downloadedFiles = unzipSync(await readFile(path));
   assert.equal(strFromU8(downloadedFiles['PROJECT_PLAN.md']), plan);
-  await followHeader(page, 'Open existing project');
+  await followHeader(page, 'Continue project');
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
@@ -1032,7 +1035,7 @@ test('a rejected workspace save can still download the current configuration and
   await page.getByText('Review AI handoff', { exact: true }).click();
   await page.getByLabel('Remaining task').fill('Add a bibliography export.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
-  await followHeader(page, 'Saved projects');
+  await followHeader(page, 'My workspace');
   const saved = page.getByRole('region', { name: 'Saved projects' });
   await saved.getByLabel('Project name').fill('Local reading library');
   await saved.getByRole('button', { name: 'Save current draft', exact: true }).click();
@@ -1383,4 +1386,29 @@ test('local-only selection and keyboard repair flow stay private on mobile',asyn
   await page.getByLabel('Repair budget').selectOption('4000');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   assert.deepEqual(writes,[]);
+});
+
+test('worker analysis recommends context, compares snapshots and stores decisions locally',async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  page.setDefaultTimeout(10000);
+  await page.goto(origin);
+  await page.locator('.landing-actions').getByText('Continue project').click();
+  const zip=value=>({name:'local.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([
+    ['service.ts',"import './model'; export const service="+value],['model.ts','export const value=1;']
+  ])))});
+  await page.getByLabel('Project ZIP').setInputFiles(zip(1));
+  await page.getByLabel('Remaining task',{exact:true}).fill('Change service output');
+  await page.getByRole('button',{name:'Analyze project'}).click();
+  await page.getByRole('button',{name:'Use suggested excerpts'}).click();
+  await page.getByText('Review service.ts',{exact:true}).waitFor();
+  await page.getByLabel('Compare with second ZIP').setInputFiles(zip(2));
+  await page.getByText(/modified service.ts/).waitFor();
+  await page.getByText('Resume checkpoint',{exact:true}).click();
+  await page.getByLabel(/Implementation decisions/).fill('Preserve the API');
+  const [download]=await Promise.all([page.waitForEvent('download'),page.getByText('Download resume checkpoint',{exact:true}).click()]);
+  assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).schemaVersion,3);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });

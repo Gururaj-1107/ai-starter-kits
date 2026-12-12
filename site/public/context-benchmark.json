@@ -1,0 +1,183 @@
+{
+  "scope": "Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.",
+  "coverage": 100,
+  "median": 86.5,
+  "cases": [
+    {
+      "id": "hackathon-team-local",
+      "task": "Continue roster frontend changes",
+      "referencePassed": "Roster shows only assigned participants",
+      "manual": [
+        "hackathon-team/client.tsx"
+      ],
+      "paths": [
+        "hackathon-team/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1482,
+      "manualTokens": 525,
+      "full": 7964,
+      "reduction": 81
+    },
+    {
+      "id": "incident-status-local",
+      "task": "Test backend outage regression",
+      "referencePassed": "Outage overrides maintenance until resolution",
+      "manual": [
+        "incident-status/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "paths": [
+        "tests/delivery-local-harness.mjs",
+        "tests/tracker-harness.mjs",
+        "incident-status/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "tests/tracker-harness.mjs"
+      ],
+      "auto": 1364,
+      "manualTokens": 952,
+      "full": 7672,
+      "reduction": 82
+    },
+    {
+      "id": "equipment-lending-docker-auth",
+      "task": "Upgrade database schema for reservations",
+      "referencePassed": "SQLite reference migration preserves prior loans",
+      "manual": [
+        "equipment-lending/migrations/001-init.sql"
+      ],
+      "paths": [
+        "equipment-lending/migrations/001-init.sql",
+        "equipment-lending/demo.sql",
+        "ops/database.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "equipment-lending/demo.sql",
+        "ops/database.mjs"
+      ],
+      "auto": 645,
+      "manualTokens": 236,
+      "full": 15851,
+      "reduction": 96
+    },
+    {
+      "id": "feedback-roadmap-docker-auth",
+      "task": "Add frontend and backend stage filtering",
+      "referencePassed": "Stage filter isolates planned work",
+      "manual": [
+        "feedback-roadmap/server.mjs",
+        "feedback-roadmap/client.tsx"
+      ],
+      "paths": [
+        "feedback-roadmap/client.tsx",
+        "feedback-roadmap/server.mjs",
+        "local-workspace/desk.tsx"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx"
+      ],
+      "auto": 1357,
+      "manualTokens": 946,
+      "full": 15591,
+      "reduction": 91
+    },
+    {
+      "id": "subscription-planner-local",
+      "task": "Show a frontend cancellation filter",
+      "referencePassed": "Cancelled filter excludes active subscriptions",
+      "manual": [
+        "subscription-planner/client.tsx"
+      ],
+      "paths": [
+        "subscription-planner/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1485,
+      "manualTokens": 528,
+      "full": 7732,
+      "reduction": 81
+    },
+    {
+      "id": "experiment-tracker-local",
+      "task": "Validate backend runs before saving",
+      "referencePassed": "Finite values and nonempty parameters required",
+      "manual": [
+        "experiment-tracker/server.mjs"
+      ],
+      "paths": [
+        "experiment-tracker/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1409,
+      "manualTokens": 526,
+      "full": 7614,
+      "reduction": 81
+    },
+    {
+      "id": "hackathon-judging-docker-auth",
+      "task": "Review judge permissions for backend results",
+      "referencePassed": "Judges see final results only after publication",
+      "manual": [
+        "hackathon-judging/server.mjs",
+        "ops/roles.mjs"
+      ],
+      "paths": [
+        "ops/roles.mjs",
+        "auth/session.mjs",
+        "hackathon-judging/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "auth/session.mjs"
+      ],
+      "auto": 1057,
+      "manualTokens": 894,
+      "full": 16165,
+      "reduction": 93
+    },
+    {
+      "id": "service-sla-docker-auth",
+      "task": "Index database schema for overdue tickets",
+      "referencePassed": "Open overdue query uses an index in the SQLite reference",
+      "manual": [
+        "service-sla/migrations/001-init.sql",
+        "service-sla/server.mjs"
+      ],
+      "paths": [
+        "service-sla/migrations/001-init.sql",
+        "service-sla/server.mjs",
+        "service-sla/demo.sql"
+      ],
+      "missing": [],
+      "extra": [
+        "service-sla/demo.sql"
+      ],
+      "auto": 721,
+      "manualTokens": 656,
+      "full": 15882,
+      "reduction": 95
+    }
+  ]
+}
