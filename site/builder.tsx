@@ -15,8 +15,8 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
   const active = featured?.find(({ id }) => id === previewId) ?? featured?.[0];
   return <div className="landing-hero">
     <div className="landing-copy">
-      <h1 id="page-title" tabIndex={-1}>Big ideas.<br /><span>Working code.</span></h1>
-      <p>Starter Kits gives you complete, runnable projects. Try a live demo, then download the frontend, backend, database setup, and instructions to run it yourself.</p>
+      <h1 id="page-title" tabIndex={-1}>Start with a<br /><span>working app.</span></h1>
+      <p>Explore full-stack projects you can run yourself. Try a live demo, then download the source, database setup, and run instructions.</p>
       <div className="landing-actions">
         <a href={routeHref('login')} className="primary landing-cta" onClick={navigate}>Get started <span aria-hidden="true">→</span></a>
         <a href={routeHref('catalog')} className="landing-catalog-link" onClick={navigate}>Browse starters</a>
@@ -26,11 +26,11 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
       </a>
     </div>
     {featured && active && <figure className="landing-showcase">
+      <div className="landing-options" role="group" aria-label="Featured starter previews">
+        {featured.map((starter) => <button key={starter.id} type="button" aria-pressed={active.id === starter.id}
+          aria-controls="featured-preview" onClick={() => setPreviewId(starter.id)}>{previewNames[starter.id] ?? starter.name}</button>)}
+      </div>
       <div className="landing-stage" data-starter={active.id}>
-        <div className="landing-options" role="group" aria-label="Featured starter previews">
-          {featured.map((starter) => <button key={starter.id} type="button" aria-pressed={active.id === starter.id}
-            aria-controls="featured-preview" onClick={() => setPreviewId(starter.id)}>{previewNames[starter.id] ?? starter.name}</button>)}
-        </div>
         <div className="landing-window" id="featured-preview">
           <img key={active.id} src={siteHref(active.presentation.screenshot)} alt={active.presentation.alt ?? `${active.name} interface`}
             fetchPriority={active.id === featured[0]?.id ? 'high' : 'auto'} />

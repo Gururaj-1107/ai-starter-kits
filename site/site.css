@@ -23,7 +23,20 @@
   font: 1rem/1.5 Geist, system-ui, sans-serif;
 }
 
-:root:has(.landing-hero) { --page: #fff; }
+:root:has(.landing-hero) {
+  --page: #fafbf6;
+  --panel-raised: #edf1e8;
+  --line: #dce3d7;
+  --text: #18261e;
+  --muted: #4e5d52;
+  --accent: #315e43;
+  --accent-hover: #204532;
+  --accent-soft: #e5eddf;
+  --brand-surface: #e0eadb;
+  --brand-line: #2f5740;
+  --brand-fill: #75a779;
+  --header-cta: #203d2e;
+}
 * { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
@@ -83,7 +96,7 @@ button:disabled, button[aria-disabled='true'] { cursor: not-allowed; opacity: .5
   place-items: center;
   position: relative;
   border-radius: .58rem;
-  background: #dfd5ff;
+  background: var(--brand-surface, #dfd5ff);
 }
 .brand-sign::before, .brand-sign::after {
   content: '';
@@ -91,15 +104,15 @@ button:disabled, button[aria-disabled='true'] { cursor: not-allowed; opacity: .5
   width: .76rem;
   height: .76rem;
   border-radius: .19rem;
-  border: 1.5px solid #332169;
+  border: 1.5px solid var(--brand-line, #332169);
 }
 .brand-sign::before { transform: translate(-.15rem, .13rem) rotate(-13deg); }
-.brand-sign::after { transform: translate(.16rem, -.14rem) rotate(-13deg); background: #6847d3; }
+.brand-sign::after { transform: translate(.16rem, -.14rem) rotate(-13deg); background: var(--brand-fill, #6847d3); }
 .site-account-actions, .site-actions { display: flex; justify-content: end; align-items: center; gap: .45rem; }
 .site-account-actions { justify-self: end; }
 .site-actions a { padding: .43rem .55rem; font-size: .82rem; white-space: nowrap; }
-.site-actions a[aria-current], .site-menu-toggle[aria-expanded='true'] { background: var(--accent-soft); border-color: #c6b7ed; }
-.site-header .site-login { padding-inline: .9rem; border-radius: 999px; background: #201b2e; white-space: nowrap; }
+.site-actions a[aria-current], .site-menu-toggle[aria-expanded='true'] { background: var(--accent-soft); border-color: var(--brand-fill, #c6b7ed); }
+.site-header .site-login { padding-inline: .9rem; border-radius: 999px; background: var(--header-cta, #201b2e); white-space: nowrap; }
 .site-header .site-login:hover, .site-header .site-login[aria-current] { background: var(--accent-hover); }
 .site-header .site-menu-toggle { display: none; }
 .skip-link {

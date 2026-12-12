@@ -43,7 +43,7 @@ async function followHeader(page, name) {
   await link.click();
 }
 
-test('the homepage slideshow advances in view and respects a manual pause', { timeout: 30_000 }, async (t) => {
+test('the homepage slideshow loops in view with only step buttons', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -52,28 +52,27 @@ test('the homepage slideshow advances in view and respects a manual pause', { ti
   await page.goto(origin);
   const slides = page.getByRole('group', { name: 'Starter Kits walkthrough', exact: true });
   const browse = slides.getByRole('button', { name: 'Browse', exact: true });
-  const live = slides.getByRole('button', { name: 'Try live', exact: true });
   await browse.waitFor();
+  assert.equal(await slides.getByRole('button').count(), 3);
   await page.clock.fastForward(6000);
   assert.equal(await browse.getAttribute('aria-pressed'), 'true');
 
   await page.getByRole('link', { name: 'See the walkthrough', exact: true }).click();
   await slides.locator('.walkthrough-screen').scrollIntoViewIfNeeded();
+  await slides.locator('.walkthrough-caption[aria-live="off"]').waitFor();
   await page.clock.runFor(5000);
   await slides.getByRole('button', { name: 'Try live', pressed: true }).waitFor();
   const image = slides.getByRole('img', { name: /Cedar & Stem grocery storefront/ });
   assert.ok(parseFloat(await image.evaluate((element) => getComputedStyle(element).transitionDuration)) >= 0.5);
-  await slides.getByRole('button', { name: 'Pause slideshow' }).click();
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await slides.locator('.walkthrough-screen').scrollIntoViewIfNeeded();
-  await page.clock.runFor(5000);
-  assert.equal(await live.getAttribute('aria-pressed'), 'true');
-  const play = slides.getByRole('button', { name: 'Play slideshow' });
-  await play.click();
   await page.clock.runFor(5000);
   await slides.getByRole('button', { name: 'Download', pressed: true }).waitFor();
   await page.clock.runFor(5000);
-  await play.waitFor();
+  await slides.getByRole('button', { name: 'Browse', pressed: true }).waitFor();
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await slides.locator('.walkthrough-caption[aria-live="polite"]').waitFor();
+  await page.clock.runFor(6000);
+  assert.equal(await browse.getAttribute('aria-pressed'), 'true');
 });
 
 test('the homepage slideshow supports manual steps with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
@@ -86,7 +85,7 @@ test('the homepage slideshow supports manual steps with reduced motion under a r
   await page.getByRole('link', { name: 'See the walkthrough', exact: true }).click();
   assert.equal(new URL(page.url()).hash, '#overview-heading');
   const slides = page.getByRole('group', { name: 'Starter Kits walkthrough', exact: true });
-  await slides.getByRole('button', { name: 'Play slideshow' }).waitFor();
+  await slides.getByRole('button', { name: 'Browse', pressed: true }).waitFor();
   await page.clock.fastForward(6000);
   assert.equal(await slides.getByRole('button', { name: 'Browse', exact: true }).getAttribute('aria-pressed'), 'true');
 
