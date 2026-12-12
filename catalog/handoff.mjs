@@ -1,4 +1,8 @@
 const capabilityNames = {
+  'service-sla': 'Assign private service requests and monitor priority response deadlines',
+  'hackathon-judging': 'Assign judges to team submissions and publish weighted results',
+  'experiment-tracker': 'Compare numeric metrics across reproducible experiment runs with parameters and notes',
+  'subscription-planner': 'Track recurring subscriptions, compare monthly and annual costs and export a CSV',
   'feedback-roadmap': 'Collect feature requests, vote once per account and publish roadmap stages',
   'equipment-lending': 'Reserve shared equipment and manage checkout, overdue loans and returns',
   'incident-status': 'Record service availability and incident timelines with maintenance windows on one local console',

@@ -4,7 +4,7 @@ import { roles } from '../ops/roles.mjs';
 
 import { fixes } from './repairs.mjs';
 
-const common = ['catalog/doctor.mjs', 'package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
+const common = ['catalog/verify.mjs', 'catalog/doctor.mjs', 'package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
 const opsFiles = ['ops/database.mjs', 'ops/roles.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -91,6 +91,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const basePackage = JSON.parse(source('package.json'));
   delete basePackage.scripts;
   const pkg = { ...basePackage, name: configuration.id, scripts: {
+    verify: 'node verify.mjs',
     doctor: 'node doctor.mjs',
     build: 'tsc --noEmit && vite build',
     start: `node --env-file-if-exists=.env ${runtime}${launchFlag}`,
@@ -122,6 +123,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
       : `# ${item.key}=${item.default ?? item.placeholder ?? ''}`,
   ]);
   add('.env.example', `${envLines.join('\n')}\n`);
+  add('verify.mjs',source('catalog/verify.mjs'));
   add('doctor.mjs',source('catalog/doctor.mjs').replace('/*REMEDIES*/{}',json(fixes).trim()));
   const setup = ['## Run locally', '', 'Use Node ' + pkg.engines.node + '.', ''];
   if (authenticated) setup.push('Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a fresh random value of at least 32 characters.',
@@ -199,6 +201,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'After installing local dependencies, run `npm run doctor` before starting the app.'+
     (docker?' It checks Compose by default. For host Node use `npm run doctor -- --local`.':''),
     'For a local repair prompt, paste the single JSON line from `node doctor.mjs --json` into Run your project. Never paste .env or logs.', '');
+  setup.push('', '## Local verification', '', 'With host dependencies installed and app stopped, run `npm run verify` in a trusted checkout. For PostgreSQL start the bundled database and configure the local URL first. This runs doctor, build and tests and replaces verification.json with check outcomes and source fingerprints. Import the report in Continue project. Never run commands from an untrusted archive.');
   add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
   add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
     `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');

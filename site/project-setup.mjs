@@ -1,6 +1,30 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  'service-sla': {
+    name: 'Service Request and SLA Management', accounts: 3,
+    actions: ['Submit a request as customer, assign an agent as dispatcher and record a response.'],
+    result: 'The customer sees the response while other customers cannot access it.',
+    task: { area: 'service-sla', text: 'Add a dispatcher filter for missed deadlines.', checks: ['Only overdue requests appear with the filter enabled.'] },
+  },
+  'hackathon-judging': {
+    name: 'Hackathon Judging Platform', accounts: 3,
+    actions: ['Submit a project as team, assign a separate judge as organizer and publish after scoring.'],
+    result: 'The published weighted score is visible to teams.',
+    task: { area: 'hackathon-judging', text: 'Export published results as CSV.', checks: ['Unpublished submissions stay private.'] },
+  },
+  'experiment-tracker': {
+    name: 'Research Experiment Tracker',
+    actions: ['Define an experiment and record two runs.'],
+    result: 'Both parameter sets appear in the JSON export.',
+    task: { area: 'experiment-tracker', text: 'Sort runs by metric.', checks: ['The JSON history preserves the original order.'] },
+  },
+  'subscription-planner': {
+    name: 'Subscription and Expense Planner',
+    actions: ['Add a monthly subscription and cancel it.'],
+    result: 'The annual projection falls by twelve payments.',
+    task: { area: 'subscription-planner', text: 'Add an upcoming renewals filter.', checks: ['Cancelled subscriptions stay hidden from upcoming renewals.'] },
+  },
   'feedback-roadmap': {
     name: 'Customer feedback',
     accounts: 2,
@@ -190,6 +214,8 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  'experiment-tracker': 'Use Load sample data after startup.',
+  'subscription-planner': 'Use Load sample data after startup.',
   'hackathon-team': 'Use Load sample data to add a team and participant.',
   'incident-status': 'Use Load sample data to register a sample service.',
   'recipe-scaling': 'Use Load sample data after startup.',

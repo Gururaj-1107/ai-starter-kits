@@ -1,0 +1,5 @@
+BEGIN;
+CREATE TABLE experiments(id INTEGER PRIMARY KEY,title TEXT,metric TEXT);
+CREATE TABLE runs(id INTEGER PRIMARY KEY,experiment INTEGER REFERENCES experiments,parameters TEXT,value REAL,notes TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+PRAGMA user_version=1;
+COMMIT;
