@@ -3,7 +3,7 @@ import { setTimeout } from 'node:timers/promises';
 import { register, request } from './tracker-harness.mjs';
 
 export async function verifyOperations(kind, origin, grant, setKnownTimes) {
-  if (['resource-directory','training-matrix'].includes(kind)) {
+  if (['equipment-lending','feedback-roadmap','resource-directory','training-matrix'].includes(kind)) {
     return (await import('./delivery-ops-harness.mjs')).verifyDeliveryOps(kind, origin, grant);
   }
   if (['conference-review', 'procedure-acknowledgment'].includes(kind)) {

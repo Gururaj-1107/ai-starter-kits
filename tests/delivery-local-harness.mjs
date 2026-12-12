@@ -4,6 +4,36 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if (kind==='hackathon-team') {
+    const {id:team}=await send('teams',{name:'Red'});
+    const {id:person}=await send('people',{name:'Jay',skills:'CSS'});
+    await send('assign',{team:999,person,role:'Designer'},400);
+    await send('assign',{team,person,role:'Designer'});
+    const {id}=await send('goals',{team,title:'Demo'});
+    await send('complete',{id});
+    await send('complete',{id},400);
+    await restart();
+    const board=await get('board');
+    assert.equal(board.people[0].team,team);
+    assert.equal(board.goals[0].done,1);
+    return;
+  }
+  if (kind==='incident-status') {
+    const {id:service}=await send('services',{name:'API'});
+    const event={service,note:'Test',kind:'outage'};
+    await send('events',event);
+    await send('events',event,400);
+    await send('events',{...event,kind:'resolved'});
+    await restart();
+    const [row]=await get('services');
+    assert.equal(row.events.length,2);
+    assert.equal(row.status,'operational');
+    const start=new Date(Date.now()-60000).toISOString(),end=new Date(Date.now()+60000).toISOString();
+    await send('events',{...event,kind:'maintenance',start:end,end:start},400);
+    await send('events',{...event,kind:'maintenance',start,end});
+    assert.equal((await get('services'))[0].status,'maintenance');
+    return;
+  }
   if (kind === 'recipe-scaling') {
     const original = {title:'Test recipe',servings:4,ingredients:[
       {name:'Oats',unit:'cups',quantity:'1.5'},{name:'Salt',unit:'tsp',quantity:'0.125'},

@@ -19,5 +19,7 @@ export const roles = {
   'conference-review': ['author', 'chair', 'reviewer'],
   'procedure-acknowledgment': ['member', 'coordinator'],
   'resource-directory': ['contributor', 'moderator'],
+  'equipment-lending': ['borrower', 'custodian'],
+  'feedback-roadmap': ['customer', 'maintainer'],
   'training-matrix': ['volunteer', 'coordinator'],
 };

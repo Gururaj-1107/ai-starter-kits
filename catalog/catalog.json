@@ -1747,6 +1747,338 @@
           ]
         }
       }
+    },
+  {
+    "schemaVersion": 1,
+    "id": "hackathon-team",
+    "version": "0.1.0",
+    "name": "Hackathon Team Manager",
+    "description": "Match skills to team roles and track team milestones on one organizer laptop.",
+    "stack": "react-express-sqlite",
+    "discovery": {
+      "genre": "Events & Community",
+      "audiences": [
+        "Hackathons",
+        "Students"
+      ]
+    },
+    "capabilities": [
+      "hackathon-team"
+    ],
+    "keywords": [
+      "hackathon team",
+      "skill matching",
+      "team formation",
+      "team milestones"
+    ],
+    "files": [
+      {
+        "source": "hackathon-team/client.tsx",
+        "output": "hackathon-team/client.tsx"
+      },
+      {
+        "source": "hackathon-team/server.mjs",
+        "output": "hackathon-team/server.mjs"
+      },
+      {
+        "source": "hackathon-team/migrations/001-init.sql",
+        "output": "hackathon-team/migrations/001-init.sql"
+      },
+      {
+        "source": "local-workspace/client.ts",
+        "output": "local-workspace/client.ts"
+      },
+      {
+        "source": "local-workspace/desk.tsx",
+        "output": "local-workspace/desk.tsx"
+      },
+      {
+        "source": "local-workspace/server.mjs",
+        "output": "local-workspace/server.mjs"
+      },
+      {
+        "source": "ops/style.css",
+        "output": "ops/style.css"
+      },
+      {
+        "source": "tests/local-workflow.test.mjs",
+        "output": "tests/local-workflow.test.mjs"
+      },
+      {
+        "source": "tests/delivery-local-harness.mjs",
+        "output": "tests/delivery-local-harness.mjs"
+      }
+    ],
+    "defaultConfiguration": "hackathon-team-local",
+    "configurations": [
+      {
+        "id": "hackathon-team-local",
+        "lockfile": "catalog/base-lock.json",
+        "modules": {
+          "frontend": "react-vite@0.1.0",
+          "backend": "express@0.1.0",
+          "database": "sqlite@0.1.0",
+          "auth": "no-auth@0.1.0",
+          "chatbot": "no-chatbot@0.1.0",
+          "deployment": "local@0.1.0"
+        }
+      }
+    ],
+    "context": {
+      "hackathon-team": {
+        "sources": [
+          "hackathon-team/client.tsx",
+          "hackathon-team/server.mjs",
+          "hackathon-team/migrations/001-init.sql"
+        ],
+        "tests": [
+          "tests/delivery-local-harness.mjs"
+        ]
+      }
     }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "incident-status",
+    "version": "0.1.0",
+    "name": "Incident Status Dashboard",
+    "description": "Record service availability and incident timelines with maintenance windows on one local console.",
+    "stack": "react-express-sqlite",
+    "discovery": {
+      "genre": "Data & Reporting",
+      "audiences": [
+        "Small Teams",
+        "Independent Developers"
+      ]
+    },
+    "capabilities": [
+      "incident-status"
+    ],
+    "keywords": [
+      "incident status",
+      "service outage",
+      "maintenance windows",
+      "incident timeline"
+    ],
+    "files": [
+      {
+        "source": "incident-status/client.tsx",
+        "output": "incident-status/client.tsx"
+      },
+      {
+        "source": "incident-status/server.mjs",
+        "output": "incident-status/server.mjs"
+      },
+      {
+        "source": "incident-status/migrations/001-init.sql",
+        "output": "incident-status/migrations/001-init.sql"
+      },
+      {
+        "source": "local-workspace/client.ts",
+        "output": "local-workspace/client.ts"
+      },
+      {
+        "source": "local-workspace/desk.tsx",
+        "output": "local-workspace/desk.tsx"
+      },
+      {
+        "source": "local-workspace/server.mjs",
+        "output": "local-workspace/server.mjs"
+      },
+      {
+        "source": "ops/style.css",
+        "output": "ops/style.css"
+      },
+      {
+        "source": "tests/local-workflow.test.mjs",
+        "output": "tests/local-workflow.test.mjs"
+      },
+      {
+        "source": "tests/delivery-local-harness.mjs",
+        "output": "tests/delivery-local-harness.mjs"
+      }
+    ],
+    "defaultConfiguration": "incident-status-local",
+    "configurations": [
+      {
+        "id": "incident-status-local",
+        "lockfile": "catalog/base-lock.json",
+        "modules": {
+          "frontend": "react-vite@0.1.0",
+          "backend": "express@0.1.0",
+          "database": "sqlite@0.1.0",
+          "auth": "no-auth@0.1.0",
+          "chatbot": "no-chatbot@0.1.0",
+          "deployment": "local@0.1.0"
+        }
+      }
+    ],
+    "context": {
+      "incident-status": {
+        "sources": [
+          "incident-status/client.tsx",
+          "incident-status/server.mjs",
+          "incident-status/migrations/001-init.sql"
+        ],
+        "tests": [
+          "tests/delivery-local-harness.mjs"
+        ]
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "equipment-lending",
+    "version": "0.1.0",
+    "name": "Equipment Reservation Desk",
+    "description": "Reserve shared equipment and manage checkout, overdue loans and returns.",
+    "stack": "react-express-postgres",
+    "discovery": {
+      "genre": "Data & Reporting",
+      "audiences": [
+        "Small Teams",
+        "Independent Developers"
+      ]
+    },
+    "capabilities": [
+      "equipment-lending"
+    ],
+    "keywords": [
+      "equipment reservation desk",
+      "reserve shared equipment",
+      "reserve a projector",
+      "equipment reservations"
+    ],
+    "files": [
+      {
+        "source": "equipment-lending/client.tsx",
+        "output": "equipment-lending/client.tsx"
+      },
+      {
+        "source": "equipment-lending/server.mjs",
+        "output": "equipment-lending/server.mjs"
+      },
+      {
+        "source": "equipment-lending/migrations/001-init.sql",
+        "output": "equipment-lending/migrations/001-init.sql"
+      },
+      {
+        "source": "local-workspace/client.ts",
+        "output": "local-workspace/client.ts"
+      },
+      {
+        "source": "local-workspace/desk.tsx",
+        "output": "local-workspace/desk.tsx"
+      },
+      {
+        "source": "tests/delivery-ops-harness.mjs",
+        "output": "tests/delivery-ops-harness.mjs"
+      }
+    ],
+    "defaultConfiguration": "equipment-lending-docker-auth",
+    "configurations": [
+      {
+        "id": "equipment-lending-docker-auth",
+        "lockfile": "catalog/ops-lock.json",
+        "modules": {
+          "frontend": "react-vite@0.1.0",
+          "backend": "express@0.1.0",
+          "database": "postgres@0.1.0",
+          "auth": "better-auth-pg@0.1.0",
+          "chatbot": "no-chatbot@0.1.0",
+          "deployment": "docker-compose@0.1.0"
+        }
+      }
+    ],
+    "context": {
+      "equipment-lending": {
+        "sources": [
+          "equipment-lending/client.tsx",
+          "equipment-lending/server.mjs",
+          "equipment-lending/migrations/001-init.sql"
+        ],
+        "tests": [
+          "tests/delivery-ops-harness.mjs"
+        ]
+      }
+    }
+  },
+  {
+    "schemaVersion": 1,
+    "id": "feedback-roadmap",
+    "version": "0.1.0",
+    "name": "Customer Feedback Roadmap",
+    "description": "Collect feature requests, vote once per account and publish roadmap stages.",
+    "stack": "react-express-postgres",
+    "discovery": {
+      "genre": "Data & Reporting",
+      "audiences": [
+        "Small Teams",
+        "Independent Developers"
+      ]
+    },
+    "capabilities": [
+      "feedback-roadmap"
+    ],
+    "keywords": [
+      "customer feedback",
+      "feature requests",
+      "roadmap voting",
+      "feature voting"
+    ],
+    "files": [
+      {
+        "source": "feedback-roadmap/client.tsx",
+        "output": "feedback-roadmap/client.tsx"
+      },
+      {
+        "source": "feedback-roadmap/server.mjs",
+        "output": "feedback-roadmap/server.mjs"
+      },
+      {
+        "source": "feedback-roadmap/migrations/001-init.sql",
+        "output": "feedback-roadmap/migrations/001-init.sql"
+      },
+      {
+        "source": "local-workspace/client.ts",
+        "output": "local-workspace/client.ts"
+      },
+      {
+        "source": "local-workspace/desk.tsx",
+        "output": "local-workspace/desk.tsx"
+      },
+      {
+        "source": "tests/delivery-ops-harness.mjs",
+        "output": "tests/delivery-ops-harness.mjs"
+      }
+    ],
+    "defaultConfiguration": "feedback-roadmap-docker-auth",
+    "configurations": [
+      {
+        "id": "feedback-roadmap-docker-auth",
+        "lockfile": "catalog/ops-lock.json",
+        "modules": {
+          "frontend": "react-vite@0.1.0",
+          "backend": "express@0.1.0",
+          "database": "postgres@0.1.0",
+          "auth": "better-auth-pg@0.1.0",
+          "chatbot": "no-chatbot@0.1.0",
+          "deployment": "docker-compose@0.1.0"
+        }
+      }
+    ],
+    "context": {
+      "feedback-roadmap": {
+        "sources": [
+          "feedback-roadmap/client.tsx",
+          "feedback-roadmap/server.mjs",
+          "feedback-roadmap/migrations/001-init.sql"
+        ],
+        "tests": [
+          "tests/delivery-ops-harness.mjs"
+        ]
+      }
+    }
+  }
   ]
 }

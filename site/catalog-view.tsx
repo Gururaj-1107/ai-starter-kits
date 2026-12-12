@@ -17,6 +17,10 @@ type Starter = {
 type Recommendation = { template: Starter; matches: string[]; score: number };
 
 const taxonomy: Record<string, [domain: string, workflow: string]> = {
+  'feedback-roadmap': ['Product development', 'Customer feedback'],
+  'equipment-lending': ['Equipment', 'Equipment reservations'],
+  'incident-status': ['Service operations', 'Incident status'],
+  'hackathon-team': ['Hackathons', 'Hackathon team'],
   'study-planner': ['Education', 'Study scheduling'],
   'csv-review': ['Data & reporting', 'Data quality'],
   appointments: ['Operations', 'Service scheduling'],
@@ -90,7 +94,7 @@ const pageSize = 8;
 function catalogConfiguration(starter: Starter, deployment: string) {
   const fallback = starter.defaultConfiguration;
   if (!deployment) return fallback;
-  const options = starter.configurations.filter(({ modules }) => deploymentLabel(modules.deployment) === deployment);
+  const options = starter.configurations.filter(({ modules }) => deploymentLabel(modules.deployment) === (deployment==='No Docker required'?'Local Node.js':deployment));
   return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
 }
 
@@ -116,7 +120,8 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     const { template } = entry;
     const [domain, workflow] = taxonomy[template.id] ?? ['Other', readable(template.capabilities[0] ?? template.id)];
     return { ...entry, metadata: { audience: template.discovery?.audiences ?? [], domain: [domain], workflow: [workflow], stack: [stackLabel(template.stack)],
-      deployment: [...new Set(template.configurations.map(({ modules }) => deploymentLabel(modules.deployment)))] } };
+      deployment: [...new Set(template.configurations.map(({ modules }) => deploymentLabel(modules.deployment))),
+        ...(template.stack === 'react-express-sqlite' && template.configurations.some(c=>c.modules.deployment.startsWith('local@')) ? ['No Docker required'] : [])] } };
   });
   const results = annotated.filter(({ template, metadata }) => {
     const words = normalize([template.name, template.description, template.discovery?.genre, ...template.keywords, ...Object.values(metadata).flat()].join(' ')).join(' ');
@@ -179,7 +184,8 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     </div>
     {children}
     {hasBrief && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
-    {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search.</p>}
+    {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
+    {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">

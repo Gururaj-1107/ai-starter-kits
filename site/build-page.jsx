@@ -5,6 +5,7 @@ import { slots } from '../catalog/schema.mjs';
 import { SetupPanel } from './builder';
 import { stackLabel } from './catalog-view';
 import { BriefReview } from './brief-review.jsx';
+import { RunGuide } from './diagnostics.jsx';
 import { SetupChecklist } from './setup-checklist.jsx';
 import { projectPlanPath } from './project-plan.mjs';
 import { routeHref, siteHref } from './routes.mjs';
@@ -139,6 +140,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
           <a href={routeHref('docs', null, '#docs-run')} onClick={navigate}>Setup guide</a>
         </div>
+        <RunGuide key={configuration.id} setup={setup} resolved={resolved}/>
         <SetupPanel startup={setup.startup} environment={setup.environment} />
         <div className="action-row download-actions">
           <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>

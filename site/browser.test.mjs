@@ -1350,3 +1350,32 @@ test('Relayroom live demo exchanges messages and replies across linked tabs', { 
   assert.ok(await maya.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
   assert.deepEqual(network, []);
 });
+
+
+test('local-only selection and keyboard repair flow stay private on mobile',async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  page.setDefaultTimeout(8000);
+  await page.goto(new URL('catalog/',origin).href);
+  await page.getByLabel('Filter by deployment').selectOption('No Docker required');
+  await page.getByLabel('Search starters').fill('hackathon team');
+  await page.getByRole('button',{name:'Hackathon Team Manager',exact:true}).click();
+  await page.getByText('Check requirements and first run',{exact:true}).press('Enter');
+  await page.getByRole('combobox',{name:'Operating system'}).selectOption('Linux');
+  await page.getByText('Troubleshoot startup',{exact:true}).press('Enter');
+  const writes=[];
+  page.on('request',req=>{if(req.method()!=='GET') writes.push(req.url());});
+  const input=page.getByLabel('Diagnostic JSON for hackathon-team-local');
+  const report={configuration:'hackathon-team-local',mode:'local',version:1,failures:['port']};
+  await input.fill(JSON.stringify({...report,extra:'ignored'}));
+  await page.getByRole('button',{name:'Review checks'}).click();
+  await page.getByText(/Use only the JSON line/).waitFor();
+  await input.fill(JSON.stringify(report));
+  await page.getByRole('button',{name:'Review checks'}).click();
+  await page.getByRole('button',{name:'Copy repair prompt'}).waitFor();
+  await page.getByLabel('Repair budget').selectOption('4000');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  assert.deepEqual(writes,[]);
+});

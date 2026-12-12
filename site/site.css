@@ -469,3 +469,9 @@ footer a { color: var(--muted); }
   .configuration-intro, .switch-dialog[open], .project-import { animation: panel-in .33s var(--ease) both; }
   @keyframes panel-in { from { opacity: .75; transform: translateY(.35rem); } to { opacity: 1; transform: translateY(0); } }
 }
+
+.repair-tools { margin-block: .85rem; padding: .8rem; border: 1px solid #849f91; border-radius: .7rem; overflow-wrap: anywhere; }
+.repair-tools summary { cursor: pointer; font-weight: 650; }
+.repair-tools summary:focus-visible { outline: 3px solid #298361; outline-offset: 3px; }
+.repair-tools textarea, .repair-tools pre { display: block; width: 100%; max-width: 100%; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere; padding: .6rem; }
+.repair-tools li { margin-block: .5rem; }
