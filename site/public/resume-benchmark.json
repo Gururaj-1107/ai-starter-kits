@@ -2,8 +2,8 @@
   "encoding": "o200k_base",
   "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
   "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
-  "medianReductionPercent": 93.9,
-  "continuedProjectMedianPercent": 93.8,
+  "medianReductionPercent": 95,
+  "continuedProjectMedianPercent": 94.8,
   "results": [
     {
       "id": "tracker-empty-filter",
@@ -11,9 +11,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 320,
-        "full": 5159
+        "full": 6304
       },
-      "reductionPercent": 93.8
+      "reductionPercent": 94.9
     },
     {
       "id": "tracker-completion-count",
@@ -21,9 +21,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 314,
-        "full": 5153
+        "full": 6298
       },
-      "reductionPercent": 93.9
+      "reductionPercent": 95
     },
     {
       "id": "tracker-upgrade-keyboard",
@@ -31,9 +31,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 318,
-        "full": 5157
+        "full": 6302
       },
-      "reductionPercent": 93.8
+      "reductionPercent": 95
     },
     {
       "id": "inventory-reorder-csv",
@@ -41,9 +41,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 359,
-        "full": 14044
+        "full": 15242
       },
-      "reductionPercent": 97.4
+      "reductionPercent": 97.6
     },
     {
       "id": "inventory-reorder-empty",
@@ -51,9 +51,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 14039
+        "full": 15237
       },
-      "reductionPercent": 97.5
+      "reductionPercent": 97.7
     },
     {
       "id": "inventory-reorder-summary",
@@ -61,9 +61,9 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 14039
+        "full": 15237
       },
-      "reductionPercent": 97.5
+      "reductionPercent": 97.7
     },
     {
       "id": "study-selected-week",
@@ -72,9 +72,9 @@
       "configuration": "study-planner-local",
       "counts": {
         "focused": 361,
-        "full": 5998
+        "full": 7152
       },
-      "reductionPercent": 94
+      "reductionPercent": 95
     },
     {
       "id": "csv-filter-and-export",
@@ -83,9 +83,9 @@
       "configuration": "csv-review-local",
       "counts": {
         "focused": 805,
-        "full": 7334
+        "full": 8488
       },
-      "reductionPercent": 89
+      "reductionPercent": 90.5
     },
     {
       "id": "tracker-filter-regression",
@@ -94,9 +94,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 342,
-        "full": 5342
+        "full": 6487
       },
-      "reductionPercent": 93.6
+      "reductionPercent": 94.7
     },
     {
       "id": "reading-bibliography",
@@ -105,9 +105,9 @@
       "configuration": "reading-library-local",
       "counts": {
         "focused": 347,
-        "full": 6577
+        "full": 7731
       },
-      "reductionPercent": 94.7
+      "reductionPercent": 95.5
     }
   ]
 }

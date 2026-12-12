@@ -5,6 +5,7 @@ import { applyUpgrade, compareUpgrade, describeBaseline, readProjectManifest, re
 import { historicalBaseline } from './pilot-baselines.mjs';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { ResumeEditor } from './resume-editor.jsx';
+import { Diagnostics } from './diagnostics.jsx';
 import { catalogBaseline, changePreview } from './resume-review.mjs';
 import { projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { RecoveredChecklist } from './setup-checklist.jsx';
@@ -117,6 +118,7 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
     {error && <p role="alert">{error}</p>}
     {opened && <div>
       <h3>{opened.title}</h3>
+      {configurationIds.has(opened.project?.configuration) && <Diagnostics key={opened.project.configuration} configuration={opened.project.configuration} legacy/>}
       <p>{opened.project?.configuration ?? 'Project archive'} · {opened.files.size} files</p>
       {opened.skipped.length > 0 && <details><summary>Skipped files</summary>
         <p>Excluded dependency, build, database, or credential paths. Showing up to 30 paths.</p>

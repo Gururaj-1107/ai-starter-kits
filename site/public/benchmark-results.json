@@ -3,10 +3,10 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.5,
+  "medianContextReductionPercent": 97.7,
   "audienceCases": {
     "count": 6,
-    "medianContextReductionPercent": 95.6
+    "medianContextReductionPercent": 96.2
   },
   "results": [
     {
@@ -14,7 +14,7 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 46696,
+        "full": 47904,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -36,7 +36,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 32043,
+        "full": 33251,
         "focused": 317
       },
       "contextReductionPercent": 99,
@@ -58,7 +58,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 30556,
+        "full": 31764,
         "focused": 308
       },
       "contextReductionPercent": 99,
@@ -80,7 +80,7 @@
       "configuration": "chat-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 29464,
+        "full": 30672,
         "focused": 331
       },
       "contextReductionPercent": 98.9,
@@ -102,10 +102,10 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 15689,
+        "full": 16897,
         "focused": 326
       },
-      "contextReductionPercent": 97.9,
+      "contextReductionPercent": 98.1,
       "focusedMinusScratch": 192,
       "prebuiltChecks": [
         "Only coordinators add plant schedules",
@@ -125,10 +125,10 @@
       "configuration": "tracker-local-auth",
       "counts": {
         "scratch": 94,
-        "full": 5760,
+        "full": 6915,
         "focused": 298
       },
-      "contextReductionPercent": 94.8,
+      "contextReductionPercent": 95.7,
       "focusedMinusScratch": 204,
       "prebuiltChecks": [
         "Authenticated task CRUD",
@@ -146,10 +146,10 @@
       "configuration": "help-desk-local",
       "counts": {
         "scratch": 90,
-        "full": 4155,
+        "full": 5310,
         "focused": 297
       },
-      "contextReductionPercent": 92.9,
+      "contextReductionPercent": 94.4,
       "focusedMinusScratch": 207,
       "prebuiltChecks": [
         "Seeded articles are visible",
@@ -167,10 +167,10 @@
       "configuration": "help-desk-local-chat",
       "counts": {
         "scratch": 99,
-        "full": 4412,
+        "full": 5567,
         "focused": 310
       },
-      "contextReductionPercent": 93,
+      "contextReductionPercent": 94.4,
       "focusedMinusScratch": 211,
       "prebuiltChecks": [
         "Seeded articles can be searched",
@@ -188,10 +188,10 @@
       "configuration": "approvals-local-auth",
       "counts": {
         "scratch": 135,
-        "full": 7393,
+        "full": 8548,
         "focused": 371
       },
-      "contextReductionPercent": 95,
+      "contextReductionPercent": 95.7,
       "focusedMinusScratch": 236,
       "prebuiltChecks": [
         "Requests stay private to their requester and the authorized review queue",
@@ -210,10 +210,10 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 14331,
+        "full": 15521,
         "focused": 324
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 225,
       "prebuiltChecks": [
         "Concurrent withdrawals cannot make stock negative",
@@ -231,10 +231,10 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 14115,
+        "full": 15305,
         "focused": 316
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 220,
       "prebuiltChecks": [
         "Observers cannot update incidents",
@@ -252,10 +252,10 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 17191,
+        "full": 18399,
         "focused": 345
       },
-      "contextReductionPercent": 98,
+      "contextReductionPercent": 98.1,
       "focusedMinusScratch": 202,
       "prebuiltChecks": [
         "Requesters cannot read or modify another requester's purchase",
@@ -275,10 +275,10 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 13292,
+        "full": 14500,
         "focused": 326
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.8,
       "focusedMinusScratch": 230,
       "prebuiltChecks": [
         "Students see only their own submissions",
@@ -296,10 +296,10 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 13375,
+        "full": 14583,
         "focused": 331
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 231,
       "prebuiltChecks": [
         "Concurrent registration does not overbook",
@@ -317,10 +317,10 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 13411,
+        "full": 14619,
         "focused": 334
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "Concurrent checkouts cannot lend the same item twice",
@@ -338,10 +338,10 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 13265,
+        "full": 14473,
         "focused": 338
       },
-      "contextReductionPercent": 97.5,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Concurrent signups cannot exceed capacity",
@@ -359,10 +359,10 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 14636,
+        "full": 15844,
         "focused": 313
       },
-      "contextReductionPercent": 97.9,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 204,
       "prebuiltChecks": [
         "Only dispatchers create tickets",
@@ -382,10 +382,10 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 15394,
+        "full": 16602,
         "focused": 309
       },
-      "contextReductionPercent": 98,
+      "contextReductionPercent": 98.1,
       "focusedMinusScratch": 199,
       "prebuiltChecks": [
         "Contributors only see their drafts",
@@ -406,10 +406,10 @@
       "audience": "Students",
       "counts": {
         "scratch": 51,
-        "full": 6138,
+        "full": 7302,
         "focused": 292
       },
-      "contextReductionPercent": 95.2,
+      "contextReductionPercent": 96,
       "focusedMinusScratch": 241,
       "prebuiltChecks": [
         "Sessions cannot be scheduled after their assignment deadline."
@@ -424,10 +424,10 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 51,
-        "full": 6141,
+        "full": 7305,
         "focused": 295
       },
-      "contextReductionPercent": 95.2,
+      "contextReductionPercent": 96,
       "focusedMinusScratch": 244,
       "prebuiltChecks": [
         "Weekly minutes include only sessions in the selected week."
@@ -442,10 +442,10 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 55,
-        "full": 7033,
+        "full": 8197,
         "focused": 307
       },
-      "contextReductionPercent": 95.6,
+      "contextReductionPercent": 96.3,
       "focusedMinusScratch": 252,
       "prebuiltChecks": [
         "Saving or removing a row recomputes review flags."
@@ -460,10 +460,10 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 52,
-        "full": 7040,
+        "full": 8204,
         "focused": 314
       },
-      "contextReductionPercent": 95.5,
+      "contextReductionPercent": 96.2,
       "focusedMinusScratch": 262,
       "prebuiltChecks": [
         "Malformed CSV leaves the previous dataset intact."
@@ -478,10 +478,10 @@
       "audience": "Small Teams",
       "counts": {
         "scratch": 54,
-        "full": 13584,
+        "full": 14792,
         "focused": 303
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 249,
       "prebuiltChecks": [
         "The database permits only one active client booking per slot."
@@ -496,10 +496,10 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 57,
-        "full": 13597,
+        "full": 14805,
         "focused": 316
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 259,
       "prebuiltChecks": [
         "Clients cannot cancel bookings owned by someone else."
@@ -513,10 +513,10 @@
       "configuration": "reading-library-local",
       "counts": {
         "scratch": 44,
-        "full": 6723,
+        "full": 7887,
         "focused": 286
       },
-      "contextReductionPercent": 95.7,
+      "contextReductionPercent": 96.4,
       "focusedMinusScratch": 242,
       "prebuiltChecks": [
         "A DOI is canonicalized and is unique."
@@ -530,10 +530,10 @@
       "configuration": "budget-ledger-local",
       "counts": {
         "scratch": 45,
-        "full": 7015,
+        "full": 8179,
         "focused": 294
       },
-      "contextReductionPercent": 95.8,
+      "contextReductionPercent": 96.4,
       "focusedMinusScratch": 249,
       "prebuiltChecks": [
         "Amounts persist in integer cents."
@@ -547,10 +547,10 @@
       "configuration": "grant-tracker-local",
       "counts": {
         "scratch": 40,
-        "full": 6918,
+        "full": 8082,
         "focused": 291
       },
-      "contextReductionPercent": 95.8,
+      "contextReductionPercent": 96.4,
       "focusedMinusScratch": 251,
       "prebuiltChecks": [
         "Submitting requires documents to be marked ready."
@@ -564,10 +564,10 @@
       "configuration": "classroom-quiz-docker-auth",
       "counts": {
         "scratch": 54,
-        "full": 14548,
+        "full": 15756,
         "focused": 325
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 271,
       "prebuiltChecks": [
         "Learners may submit only once and see only their own scores."
@@ -581,10 +581,10 @@
       "configuration": "publishing-desk-docker-auth",
       "counts": {
         "scratch": 44,
-        "full": 14699,
+        "full": 15907,
         "focused": 317
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 273,
       "prebuiltChecks": [
         "Private drafts do not replace the public snapshot."
@@ -598,10 +598,10 @@
       "configuration": "accessibility-remediation-local",
       "counts": {
         "scratch": 60,
-        "full": 6815,
+        "full": 7979,
         "focused": 299
       },
-      "contextReductionPercent": 95.6,
+      "contextReductionPercent": 96.3,
       "focusedMinusScratch": 239,
       "prebuiltChecks": [
         "The canonical item records verification and the duplicate still points to it."
@@ -615,10 +615,10 @@
       "configuration": "field-inspection-local",
       "counts": {
         "scratch": 61,
-        "full": 7355,
+        "full": 8519,
         "focused": 297
       },
-      "contextReductionPercent": 96,
+      "contextReductionPercent": 96.5,
       "focusedMinusScratch": 236,
       "prebuiltChecks": [
         "The finalized report retains its original checklist items and revision."
@@ -632,10 +632,10 @@
       "configuration": "dataset-labeling-local",
       "counts": {
         "scratch": 63,
-        "full": 7744,
+        "full": 8908,
         "focused": 292
       },
-      "contextReductionPercent": 96.2,
+      "contextReductionPercent": 96.7,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "The deferred row remains in the deferred queue and the CSV keeps the labeled row’s ID."
@@ -649,10 +649,10 @@
       "configuration": "conference-review-docker-auth",
       "counts": {
         "scratch": 67,
-        "full": 14550,
+        "full": 15758,
         "focused": 305
       },
-      "contextReductionPercent": 97.9,
+      "contextReductionPercent": 98.1,
       "focusedMinusScratch": 238,
       "prebuiltChecks": [
         "The chair sees one completed review. The reviewer sees the proposal without the author’s account details."
@@ -666,10 +666,10 @@
       "configuration": "procedure-acknowledgment-docker-auth",
       "counts": {
         "scratch": 60,
-        "full": 14803,
+        "full": 16011,
         "focused": 334
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 274,
       "prebuiltChecks": [
         "The same member appears pending for the new revision."
@@ -683,10 +683,10 @@
       "configuration": "recipe-scaling-local",
       "counts": {
         "scratch": 69,
-        "full": 6530,
+        "full": 8035,
         "focused": 297
       },
-      "contextReductionPercent": 95.5,
+      "contextReductionPercent": 96.3,
       "focusedMinusScratch": 228,
       "prebuiltChecks": [
         "The scaled quantity is 9/8 cups and the saved quantity remains 1.5 cups."
@@ -700,10 +700,10 @@
       "configuration": "public-changelog-local",
       "counts": {
         "scratch": 61,
-        "full": 6344,
+        "full": 7849,
         "focused": 290
       },
-      "contextReductionPercent": 95.4,
+      "contextReductionPercent": 96.3,
       "focusedMinusScratch": 229,
       "prebuiltChecks": [
         "The feed shows the published release, while a new draft stays out of the feed."
@@ -717,10 +717,10 @@
       "configuration": "resource-directory-docker-auth",
       "counts": {
         "scratch": 54,
-        "full": 13858,
+        "full": 15544,
         "focused": 302
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 98.1,
       "focusedMinusScratch": 248,
       "prebuiltChecks": [
         "Only the approved listing becomes visible in the public directory."
@@ -734,16 +734,84 @@
       "configuration": "training-matrix-docker-auth",
       "counts": {
         "scratch": 62,
-        "full": 13952,
+        "full": 15638,
         "focused": 314
       },
-      "contextReductionPercent": 97.7,
+      "contextReductionPercent": 98,
       "focusedMinusScratch": 252,
       "prebuiltChecks": [
         "The assigned volunteer’s row shows a completion while other volunteers see no new assignment."
       ],
       "remainingChecks": [
         "The date appears only on completed assignments and scope is unchanged."
+      ]
+    },
+    {
+      "id": "hackathon-team-first-change",
+      "configuration": "hackathon-team-local",
+      "counts": {
+        "scratch": 51,
+        "full": 7944,
+        "focused": 288
+      },
+      "contextReductionPercent": 96.4,
+      "focusedMinusScratch": 237,
+      "prebuiltChecks": [
+        "Each participant has one assignment and completed milestones survive a reload."
+      ],
+      "remainingChecks": [
+        "Assigned skills are excluded from the missing list."
+      ]
+    },
+    {
+      "id": "incident-status-first-change",
+      "configuration": "incident-status-local",
+      "counts": {
+        "scratch": 51,
+        "full": 7635,
+        "focused": 280
+      },
+      "contextReductionPercent": 96.3,
+      "focusedMinusScratch": 229,
+      "prebuiltChecks": [
+        "The service returns to operational outside maintenance and both timeline entries remain."
+      ],
+      "remainingChecks": [
+        "Filtering does not change service status."
+      ]
+    },
+    {
+      "id": "equipment-lending-first-change",
+      "configuration": "equipment-lending-docker-auth",
+      "counts": {
+        "scratch": 48,
+        "full": 15450,
+        "focused": 305
+      },
+      "contextReductionPercent": 98,
+      "focusedMinusScratch": 257,
+      "prebuiltChecks": [
+        "A second borrower cannot reserve the same item until return."
+      ],
+      "remainingChecks": [
+        "Borrower visibility remains unchanged."
+      ]
+    },
+    {
+      "id": "feedback-roadmap-first-change",
+      "configuration": "feedback-roadmap-docker-auth",
+      "counts": {
+        "scratch": 49,
+        "full": 15190,
+        "focused": 306
+      },
+      "contextReductionPercent": 98,
+      "focusedMinusScratch": 257,
+      "prebuiltChecks": [
+        "The roadmap shows one vote and the new stage after refresh."
+      ],
+      "remainingChecks": [
+        "Equal counts have a stable order."
       ]
     }
   ]

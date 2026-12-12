@@ -1,0 +1,46 @@
+{
+  "encoding": "o200k_base",
+  "scope": "Estimated repair prompt vs same prompt plus exported text except lockfile. Excludes agent activity.",
+  "cases": [
+    {
+      "configuration": "hackathon-team-local",
+      "mode": "local",
+      "failures": [
+        "node",
+        "dependencies"
+      ],
+      "focused": 100,
+      "full": 8438
+    },
+    {
+      "configuration": "incident-status-local",
+      "mode": "local",
+      "failures": [
+        "storage",
+        "port"
+      ],
+      "focused": 98,
+      "full": 8131
+    },
+    {
+      "configuration": "equipment-lending-docker-auth",
+      "mode": "compose",
+      "failures": [
+        "docker",
+        "password"
+      ],
+      "focused": 90,
+      "full": 16596
+    },
+    {
+      "configuration": "feedback-roadmap-docker-auth",
+      "mode": "local",
+      "failures": [
+        "secret",
+        "database"
+      ],
+      "focused": 102,
+      "full": 16349
+    }
+  ]
+}

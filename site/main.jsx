@@ -265,7 +265,7 @@ function App() {
       files.set(projectPlanPath, plan);
       if (tasks.length) files.set(deliveryPath, JSON.stringify(createDelivery(configuration.id, tasks, tasks[selectedPromptIndex]?.id), null, 2));
       downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
-      setStatus('Download started. Open README.md in the ZIP to get running.');
+      setStatus('Download started. Open README.md in the ZIP to get running. See Run your project for startup checks.');
     } catch (error) {
       setError(error instanceof Error && !(error instanceof TypeError) ? error.message
         : 'Unable to prepare the project. Check your connection and reload to try again.');
