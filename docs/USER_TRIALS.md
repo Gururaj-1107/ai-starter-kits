@@ -1,9 +1,11 @@
 # Starter Kits usability trials
 
+Choose with Confidence trial status is **pending**. The browser tests and brief evaluation are automated. The six observed sessions below are a separate release gate.
+
 Run six observed sessions before proposing a release. Cover Students, Hackathons, Independent Developers, and Small Teams. Use two extra participants from different audiences. Ask each person to use a fictional brief and sample data.
 
 1. Build and preview the candidate locally. Prepare each machine with the Node version in `.nvmrc`. For a Compose trial, prepare Docker and download the required images before the clock starts.
-2. Ask the participant to enter a brief, find and download a starter, run it from the ZIP instructions, and create a task with one acceptance check. Let them use the app and its docs without coaching.
+2. Ask the participant to find and download a starter from a fictional project idea, run it from the ZIP instructions, and export one task with an acceptance check. Let them choose between browsing and entering a brief. Observe whether the fit report, comparison, or walkthrough helps them decide without coaching.
 3. Stop the timer when the starter runs and the participant can show an exported prompt containing one realistic remaining task and its acceptance check. If something blocks them, record the blocker and note any help given.
 4. Count an independent completion within 15 minutes as a pass. Require five passes and fix recurring blockers before proposing staging. Repeat affected trials after fixes. Share anonymized results only.
 

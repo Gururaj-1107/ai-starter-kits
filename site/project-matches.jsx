@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { setupFields } from '../catalog/recommend-project.mjs';
 import { workingFeatures } from '../catalog/handoff.mjs';
 import { projectSetup } from './project-setup.mjs';
+import { FitEvidence } from './brief-review.jsx';
 
 const sections = [['included', 'Included'], ['next', 'Needs implementation'], ['unclear', 'Unclear']];
 
@@ -30,7 +31,7 @@ function Comparison({ row, onSelect, onRemove, busy }) {
       return <div className="match-evidence" key={status}>
         <h4>{heading}</h4><ul>{matches.map(({ requirement, featureMatches, extension }, index) => <li key={index}>
           {requirement}
-          {status === 'included' && featureMatches.length > 0 && <small>Matches {featureMatches.flatMap(({ matches }) => matches).join(', ')}.</small>}
+          <FitEvidence matches={featureMatches} />
           {status === 'next' && <small>The starter does not declare {extension} support.</small>}
         </li>)}</ul>
       </div>;
@@ -51,7 +52,6 @@ export function ProjectMatches({ requirements, onRequirements, setup, onSetup, r
   const picked = (manual ?? result.suggestions.map(({ configuration }) => configuration.id)).filter((id) => eligibleIds.has(id));
   const compare = picked.map((id) => result.eligible.find(({ configuration }) => configuration.id === id));
   return <section className="project-matches" aria-labelledby="compare-heading">
-    <h2 id="compare-heading" tabIndex={-1}>Compare configurations</h2>
     {active && <details className="match-requirements">
       <summary>Edit requirements used for matching</summary>
       {requirements.map((text, index) => <label key={index}>Match requirement {index + 1}

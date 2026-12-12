@@ -128,6 +128,19 @@ button:disabled, button[aria-disabled='true'] { cursor: not-allowed; opacity: .5
 .brief-form textarea { min-height: 3.15rem; max-height: 13rem; background: var(--panel); border-color: #d6cde9; }
 .brief-form button { white-space: nowrap; }
 .brief-form button span { margin-inline-start: .35rem; }
+.catalog-gallery .brief-form { margin-block: 1rem 1.25rem; }
+.brief-results { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+.brief-results button { white-space: normal; text-align: start; }
+.compare-panel { border-block: 1px solid var(--line); padding-block: 1rem; }
+.compare-panel summary { font-weight: 700; cursor: pointer; }
+.fit-evidence small { display: block; overflow-wrap: anywhere; }
+.fit-evidence code { margin-inline: .25rem; }
+.decision-walkthrough { width: min(36rem, calc(100% - 2rem)); max-height: 88dvh; }
+.decision-walkthrough .walkthrough-sample { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--accent-soft); }
+.walkthrough-sample fieldset { margin-block: .5rem; }
+.walkthrough-sample label { display: block; text-transform: capitalize; }
+.walkthrough-sample input[type='radio'] { width: auto; margin-inline-end: .4rem; }
+.local-recovery { margin-block-start: .75rem; }
 
 label { font-weight: 580; }
 input, select, textarea, .fixed {

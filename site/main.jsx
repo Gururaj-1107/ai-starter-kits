@@ -7,7 +7,7 @@ import { parseProjectBrief, recommendProject, requirementCoverage } from '../cat
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext, workingFeatures } from '../catalog/handoff.mjs';
 import { Landing, SetupPanel } from './builder.tsx';
-import { CatalogView, stackLabel } from './catalog-view.tsx';
+import { CatalogView, catalogLinkFilters, stackLabel } from './catalog-view.tsx';
 import { BriefReview } from './brief-review.jsx';
 import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
@@ -26,6 +26,8 @@ const communityHref = '?view=community';
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
+const DecisionWalkthrough = lazy(() => import('./decision-walkthrough.jsx'));
+const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publishing-desk']);
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
@@ -45,6 +47,7 @@ async function prepareProject(configuration, tasks) {
 
 function App() {
   const [showImport, setShowImport] = useState(false);
+  const [walkthrough, setWalkthrough] = useState(null);
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
   const [requirements, setRequirements] = useState([]);
@@ -81,6 +84,7 @@ function App() {
   const switchDialog = useRef(null);
   const detailHeading = useRef(null);
   const handoffDetails = useRef(null);
+  const comparison = useRef(null);
   const resolved = catalog.resolve(selection);
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
@@ -166,6 +170,7 @@ function App() {
     }
     if (switching) {
       setArea('');
+      setWalkthrough(null);
     }
     setSelection(id);
     const url = new URL(location.href);
@@ -212,9 +217,16 @@ function App() {
     setSearchRevision((revision) => revision + 1);
   }
 
+  function openComparison(event) {
+    event.preventDefault();
+    comparison.current.open = true;
+    revealSection('compare-heading');
+  }
+
   async function copyConfiguration() {
     const url = new URL(location.pathname, location.origin);
     url.searchParams.set('configuration', configuration.id);
+    for (const [key, value] of Object.entries(catalogLinkFilters(new URLSearchParams(location.search)))) url.searchParams.set(key, value);
     try {
       await navigator.clipboard.writeText(url.href);
       setLinkStatus('Configuration link copied.');
@@ -337,21 +349,7 @@ function App() {
     </dialog>
     <section className="intro" aria-labelledby="page-title">
       <Landing featured={outsideBuilder ? undefined : featured} onSelectFeatured={(id) => { if (select(id)) focusSelection(); }} onDocs={navigate} />
-      <form className="brief-form" onSubmit={(event) => {
-        event.preventDefault();
-        submitBrief(brief.trim());
-        requestAnimationFrame(() => document.getElementById('compare-heading')?.focus());
-      }}>
-        <div className="brief-label"><label htmlFor="brief">Project brief</label>
-          <p id="brief-note">Stays in this tab unless you save it.</p></div>
-        <textarea id="brief" aria-describedby="brief-note" maxLength={1500} rows={2} value={brief} onChange={(event) => setBrief(event.target.value)}
-          placeholder="A campus help desk with searchable articles…" />
-        <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
-      </form>
     </section>
-    <ProjectMatches key={searchRevision} active={Boolean(submittedBrief)} requirements={requirements} onRequirements={setRequirements}
-      setup={matchSetup} onSetup={setMatchSetup} result={matchResult} busy={Boolean(busy)}
-      onSelect={(id) => { if (select(id)) focusSelection(); }} />
     {showImport && <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
       <OpenProject prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
         setShowImport(false);
@@ -360,7 +358,8 @@ function App() {
         makeHandoff={(configurationId, paths, tasks) => createHandoff(catalog.resolve(configurationId), paths, tasks)}
         taskAreas={(configurationId) => reviewContext(catalog.resolve(configurationId))} />
     </Suspense>}
-    {showWorkspace && <Workspace readyToSave={!needsReview} draft={{ schemaVersion: 1, configuration: selection, brief,
+    {showWorkspace && <Workspace readyToSave={!needsReview} exporting={Boolean(busy)} onLocalExport={download}
+      draft={{ schemaVersion: 1, configuration: selection, brief,
       tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }} onOpen={(draft) => {
         const available = catalog.templates.some((starter) => starter.configurations.some(({ id }) => id === draft.configuration));
         if (!available) { setError('This saved configuration is no longer available.'); return; }
@@ -377,12 +376,35 @@ function App() {
 
     <div className="workspace">
       <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommendedConfigurations={recommendedConfigurations}
-        hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }} />
+        hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={(id) => { if (select(id)) focusSelection(); }}>
+        <form className="brief-form" onSubmit={(event) => {
+          event.preventDefault();
+          submitBrief(brief.trim());
+          revealSection('browse-heading');
+        }}>
+          <div className="brief-label"><label htmlFor="brief">Project brief</label>
+            <p id="brief-note">Find from my brief. Stays in this tab unless you save it.</p></div>
+          <textarea id="brief" aria-describedby="brief-note" maxLength={1500} rows={2} value={brief} onChange={(event) => setBrief(event.target.value)}
+            placeholder="A campus help desk with searchable articles…" />
+          <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
+          {submittedBrief && <div className="brief-results">
+            <p role="status">{matchResult.blockers.length ? 'No tested configuration meets the required setup.' :
+              `${matchResult.suggestions.length} suggested ${matchResult.suggestions.length === 1 ? 'starter' : 'starters'}`}</p>
+            <button type="button" className="text-button" onClick={openComparison}>Compare matches and requirements</button>
+          </div>}
+        </form>
+      </CatalogView>
+      <details className="compare-panel" ref={comparison}>
+        <summary id="compare-heading">Compare configurations</summary>
+        <ProjectMatches key={searchRevision} active={Boolean(submittedBrief)} requirements={requirements} onRequirements={setRequirements}
+          setup={matchSetup} onSetup={setMatchSetup} result={matchResult} busy={Boolean(busy)}
+          onSelect={(id) => { if (select(id)) focusSelection(); }} />
+      </details>
 
       <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
         <a className="back-to-catalog" href="#browse-heading">← Back to catalog</a>
         <nav className="project-steps" aria-label="Project steps">
-          <a href="#compare-heading">Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a>
+          <a href="#compare-heading" onClick={openComparison}>Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a>
         </nav>
         <div className="configuration-intro" key={template.id}>
           <div className="configuration-summary">
@@ -394,6 +416,8 @@ function App() {
                 href={`./${template.id}-demo.html`} aria-label={`Try the ${template.name} demo`} target="_blank" rel="noopener">
                 Try live demo <span aria-hidden="true">↗</span>
               </a>}
+              {walkthroughStarters.has(template.id) && <button type="button" className="secondary" id="try-walkthrough"
+                aria-expanded={walkthrough === template.id} onClick={() => setWalkthrough(template.id)}>Try sample walkthrough</button>}
               <a href="#export-heading">Go to download <span aria-hidden="true">↓</span></a>
             </div>
             <div className="feature-summary">
@@ -408,6 +432,12 @@ function App() {
             <figcaption>{template.presentation.demo}</figcaption>
           </figure>}
         </div>
+        {walkthrough === template.id && <Suspense fallback={<p role="status">Opening walkthrough…</p>}>
+          <DecisionWalkthrough key={template.id} starter={template.id} close={() => {
+            setWalkthrough(null);
+            requestAnimationFrame(() => document.getElementById('try-walkthrough')?.focus());
+          }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
+        </Suspense>}
         <div className="configuration-steps">
           <div className="configuration-controls">
             <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>Customize configuration</h3>
@@ -474,7 +504,7 @@ function App() {
         </div>
         {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
           coverage={requirementCoverage(resolved, activeRequirements)}
-          features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={(text) => prefillTask({ text })} />}
+          features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
         <details className="handoff" ref={handoffDetails}>
           <summary>Review AI handoff</summary>
           <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>

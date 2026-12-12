@@ -1,6 +1,6 @@
 # Starter Kits
 
-Starter Kits is a browser-first catalog for working full-stack projects. Enter a brief, browse the recommendations, choose a compatible configuration, and download a ZIP. The editor keeps the brief in the current tab and builds the archive locally.
+Starter Kits is a browser-first catalog for working full-stack projects. Browse starters or enter a brief for recommendations, choose a compatible configuration, and download a ZIP. The editor keeps the brief in the current tab and builds the archive locally.
 
 [Open the website](https://gururaj-1107.github.io/ai-starter-kits/) · [Releases](https://github.com/Gururaj-1107/ai-starter-kits/releases) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -18,11 +18,11 @@ npm run site:dev
 
 Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
 
-Browse genre shelves or filter by audience, stack, and setup requirements. After you select a match for your brief, decide which requirements are already covered and turn one remaining requirement into a reviewed task. The handoff preview shows the exact prompt and input-token estimate before export.
+Browse 25 starters with 32 tested configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-The comparison shows which tools, environment variables, and accounts a preset requires before you download. The build checklist carries those steps into the ZIP along with any progress you mark. Assignment Review, Event Registration, Equipment Lending, Volunteer Scheduling, and Approval Requests also include a first workflow to try and a suggested follow-up task with acceptance checks.
+Open Compare configurations below the catalog to check required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
@@ -43,8 +43,13 @@ The comparison shows which tools, environment variables, and accounts a preset r
 - **Event Registration** handles limited capacity, cancellations, and FIFO waitlist promotion.
 - **Equipment Lending** tracks checkouts, returns, availability, and overdue loans.
 - **Volunteer Scheduling** lets coordinators publish shifts and track open positions.
+- **Research Reading Library** tracks DOI references, reading stages, topics, and annotations.
+- **Personal Budget Ledger** records income and expenses and groups monthly totals by category.
+- **Grant Application Tracker** tracks grant deadlines, document readiness, and decisions.
+- **Classroom Quiz** gives teachers a publishing workflow and learners private scored attempts.
+- **Content Publishing Desk** keeps work in progress private and publishes approved article revisions.
 
-The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. [Worker setup](docs/WORKER.md)
+The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. If a save fails, download the configured project and reviewed tasks directly from the browser. [Worker setup](docs/WORKER.md)
 
 ## AI handoff and benchmark
 

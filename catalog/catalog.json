@@ -572,6 +572,422 @@
           ]
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "reading-library",
+      "version": "0.1.0",
+      "name": "Research Reading Library",
+      "description": "Capture articles by DOI, filter a reading list by topic, and track reading stages and annotations.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "paper-reading"
+      ],
+      "keywords": [
+        "reading library",
+        "track research papers",
+        "reading list",
+        "save papers by doi",
+        "annotate research papers",
+        "paper annotations"
+      ],
+      "files": [
+        {
+          "source": "reading-library/client.tsx",
+          "output": "reading-library/client.tsx"
+        },
+        {
+          "source": "reading-library/server.mjs",
+          "output": "reading-library/server.mjs"
+        },
+        {
+          "source": "reading-library/migrations/001-reading.sql",
+          "output": "reading-library/migrations/001-reading.sql"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/discovery-local-harness.mjs",
+          "output": "tests/discovery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "reading-library-local",
+      "configurations": [
+        {
+          "id": "reading-library-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "paper-reading": {
+          "sources": [
+            "reading-library/client.tsx",
+            "reading-library/server.mjs",
+            "reading-library/migrations/001-reading.sql"
+          ],
+          "tests": [
+            "tests/discovery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "budget-ledger",
+      "version": "0.1.0",
+      "name": "Personal Budget Ledger",
+      "description": "Record income and expenses by category, then check monthly totals and balance in SQLite.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Data & Reporting",
+        "audiences": [
+          "Students",
+          "Independent Developers",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "monthly-budget"
+      ],
+      "keywords": [
+        "budget ledger",
+        "track monthly expenses",
+        "expense categories",
+        "track income and expenses",
+        "monthly budget",
+        "expense ledger"
+      ],
+      "files": [
+        {
+          "source": "budget-ledger/client.tsx",
+          "output": "budget-ledger/client.tsx"
+        },
+        {
+          "source": "budget-ledger/server.mjs",
+          "output": "budget-ledger/server.mjs"
+        },
+        {
+          "source": "budget-ledger/migrations/001-budget.sql",
+          "output": "budget-ledger/migrations/001-budget.sql"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/discovery-local-harness.mjs",
+          "output": "tests/discovery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "budget-ledger-local",
+      "configurations": [
+        {
+          "id": "budget-ledger-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "monthly-budget": {
+          "sources": [
+            "budget-ledger/client.tsx",
+            "budget-ledger/server.mjs",
+            "budget-ledger/migrations/001-budget.sql"
+          ],
+          "tests": [
+            "tests/discovery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "grant-tracker",
+      "version": "0.1.0",
+      "name": "Grant Application Tracker",
+      "description": "Track funding opportunities, deadlines, preparation and application decisions in one local workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "grant-progress"
+      ],
+      "keywords": [
+        "grant application tracker",
+        "track grant deadlines",
+        "funding opportunities",
+        "grant applications",
+        "grant pipeline"
+      ],
+      "files": [
+        {
+          "source": "grant-tracker/client.tsx",
+          "output": "grant-tracker/client.tsx"
+        },
+        {
+          "source": "grant-tracker/server.mjs",
+          "output": "grant-tracker/server.mjs"
+        },
+        {
+          "source": "grant-tracker/migrations/001-grants.sql",
+          "output": "grant-tracker/migrations/001-grants.sql"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/discovery-local-harness.mjs",
+          "output": "tests/discovery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "grant-tracker-local",
+      "configurations": [
+        {
+          "id": "grant-tracker-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "grant-progress": {
+          "sources": [
+            "grant-tracker/client.tsx",
+            "grant-tracker/server.mjs",
+            "grant-tracker/migrations/001-grants.sql"
+          ],
+          "tests": [
+            "tests/discovery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "classroom-quiz",
+      "version": "0.1.0",
+      "name": "Classroom Quiz",
+      "description": "Publish a scored quiz, keep the answer key private, and let learners see their own results.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "quiz-attempts"
+      ],
+      "keywords": [
+        "classroom quiz",
+        "score a quiz",
+        "publish a quiz",
+        "scored assessments",
+        "multiple choice quiz",
+        "private quiz scores"
+      ],
+      "files": [
+        {
+          "source": "classroom-quiz/client.tsx",
+          "output": "classroom-quiz/client.tsx"
+        },
+        {
+          "source": "classroom-quiz/server.mjs",
+          "output": "classroom-quiz/server.mjs"
+        },
+        {
+          "source": "classroom-quiz/migrations/001-quizzes.sql",
+          "output": "classroom-quiz/migrations/001-quizzes.sql"
+        },
+        {
+          "source": "tests/discovery-ops-harness.mjs",
+          "output": "tests/discovery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "classroom-quiz-docker-auth",
+      "configurations": [
+        {
+          "id": "classroom-quiz-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "quiz-attempts": {
+          "sources": [
+            "classroom-quiz/client.tsx",
+            "classroom-quiz/server.mjs",
+            "classroom-quiz/migrations/001-quizzes.sql"
+          ],
+          "tests": [
+            "tests/discovery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "publishing-desk",
+      "version": "0.1.0",
+      "name": "Content Publishing Desk",
+      "description": "Draft an article privately, request editorial review, and publish an approved version to a public link.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "article-publishing"
+      ],
+      "keywords": [
+        "content publishing desk",
+        "editorial review",
+        "publish approved articles",
+        "article drafts",
+        "editorial publishing",
+        "article approval"
+      ],
+      "files": [
+        {
+          "source": "publishing-desk/client.tsx",
+          "output": "publishing-desk/client.tsx"
+        },
+        {
+          "source": "publishing-desk/server.mjs",
+          "output": "publishing-desk/server.mjs"
+        },
+        {
+          "source": "publishing-desk/migrations/001-publishing.sql",
+          "output": "publishing-desk/migrations/001-publishing.sql"
+        },
+        {
+          "source": "tests/discovery-ops-harness.mjs",
+          "output": "tests/discovery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "publishing-desk-docker-auth",
+      "configurations": [
+        {
+          "id": "publishing-desk-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "article-publishing": {
+          "sources": [
+            "publishing-desk/client.tsx",
+            "publishing-desk/server.mjs",
+            "publishing-desk/migrations/001-publishing.sql"
+          ],
+          "tests": [
+            "tests/discovery-ops-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }

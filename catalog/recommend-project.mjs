@@ -1,3 +1,5 @@
+import { reviewContext } from './handoff.mjs';
+
 const normalize = (text) => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ') ?? '';
 const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `);
 
@@ -76,6 +78,7 @@ export function matchesSetup(traits, key, constraint) {
 export function requirementCoverage(resolved, requirements) {
   const { template, capabilities } = resolved;
   const primary = template.capabilities[0];
+  const contexts = new Map(reviewContext(resolved).map((context) => [context.id, context]));
   return requirements.map((requirement) => {
     const text = normalize(requirement);
     const setup = parseProjectBrief(requirement).setup;
@@ -84,7 +87,7 @@ export function requirementCoverage(resolved, requirements) {
       if (!capabilities.includes(capability)) return [];
       const phrases = [...(aliases[capability] ?? []), ...(capability === primary ? template.keywords : [])];
       const matches = [...new Set(phrases.filter((phrase) => !ambiguousKeywords.has(phrase) && contains(text, phrase)))];
-      return matches.length ? [{ capability, matches }] : [];
+      return matches.length ? [{ capability, matches, context: contexts.get(capability) }] : [];
     });
     const extension = text.match(knownExtensions)?.[0];
     if (extension && !featureMatches.some(({ matches }) => matches.some((phrase) => contains(phrase, extension)))) {

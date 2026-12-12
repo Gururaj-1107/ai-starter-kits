@@ -3,7 +3,7 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 97.6,
+  "medianContextReductionPercent": 97.5,
   "audienceCases": {
     "count": 6,
     "medianContextReductionPercent": 95.5
@@ -14,7 +14,7 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 46470,
+        "full": 46554,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -36,7 +36,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 31817,
+        "full": 31901,
         "focused": 317
       },
       "contextReductionPercent": 99,
@@ -58,7 +58,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 30330,
+        "full": 30414,
         "focused": 308
       },
       "contextReductionPercent": 99,
@@ -80,7 +80,7 @@
       "configuration": "chat-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 29238,
+        "full": 29322,
         "focused": 331
       },
       "contextReductionPercent": 98.9,
@@ -102,7 +102,7 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 15463,
+        "full": 15547,
         "focused": 326
       },
       "contextReductionPercent": 97.9,
@@ -210,7 +210,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 14105,
+        "full": 14189,
         "focused": 324
       },
       "contextReductionPercent": 97.7,
@@ -231,7 +231,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 13889,
+        "full": 13973,
         "focused": 316
       },
       "contextReductionPercent": 97.7,
@@ -252,7 +252,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 16965,
+        "full": 17049,
         "focused": 345
       },
       "contextReductionPercent": 98,
@@ -275,7 +275,7 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 13066,
+        "full": 13150,
         "focused": 326
       },
       "contextReductionPercent": 97.5,
@@ -296,7 +296,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 13149,
+        "full": 13233,
         "focused": 331
       },
       "contextReductionPercent": 97.5,
@@ -317,7 +317,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 13185,
+        "full": 13269,
         "focused": 334
       },
       "contextReductionPercent": 97.5,
@@ -338,7 +338,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 13039,
+        "full": 13123,
         "focused": 338
       },
       "contextReductionPercent": 97.4,
@@ -359,7 +359,7 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 14410,
+        "full": 14494,
         "focused": 313
       },
       "contextReductionPercent": 97.8,
@@ -382,7 +382,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 15168,
+        "full": 15252,
         "focused": 309
       },
       "contextReductionPercent": 98,
@@ -406,10 +406,10 @@
       "audience": "Students",
       "counts": {
         "scratch": 51,
-        "full": 6000,
+        "full": 6041,
         "focused": 292
       },
-      "contextReductionPercent": 95.1,
+      "contextReductionPercent": 95.2,
       "focusedMinusScratch": 241,
       "prebuiltChecks": [
         "Sessions cannot be scheduled after their assignment deadline."
@@ -424,7 +424,7 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 51,
-        "full": 6003,
+        "full": 6044,
         "focused": 295
       },
       "contextReductionPercent": 95.1,
@@ -442,10 +442,10 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 55,
-        "full": 6895,
+        "full": 6936,
         "focused": 307
       },
-      "contextReductionPercent": 95.5,
+      "contextReductionPercent": 95.6,
       "focusedMinusScratch": 252,
       "prebuiltChecks": [
         "Saving or removing a row recomputes review flags."
@@ -460,7 +460,7 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 52,
-        "full": 6902,
+        "full": 6943,
         "focused": 314
       },
       "contextReductionPercent": 95.5,
@@ -478,7 +478,7 @@
       "audience": "Small Teams",
       "counts": {
         "scratch": 54,
-        "full": 13358,
+        "full": 13442,
         "focused": 303
       },
       "contextReductionPercent": 97.7,
@@ -496,16 +496,101 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 57,
-        "full": 13371,
+        "full": 13455,
         "focused": 316
       },
-      "contextReductionPercent": 97.6,
+      "contextReductionPercent": 97.7,
       "focusedMinusScratch": 259,
       "prebuiltChecks": [
         "Clients cannot cancel bookings owned by someone else."
       ],
       "remainingChecks": [
         "The calendar file contains the 30-minute UTC interval and is available only to the owner of an active booking."
+      ]
+    },
+    {
+      "id": "library-bibliography",
+      "configuration": "reading-library-local",
+      "counts": {
+        "scratch": 44,
+        "full": 6626,
+        "focused": 286
+      },
+      "contextReductionPercent": 95.7,
+      "focusedMinusScratch": 242,
+      "prebuiltChecks": [
+        "A DOI is canonicalized and is unique."
+      ],
+      "remainingChecks": [
+        "Only visible papers appear, each with a title and DOI."
+      ]
+    },
+    {
+      "id": "ledger-monthly-csv",
+      "configuration": "budget-ledger-local",
+      "counts": {
+        "scratch": 45,
+        "full": 6918,
+        "focused": 294
+      },
+      "contextReductionPercent": 95.8,
+      "focusedMinusScratch": 249,
+      "prebuiltChecks": [
+        "Amounts persist in integer cents."
+      ],
+      "remainingChecks": [
+        "Only the selected month is exported and totals match the UI."
+      ]
+    },
+    {
+      "id": "grants-due-filter",
+      "configuration": "grant-tracker-local",
+      "counts": {
+        "scratch": 40,
+        "full": 6821,
+        "focused": 291
+      },
+      "contextReductionPercent": 95.7,
+      "focusedMinusScratch": 251,
+      "prebuiltChecks": [
+        "Submitting requires documents to be marked ready."
+      ],
+      "remainingChecks": [
+        "Overdue and submitted applications are excluded."
+      ]
+    },
+    {
+      "id": "quiz-attempt-count",
+      "configuration": "classroom-quiz-docker-auth",
+      "counts": {
+        "scratch": 54,
+        "full": 14406,
+        "focused": 325
+      },
+      "contextReductionPercent": 97.7,
+      "focusedMinusScratch": 271,
+      "prebuiltChecks": [
+        "Learners may submit only once and see only their own scores."
+      ],
+      "remainingChecks": [
+        "The count updates after submission and remains private to the owning teacher."
+      ]
+    },
+    {
+      "id": "publishing-timestamp",
+      "configuration": "publishing-desk-docker-auth",
+      "counts": {
+        "scratch": 44,
+        "full": 14557,
+        "focused": 317
+      },
+      "contextReductionPercent": 97.8,
+      "focusedMinusScratch": 273,
+      "prebuiltChecks": [
+        "Private drafts do not replace the public snapshot."
+      ],
+      "remainingChecks": [
+        "The public timestamp changes only when a revision is published."
       ]
     }
   ]
