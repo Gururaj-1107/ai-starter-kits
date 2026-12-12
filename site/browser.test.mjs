@@ -43,6 +43,42 @@ async function followHeader(page, name) {
   await link.click();
 }
 
+test('project links stay in the desktop header and open from the mobile menu', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(origin);
+  const header = page.locator('.site-header');
+  const menu = header.getByRole('button', { name: 'Menu', exact: true });
+  const brand = header.getByRole('link', { name: 'Starter Kits', exact: true });
+  const open = header.getByRole('link', { name: 'Open existing project', exact: true });
+  const saved = header.getByRole('link', { name: 'Saved projects', exact: true });
+  const docs = header.getByRole('link', { name: 'Documentation', exact: true });
+  await open.waitFor();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const width of [1440, 1120, 1024, 900, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await menu.isVisible(), false, `Desktop menu at ${width}px`);
+    const [wordmark, openLink, savedLink, docsLink] = await Promise.all([brand, open, saved, docs].map((link) => link.boundingBox()));
+    assert.ok(Math.abs(wordmark.y + wordmark.height / 2 - openLink.y - openLink.height / 2) < 2, `Project links row at ${width}px`);
+    assert.ok(openLink.x + openLink.width <= savedLink.x && savedLink.x + savedLink.width <= width, `Project links fit at ${width}px`);
+    assert.ok(docsLink.x + docsLink.width <= openLink.x || docsLink.y >= openLink.y + openLink.height, `Nav clears project links at ${width}px`);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [link, path, heading] of [[open, 'open/', 'Open existing project'], [saved, 'saved/', 'Saved projects']]) {
+    assert.equal(await link.isVisible(), false);
+    await menu.click();
+    await link.click();
+    await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
+    assert.equal(page.url(), new URL(path, origin).href);
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+  }
+  assert.equal(page.context().pages().length, 1);
+});
+
 test('routed pages support deep links and the checklist fits desktop and phone layouts', { timeout: 40_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
