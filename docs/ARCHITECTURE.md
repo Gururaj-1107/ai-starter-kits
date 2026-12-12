@@ -38,6 +38,8 @@ The API starts with bounded JSON bodies, 25 projects per account, 10 retained ve
 
 The Community catalog delivers complete, reviewed ZIPs. Contributors sign in with GitHub and explicitly submit a project ZIP and screenshots. The browser checks the archive before upload. The Worker stores files in a private R2 bucket, verifies their checksums, and records submission state and file references in D1. A pending submission is immutable. Approving it updates the public listing to the approved revision in the same transaction. Unlisting removes public access to its revisions.
 
+Approval also creates a stable public creator ID and byline for the contributor. The creator portfolio at `/community/?creator=ID` lists the contributor's current public templates. The guest API returns the public creator ID and byline. A portfolio becomes unavailable when its last listed template is unlisted. Contributors can share the canonical template link from My submissions for the current public revision.
+
 Maintainers download and validate the archive and smoke-test the documented setup in a disposable environment. Public downloads stream the approved bytes from R2 as an attachment. Demo links open the creator's HTTPS site. A Worker with Community enabled and storage provisioned serves the catalog and submission routes.
 
 ## PostgreSQL starters

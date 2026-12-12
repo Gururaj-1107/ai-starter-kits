@@ -87,9 +87,9 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
-      await db.batch(sql.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
+      await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
     const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const { test: accounts } = await auth.$context;
