@@ -20,6 +20,10 @@ flowchart LR
 
 The local project tool reads bounded ZIP archives and checks their paths, payload sizes, and file checksums. A verified baseline identifies the starter files independently of the imported ZIP. The upgrade planner compares the original, local, and target file hashes. It applies non-overlapping upstream changes and asks the user to resolve overlaps before writing a separate archive. ZIP inspection, previews, and handoff generation use in-tab memory.
 
+Folder import checks normalized paths and limits before reading contents. It skips private and generated paths and offers ZIP import as the portable entry point. The lazy `b87175f` fingerprint snapshot retains the original manifest identity and file hashes for 32 configurations. Source-backed baselines enable bounded text diffs. Fingerprint-only baselines report file-level changes.
+
+Resume checkpoints are versioned JSON files containing the reviewed task, acceptance checks, progress, and selected file hashes. Restoring a checkpoint flags stale selections for manual review. Preview and export use the same handoff files, with the existing tokenizer enforcing the chosen supplied-input budget before download.
+
 ## Hosted workspace
 
 Cloudflare serves the same static build and routes `/api/*` to the Worker. Better Auth supplies the owner ID from the session. D1 statements bind that ID on every project operation. A conditional update checks the version the browser last opened. A database trigger creates the matching revision and trims the history in the same write. Restoring an older revision creates a new current version. Deletion removes the revisions with the project.

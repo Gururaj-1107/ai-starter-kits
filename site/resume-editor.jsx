@@ -1,0 +1,135 @@
+import React, { useState } from 'react';
+import { archiveProject, downloadArchive } from './archive.mjs';
+import { createInspectionHandoff, createResumeHandoff } from './resume-handoff.mjs';
+import { changePreview, createCheckpoint, restoreCheckpoint, reviewFiles } from './resume-review.mjs';
+
+export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
+  const [area, setArea] = useState(areas[0]?.id ?? '');
+  const [budget, setBudget] = useState(4000);
+  const [selected, setSelected] = useState([]);
+  const [stale, setStale] = useState([]);
+  const [setup, setSetup] = useState(opened.checklist?.setup ?? []);
+  const [preview, setPreview] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const key = JSON.stringify([task, checks, area, budget, selected]);
+  const visible = preview?.key === key ? preview : null;
+  const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
+  const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
+  const filename = opened.project?.configuration ?? 'project';
+
+  async function perform(operation) {
+    setBusy(true);
+    setError('');
+    try { await operation(); }
+    catch (error) { setError(error.message); }
+    finally { setBusy(false); }
+  }
+
+  async function previewHandoff(event) {
+    event.preventDefault();
+    setPreview(null);
+    await perform(async () => {
+      const paths = selected.map(({ path }) => path);
+      const diffs = new Map(selected.filter(({ mode }) => mode === 'diff')
+        .map(({ path }) => [path, changePreview(opened.baseline?.files?.get(path), opened.files.get(path))]));
+      const data = currentChecks();
+      let files;
+      if (!opened.baseline?.files) {
+        files = createInspectionHandoff(opened.files, task, data, paths, diffs, Boolean(opened.baseline));
+      } else {
+        const handoff = makeHandoff(opened.project.configuration, opened.files.keys(), [{ text: task, checks: data, area }]);
+        if (opened.baseline.baselineId !== opened.current?.baselineId) handoff.agents = opened.baseline.files.get('AGENTS.md') ?? handoff.agents;
+        files = createResumeHandoff(opened.files, handoff, paths, diffs);
+      }
+      const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
+      const estimate = inputTokens(handoffInput(files));
+      const contributions = selected.map(({ path }) => ({ path, tokens: inputTokens(diffs.get(path) ?? excerpt(opened.files.get(path))) }))
+        .sort((a, b) => b.tokens - a.tokens);
+      setPreview({ key, files, estimate, contributions });
+    });
+  }
+
+  return <section aria-labelledby="resume-heading">
+    <h4 id="resume-heading">Prepare a resume handoff</h4>
+    {error && <p role="alert">{error}</p>}
+    {!!stale.length && <ul aria-label="Selections that need review">{stale.map(({ path, reason }) =>
+      <li key={path}><code>{path}</code> · {reason}. Select it again after reviewing the current file.</li>)}</ul>}
+    <form onSubmit={previewHandoff}>
+      <fieldset disabled={busy}>
+        <legend>Review the next task</legend>
+        {areas.length > 0 && <label>Relevant area <select value={area} onChange={(event) => setArea(event.target.value)}>
+          {areas.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>}
+        <label>Remaining task <textarea value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
+        <label>Acceptance checks, one per line <textarea maxLength={2400} value={checks} onChange={(event) => setChecks(event.target.value)} /></label>
+        <label>Handoff input budget <select value={budget} onChange={(event) => setBudget(Number(event.target.value))}>
+          {[2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
+        <label>Optional excerpts, choose up to three <select multiple size={5} value={selected.map(({ path }) => path)} onChange={(event) => {
+          const paths = Array.from(event.target.selectedOptions, ({ value }) => value);
+          if (paths.length > 3) { setError('Select up to three project files.'); return; }
+          setError('');
+          setSelected(paths.map((path) => selected.find((item) => item.path === path) ?? { path, mode: 'excerpt' }));
+        }}>
+          {choices.map(({ path, reasons }) => <option key={path} value={path}>{path}{reasons.length ? ` · ${reasons.join(' · ')}` : ''}</option>)}
+        </select></label>
+        {selected.map(({ path, mode }) => {
+          const diff = changePreview(opened.baseline?.files?.get(path), opened.files.get(path));
+          return <details key={path}><summary>Review {path}</summary>
+            {diff && <label>Context for {path} <select value={mode} onChange={(event) => {
+              const value = event.target.value;
+              setSelected(selected.map((item) => item.path === path ? { path, mode: value } : item));
+            }}><option value="excerpt">File excerpt</option><option value="diff">Changed lines</option></select></label>}
+            <pre>{mode === 'diff' ? diff : excerpt(opened.files.get(path))}</pre>
+          </details>;
+        })}
+        <button type="submit" className="secondary">Preview resume handoff</button>
+      </fieldset>
+    </form>
+    {visible && <>
+      <p role="status">{visible.estimate.toLocaleString('en-US')} estimated input tokens of {budget.toLocaleString('en-US')} allowed.</p>
+      {visible.estimate > budget && <><p>Raise the budget or remove context before exporting. The task and checks stay in the handoff.</p>
+        <ul aria-label="Selected context by size">{visible.contributions.map(({ path, tokens }) =>
+          <li key={path}><code>{path}</code> · {tokens} estimated tokens</li>)}</ul></>}
+      <pre aria-label="Resume handoff preview">{[...visible.files.values()].join('\n\n')}</pre>
+      <button type="button" className="primary" disabled={visible.estimate > budget || busy}
+        onClick={() => downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}>Download handoff ZIP</button>
+    </>}
+    <details className="resume-checkpoint">
+      <summary>Resume checkpoint</summary>
+      <p>Save the task, checks, setup progress, and references to files you reviewed.</p>
+      {!!setup.length && <fieldset><legend>Setup progress</legend>{setup.map(({ text, completed }, index) =>
+        <label key={index}><input type="checkbox" checked={completed} onChange={(event) => {
+          const checked = event.target.checked;
+          setSetup(setup.map((entry, other) => other === index ? { text, completed: checked } : entry));
+        }} />{text}</label>)}</fieldset>}
+      <button type="button" className="secondary" disabled={busy || !task.trim()} onClick={() => void perform(async () => {
+        const checkpoint = await createCheckpoint({ ...opened, checklist: { ...opened.checklist, setup } },
+          { task, checks: currentChecks(), area, budget }, selected);
+        downloadArchive(JSON.stringify(checkpoint, null, 2), `${filename}-checkpoint.json`, 'application/json');
+      })}>Download resume checkpoint</button>
+      <label>Open checkpoint <input type="file" accept=".json,application/json" disabled={busy} onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+        void perform(async () => {
+          if (file.size > 32 * 1024) throw new Error('Choose a checkpoint smaller than 32 KiB.');
+          const restored = await restoreCheckpoint(opened, await file.text());
+          const { draft } = restored;
+          setTask(draft.task);
+          setChecks(draft.checks.join('\n'));
+          setArea(areas.find(({ id }) => id === draft.area)?.id ?? areas[0]?.id ?? '');
+          setBudget(draft.budget);
+          setSetup(draft.setup);
+          setSelected(restored.selected);
+          setStale(restored.stale);
+          setPreview(null);
+        });
+      }} /></label>
+    </details>
+  </section>;
+}
+
+function excerpt(bytes) {
+  try { return (typeof bytes === 'string' ? bytes : new TextDecoder('utf-8', { fatal: true }).decode(bytes)).slice(0, 1600); }
+  catch { return 'Text preview unavailable.'; }
+}

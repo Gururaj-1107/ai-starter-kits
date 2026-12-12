@@ -1,6 +1,43 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  'accessibility-remediation': {
+    name: 'Verify a canonical accessibility fix',
+    actions: ["Add an original finding and a duplicate, then link the duplicate to the original.","Add verification notes to the original and close it."],
+    result: "The canonical item records verification and the duplicate still points to it.",
+    task: { area: 'accessibility-findings', text: "Filter the board to open canonical findings.",
+      checks: ["Verified originals and linked duplicates are hidden when the filter is active."] },
+  },
+  'field-inspection': {
+    name: 'Save and finalize a field inspection',
+    actions: ["Create a checklist or load the sample. Start an inspection and save one item as a draft.","Check the remaining items and finalize the report. Revise the checklist and reopen the finalized report."],
+    result: "The finalized report retains its original checklist items and revision.",
+    task: { area: 'inspection-reports', text: "Filter inspections by their site name.",
+      checks: ["A case-insensitive filter preserves both draft and finalized report details."] },
+  },
+  'dataset-labeling': {
+    name: 'Label imported data and export results',
+    actions: ["Import CSV rows with id,text headers, or load sample data. Label one row and defer another.","Refresh the queue and export the completed labels."],
+    result: "The deferred row remains in the deferred queue and the CSV keeps the labeled row’s ID.",
+    task: { area: 'dataset-labels', text: "Filter labeled rows by label value.",
+      checks: ["Changing the screen filter leaves the export complete."] },
+  },
+  'conference-review': {
+    name: 'Assign and review a proposal',
+    accounts: 3,
+    actions: ["Submit a fictional title and abstract as an author. From the chair profile, assign the proposal to a reviewer’s account ID.","Open the reviewer profile and submit a score and feedback."],
+    result: "The chair sees one completed review. The reviewer sees the proposal without the author’s account details.",
+    task: { area: 'proposal-review', text: "Filter the chair’s list to proposals awaiting assigned reviews.",
+      checks: ["The filter includes only rows where assigned exceeds reviewed."] },
+  },
+  'procedure-acknowledgment': {
+    name: 'Acknowledge a new procedure revision',
+    accounts: 2,
+    actions: ["As coordinator, publish a procedure. Acknowledge it from a separate member profile.","Publish a revision and refresh the coordinator’s coverage list."],
+    result: "The same member appears pending for the new revision.",
+    task: { area: 'procedure-coverage', text: "Add a coordinator-only filter for pending acknowledgments.",
+      checks: ["Members cannot access coverage and the pending count follows the current revision."] },
+  },
   'reading-library': {
     name: 'Save and annotate a paper',
     actions: ['Add a paper using its title and DOI, or load the sample library.',
@@ -101,6 +138,9 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  'accessibility-remediation': 'Use Load sample data after startup.',
+  'field-inspection': 'Use Load sample data after startup.',
+  'dataset-labeling': 'Use Load sample data after startup.',
   'help-desk': 'Bundled help articles are available after startup.',
   'study-planner': 'Use Load sample plan after startup.',
   'csv-review': 'Use Load sample and replace dataset after startup.',

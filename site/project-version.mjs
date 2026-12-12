@@ -7,7 +7,7 @@ const manifest = 'project.json';
 const hashPattern = /^[0-9a-f]{64}$/;
 export const generatedPath = (path) => path === manifest || path === 'AGENTS.md' || path === projectPlanPath || /^prompts\/task-\d+\.md$/.test(path);
 
-async function sha256(contents) {
+export async function sha256(contents) {
   const bytes = typeof contents === 'string' ? encoder.encode(contents) : contents;
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -53,7 +53,7 @@ export async function reviewProject(files, baselines) {
   const candidates = baselines.filter(({ project: entry }) => entry.configuration === project.configuration && entry.template === project.template);
   const baseline = project.schemaVersion === 2
     ? candidates.find(({ baselineId }) => baselineId === project.baselineId)
-    : candidates.find(({ hashes }) => Object.entries(hashes).every(([path, hash]) => current[path] === hash));
+    : candidates.find(({ files: source, hashes }) => source && Object.entries(hashes).every(([path, hash]) => current[path] === hash));
   if (!baseline) return { project, baseline: null, changes: [], hashes: current };
   const changes = Object.keys({ ...baseline.hashes, ...current }).sort().flatMap((path) => {
     const before = baseline.hashes[path];

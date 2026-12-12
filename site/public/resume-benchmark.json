@@ -2,7 +2,8 @@
   "encoding": "o200k_base",
   "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
   "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
-  "medianReductionPercent": 95.7,
+  "medianReductionPercent": 93.9,
+  "continuedProjectMedianPercent": 93.8,
   "results": [
     {
       "id": "tracker-empty-filter",
@@ -40,7 +41,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 359,
-        "full": 13902
+        "full": 13977
       },
       "reductionPercent": 97.4
     },
@@ -50,7 +51,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13897
+        "full": 13972
       },
       "reductionPercent": 97.5
     },
@@ -60,9 +61,53 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 13897
+        "full": 13972
       },
       "reductionPercent": 97.5
+    },
+    {
+      "id": "study-selected-week",
+      "mode": "resume",
+      "scenario": "ui",
+      "configuration": "study-planner-local",
+      "counts": {
+        "focused": 361,
+        "full": 5958
+      },
+      "reductionPercent": 93.9
+    },
+    {
+      "id": "csv-filter-and-export",
+      "mode": "resume",
+      "scenario": "multi-file",
+      "configuration": "csv-review-local",
+      "counts": {
+        "focused": 805,
+        "full": 7294
+      },
+      "reductionPercent": 89
+    },
+    {
+      "id": "tracker-filter-regression",
+      "mode": "resume",
+      "scenario": "regression",
+      "configuration": "tracker-local",
+      "counts": {
+        "focused": 342,
+        "full": 5342
+      },
+      "reductionPercent": 93.6
+    },
+    {
+      "id": "reading-bibliography",
+      "mode": "resume",
+      "scenario": "checkpoint",
+      "configuration": "reading-library-local",
+      "counts": {
+        "focused": 347,
+        "full": 6537
+      },
+      "reductionPercent": 94.7
     }
   ]
 }

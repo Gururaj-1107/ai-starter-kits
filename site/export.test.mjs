@@ -67,7 +67,8 @@ async function checkRuntime(configuration, origin) {
   assert.equal(html.status, 200);
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
-  if (['approvals', 'study-planner', 'csv-review', 'reading-library', 'budget-ledger', 'grant-tracker'].includes(template.id)) return;
+  if (['approvals', 'study-planner', 'csv-review', 'reading-library', 'budget-ledger', 'grant-tracker',
+    'accessibility-remediation', 'field-inspection', 'dataset-labeling'].includes(template.id)) return;
   if (capabilities.includes('account-sessions')) {
     return checkAccountIsolation(origin);
   }

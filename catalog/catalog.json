@@ -988,6 +988,433 @@
           ]
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "accessibility-remediation",
+      "version": "0.1.0",
+      "name": "Accessibility Remediation Board",
+      "description": "Record accessibility findings, link duplicate reports, and close canonical issues with verification notes.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "accessibility-findings"
+      ],
+      "keywords": [
+        "accessibility remediation",
+        "accessibility findings",
+        "verify accessibility fixes",
+        "link duplicate findings",
+        "accessibility audit tracker"
+      ],
+      "files": [
+        {
+          "source": "accessibility-remediation/client.tsx",
+          "output": "accessibility-remediation/client.tsx"
+        },
+        {
+          "source": "accessibility-remediation/server.mjs",
+          "output": "accessibility-remediation/server.mjs"
+        },
+        {
+          "source": "accessibility-remediation/migrations/001-findings.sql",
+          "output": "accessibility-remediation/migrations/001-findings.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/resume-local-harness.mjs",
+          "output": "tests/resume-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "accessibility-remediation-local",
+      "configurations": [
+        {
+          "id": "accessibility-remediation-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "accessibility-findings": {
+          "sources": [
+            "accessibility-remediation/client.tsx",
+            "accessibility-remediation/server.mjs",
+            "accessibility-remediation/migrations/001-findings.sql"
+          ],
+          "tests": [
+            "tests/resume-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "field-inspection",
+      "version": "0.1.0",
+      "name": "Field Inspection Log",
+      "description": "Draft a site inspection against a saved checklist, finalize the report, and preserve its original checklist revision.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "inspection-reports"
+      ],
+      "keywords": [
+        "field inspection",
+        "site inspection checklist",
+        "finalize inspection reports",
+        "inspection log"
+      ],
+      "files": [
+        {
+          "source": "field-inspection/client.tsx",
+          "output": "field-inspection/client.tsx"
+        },
+        {
+          "source": "field-inspection/server.mjs",
+          "output": "field-inspection/server.mjs"
+        },
+        {
+          "source": "field-inspection/migrations/001-inspections.sql",
+          "output": "field-inspection/migrations/001-inspections.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/resume-local-harness.mjs",
+          "output": "tests/resume-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "field-inspection-local",
+      "configurations": [
+        {
+          "id": "field-inspection-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "inspection-reports": {
+          "sources": [
+            "field-inspection/client.tsx",
+            "field-inspection/server.mjs",
+            "field-inspection/migrations/001-inspections.sql"
+          ],
+          "tests": [
+            "tests/resume-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dataset-labeling",
+      "version": "0.1.0",
+      "name": "Dataset Labeling Queue",
+      "description": "Import CSV rows by stable ID, label or defer each row, and export the completed labels.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Data & Reporting",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "dataset-labels"
+      ],
+      "keywords": [
+        "dataset labeling",
+        "label csv rows",
+        "data annotation queue",
+        "export dataset labels"
+      ],
+      "files": [
+        {
+          "source": "dataset-labeling/client.tsx",
+          "output": "dataset-labeling/client.tsx"
+        },
+        {
+          "source": "dataset-labeling/server.mjs",
+          "output": "dataset-labeling/server.mjs"
+        },
+        {
+          "source": "dataset-labeling/migrations/001-queue.sql",
+          "output": "dataset-labeling/migrations/001-queue.sql"
+        },
+        {
+          "source": "csv-review/csv.mjs",
+          "output": "csv-review/csv.mjs"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/resume-local-harness.mjs",
+          "output": "tests/resume-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "dataset-labeling-local",
+      "configurations": [
+        {
+          "id": "dataset-labeling-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "dataset-labels": {
+          "sources": [
+            "dataset-labeling/client.tsx",
+            "dataset-labeling/server.mjs",
+            "dataset-labeling/migrations/001-queue.sql"
+          ],
+          "tests": [
+            "tests/resume-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "conference-review",
+      "version": "0.1.0",
+      "name": "Conference Proposal Review",
+      "description": "Collect conference proposals, assign them to reviewers anonymously, and record one review per assignment.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "proposal-review"
+      ],
+      "keywords": [
+        "conference proposal review",
+        "review conference submissions",
+        "anonymous proposal reviews",
+        "assign conference reviewers"
+      ],
+      "files": [
+        {
+          "source": "conference-review/client.tsx",
+          "output": "conference-review/client.tsx"
+        },
+        {
+          "source": "conference-review/server.mjs",
+          "output": "conference-review/server.mjs"
+        },
+        {
+          "source": "conference-review/migrations/001-proposals.sql",
+          "output": "conference-review/migrations/001-proposals.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/resume-ops-harness.mjs",
+          "output": "tests/resume-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "conference-review-docker-auth",
+      "configurations": [
+        {
+          "id": "conference-review-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "proposal-review": {
+          "sources": [
+            "conference-review/client.tsx",
+            "conference-review/server.mjs",
+            "conference-review/migrations/001-proposals.sql"
+          ],
+          "tests": [
+            "tests/resume-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "procedure-acknowledgment",
+      "version": "0.1.0",
+      "name": "Procedure Acknowledgment",
+      "description": "Publish procedure revisions, record member acknowledgments, and track coverage for the active revision.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "procedure-coverage"
+      ],
+      "keywords": [
+        "procedure acknowledgment",
+        "track procedure acknowledgments",
+        "acknowledge instructions",
+        "policy revision coverage"
+      ],
+      "files": [
+        {
+          "source": "procedure-acknowledgment/client.tsx",
+          "output": "procedure-acknowledgment/client.tsx"
+        },
+        {
+          "source": "procedure-acknowledgment/server.mjs",
+          "output": "procedure-acknowledgment/server.mjs"
+        },
+        {
+          "source": "procedure-acknowledgment/migrations/001-procedures.sql",
+          "output": "procedure-acknowledgment/migrations/001-procedures.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/resume-ops-harness.mjs",
+          "output": "tests/resume-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "procedure-acknowledgment-docker-auth",
+      "configurations": [
+        {
+          "id": "procedure-acknowledgment-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "procedure-coverage": {
+          "sources": [
+            "procedure-acknowledgment/client.tsx",
+            "procedure-acknowledgment/server.mjs",
+            "procedure-acknowledgment/migrations/001-procedures.sql"
+          ],
+          "tests": [
+            "tests/resume-ops-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }

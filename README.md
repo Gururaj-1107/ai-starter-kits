@@ -18,7 +18,7 @@ npm run site:dev
 
 Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
 
-Browse 25 starters with 32 tested configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 30 starters with 37 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
@@ -48,6 +48,11 @@ Open Compare configurations below the catalog to check required tools, environme
 - **Grant Application Tracker** tracks grant deadlines, document readiness, and decisions.
 - **Classroom Quiz** gives teachers a publishing workflow and learners private scored attempts.
 - **Content Publishing Desk** keeps work in progress private and publishes approved article revisions.
+- **Accessibility Remediation Board** groups duplicate findings and requires verification notes to close an issue.
+- **Field Inspection Log** stores drafts and keeps the original checklist with each finalized report.
+- **Dataset Labeling Queue** imports CSV rows by stable ID and exports the completed labels.
+- **Conference Proposal Review** gives assigned reviewers anonymized proposals and records one review per assignment.
+- **Procedure Acknowledgment** tracks which members have acknowledged the current procedure revision.
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. If a save fails, download the configured project and reviewed tasks directly from the browser. [Worker setup](docs/WORKER.md)
 
@@ -61,9 +66,9 @@ The offline fixtures report a concise scratch prompt, the full starter context, 
 
 ## Reopen and upgrade a project
 
-Use **Open existing project** to inspect a previous Starter Kits ZIP in memory. Versioned downloads record the baseline and file hashes, so the builder can show additions, removals, and local edits. Older ZIPs get a read-only summary if their exact baseline cannot be verified. The two upgrade pilots are `tracker-local` and `inventory-docker-auth` from v1.1. Originals and database files stay untouched when the builder writes an upgraded ZIP.
+Use **Open existing project** to inspect a folder or ZIP locally. Versioned downloads record the baseline and file hashes so the builder can identify additions, removals, and edits. Trusted source versions support line previews. The fingerprint snapshot for `b87175f` supports file-level comparisons with those 32 configurations. Upgrade pilots remain available for `tracker-local` and `inventory-docker-auth` from v1.1.
 
-The resume editor exports a separate handoff ZIP with `AGENTS.md` and the selected task prompt. Optional excerpts come from files you choose and review in the tab. Reproduce the six resume and upgrade scenarios with `npm run benchmark:resume -- --check`. Use `node site/resume-benchmark.mjs --inputs` to inspect what was counted. [Resume benchmark report](site/public/resume-benchmark.json)
+The resume editor exports a separate handoff ZIP with `AGENTS.md` and the selected task prompt. Choose and review optional excerpts or changed lines, and set an estimated input budget. Download a checkpoint to recover the task, setup progress, and references to selected files. Changed or missing files are flagged on restore. Reproduce ten scenarios with `npm run benchmark:resume -- --check`. [Resume benchmark report](site/public/resume-benchmark.json)
 
 Before upgrading a running app, back up its database and copy the upgraded source into a separate checkout. The tracker can reuse the existing SQLite file. For Inventory Operations, rebuild against the existing PostgreSQL volume so startup can add the reorder threshold column and preserve the ledger, account sessions, and stock. Keep the pre-upgrade source and backup together.
 
