@@ -6,7 +6,8 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const manifest = 'project.json';
 const hashPattern = /^[0-9a-f]{64}$/;
-export const generatedPath = (path) => path === manifest || path === 'AGENTS.md' || path === projectPlanPath
+export const generatedPath = (path) => path === manifest || ['AGENTS.md','CLAUDE.md','.cursor/rules/starter.mdc','.github/copilot-instructions.md',
+    'BLUEPRINT.json','BLUEPRINT.md','ARCHITECTURE.md','IMPLEMENTATION_PLAN.md'].includes(path) || path === projectPlanPath
   || path === deliveryPath || /^prompts\/task-\d+\.md$/.test(path);
 
 export async function sha256(contents) {

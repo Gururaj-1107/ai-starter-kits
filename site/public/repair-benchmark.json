@@ -10,7 +10,7 @@
         "dependencies"
       ],
       "focused": 100,
-      "full": 9069
+      "full": 9474
     },
     {
       "configuration": "incident-status-local",
@@ -20,7 +20,7 @@
         "port"
       ],
       "focused": 98,
-      "full": 8762
+      "full": 9162
     },
     {
       "configuration": "equipment-lending-docker-auth",
@@ -30,7 +30,7 @@
         "password"
       ],
       "focused": 90,
-      "full": 17439
+      "full": 18080
     },
     {
       "configuration": "feedback-roadmap-docker-auth",
@@ -40,7 +40,7 @@
         "database"
       ],
       "focused": 102,
-      "full": 17192
+      "full": 17833
     }
   ]
 }

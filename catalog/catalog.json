@@ -1,4 +1,102 @@
 {
+  "features": [
+    {
+      "schemaVersion": 1,
+      "id": "calendar",
+      "version": "1.0.0",
+      "label": "Calendar export",
+      "provides": [
+        "calendar"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "study-planner@0.1.0",
+        "grant-tracker@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/calendar.mjs",
+          "output": "features/calendar.mjs"
+        }
+      ],
+      "route": "/api/features/calendar",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "reporting",
+      "version": "1.0.0",
+      "label": "CSV reporting",
+      "provides": [
+        "reporting"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "study-planner@0.1.0",
+        "hackathon-team@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/reporting.mjs",
+          "output": "features/reporting.mjs"
+        }
+      ],
+      "route": "/api/features/reporting",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "activity",
+      "version": "1.0.0",
+      "label": "Activity history",
+      "provides": [
+        "activity"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "grant-tracker@0.1.0",
+        "hackathon-team@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/activity.mjs",
+          "output": "features/activity.mjs"
+        },
+        {
+          "source": "features/activity.sql",
+          "output": "features/activity.sql"
+        }
+      ],
+      "route": "/api/features/activity",
+      "migrations": [
+        "features/activity.sql"
+      ],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    }
+  ],
   "modules": [
     { "schemaVersion": 1, "id": "react-vite", "version": "0.1.0", "slot": "frontend", "provides": ["browser-ui"], "provenance": { "source": "https://github.com/vitejs/vite", "license": "MIT" } },
     { "schemaVersion": 1, "id": "express", "version": "0.1.0", "slot": "backend", "provides": ["http-api"], "provenance": { "source": "https://github.com/expressjs/express", "license": "MIT" } },
@@ -398,6 +496,52 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "local@0.1.0"
           }
+        },
+        {
+          "id": "study-planner-local-calendar",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "calendar@1.0.0"
+          ]
+        },
+        {
+          "id": "study-planner-local-reporting",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "reporting@1.0.0"
+          ]
+        },
+        {
+          "id": "study-planner-local-calendar-reporting",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "calendar@1.0.0",
+            "reporting@1.0.0"
+          ]
         }
       ],
       "context": {
@@ -831,6 +975,52 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "local@0.1.0"
           }
+        },
+        {
+          "id": "grant-tracker-local-calendar",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "calendar@1.0.0"
+          ]
+        },
+        {
+          "id": "grant-tracker-local-activity",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "activity@1.0.0"
+          ]
+        },
+        {
+          "id": "grant-tracker-local-calendar-activity",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "calendar@1.0.0",
+            "activity@1.0.0"
+          ]
         }
       ],
       "context": {
@@ -1811,19 +2001,65 @@
     ],
     "defaultConfiguration": "hackathon-team-local",
     "configurations": [
-      {
-        "id": "hackathon-team-local",
-        "lockfile": "catalog/base-lock.json",
-        "modules": {
-          "frontend": "react-vite@0.1.0",
-          "backend": "express@0.1.0",
-          "database": "sqlite@0.1.0",
-          "auth": "no-auth@0.1.0",
-          "chatbot": "no-chatbot@0.1.0",
-          "deployment": "local@0.1.0"
+        {
+          "id": "hackathon-team-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        },
+        {
+          "id": "hackathon-team-local-reporting",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "reporting@1.0.0"
+          ]
+        },
+        {
+          "id": "hackathon-team-local-activity",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "activity@1.0.0"
+          ]
+        },
+        {
+          "id": "hackathon-team-local-reporting-activity",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "reporting@1.0.0",
+            "activity@1.0.0"
+          ]
         }
-      }
-    ],
+      ],
     "context": {
       "hackathon-team": {
         "sources": [
@@ -2401,6 +2637,338 @@
             "service-sla/client.tsx",
             "service-sla/server.mjs",
             "service-sla/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "practice",
+      "version": "0.1.0",
+      "name": "Coding Practice Journal",
+      "description": "Organize competitive programming problems by topic and difficulty, import CSV and schedule revision from attempt history.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "practice"
+      ],
+      "keywords": [
+        "coding practice",
+        "competitive programming",
+        "practice journal",
+        "problem collection"
+      ],
+      "files": [
+        {
+          "source": "practice/client.tsx",
+          "output": "practice/client.tsx"
+        },
+        {
+          "source": "practice/server.mjs",
+          "output": "practice/server.mjs"
+        },
+        {
+          "source": "practice/migrations/001-init.sql",
+          "output": "practice/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "practice-local",
+      "configurations": [
+        {
+          "id": "practice-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "practice": {
+          "sources": [
+            "practice/client.tsx",
+            "practice/server.mjs",
+            "practice/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "construction",
+      "version": "0.1.0",
+      "name": "Construction Cost Planner",
+      "description": "Track project milestones, material purchases by supplier and planned versus actual costs.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "construction"
+      ],
+      "keywords": [
+        "construction costs",
+        "construction cost planner",
+        "construction budget",
+        "material purchases"
+      ],
+      "files": [
+        {
+          "source": "construction/client.tsx",
+          "output": "construction/client.tsx"
+        },
+        {
+          "source": "construction/server.mjs",
+          "output": "construction/server.mjs"
+        },
+        {
+          "source": "construction/migrations/001-init.sql",
+          "output": "construction/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "construction-local",
+      "configurations": [
+        {
+          "id": "construction-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "construction": {
+          "sources": [
+            "construction/client.tsx",
+            "construction/server.mjs",
+            "construction/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "recruitment",
+      "version": "0.1.0",
+      "name": "Recruitment Pipeline",
+      "description": "Schedule interviews, collect assigned reviewer evaluations and make hiring decisions.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "recruitment"
+      ],
+      "keywords": [
+        "recruitment pipeline",
+        "applicant tracking",
+        "schedule interviews",
+        "hiring decisions"
+      ],
+      "files": [
+        {
+          "source": "recruitment/client.tsx",
+          "output": "recruitment/client.tsx"
+        },
+        {
+          "source": "recruitment/server.mjs",
+          "output": "recruitment/server.mjs"
+        },
+        {
+          "source": "recruitment/migrations/001-init.sql",
+          "output": "recruitment/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "recruitment-docker-auth",
+      "configurations": [
+        {
+          "id": "recruitment-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "recruitment": {
+          "sources": [
+            "recruitment/client.tsx",
+            "recruitment/server.mjs",
+            "recruitment/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "restaurant",
+      "version": "0.1.0",
+      "name": "Restaurant Service",
+      "description": "Manage menu availability, table orders, kitchen tickets, bills and daily sales without a payment gateway.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Commerce",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "restaurant"
+      ],
+      "keywords": [
+        "restaurant service",
+        "restaurant orders",
+        "kitchen tickets",
+        "restaurant billing"
+      ],
+      "files": [
+        {
+          "source": "restaurant/client.tsx",
+          "output": "restaurant/client.tsx"
+        },
+        {
+          "source": "restaurant/server.mjs",
+          "output": "restaurant/server.mjs"
+        },
+        {
+          "source": "restaurant/migrations/001-init.sql",
+          "output": "restaurant/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "restaurant-docker-auth",
+      "configurations": [
+        {
+          "id": "restaurant-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "restaurant": {
+          "sources": [
+            "restaurant/client.tsx",
+            "restaurant/server.mjs",
+            "restaurant/migrations/001-init.sql"
           ],
           "tests": [
             "tests/delivery-ops-harness.mjs"

@@ -1,4 +1,9 @@
 const capabilityNames = {
+  restaurant: 'Restaurant orders',
+  recruitment: 'Interview scheduling',
+  construction: 'Construction costs',
+  practice: 'Coding practice',
+  calendar:'Calendar export', reporting:'CSV reporting', activity:'Activity history',
   'service-sla': 'Assign private service requests and monitor priority response deadlines',
   'hackathon-judging': 'Assign judges to team submissions and publish weighted results',
   'experiment-tracker': 'Compare numeric metrics across reproducible experiment runs with parameters and notes',
@@ -49,9 +54,10 @@ const capabilityNames = {
   'volunteer-coverage': 'Publish capacity-limited volunteer shifts, prevent duplicate signups, and report open positions',
 };
 
-export function reviewContext({ template, capabilities }) {
+export function reviewContext({ template, capabilities,features=[] }) {
   return Object.entries(template.context).filter(([key]) => capabilities.includes(key))
-    .map(([id, context]) => ({ id, label: capabilityNames[id] ?? id, ...context }));
+    .map(([id, context]) => ({ id, label: capabilityNames[id] ?? id, ...context })).concat(features.map(f=>({id:f.id,label:f.label,
+      sources:[f.component,...f.files.map(item=>item.output)],tests:f.tests})));
 }
 
 export function workingFeatures({ capabilities }) {

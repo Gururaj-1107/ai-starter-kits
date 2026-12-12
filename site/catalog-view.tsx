@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useMemo } from 'react';
 import { siteHref } from './routes.mjs';
 import './catalog-gallery.css';
 
@@ -11,12 +11,16 @@ type Starter = {
   discovery?: { genre: string; audiences: string[] };
   keywords: string[];
   defaultConfiguration: string;
-  configurations: { id: string; modules: { deployment: string } }[];
+  configurations: { id: string; features?: string[]; modules: { deployment: string; auth: string } }[];
   presentation?: { screenshot: string };
 };
 type Recommendation = { template: Starter; matches: string[]; score: number };
 
 const taxonomy: Record<string, [domain: string, workflow: string]> = {
+  practice: ['Education', 'Coding practice'],
+  construction: ['Operations', 'Construction costs'],
+  recruitment: ['Team Tools', 'Interview scheduling'],
+  restaurant: ['Commerce', 'Restaurant orders'],
   'service-sla': ['Operations', 'Service requests'],
   'hackathon-judging': ['Events & Community', 'Hackathon judging'],
   'experiment-tracker': ['Education', 'Research experiment'],
@@ -119,23 +123,45 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
   const genre = publicFilters.genre ?? '';
   const [page, setPage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [ability,setAbility]=useState('');
+  const [shortlist,setShortlist]=useState<string[]>([]);
+  const [recent,setRecent]=useState<string[]>([]);
+  const [notice,setNotice]=useState('');
+  const [saved,setSaved]=useState<string[]>(()=>{
+    try{
+      const value=JSON.parse(localStorage.getItem('starter-favorites')??'[]');
+      return Array.isArray(value)?value.filter(id=>entries.some(e=>e.template.id===id)):[];
+    }catch{return [];}
+  });
+  const compared=shortlist.map(id=>entries.find(entry=>entry.template.id===id)?.template).filter((t):t is Starter=>!!t);
+  function favorite(id:string){
+    const next=saved.includes(id)?saved.filter(k=>k!==id):[...saved,id];
+    setSaved(next);setPage(0);
+    try{localStorage.setItem('starter-favorites',JSON.stringify(next));}
+    catch{setNotice('Favorites will last only until you close this page.');}
+  }
   const query = normalize(search);
-  const annotated = entries.map((entry) => {
+  const annotated = useMemo(()=>entries.map((entry) => {
     const { template } = entry;
     const [domain, workflow] = taxonomy[template.id] ?? ['Other', readable(template.capabilities[0] ?? template.id)];
     return { ...entry, metadata: { audience: template.discovery?.audiences ?? [], domain: [domain], workflow: [workflow], stack: [stackLabel(template.stack)],
       deployment: [...new Set(template.configurations.map(({ modules }) => deploymentLabel(modules.deployment))),
         ...(template.stack === 'react-express-sqlite' && template.configurations.some(c=>c.modules.deployment.startsWith('local@')) ? ['No Docker required'] : [])] } };
-  });
-  const results = annotated.filter(({ template, metadata }) => {
+  }).map(entry=>{const {template,metadata}=entry;
     const words = normalize([template.name, template.description, template.discovery?.genre, ...template.keywords, ...Object.values(metadata).flat()].join(' ')).join(' ');
-    return query.every((term) => words.includes(term))
+    return {...entry,words};
+  }),[entries]);
+  const results = annotated.filter(({template,metadata,words})=>{
+    const has=template.configurations.some(c=>ability==='accounts'?c.modules.auth&&!c.modules.auth.startsWith('no-auth'):
+      c.features?.some(ref=>ref.startsWith(ability+'@')));
+    return (!ability||(ability==='favorites'?saved.includes(template.id):has))
+      && query.every((term) => words.includes(term))
       && (!genre || template.discovery?.genre === genre)
       && facets.every(({ key }) => !filters[key] || metadata[key].includes(filters[key]));
   });
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice(page * pageSize, (page + 1) * pageSize);
-  const filtered = Boolean(search.trim() || genre) || Object.values(filters).some(Boolean);
+  const filtered = Boolean(search.trim() || genre || ability) || Object.values(filters).some(Boolean);
   const top = new Set(Object.keys(recommendedConfigurations));
   const shelves = !filtered && !hasBrief
     ? genres.filter((label) => shown.some(({ template }) => template.discovery?.genre === label))
@@ -163,6 +189,25 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       {['', ...genres].map((label) => <button key={label} className="secondary" type="button" aria-pressed={genre === label}
         onClick={() => changePublicFilter('genre', label)}>{label || 'All genres'}</button>)}
     </div>
+    <div className="catalog-extras">
+      <label>Capability or collection <select value={ability} onChange={event=>{setAbility(event.target.value);setPage(0);}}>
+        <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
+        <option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
+        <option value="reporting">CSV reporting</option><option value="activity">Activity history</option>
+      </select></label>
+      {!!recent.length&&<span>Recent in this tab {recent.map(id=><button key={id} className="text-button" onClick={()=>onSelect(id)}>{id}</button>)}</span>}
+      {notice&&<p role="status">{notice}</p>}
+    </div>
+    {compared.length>0&&<section aria-label="Starter comparison" className="catalog-comparison">
+      <h3>Compare starters ({compared.length}/3)</h3>
+      <div>{compared.map(t=><article key={t.id}><strong>{t.name}</strong>
+        <p>{stackLabel(t.stack)}</p><p>{t.description}</p>
+        <p>{t.configurations.length} presets / {t.configurations.some(c=>!c.modules.auth.startsWith('no-auth'))?'Sign-in available':'No sign-in'}</p>
+        <p>{[...new Set(t.configurations.flatMap(c=>c.features?.map(ref=>ref.split('@')[0])??[]))].join(', ')||'Base workflow'}</p>
+        <button className="secondary" onClick={()=>onSelect(t.defaultConfiguration)}>Open {t.name}</button>
+        <button className="text-button" onClick={()=>setShortlist(shortlist.filter(id=>id!==t.id))}>Remove {t.name}</button>
+      </article>)}</div>
+    </section>}
     <div className="catalog-gallery-tools">
       <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
         <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
@@ -182,7 +227,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </div>)}</div>
       {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
         <button type="button" className="text-button" onClick={() => {
-          setSearch(''); setLocalFilters(empty); setPage(0);
+          setSearch(''); setAbility(''); setLocalFilters(empty); setPage(0);
           onFiltersChange({});
         }}>Clear filters</button></div>}
     </div>
@@ -193,11 +238,14 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">
-      {cards.map(({ template, matches, metadata }) => <button key={template.id} className="catalog-gallery-card" type="button"
+      {cards.map(({ template, matches, metadata }) => <div className="catalog-entry" key={template.id}><button className="catalog-gallery-card" type="button"
         aria-pressed={template.id === selected} aria-labelledby={`title-${template.id}`}
         aria-describedby={`summary-${template.id} details-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
-        onClick={() => onSelect(!filters.deployment && recommendedConfigurations[template.id]
-          || catalogConfiguration(template, filters.deployment))} disabled={busy}>
+        onClick={()=>{
+          const id=template.configurations.find(c=>c.features?.some(ref=>ref.startsWith(ability+'@')))?.id
+            ||(!filters.deployment && recommendedConfigurations[template.id])||catalogConfiguration(template,filters.deployment);
+          setRecent([id,...recent.filter(k=>k!==id)].slice(0,3));onSelect(id);
+        }} disabled={busy}>
         <span className="catalog-gallery-media" data-starter={template.id} aria-hidden="true">{template.presentation
           ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
           : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}</span>
@@ -210,7 +258,15 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
             {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </span>
-      </button>)}
+      </button>
+      <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
+        <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}
+          onClick={()=>favorite(template.id)}>{saved.includes(template.id)?'Saved on device':'Favorite'}</button>
+        <button className="text-button" aria-label="Compare" aria-describedby={`title-${template.id}`} aria-pressed={shortlist.includes(template.id)}
+          disabled={shortlist.length===3&&!shortlist.includes(template.id)}
+          onClick={()=>setShortlist(shortlist.includes(template.id)?shortlist.filter(k=>k!==template.id):[...shortlist,template.id])}>
+          {shortlist.includes(template.id)?'Comparing':'Compare'}</button>
+      </div></div>)}
     </div></div>)}
     {pageCount > 1 && <nav className="catalog-gallery-pages" aria-label="Catalog pages">
       <button type="button" className="secondary" aria-disabled={page === 0} onClick={() => changePage(page - 1)}>Previous</button>

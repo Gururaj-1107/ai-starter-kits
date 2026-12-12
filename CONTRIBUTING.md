@@ -39,3 +39,10 @@ Replace the sample domain code, copy the adjusted manifest entry into catalog/ca
 - `npm run starter:test -- experiment-tracker` checks clean exported installations for one starter. PostgreSQL configurations require Docker.
 
 Submit changes through a pull request. Community submissions remain subject to maintainer review.
+
+## Contributing a feature
+
+1. Run npm run feature:create -- my-feature study-planner for a draft. Supply a new lowercase ID and a local SQLite host. The command creates a manifest only.
+2. Implement and test a concrete workflow in features/. Add the registration marker to a new compatible host when necessary. Use a dedicated GET /api/features/<id> route, safe mapped paths, idempotent migrations and bounded responses. Wire the panel and update features/check.mjs with selected, omitted and restart checks.
+3. Declare the exact compatible template versions, capabilities, constraints, migration outputs and MIT provenance in catalog/catalog.json. Register each supported combination explicitly, keep the bare default and add coverage and negative tests. Update the benchmark fixtures and catalog counts.
+4. Use npm run feature:inspect -- calendar, npm run feature:validate and npm run feature:test -- calendar, replacing calendar with the new ID. Run the full quality gates before merging. Keep D1 and deployment changes separate.

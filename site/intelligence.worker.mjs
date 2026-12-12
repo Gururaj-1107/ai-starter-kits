@@ -17,7 +17,7 @@ self.onmessage=async({data})=>{
     }else{
       const graph=analyze(files,changes);
       const {ranked,selected}=recommendFiles(graph,task,context,mode,budget);
-      self.postMessage({ranked,selected,full:graph.full,warnings:graph.warnings,packages:graph.packages});
+      self.postMessage({graph,ranked,selected,full:graph.full,warnings:graph.warnings,packages:graph.packages});
     }
   }catch{self.postMessage({error:'Analysis unavailable. Check archive limits or select context manually.'});}
 };

@@ -21,7 +21,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   }));
   t.after(() => worker.dispose());
   const db = await worker.getD1Database('DB');
-  for (const file of ['0001_auth.sql', '0002_projects.sql']) {
+  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql']) {
     const migration = await readFile(new URL(`./migrations/${file}`, import.meta.url), 'utf8');
     const statements = migration.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean);
     await db.batch(statements.map((statement) => db.prepare(statement)));
@@ -54,6 +54,9 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   assert.equal((await call('/api/auth/get-session', { session: first })).user.id, owner.id);
   await call(projects, { status: 401 });
   const draft = { schemaVersion: 1, configuration: 'tracker-local', brief: 'Private browser draft', tasks: [] };
+  draft.blueprint={schemaVersion:1,configuration:draft.configuration,name:'Practice',slug:'practice',description:'',
+    audience:'Students',roles:'',agent:'Codex',theme:'Plum',dark:false,setup:{},
+    requirements:[{priority:'required',text:'Filter tasks',decision:'auto',check:'',area:'',afterPrevious:false}]};
   const created = await call(projects, { session: first, method: 'POST', body: { title: 'First draft', draft }, status: 201 });
   const item = `${projects}/${created.id}`;
   assert.deepEqual((await call(item, { session: second })).draft, draft);
@@ -65,6 +68,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   await call(item, { session: first, method: 'PUT', body: { title: 'Stale draft', draft, version: 1 }, status: 409 });
   const restored = await call(`${item}/restore`, { session: first, method: 'POST', body: { version: 2, restoreVersion: 1 } });
   assert.equal(restored.title, 'First draft');
+  assert.deepEqual(restored.draft.blueprint,draft.blueprint);
   assert.equal(restored.version, 3);
   assert.deepEqual((await call(`${item}/versions`, { session: second })).versions.map(({ version }) => version), [3, 2, 1]);
 

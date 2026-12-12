@@ -4,6 +4,10 @@ Starter Kits is a browser-first catalog for working full-stack projects. Browse 
 
 [Open the website](https://gururaj-1107.github.io/ai-starter-kits/) · [Releases](https://github.com/Gururaj-1107/ai-starter-kits/releases) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Architecture](docs/ARCHITECTURE.md)
 
+## Plan a project
+
+Open **Start a project** in the local build to turn a brief into a reviewed blueprint. Inspect the architecture, pick compatible features, choose an agent profile and download the project. [Project Architect](docs/PROJECT_ARCHITECT.md) explains blueprint portability, the new starters and how to compare recorded usage.
+
 ## Run the catalog
 
 Use Node **24.23.0** and run these commands from the checkout root.
@@ -26,7 +30,7 @@ Extract the ZIP and follow its README. Run `npm run doctor` before startup. Comp
 
 For help, paste only the JSON line from `node doctor.mjs --json` into **Troubleshoot startup** in the builder or reopened project. Reports contain only version, configuration, mode and failure codes. Never paste logs or environment values. Review the proposed repair prompt locally. Reproduce the [repair comparison](site/public/repair-benchmark.json) with `node site/repair-benchmark.mjs`. It measures supplied text only and excludes agent activity.
 
-Browse 42 starters with 49 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 46 starters with 62 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
@@ -86,7 +90,7 @@ Compare a second ZIP for a path-level snapshot diff. Save decisions in a portabl
 
 For trusted current exports, stop the app and run `npm run verify` on the host after setup. Review verification.json and import it under Verification. The report is self-reported, unsigned and scoped to the tracked files at run start. Inspect changes and record acceptance checks yourself. Do not run scripts from unknown archives.
 
-[Context benchmark](site/public/context-benchmark.json) compares eight synthetic tasks with manually labeled file lists. Run `node site/context-benchmark.mjs` for input estimates and independent fixture checks. These checks do not evaluate an agent completing the changes.
+[Context benchmark](site/public/context-benchmark.json) compares sixteen synthetic tasks with manually labeled file lists. Run `node site/context-benchmark.mjs` for input estimates and independent fixture checks. These checks do not evaluate an agent completing the changes.
 
 ## Reopen and upgrade a project
 

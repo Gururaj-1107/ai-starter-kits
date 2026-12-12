@@ -8,6 +8,44 @@ export async function verifyDeliveryOps(kind, origin, grant) {
   const get=async (route,cookie,status=200)=>(await request(origin,route,{cookie,status})).data;
   const post=async (route,cookie,body,status=200)=>(await request(origin,route,{method:'POST',cookie,body,status})).data;
   const adminId=(await get('me',admin)).id;
+  if(kind==='recruitment'){
+    await grant('recruiter',adminId);
+    const reviewer=(await get('me',member)).id;
+    await grant('reviewer',reviewer);
+    await grant('reviewer',(await get('me',other)).id);
+    const {id:job}=await post('jobs',admin,{title:'Engineer'},201);
+    const {id}=await post('candidates',admin,{job,candidate:'Test'},201);
+    await post('decision',admin,{id,stage:'hired'},409);
+    await post('schedule',admin,{id,reviewer,interview:new Date(Date.now()+3600000).toISOString()});
+    assert.deepEqual((await get('board',other)).candidates,[]);
+    const score={id,skill:4,communication:3,feedback:'Strong'};
+    await post('evaluate',other,score,409);
+    await post('evaluate',member,{...score,skill:8},400);
+    await post('evaluate',member,score);
+    await post('decision',member,{id,stage:'hired'},403);
+    await post('decision',admin,{id,stage:'hired'});
+    return {cookie:admin,verify:async()=>assert.equal((await get('board',admin)).candidates[0].stage,'hired'),
+      verifyDemo:async()=>assert.equal((await get('board',admin)).jobs.filter(j=>j.title.startsWith('Sample')).length,1)};
+  }
+  if(kind==='restaurant'){
+    await grant('manager',adminId);
+    await grant('server',(await get('me',member)).id);
+    await grant('kitchen',(await get('me',other)).id);
+    await post('menu',other,{},403);
+    const {id:dish}=await post('menu',admin,{title:'Tea',cents:145},201);
+    const order={seat:12,items:[{dish,qty:3}]};
+    await post('orders',member,{...order,items:[...order.items,...order.items]},409);
+    const {id}=await post('orders',member,order,201);
+    await post('orders',member,order,409);
+    assert.equal((await get('board',other)).orders[0].total,435);
+    await post('advance',member,{id,status:'paid'},409);
+    await post('advance',other,{id,status:'cooking'});
+    await post('advance',member,{id,status:'served'});
+    await post('advance',member,{id,status:'paid'});
+    assert.deepEqual((await get('board',other)).sales,[]);
+    return {cookie:admin,verify:async()=>assert.equal(Number((await get('board',admin)).sales[0].total),435),
+      verifyDemo:async()=>assert.equal((await get('board',admin)).menu.filter(j=>j.title.startsWith('Sample')).length,1)};
+  }
   if (kind==='hackathon-judging'||kind==='service-sla') {
     const judging=kind==='hackathon-judging';
     const path=judging?'entries':'tickets';

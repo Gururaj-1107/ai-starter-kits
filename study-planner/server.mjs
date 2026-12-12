@@ -7,6 +7,7 @@ const assignmentInput = z.strictObject({ title: z.string().trim().min(1).max(120
 const sessionInput = z.strictObject({ assignmentId: z.number().int(), onDate: date, minutes: z.number().int().min(5).max(480) });
 
 serveLocal('study-planner', new URL('./migrations/001-study.sql', import.meta.url), (app, db) => {
+  // feature registrations
   app.get('/api/plan', (req, res) => {
     const week = date.parse(req.query.week);
     if (new Date(`${week}T00:00:00Z`).getUTCDay() !== 1) throw new InvalidInput('Use a Monday for the start of the week.');
