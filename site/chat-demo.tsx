@@ -2,9 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChatWorkspace } from '../chat/workspace';
 import { createChatDemo, demoPeople } from './chat-demo-data';
+import { routeHref } from './routes.mjs';
 import './chat-demo.css';
 
-const catalog = './?configuration=chat-docker-auth';
+const embedded = new URLSearchParams(location.search).get('embed') === '1';
 const fragment = new URLSearchParams(location.hash.slice(1));
 const fromLink = fragment.get('demo') ?? '';
 const demoPattern = /^([a-z0-9]{8,10})-[a-f0-9-]{36}$/;
@@ -14,8 +15,9 @@ const started = stamp ? Number.parseInt(stamp, 36) : Date.now();
 const initialPerson = demoPeople.find(({ id }) => id === fragment.get('person')) ?? demoPeople[0];
 const initialRoom = fragment.get('room') ?? '';
 
-function demoAddress(personId: string, roomId?: string) {
+function demoAddress(personId: string, roomId?: string, teammate = false) {
   const locationURL = new URL(location.href);
+  if (teammate) locationURL.searchParams.delete('embed');
   locationURL.hash = new URLSearchParams({ demo: session, person: personId, ...(roomId ? { room: roomId } : {}) }).toString();
   return locationURL.href;
 }
@@ -33,10 +35,10 @@ function ChatDemo() {
 
   return <main className="relayroom-preview">
     <header className="relayroom-preview-bar">
-      <div className="relayroom-preview-links">
-        <a href={catalog}>‹ Starter Kits catalog</a>
-        <a href={`${catalog}#export-heading`}>Use this starter <span aria-hidden="true">↗</span></a>
-      </div>
+      {!embedded && <div className="relayroom-preview-links">
+        <a href={routeHref('catalog')}>‹ Starter Kits catalog</a>
+        <a href={routeHref('build', { configuration: 'chat-docker-auth' }, '#export-heading')}>Use this starter <span aria-hidden="true">→</span></a>
+      </div>}
       <div className="relayroom-preview-controls">
         <fieldset>
           <legend>View as</legend>
@@ -44,7 +46,7 @@ function ChatDemo() {
             onClick={() => setPerson(choice)}>{choice.name}</button>)}
         </fieldset>
         <div className="relayroom-preview-actions">
-          {demo.linkedTabs && <a href={demoAddress(teammate.personId, teammate.roomId)} target="_blank" rel="noopener">Open teammate view <span aria-hidden="true">↗</span></a>}
+          {demo.linkedTabs && <a href={demoAddress(teammate.personId, teammate.roomId, true)} target="_blank" rel="noopener">Open teammate view (new tab)</a>}
           <button type="button" onClick={() => { demo.reset(); setRoom(''); setRevision((previous) => previous + 1); }}>Reset sample data</button>
         </div>
       </div>

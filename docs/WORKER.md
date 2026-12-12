@@ -19,7 +19,7 @@ The checked-in Worker configuration uses a placeholder database ID for local dev
 
 The repository-reviewed catalog serves ZIPs as static files on both site variants. It works without D1, R2, or sign-in. Keep direct uploads disabled under the zero-spend release policy.
 
-From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/?view=community). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
+From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/community/). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
 
 ## Stage Community templates
 

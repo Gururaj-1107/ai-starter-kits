@@ -210,13 +210,13 @@ test('browser contributor and maintainer share a template with an anonymous visi
         await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers),
           body: Buffer.from(await response.arrayBuffer()) });
       } else {
-        const file = path === '/' ? 'index.html' : path.slice(1);
-        if (!/^(index\.html|assets\/[a-z0-9_.-]+)$/i.test(file)) { await route.abort(); return; }
+        const file = path === '/' ? 'index.html' : path === '/community/' ? 'community/index.html' : path.slice(1);
+        if (!/^(index\.html|community\/index\.html|assets\/[a-z0-9_.-]+)$/i.test(file)) { await route.abort(); return; }
         await route.fulfill({ body: await readFile(new URL(`../site-dist/${file}`, import.meta.url)),
           contentType: fileTypes[file.split('.').at(-1)] ?? 'application/octet-stream' });
       }
     });
-    await page.goto(`${origin}/?view=community`);
+    await page.goto(`${origin}/community/`);
     return page;
   }
 

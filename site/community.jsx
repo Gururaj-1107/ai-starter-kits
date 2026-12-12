@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
+import { routeHref, siteHref } from './routes.mjs';
 import './community.css';
 
 const base = '/api/v1/community';
-const collection = '?view=community';
 const labels = { draft: 'Draft', pending: 'In review', changes_requested: 'Changes requested', published: 'Published', withdrawn: 'Withdrawn' };
 
 async function api(path, { method = 'GET', data, file, headers } = {}) {
@@ -78,8 +78,8 @@ function Listing({ template }) {
     <p className="community-description">{template.description}</p>
     <div className="community-actions">
       <a className="primary" href={template.archiveUrl}>Download ZIP</a>
-      {template.demoUrl && <a className="secondary" href={template.demoUrl} target="_blank" rel="noopener noreferrer">Open live demo ↗</a>}
-      {template.sourceUrl && <a className="secondary" href={template.sourceUrl} target="_blank" rel="noopener noreferrer">View source ↗</a>}
+      {template.demoUrl && <a className="secondary" href={template.demoUrl}>Open live demo →</a>}
+      {template.sourceUrl && <a className="secondary" href={template.sourceUrl}>View source →</a>}
     </div>
     <div className="community-previews">{template.screenshots.map((src, index) => <Screenshot src={src} key={src} alt={`${template.title} preview ${index + 1}`} />)}</div>
     <p className="community-meta">React · Node.js · PostgreSQL · Docker Compose</p>
@@ -227,7 +227,7 @@ export default function Community({ listingId, navigate }) {
   const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
   return <section className="community" aria-labelledby="community-title">
     <header className="community-hero">
-      {showBack && <a href={collection} onClick={(event) => { navigate(event); setPanel('catalog'); setError(''); setMessage(''); }}>← Community catalog</a>}
+      {showBack && <a href={routeHref('community')} onClick={(event) => { navigate(event); if (event.defaultPrevented) { setPanel('catalog'); setError(''); setMessage(''); } }}>← Community catalog</a>}
       <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog' && template ? template.title
         : { catalog: 'Community templates', submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review',
           detail: detail?.submission.title }[panel]}</h1>
@@ -241,7 +241,7 @@ export default function Community({ listingId, navigate }) {
       <ul>{curated.map(({ slug, title, description, version, sha256 }) => <li key={slug}>
         <h3>{title}</h3>
         <p>{description}</p>
-        <p><a href={`./community/${slug}-${version}.zip`} download>Download ZIP</a> · v{version} · MIT</p>
+        <p><a href={siteHref(`community/${slug}-${version}.zip`)} download>Download ZIP</a> · v{version} · MIT</p>
         <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
       </li>)}</ul>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
@@ -258,8 +258,8 @@ export default function Community({ listingId, navigate }) {
             setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog'); setFilters({ ...filters });
           })}>Sign out</button>
         </> : session?.githubSignIn && <button className="primary" type="button" disabled={busy} onClick={() => perform(async () => {
-          const callbackURL = new URL(collection, location.href);
-          const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL: callbackURL.href } });
+          const callbackURL = routeHref('community');
+          const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL } });
           const destination = new URL(result.url);
           if (destination.origin !== 'https://github.com') throw new Error('Invalid GitHub sign-in URL.');
           location.assign(destination.href);
@@ -286,7 +286,7 @@ export default function Community({ listingId, navigate }) {
               <Screenshot src={item.screenshots[0]} alt={`${item.title} preview`} />
               <div>
                 <p className="community-meta">{item.category} · v{item.version}</p>
-                <h2><a href={`${collection}&template=${item.id}`} onClick={navigate}>{item.title}</a></h2>
+                <h2><a href={routeHref('community', { template: item.id })} onClick={navigate}>{item.title}</a></h2>
                 <p className="community-meta">By {item.author}</p>
               </div>
             </article>)}</div>

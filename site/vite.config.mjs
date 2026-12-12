@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
 import { sourcePaths } from '../catalog/compose.mjs';
+import { pages } from './routes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const product = realpathSync(resolve(root, '..'));
@@ -41,6 +42,14 @@ export default defineConfig({
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: licenses.map(([name, file]) =>
         `${name}\n${'='.repeat(name.length)}\n${readFileSync(resolve(product, file), 'utf8').trim()}`).join('\n\n') + '\n' });
     },
+  }, {
+    name: 'starter-route-shells',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: { order: 'post', handler(_options, bundle) {
+      const source = bundle['index.html'].source.replace(/\b(src|href)="\.\//g, '$1="../');
+      for (const page of pages) this.emitFile({ type: 'asset', fileName: `${page}/index.html`, source });
+    } },
   }, {
     name: 'starter-sources',
     resolveId(name) { if (name === sourceIndex || name.startsWith(packPrefix)) return `\0${name}`; },

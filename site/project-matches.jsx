@@ -52,6 +52,7 @@ export function ProjectMatches({ requirements, onRequirements, setup, onSetup, r
   const picked = (manual ?? result.suggestions.map(({ configuration }) => configuration.id)).filter((id) => eligibleIds.has(id));
   const compare = picked.map((id) => result.eligible.find(({ configuration }) => configuration.id === id));
   return <section className="project-matches" aria-labelledby="compare-heading">
+    <h1 id="compare-heading" tabIndex={-1}>Compare configurations</h1>
     {active && <details className="match-requirements">
       <summary>Edit requirements used for matching</summary>
       {requirements.map((text, index) => <label key={index}>Match requirement {index + 1}

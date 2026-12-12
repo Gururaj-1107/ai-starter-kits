@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { routeHref, siteHref } from './routes.mjs';
 import './landing.css';
 
 export type DraftTask = { text: string; area?: string; checks: string[]; review?: boolean };
@@ -7,8 +8,8 @@ export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: str
 type FeaturedStarter = { id: string; name: string; defaultConfiguration: string; presentation: { screenshot: string; alt?: string } };
 const previewNames: Record<string, string> = { grocery: 'Grocery', retail: 'Retail', employees: 'People', chat: 'Team chat' };
 
-export function Landing({ featured, onSelectFeatured, onDocs }: {
-  featured?: FeaturedStarter[]; onSelectFeatured: (configurationId: string) => void; onDocs: React.MouseEventHandler<HTMLAnchorElement>;
+export function Landing({ featured, onSelectFeatured, navigate }: {
+  featured: FeaturedStarter[]; onSelectFeatured: (configurationId: string) => void; navigate: React.MouseEventHandler<HTMLAnchorElement>;
 }) {
   const [previewId, setPreviewId] = useState<string>();
   const active = featured?.find(({ id }) => id === previewId) ?? featured?.[0];
@@ -17,8 +18,8 @@ export function Landing({ featured, onSelectFeatured, onDocs }: {
       <h1 id="page-title" tabIndex={-1}>Big ideas.<br /><span>Working code.</span></h1>
       <p>Start with a tested full-stack app. Try it live, then download the source, setup guide, and handoff for your coding agent.</p>
       <div className="landing-actions">
-        <a href="#browse-heading" className="primary landing-cta">Explore starters <span aria-hidden="true">↘</span></a>
-        <a href="?view=docs#docs-quickstart" className="landing-docs-link" onClick={onDocs}>Read the quickstart <span aria-hidden="true">→</span></a>
+        <a href={routeHref('catalog')} className="primary landing-cta" onClick={navigate}>Explore starters <span aria-hidden="true">→</span></a>
+        <a href={routeHref('docs', null, '#docs-quickstart')} className="landing-docs-link" onClick={navigate}>Read the quickstart <span aria-hidden="true">→</span></a>
       </div>
     </div>
     {featured && active && <figure className="landing-showcase">
@@ -32,7 +33,7 @@ export function Landing({ featured, onSelectFeatured, onDocs }: {
             <span className="landing-dots" aria-hidden="true"><i /><i /><i /></span>
             <code>{active.defaultConfiguration}.zip</code>
           </div>
-          <img key={active.id} src={`./${active.presentation.screenshot}`} alt={active.presentation.alt ?? `${active.name} interface`}
+          <img key={active.id} src={siteHref(active.presentation.screenshot)} alt={active.presentation.alt ?? `${active.name} interface`}
             fetchPriority={active.id === featured[0]?.id ? 'high' : 'auto'} />
         </div>
       </div>
@@ -40,7 +41,7 @@ export function Landing({ featured, onSelectFeatured, onDocs }: {
         <strong aria-live="polite">{active.name}</strong>
         <div className="landing-preview-actions">
           <button className="text-button" type="button" onClick={() => onSelectFeatured(active.defaultConfiguration)}>Configure starter</button>
-          <a href={`./${active.id}-demo.html`} target="_blank" rel="noopener">Try live demo <span aria-hidden="true">↗</span></a>
+          <a href={routeHref('demo', { starter: active.id })} onClick={navigate}>Try live demo <span aria-hidden="true">→</span></a>
         </div>
       </figcaption>
     </figure>}

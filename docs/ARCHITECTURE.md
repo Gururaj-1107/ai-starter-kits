@@ -4,6 +4,8 @@
 
 The Vite site loads versioned catalog metadata first. Choosing a configuration resolves a fixed, tested module graph. A separate Vite module holds each starter’s source pack. The browser imports that pack on demand, composes a deterministic file map, and writes a ZIP. Token ranks load only when estimating a handoff. Share links contain the configuration ID and leave the brief in the tab.
 
+The site emits static HTML entry points for Catalog, Compare, Configure, Open, Saved Projects, Documentation, Community, and Live Demo. They share the same browser entry module and support direct URLs on Workers and a Pages repository prefix. Navigation keeps the active brief, checklist, and ZIP inspection in tab memory. The route reader also accepts legacy query links such as `?view=docs` and `?configuration=tracker-local`.
+
 ```mermaid
 flowchart LR
   B[Browser builder] --> M[Catalog metadata]

@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { siteHref } from './routes.mjs';
 import './catalog-gallery.css';
 
 type Starter = {
@@ -79,12 +80,6 @@ export function catalogLinkFilters(params: URLSearchParams) {
     return value && options.includes(value) ? [[key, value]] : [];
   }));
 }
-function linkFilter(key: keyof typeof shareableFilters, value: string) {
-  const url = new URL(location.href);
-  if (value) url.searchParams.set(key, value);
-  else url.searchParams.delete(key);
-  history.replaceState(null, '', url);
-}
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const pageSize = 8;
 
@@ -95,18 +90,21 @@ function catalogConfiguration(starter: Starter, deployment: string) {
   return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
 }
 
-export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect, children }: {
+export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
   entries: Recommendation[];
   recommendedConfigurations: Record<string, string>;
   selected: string;
   hasBrief: boolean;
   busy: boolean;
   onSelect: (id: string) => void;
+  publicFilters: Record<string, string>;
+  onFiltersChange: (filters: Record<string, string>) => void;
   children: React.ReactNode;
 }) {
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState(() => ({ ...empty, audience: catalogLinkFilters(new URLSearchParams(location.search)).audience ?? '' }));
-  const [genre, setGenre] = useState(() => catalogLinkFilters(new URLSearchParams(location.search)).genre ?? '');
+  const [localFilters, setLocalFilters] = useState(empty);
+  const filters = { ...localFilters, audience: publicFilters.audience ?? '' };
+  const genre = publicFilters.genre ?? '';
   const [page, setPage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const query = normalize(search);
@@ -137,12 +135,20 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     heading.current?.focus();
   }
 
+  function changePublicFilter(key: keyof typeof shareableFilters, value: string) {
+    const next = { ...publicFilters };
+    if (value) next[key] = value;
+    else delete next[key];
+    onFiltersChange(next);
+    setPage(0);
+  }
+
   return <section aria-labelledby="browse-heading" className="browse catalog-gallery">
-    <div className="catalog-gallery-heading"><h2 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h2>
+    <div className="catalog-gallery-heading"><h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
       <span className="catalog-size">{entries.length} {entries.length === 1 ? 'starter' : 'starters'}</span></div>
     <div className="genre-switch" role="group" aria-label="Starter genres">
       {['', ...genres].map((label) => <button key={label} className="secondary" type="button" aria-pressed={genre === label}
-        onClick={() => { setGenre(label); linkFilter('genre', label); setPage(0); }}>{label || 'All genres'}</button>)}
+        onClick={() => changePublicFilter('genre', label)}>{label || 'All genres'}</button>)}
     </div>
     <div className="catalog-gallery-tools">
       <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
@@ -152,8 +158,8 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
         <select aria-label={`Filter by ${label.toLowerCase()}`} data-active={Boolean(filters[key])} value={filters[key]}
           onChange={(event) => {
             const value = event.target.value;
-            setFilters({ ...filters, [key]: value });
-            if (key === 'audience') linkFilter(key, value);
+            if (key === 'audience') changePublicFilter(key, value);
+            else setLocalFilters({ ...localFilters, [key]: value });
             setPage(0);
           }}>
           <option value="">{key === 'audience' ? 'All audiences' : `Any ${label.toLowerCase()}`}</option>
@@ -163,8 +169,8 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </div>)}</div>
       {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
         <button type="button" className="text-button" onClick={() => {
-          setSearch(''); setFilters(empty); setGenre(''); setPage(0);
-          linkFilter('genre', ''); linkFilter('audience', '');
+          setSearch(''); setLocalFilters(empty); setPage(0);
+          onFiltersChange({});
         }}>Clear filters</button></div>}
     </div>
     {children}
@@ -179,7 +185,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
         onClick={() => onSelect(!filters.deployment && recommendedConfigurations[template.id]
           || catalogConfiguration(template, filters.deployment))} disabled={busy}>
         <span className="catalog-gallery-media" data-starter={template.id} aria-hidden="true">{template.presentation
-          ? <span className="catalog-gallery-frame"><img src={`./${template.presentation.screenshot}`} alt="" loading="lazy" decoding="async" /></span>
+          ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
           : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}</span>
         <span className="catalog-gallery-content">
           <span className="catalog-gallery-title" id={`title-${template.id}`}>{template.name}</span>

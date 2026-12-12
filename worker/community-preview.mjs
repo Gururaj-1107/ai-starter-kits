@@ -130,8 +130,8 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
           response.writeHead(result.status, headers).end(bytes);
           return;
         }
-        const path = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-        if (!/^(?:[a-z0-9_-]+\.html|third-party-notices\.txt|(?:assets|previews|fonts)\/[a-z0-9_.-]+)$/i.test(path)) {
+        const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
+        if (!/^(?:[a-z0-9_-]+\.html|[a-z0-9-]+\/index\.html|(?:third-party-notices\.txt|[a-z-]+\.json)|(?:assets|previews|fonts|community)\/[a-z0-9_.-]+)$/i.test(path)) {
           response.writeHead(404).end();
           return;
         }
@@ -156,7 +156,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
 if (import.meta.main) {
   const preview = await startCommunityPreview();
-  console.log(`Local Community catalog: ${preview.origin}/?view=community`);
+  console.log(`Local Community catalog: ${preview.origin}/community/`);
   await new Promise((complete) => process.once('SIGINT', complete));
   await preview.close();
 }

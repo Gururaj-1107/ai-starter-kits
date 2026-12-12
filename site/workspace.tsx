@@ -69,7 +69,7 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
   }
 
   return <section className="configure workspace-account" aria-labelledby="saved-heading">
-    <h2 id="saved-heading" tabIndex={-1}>Saved projects</h2>
+    <h1 id="saved-heading" tabIndex={-1}>Saved projects</h1>
     {mode === 'checking' && <p role="status">Checking the workspace…</p>}
     {mode === 'unavailable' && <p>Saved projects are unavailable here. You can build and download projects in this browser.</p>}
     {mode === 'anonymous' && <>

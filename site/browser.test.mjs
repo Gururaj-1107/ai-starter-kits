@@ -37,6 +37,58 @@ async function previewOrigin(t, base = '/') {
   throw new Error('Site preview did not respond');
 }
 
+async function followHeader(page, name) {
+  const link = page.locator('.site-header').getByRole('link', { name, exact: true });
+  if (!(await link.isVisible())) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await link.click();
+}
+
+test('routed pages support deep links and the checklist fits desktop and phone layouts', { timeout: 40_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const onlyTab = page.context();
+  await page.goto(origin);
+  await page.getByRole('group', { name: 'Featured starter previews' }).waitFor();
+  assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
+  assert.equal(await page.getByRole('searchbox', { name: 'Search starters' }).count(), 0);
+  assert.equal(await page.getByRole('region', { name: 'Compare configurations' }).count(), 0);
+  await followHeader(page, 'Compare');
+  const compareUrl = new URL('compare/', origin).href;
+  assert.equal(page.url(), compareUrl);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Compare configurations', level: 1 }).waitFor();
+  await page.goBack();
+  await page.getByRole('group', { name: 'Featured starter previews' }).waitFor();
+  await page.goForward();
+  await page.getByRole('heading', { name: 'Compare configurations', level: 1 }).waitFor();
+
+  await page.goto(new URL('?configuration=grocery-docker-auth', origin).href);
+  await page.getByRole('heading', { name: 'Configure Grocery Management System', level: 1 }).waitFor();
+  assert.equal(new URL(page.url()).pathname, new URL('build/', origin).pathname);
+  const checkbox = page.getByRole('checkbox', { name: 'Have the required tools ready' });
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await checkbox.evaluate((input) => ({
+      checkboxWidth: input.getBoundingClientRect().width,
+      copyWidth: input.nextElementSibling.getBoundingClientRect().width,
+      pageWidth: document.documentElement.scrollWidth,
+    }));
+    assert.ok(layout.checkboxWidth > 0 && layout.checkboxWidth <= 24, `Checkbox width at ${width}px`);
+    assert.ok(layout.copyWidth >= 140, `Checklist text width at ${width}px`);
+    assert.ok(layout.pageWidth <= width, `Horizontal overflow at ${width}px`);
+  }
+  const screenshot = page.getByRole('button', { name: 'Open full screenshot of Grocery Management System' });
+  await screenshot.click();
+  const dialog = page.getByRole('dialog', { name: 'Screenshot of Grocery Management System' });
+  await dialog.waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await screenshot.evaluate((button) => button === document.activeElement), true);
+  assert.equal(onlyTab.pages().length, 1);
+});
+
 test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
@@ -50,7 +102,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     requested.push(new URL(request.url()).pathname);
     if (new URL(request.url()).origin !== new URL(origin).origin) externalRequests.push(request.url());
   });
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
   const catalog = page.getByRole('region', { name: 'Browse starters' });
   const waitForConfigurationFocus = () => page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
@@ -66,6 +118,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const presets = page.getByRole('group', { name: 'Tested configurations' });
   await presets.getByRole('button', { name: /Local Node.js/ }).press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-local-auth');
+  await followHeader(page, 'Catalog');
   await catalog.getByRole('searchbox').fill('incidents');
   await catalog.getByText('No starters match this search.').waitFor();
   await catalog.getByRole('button', { name: 'Clear filters' }).click();
@@ -88,6 +141,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
 
   async function find(brief, expected, path, incompatible = true) {
+    if (!new URL(page.url()).pathname.endsWith('/catalog/')) await followHeader(page, 'Catalog');
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
     await page.getByRole('button', { name: 'Find starters' }).click();
     const card = page.getByRole('button', { name: expected });
@@ -161,13 +215,16 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const benchmark = await page.request.get(new URL(await page.getByRole('link', { name: 'Offline benchmark results' }).getAttribute('href'), origin).href);
   assert.equal(benchmark.status(), 200);
   assert.equal((await benchmark.json()).encoding, 'o200k_base');
+  await followHeader(page, 'Catalog');
   await page.getByRole('searchbox', { name: 'Search starters' }).fill('unrelated');
   await page.getByText('No starters match this search.').waitFor();
   await page.getByRole('searchbox', { name: 'Search starters' }).clear();
+  await page.goBack();
   await page.getByLabel('Remaining task').fill('PRIVATE UNREVIEWED DRAFT');
+  await followHeader(page, 'Catalog');
   await page.getByRole('button', { name: /Task Tracker/ }).click();
   await page.getByRole('button', { name: 'Stay here' }).press('Enter');
-  await page.getByRole('heading', { name: 'Configure Help Desk' }).waitFor();
+  await page.getByRole('heading', { name: 'Browse starters', exact: true }).waitFor();
   await page.getByRole('button', { name: /Task Tracker/ }).click();
   await page.getByRole('button', { name: 'Keep tasks and switch' }).press('Enter');
   await waitForConfigurationFocus();
@@ -182,6 +239,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.deepEqual(Object.fromEntries(new URL(feedback).searchParams), {
     template: 'usability-feedback.yml', release_version: `v${packageInfo.version}`, configuration: 'tracker-local',
   });
+  await followHeader(page, 'Catalog');
   await page.getByRole('button', { name: /Help Desk/ }).click();
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   await waitForConfigurationFocus();
@@ -249,9 +307,9 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.route('**/api/v1/status', (route) => route.fulfill({
     status: 503, json: { error: 'Saved projects are temporarily unavailable.' },
   }));
-  await page.getByRole('button', { name: 'Saved projects', exact: true }).click();
+  await followHeader(page, 'Saved projects');
   await page.getByText('You can build and download projects in this browser.', { exact: false }).waitFor();
-  const [offlineDownload] = await Promise.all([page.waitForEvent('download'), downloadButton.click()]);
+  const [offlineDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download work locally' }).click()]);
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
   assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
   assert.deepEqual(requested.slice(beforeOutage).filter((path) => path.startsWith('/api/')), ['/api/v1/status']);
@@ -259,7 +317,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const custom = await stampProject(baseline);
   custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
   custom.set('notes.md', 'Keep the team checklist scopes.');
-  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  await followHeader(page, 'Open existing project');
   const importPanel = page.getByRole('region', { name: 'Open existing project' });
   await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
   await importPanel.getByText('added (1)', { exact: true }).click();
@@ -282,7 +340,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy configuration link' }).click();
   await page.getByText('Configuration link copied.').waitFor();
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), new URL('?configuration=inventory-docker-auth', origin).href);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), new URL('build/?configuration=inventory-docker-auth', origin).href);
   await page.getByRole('button', { name: 'Preview file tree' }).click();
   assert.match(await page.getByLabel('Archive file tree').innerText(), /inventory\/server\.mjs/);
   const preview = page.getByRole('img', { name: 'Inventory Operations showing stock balances and movement history' });
@@ -349,7 +407,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
     const content = Array.from({ length: 15 }, (_, index) => createHash('sha512').update(`${name}${index}`).digest('hex')).join('\n');
     await writeFile(join(root, `${name}.txt`), content);
   }
-  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  await followHeader(page, 'Open existing project');
   const panel = page.getByRole('region', { name: 'Open existing project' });
   const folderPicker = await page.evaluate(() => {
     const input = document.createElement('input');
@@ -412,7 +470,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   await page.reload();
   await page.setViewportSize({ width: 1280, height: 800 });
   await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
-  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  await followHeader(page, 'Open existing project');
   await reopen();
   await panel.getByText('Resume checkpoint', { exact: true }).click();
   await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
@@ -436,8 +494,8 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.setDefaultTimeout(8000);
-  const builderUrl = new URL('?configuration=tracker-docker-auth', origin).href;
-  const docsUrl = new URL('?view=docs', origin).href;
+  const builderUrl = new URL('build/?configuration=tracker-docker-auth', origin).href;
+  const docsUrl = new URL('docs/', origin).href;
   const quickstartUrl = new URL('#docs-quickstart', docsUrl).href;
   const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
   const handoff = page.getByText('Review AI handoff', { exact: true });
@@ -445,8 +503,10 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   const docs = page.getByRole('heading', { name: 'Documentation', level: 1, exact: true });
   const quickstart = page.getByRole('heading', { name: 'Quickstart', level: 2, exact: true });
 
-  await page.goto(builderUrl);
+  await page.goto(new URL('catalog/', origin).href);
   await brief.fill('A private project brief');
+  await page.getByRole('button', { name: 'Task Tracker', exact: true }).click();
+  await page.getByRole('button', { name: /Docker Compose.*Better Auth/ }).click();
   await handoff.click();
   await task.fill('Draft a keyboard shortcut for the task list.');
   const navigation = page.getByRole('navigation', { name: 'Main navigation' });
@@ -470,9 +530,10 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   await page.goBack();
   await page.waitForURL(builderUrl);
   await page.getByRole('heading', { name: 'Configure Task Tracker', exact: true }).waitFor();
-  assert.equal(await brief.inputValue(), 'A private project brief');
   if (!(await task.isVisible())) await handoff.click();
   assert.equal(await task.inputValue(), 'Draft a keyboard shortcut for the task list.');
+  await followHeader(page, 'Catalog');
+  assert.equal(await brief.inputValue(), 'A private project brief');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -487,8 +548,7 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   const catalogLink = page.locator('#documentation').getByRole('link', { name: 'Browse starters', exact: true });
   await catalogLink.click();
   await page.getByRole('region', { name: 'Browse starters' }).waitFor();
-  assert.equal(new URL(page.url()).hash, '#browse-heading');
-  assert.equal(new URL(page.url()).pathname, new URL(origin).pathname);
+  assert.equal(page.url(), new URL('catalog/', origin).href);
 });
 
 test('audience shelves, reviewed brief, exact handoff, and repository downloads work without a live API', { timeout: 50_000 }, async (t) => {
@@ -497,7 +557,7 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   await page.route('**/api/v1/community/status', (route) => route.fulfill({ status: 503 }));
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   const catalog = page.getByRole('region', { name: 'Browse starters' });
   await catalog.getByRole('group', { name: 'Starter genres' }).getByRole('button', { name: 'Data & Reporting' }).press('Enter');
   await catalog.getByLabel('Filter by audience').selectOption('Independent Developers');
@@ -541,7 +601,7 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   assert.equal(strFromU8(files['prompts/task-1.md']), prompt);
   assert.doesNotMatch(prompt, /PRIVATE UNCLASSIFIED NOTE|assignment deadlines/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Community' }).click();
+  await followHeader(page, 'Community');
   await page.getByText(/Direct uploads are unavailable/).waitFor();
   const reviewed = page.getByRole('region', { name: 'Repository-reviewed downloads' });
   const expected = (await reviewed.locator('code').textContent()).trim();
@@ -554,9 +614,9 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   await page.getByLabel('Project brief', { exact: true }).fill('A checklist app. Require Docker. No Docker.');
-  await page.getByRole('button', { name: 'Find starters' }).press('Enter');
+  await page.getByRole('button', { name: 'Find starters' }).click();
   await page.getByRole('button', { name: 'Compare matches and requirements' }).press('Enter');
   const compare = page.getByRole('region', { name: 'Compare configurations' });
   await compare.getByRole('status').filter({ hasText: /conflicting requirements/ }).waitFor();
@@ -592,7 +652,7 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   const path = await project.path();
   const downloadedFiles = unzipSync(await readFile(path));
   assert.equal(strFromU8(downloadedFiles['PROJECT_PLAN.md']), plan);
-  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  await followHeader(page, 'Open existing project');
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
@@ -633,12 +693,12 @@ test('a role-based first workflow shows its prerequisites and prepares a focused
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   const brief = page.getByLabel('Project brief', { exact: true });
   const find = page.getByRole('button', { name: 'Find starters' });
   const compare = page.getByRole('region', { name: 'Compare configurations' });
   await brief.fill('Promote waiting attendees for a capacity limited workshop. PostgreSQL. No Docker.');
-  await find.press('Enter');
+  await find.click();
   await page.getByRole('button', { name: 'Compare matches and requirements' }).press('Enter');
   await compare.getByRole('status').filter({ hasText: /No tested configuration meets these requirements together/ }).waitFor();
   await compare.getByLabel('Match runtime').selectOption('require:docker');
@@ -669,12 +729,11 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const requests = [];
   page.on('request', (request) => requests.push(new URL(request.url()).pathname));
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   const catalog = page.getByRole('region', { name: 'Browse starters' });
   const compare = page.getByRole('region', { name: 'Compare configurations' });
   assert.equal(await compare.count(), 0);
-  assert.ok(await page.evaluate(() => document.querySelector('#browse-heading').compareDocumentPosition(document.querySelector('#compare-heading'))
-    & Node.DOCUMENT_POSITION_FOLLOWING));
+  assert.equal(await page.locator('#compare-heading').count(), 0);
   assert.ok(!requests.some((path) => path.includes('decision-walkthrough')));
   await catalog.getByRole('button', { name: 'Education', exact: true }).click();
   await catalog.getByLabel('Filter by audience').selectOption('Students');
@@ -693,9 +752,11 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   assert.equal(await shared.getByLabel('Project brief').inputValue(), '');
   await shared.close();
   await catalog.getByRole('button', { name: 'Compare matches and requirements' }).click();
+  assert.equal(new URL(page.url()).searchParams.get('genre'), 'Education');
   await compare.getByRole('heading', { name: 'Classroom Quiz', exact: true }).waitFor();
   await compare.getByText('tests/discovery-ops-harness.mjs', { exact: true }).waitFor();
   await compare.getByRole('button', { name: 'Use configuration classroom-quiz-docker-auth' }).click();
+  assert.equal(new URL(page.url()).searchParams.get('audience'), 'Students');
   const report = page.getByRole('region', { name: 'Starter fit report' });
   assert.equal(await report.getByLabel('Requirement 1').inputValue(), 'Already included');
   await report.getByRole('button', { name: 'Use requirement 3 as a task' }).click();
@@ -743,12 +804,14 @@ test('a rejected workspace save can still download the current configuration and
     saves++;
     return route.fulfill({ status: 503, json: { error: 'Workspace temporarily unavailable.' } });
   });
-  await page.goto(`${origin}?configuration=reading-library-local`);
+  await page.goto(new URL('catalog/', origin).href);
   await page.getByLabel('Project brief').fill('PRIVATE BRIEF');
+  await page.getByRole('searchbox', { name: 'Search starters' }).fill('Research Reading Library');
+  await page.getByRole('button', { name: 'Research Reading Library', exact: true }).click();
   await page.getByText('Review AI handoff', { exact: true }).click();
   await page.getByLabel('Remaining task').fill('Add a bibliography export.');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
-  await page.getByRole('button', { name: 'Saved projects', exact: true }).click();
+  await followHeader(page, 'Saved projects');
   const saved = page.getByRole('region', { name: 'Saved projects' });
   await saved.getByLabel('Project name').fill('Local reading library');
   await saved.getByRole('button', { name: 'Save current draft', exact: true }).click();
@@ -759,6 +822,7 @@ test('a rejected workspace save can still download the current configuration and
   const files = unzipSync(await readFile(await zip.path()));
   assert.match(strFromU8(files['prompts/task-1.md']), /Add a bibliography export/);
   assert.doesNotMatch(strFromU8(files['PROJECT_PLAN.md']), /PRIVATE BRIEF/);
+  await followHeader(page, 'Catalog');
   assert.equal(await page.getByLabel('Project brief').inputValue(), 'PRIVATE BRIEF');
 });
 
@@ -767,24 +831,26 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await page.goto(origin);
+  await page.goto(new URL('catalog/', origin).href);
   const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
   await brief.fill('An unsaved grocery brief.');
+  await followHeader(page, 'Starter Kits');
+  assert.equal(await brief.isVisible(), false);
   const featured = page.getByRole('group', { name: 'Featured starter previews' });
   const featuredDemo = page.getByRole('link', { name: 'Try live demo', exact: true });
   await featured.getByRole('button', { name: 'Team chat', exact: true }).press('Enter');
-  assert.equal(await featuredDemo.getAttribute('href'), './chat-demo.html');
+  assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=chat', origin).href);
   assert.equal(await featured.getByRole('button', { name: 'Team chat', exact: true }).getAttribute('aria-pressed'), 'true');
   await featured.getByRole('button', { name: 'Grocery', exact: true }).press('Enter');
-  assert.equal(await featuredDemo.getAttribute('href'), './grocery-demo.html');
+  assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=grocery', origin).href);
   const requests = [];
   page.context().on('request', (request) => {
     if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
   });
-  const [demo] = await Promise.all([
-    page.waitForEvent('popup'),
-    featuredDemo.click(),
-  ]);
+  await featuredDemo.click();
+  await page.waitForURL(new URL('demo/?starter=grocery', origin).href);
+  assert.equal(page.context().pages().length, 1);
+  const demo = page.frameLocator('iframe');
   const storefront = demo.getByRole('heading', { name: 'Good food starts here.', level: 1 });
   await storefront.waitFor();
   await demo.locator('.grocery-store-hero-art').evaluate((photo) => photo.decode());
@@ -809,7 +875,7 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   await appleDetails.getByRole('button', { name: 'Increase quantity to add' }).click();
   await appleDetails.getByRole('button', { name: 'Add to cart $3.78', exact: true }).click();
   await appleDetails.getByText('2 in your cart', { exact: true }).waitFor();
-  await demo.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await appleDetails.waitFor({ state: 'hidden' });
   await search.and(demo.locator(':focus')).waitFor();
   await demo.getByRole('button', { name: 'Cart, 2 items', exact: true }).click();
@@ -858,7 +924,7 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   await increaseBread.click();
   assert.equal(await breadQuantity.inputValue(), '2');
   assert.equal(await increaseBread.isEnabled(), false);
-  await demo.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await cart.waitFor({ state: 'hidden' });
   assert.equal(await cartButton.evaluate((button) => button === document.activeElement), true);
   await cartButton.click();
@@ -888,7 +954,8 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   await cart.waitFor();
   assert.equal(await cart.getByRole('heading', { name: 'Last receipt' }).count(), 0);
   await cart.getByRole('button', { name: 'Close cart' }).click();
-  assert.ok(await demo.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await demo.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
+  await followHeader(page, 'Catalog');
   assert.equal(await brief.inputValue(), 'An unsaved grocery brief.');
   assert.deepEqual(requests, []);
 });
@@ -898,19 +965,18 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
   const catalog = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await catalog.goto(origin);
+  await catalog.goto(new URL('catalog/', origin).href);
   const requests = [];
   catalog.context().on('request', (request) => {
     if (request.resourceType() === 'fetch' || request.resourceType() === 'xhr') requests.push(request.url());
   });
 
   async function openDemo(name) {
+    if (!new URL(catalog.url()).pathname.endsWith('/catalog/')) await followHeader(catalog, 'Catalog');
     await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: new RegExp(name) }).click();
-    const [demo] = await Promise.all([
-      catalog.waitForEvent('popup'),
-      catalog.getByRole('link', { name: `Try the ${name} demo`, exact: true }).click(),
-    ]);
-    return demo;
+    await catalog.getByRole('link', { name: `Try the ${name} demo`, exact: true }).click();
+    assert.equal(catalog.context().pages().length, 1);
+    return catalog.frameLocator('iframe');
   }
 
   const retail = await openDemo('Retail E-commerce');
@@ -931,7 +997,7 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   await product.getByRole('button', { name: 'Increase quantity to add' }).click();
   await product.getByRole('button', { name: 'Add to bag · $57.00' }).click();
   await product.getByText('2 in your bag', { exact: true }).waitFor();
-  await retail.keyboard.press('Escape');
+  await catalog.keyboard.press('Escape');
   await tote.and(retail.locator(':focus')).waitFor();
   await retail.getByRole('button', { name: 'Shopping bag, 2 items', exact: true }).click();
   const shoppingBag = retail.getByRole('dialog', { name: 'Shopping bag', exact: true });
@@ -955,7 +1021,7 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   await retail.getByRole('button', { name: 'Reset sample data' }).click();
   await retail.getByRole('button', { name: 'My orders', exact: true }).click();
   await retail.getByText('No orders yet.', { exact: true }).waitFor();
-  assert.ok(await retail.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await retail.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
 
   const people = await openDemo('Employee Management System');
   await people.getByRole('heading', { name: 'People overview' }).waitFor();
@@ -998,7 +1064,7 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   const mayaProfile = people.getByRole('button', { name: "View Maya Chen's profile" });
   await mayaProfile.click();
   await people.getByRole('dialog', { name: 'Maya Chen' }).getByText('Ava Kapoor', { exact: true }).waitFor();
-  await people.keyboard.press('Escape');
+  await catalog.keyboard.press('Escape');
   assert.equal(await mayaProfile.evaluate((element) => element === document.activeElement), true);
   await people.getByRole('button', { name: 'Leave journal', exact: true }).click();
   await people.getByRole('row', { name: /Maya Chen.*-1.*Approved leave/ }).waitFor();
@@ -1011,7 +1077,7 @@ test('Retail and Employee live demos share sample work across roles', { timeout:
   await people.getByRole('button', { name: 'Leave desk', exact: true }).click();
   await people.getByRole('heading', { name: 'Your leave requests' }).waitFor();
   assert.equal(await leave.count(), 0);
-  assert.ok(await people.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await people.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
   assert.deepEqual(requests, []);
 });
 
@@ -1024,13 +1090,14 @@ test('Relayroom live demo exchanges messages and replies across linked tabs', { 
   catalog.context().on('request', (request) => {
     if (['fetch', 'xhr', 'eventsource'].includes(request.resourceType())) network.push(request.url());
   });
-  await catalog.goto(origin);
+  await catalog.goto(new URL('catalog/', origin).href);
   await catalog.getByRole('region', { name: 'Browse starters' }).getByRole('button', { name: /Real-time Team Chat/ }).click();
-  const [maya] = await Promise.all([
-    catalog.waitForEvent('popup'), catalog.getByRole('link', { name: 'Try the Real-time Team Chat demo' }).click(),
-  ]);
+  await catalog.getByRole('link', { name: 'Try the Real-time Team Chat demo' }).click();
+  await catalog.waitForURL(new URL('demo/?starter=chat', origin).href);
+  assert.equal(catalog.context().pages().length, 1);
+  const maya = catalog.frameLocator('iframe');
   const [noah] = await Promise.all([
-    maya.waitForEvent('popup'), maya.getByRole('link', { name: 'Open teammate view' }).click(),
+    catalog.waitForEvent('popup'), maya.getByRole('link', { name: 'Open teammate view (new tab)' }).click(),
   ]);
   for (const tab of [maya, noah]) {
     const conversationList = tab.getByRole('button', { name: 'Design studio', exact: true });
@@ -1056,6 +1123,6 @@ test('Relayroom live demo exchanges messages and replies across linked tabs', { 
   await maya.getByRole('button', { name: 'Back to conversations' }).click();
   await maya.getByRole('searchbox', { name: 'Search conversations' }).fill('design');
   assert.equal(await maya.getByRole('button', { name: 'Watercooler', exact: true }).count(), 0);
-  assert.ok(await maya.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.ok(await maya.locator('html').evaluate((node) => node.scrollWidth <= innerWidth));
   assert.deepEqual(network, []);
 });
