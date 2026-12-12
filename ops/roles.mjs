@@ -16,4 +16,6 @@ export const roles = {
   'translation-review': ['contributor', 'reviewer'],
   'classroom-quiz': ['teacher', 'learner'],
   'publishing-desk': ['author', 'publisher'],
+  'conference-review': ['author', 'chair', 'reviewer'],
+  'procedure-acknowledgment': ['member', 'coordinator'],
 };

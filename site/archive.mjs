@@ -6,8 +6,8 @@ export function archiveProject(files) {
   return zipSync(entries, { mtime: new Date(2000, 0, 1) });
 }
 
-export function downloadArchive(bytes, filename) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+export function downloadArchive(bytes, filename, type = 'application/zip') {
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
   const link = Object.assign(document.createElement('a'), { href: url, download: filename });
   document.body.append(link);
   link.click();

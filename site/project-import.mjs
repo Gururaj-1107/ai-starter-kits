@@ -6,6 +6,44 @@ const expandedLimit = 32 * 1024 * 1024;
 const fileLimit = 4 * 1024 * 1024;
 const entryLimit = 1000;
 const utf8 = new TextDecoder('utf-8', { fatal: true });
+
+export function privateProjectPath(path) {
+  return /(?:^|\/)(?:\.env[^/]*|\.git|\.ssh|\.aws|\.npmrc|\.netrc|node_modules|dist|build|coverage|data|\.next|\.verify)(?:\/|$)/i.test(path)
+    || /(?:^|[/._-])(?:credentials?|secrets?|tokens?|passwords?|id_rsa|id_ed25519)(?:[/._-]|$)|\.(?:db|sqlite3?|pem|key|p12|pfx)(?:-(?:wal|shm|journal))?$/i.test(path);
+}
+
+export async function inspectFolder(items) {
+  const files = new Map();
+  const readable = [];
+  const skipped = [];
+  const paths = new Set();
+  let total = 0;
+  let root;
+  for (const item of items) {
+    const [folder, ...segments] = (item.webkitRelativePath ?? '').split('/');
+    const path = segments.join('/');
+    check(folder && path && (!root || root === folder), 'Choose one project folder.');
+    root = folder;
+    if (path !== '.env.example' && privateProjectPath(path)) {
+      if (skipped.length < 30) skipped.push(path);
+      continue;
+    }
+    check(isSafeProjectPath(path), 'The folder contains an unsupported relative path.');
+    const key = path.toLowerCase();
+    check(!paths.has(key), 'The folder contains overlapping paths.');
+    paths.add(key);
+    total += item.size;
+    check(item.size <= fileLimit && total <= expandedLimit && readable.length < entryLimit, 'The folder exceeds the project import limits.');
+    readable.push([path, item]);
+  }
+  check(readable.length, 'The folder has no eligible project files.');
+  for (const path of paths) {
+    const segments = path.split('/');
+    check(segments.every((_, index) => !index || !paths.has(segments.slice(0, index).join('/'))), 'The folder contains overlapping paths.');
+  }
+  for (const [path, item] of readable) files.set(path, new Uint8Array(await item.arrayBuffer()));
+  return { files, skipped, title: root };
+}
 const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
   for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
   return value;

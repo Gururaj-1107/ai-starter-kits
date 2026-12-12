@@ -42,7 +42,10 @@ export function readProjectPlan(contents) {
     const tasks = items('Remaining tasks');
     const pending = [...new Set(tasks.filter(({ completed }) => !completed).map(({ text: task }) => task))];
     const next = tasks.find(({ marked, completed }) => marked && !completed)?.text ?? pending[0] ?? '';
-    return { text, setup, tasks, pending, next };
+    const checks = items('Acceptance checks for the selected task').map(({ text }) => text)
+      .filter((entry) => entry !== 'Run through the selected behavior using sample data.'
+        && entry !== 'Re-run the verification command from the setup checklist.').slice(0, 8);
+    return { text, setup, tasks, pending, next, checkedTask: tasks.find(({ marked }) => marked)?.text, checks };
   } catch {
     return null;
   }

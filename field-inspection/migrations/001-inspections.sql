@@ -1,0 +1,6 @@
+BEGIN;
+CREATE TABLE checklists (id INTEGER PRIMARY KEY, title TEXT NOT NULL, items TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE reports (id INTEGER PRIMARY KEY, site TEXT NOT NULL, checklist TEXT NOT NULL, version INTEGER NOT NULL,
+ items TEXT NOT NULL, completed TEXT NOT NULL DEFAULT '[]', finalized_at TEXT);
+PRAGMA user_version=1;
+COMMIT;

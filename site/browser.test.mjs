@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { setTimeout } from 'node:timers/promises';
 import { strFromU8, unzipSync } from 'fflate';
@@ -260,7 +262,8 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
   const importPanel = page.getByRole('region', { name: 'Open existing project' });
   await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
-  await importPanel.getByRole('list', { name: 'Project changes' }).getByText('notes.md').waitFor();
+  await importPanel.getByText('added (1)', { exact: true }).click();
+  await importPanel.getByRole('list', { name: 'added files' }).getByText('notes.md').waitFor();
   const upgrade = importPanel.getByRole('button', { name: 'Download upgraded ZIP' });
   assert.ok(await upgrade.isDisabled());
   await importPanel.getByLabel('Resolve tracker/client.tsx').selectOption('local');
@@ -312,6 +315,119 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(externalRequests, []);
+});
+
+for (const forceZip of [false, true]) test(`download, edit, reopen a project, and restore a reviewed handoff without network writes (${forceZip ? 'ZIP fallback' : 'native picker'})`, { timeout: 55_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
+  if (forceZip) await page.addInitScript(() => {
+    Object.defineProperty(HTMLInputElement.prototype, 'webkitdirectory', { configurable: true, get: () => undefined });
+  });
+  const api = [];
+  page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url()); });
+  await page.goto(`${origin}?configuration=tracker-local`);
+  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByLabel('Remaining task').fill('Filter overdue tasks by owner');
+  await page.getByLabel('Acceptance checks (optional, one per line)').fill('Show only the selected owner’s tasks.');
+  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click()]);
+  const files = unzipSync(await readFile(await zip.path()));
+  const root = await mkdtemp(join(tmpdir(), 'starter-resume-folder-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const [path, contents] of Object.entries(files)) {
+    const destination = join(root, path);
+    await mkdir(dirname(destination), { recursive: true });
+    await writeFile(destination, contents);
+  }
+  const localEdit = '// Reviewed local change';
+  const client = join(root, 'tracker', 'client.tsx');
+  await writeFile(client, `${localEdit}\n${strFromU8(files['tracker/client.tsx'])}`);
+  await writeFile(join(root, '.env'), 'PRIVATE_MEASUREMENT=not-in-context');
+  for (const name of ['alpha', 'beta', 'gamma']) {
+    const content = Array.from({ length: 15 }, (_, index) => createHash('sha512').update(`${name}${index}`).digest('hex')).join('\n');
+    await writeFile(join(root, `${name}.txt`), content);
+  }
+  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  const panel = page.getByRole('region', { name: 'Open existing project' });
+  const folderPicker = await page.evaluate(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.setAttribute('webkitdirectory', '');
+    return input.webkitdirectory === true;
+  });
+  async function reopen() {
+    const edited = new Map(Object.entries(files));
+    edited.set('tracker/client.tsx', await readFile(client));
+    for (const name of ['alpha.txt', 'beta.txt', 'gamma.txt']) edited.set(name, await readFile(join(root, name)));
+    if (folderPicker) {
+      const input = panel.getByLabel('Project folder');
+      if (process.platform === 'win32' && !process.env.PLAYWRIGHT_SIMULATE_FOLDER_PICKER) {
+        await input.setInputFiles(root);
+      } else {
+        // Headless Linux CDP does not consistently dispatch the directory input event.
+        edited.set('.env', await readFile(join(root, '.env')));
+        const entries = [...edited].map(([path, bytes]) => ({ path, bytes: Array.from(bytes) }));
+        await input.evaluate((node, files) => {
+          const transfer = new DataTransfer();
+          for (const { path, bytes } of files) {
+            const file = new File([Uint8Array.from(bytes)], path.split('/').at(-1));
+            Object.defineProperty(file, 'webkitRelativePath', { value: `edited-project/${path}` });
+            transfer.items.add(file);
+          }
+          node.files = transfer.files;
+          node.dispatchEvent(new Event('change', { bubbles: true }));
+        }, entries);
+      }
+      return;
+    }
+    await panel.getByText('This browser supports ZIP import for existing projects.', { exact: true }).waitFor();
+    await panel.getByLabel('Project ZIP').setInputFiles({ name: 'edited-project.zip', mimeType: 'application/zip',
+      buffer: Buffer.from(archiveProject(edited)) });
+  }
+  await reopen();
+  if (folderPicker) {
+    await panel.getByText('Skipped files', { exact: true }).click();
+    await panel.getByText('.env', { exact: true }).waitFor();
+  }
+  await panel.getByText('Preview changed lines', { exact: true }).click();
+  await panel.getByText(/\+ \/\/ Reviewed local change/).waitFor();
+  assert.equal(await panel.getByLabel('Remaining task').inputValue(), 'Filter overdue tasks by owner');
+  assert.match(await panel.getByLabel('Acceptance checks, one per line').inputValue(), /selected owner/);
+  const optional = panel.getByLabel('Optional excerpts');
+  await optional.selectOption(['alpha.txt','beta.txt','gamma.txt']);
+  await panel.getByLabel('Handoff input budget').selectOption('2000');
+  await panel.getByRole('button', { name: 'Preview resume handoff' }).click();
+  await panel.getByText(/Raise the budget or remove context/).waitFor();
+  assert.ok(await panel.getByRole('button', { name: 'Download handoff ZIP' }).isDisabled());
+  await optional.selectOption('tracker/client.tsx');
+  await panel.getByText('Review tracker/client.tsx', { exact: true }).click();
+  await panel.getByLabel('Context for tracker/client.tsx').selectOption('diff');
+  await panel.getByText('Resume checkpoint', { exact: true }).click();
+  const [checkpoint] = await Promise.all([page.waitForEvent('download'),
+    panel.getByRole('button', { name: 'Download resume checkpoint' }).click()]);
+  const checkpointPath = await checkpoint.path();
+  assert.doesNotMatch(await readFile(checkpointPath, 'utf8'), /Reviewed local change|PRIVATE_MEASUREMENT/);
+  await page.reload();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
+  await page.getByRole('button', { name: 'Open existing project', exact: true }).click();
+  await reopen();
+  await panel.getByText('Resume checkpoint', { exact: true }).click();
+  await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
+  await panel.getByRole('list', { name: 'Selections that need review' }).getByText(/File changed/).waitFor();
+  assert.deepEqual(await optional.evaluate((node) => Array.from(node.selectedOptions, ({ value }) => value)), []);
+  await optional.selectOption('tracker/client.tsx');
+  await panel.getByRole('button', { name: 'Preview resume handoff' }).click();
+  const prompt = await panel.getByLabel('Resume handoff preview').textContent();
+  const [handoffZip] = await Promise.all([page.waitForEvent('download'), panel.getByRole('button', { name: 'Download handoff ZIP' }).click()]);
+  const handoff = unzipSync(await readFile(await handoffZip.path()));
+  assert.equal(Object.values(handoff).map((bytes) => strFromU8(bytes)).join('\n\n'), prompt);
+  assert.match(prompt, /Changed after checkpoint/);
+  assert.doesNotMatch(prompt, /PRIVATE_MEASUREMENT|Reviewed local change/);
+  assert.deepEqual(api, []);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
 test('documentation is linkable and keeps the builder draft when going back', { timeout: 30_000 }, async (t) => {

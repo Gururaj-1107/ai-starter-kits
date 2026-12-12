@@ -490,6 +490,76 @@
       "remainingChecks": [
         "The public timestamp changes only when a revision is published."
       ]
+    },
+    {
+      "id": "accessibility-remediation-filter",
+      "configuration": "accessibility-remediation-local",
+      "area": "accessibility-findings",
+      "brief": "Accessibility Remediation Board. Filter the board to open canonical findings.",
+      "scratchPrompt": "Build this starter workflow. Record accessibility findings, link duplicate reports, and close canonical issues with verification notes. Filter the board to open canonical findings.",
+      "remainingTask": "Filter the board to open canonical findings.",
+      "prebuiltChecks": [
+        "The canonical item records verification and the duplicate still points to it."
+      ],
+      "remainingChecks": [
+        "Verified originals and linked duplicates are hidden when the filter is active."
+      ]
+    },
+    {
+      "id": "field-inspection-filter",
+      "configuration": "field-inspection-local",
+      "area": "inspection-reports",
+      "brief": "Field Inspection Log. Filter inspections by their site name.",
+      "scratchPrompt": "Build this starter workflow. Draft a site inspection against a saved checklist, finalize the report, and preserve its original checklist revision. Filter inspections by their site name.",
+      "remainingTask": "Filter inspections by their site name.",
+      "prebuiltChecks": [
+        "The finalized report retains its original checklist items and revision."
+      ],
+      "remainingChecks": [
+        "A case-insensitive filter preserves both draft and finalized report details."
+      ]
+    },
+    {
+      "id": "dataset-labeling-filter",
+      "configuration": "dataset-labeling-local",
+      "area": "dataset-labels",
+      "brief": "Dataset Labeling Queue. Filter labeled rows by label value.",
+      "scratchPrompt": "Build this starter workflow. Import CSV rows by stable ID, label or defer each row, and export the completed labels. Filter labeled rows by label value.",
+      "remainingTask": "Filter labeled rows by label value.",
+      "prebuiltChecks": [
+        "The deferred row remains in the deferred queue and the CSV keeps the labeled row’s ID."
+      ],
+      "remainingChecks": [
+        "Changing the screen filter leaves the export complete."
+      ]
+    },
+    {
+      "id": "conference-review-filter",
+      "configuration": "conference-review-docker-auth",
+      "area": "proposal-review",
+      "brief": "Conference Proposal Review. Filter the chair’s list to proposals awaiting assigned reviews.",
+      "scratchPrompt": "Build this starter workflow. Collect conference proposals, assign them to reviewers anonymously, and record one review per assignment. Filter the chair’s list to proposals awaiting assigned reviews.",
+      "remainingTask": "Filter the chair’s list to proposals awaiting assigned reviews.",
+      "prebuiltChecks": [
+        "The chair sees one completed review. The reviewer sees the proposal without the author’s account details."
+      ],
+      "remainingChecks": [
+        "The filter includes only rows where assigned exceeds reviewed."
+      ]
+    },
+    {
+      "id": "procedure-acknowledgment-filter",
+      "configuration": "procedure-acknowledgment-docker-auth",
+      "area": "procedure-coverage",
+      "brief": "Procedure Acknowledgment. Add a coordinator-only filter for pending acknowledgments.",
+      "scratchPrompt": "Build this starter workflow. Publish procedure revisions, record member acknowledgments, and track coverage for the active revision. Add a coordinator-only filter for pending acknowledgments.",
+      "remainingTask": "Add a coordinator-only filter for pending acknowledgments.",
+      "prebuiltChecks": [
+        "The same member appears pending for the new revision."
+      ],
+      "remainingChecks": [
+        "Members cannot access coverage and the pending count follows the current revision."
+      ]
     }
   ]
 }

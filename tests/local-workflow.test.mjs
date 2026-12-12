@@ -62,5 +62,10 @@ test('local workflow validates input and preserves reviewed data after restart',
     const result = await fetch(`${origin}/api/export`);
     assert.equal(result.status, 200);
     assert.equal(await result.text(), '"Name","Team"\r\n"Ray, Jr.","Design"\r\n"Lee","\'=1+1"\r\n');
-  } else await (await import('./discovery-local-harness.mjs')).discoveryLocal[kind](origin, async () => { await stop(); await start(); });
+  } else {
+    const restart = async () => { await stop(); await start(); };
+    if (['accessibility-remediation', 'field-inspection', 'dataset-labeling'].includes(kind)) {
+      await (await import('./resume-local-harness.mjs')).verifyResumeLocal(kind, origin, restart);
+    } else await (await import('./discovery-local-harness.mjs')).discoveryLocal[kind](origin, restart);
+  }
 });

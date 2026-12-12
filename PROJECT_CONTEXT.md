@@ -2,6 +2,10 @@
 
 ## Next release checkpoint
 
+- Resume a Project adds browser-local folder and ZIP review, scoped context suggestions, bounded line previews where source is known, and an editable token budget. The downloadable checkpoint restores task and setup progress and requires a fresh selection for changed or missing files.
+- The catalog adds Accessibility Remediation Board, Field Inspection Log, Dataset Labeling Queue, Conference Proposal Review, and Procedure Acknowledgment. The source tree has 30 starters and 37 configurations. The browser recognizes exports from `b87175f` using its 32-configuration fingerprint snapshot and preserves the two source-backed upgrade pilots.
+- Run `npm run benchmark:resume -- --check` for the four continued-project fixtures within the ten-case benchmark. The documents and reports count supplied input text. The six observed usability trials and deployment approval remain pending. This change requires no hosted migration.
+
 - Choose with Confidence moves configuration comparison below browsing, adds shareable genre and audience filters, and shows fit evidence from the same catalog contexts used in exports. Study Planner, Classroom Quiz, and Content Publishing Desk have lazy browser walkthroughs with synthetic data. A failed workspace save offers the same local ZIP export with reviewed tasks.
 - The candidate has 25 starters and 32 configurations. Research Reading Library, Personal Budget Ledger, and Grant Application Tracker use local SQLite. Classroom Quiz and Content Publishing Desk use Better Auth and PostgreSQL in Docker Compose.
 - The 30-brief suite ranked 20 of 20 supported briefs in the top three and checked five ambiguous and five incompatible briefs. The benchmark counted 97.5% lower median supplied input than full starter context across 29 cases. The six audience cases measured 95.5%. Pending release gates are six [observed usability trials](docs/USER_TRIALS.md) and deployment approval.
