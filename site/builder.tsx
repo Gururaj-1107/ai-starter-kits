@@ -16,11 +16,14 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
   return <div className="landing-hero">
     <div className="landing-copy">
       <h1 id="page-title" tabIndex={-1}>Big ideas.<br /><span>Working code.</span></h1>
-      <p>Start with a tested full-stack project. Try it live, download the source, and make it your own.</p>
+      <p>Starter Kits gives you complete, runnable projects. Try a live demo, then download the frontend, backend, database setup, and instructions to run it yourself.</p>
       <div className="landing-actions">
         <a href={routeHref('login')} className="primary landing-cta" onClick={navigate}>Get started <span aria-hidden="true">→</span></a>
         <a href={routeHref('catalog')} className="landing-catalog-link" onClick={navigate}>Browse starters</a>
       </div>
+      <a className="landing-overview-link" href={routeHref('home', null, '#overview-heading')} onClick={navigate}>
+        Watch the walkthrough <span aria-hidden="true">↓</span>
+      </a>
     </div>
     {featured && active && <figure className="landing-showcase">
       <div className="landing-stage" data-starter={active.id}>
@@ -42,6 +45,20 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
       </figcaption>
     </figure>}
   </div>;
+}
+
+export function LandingOverview() {
+  return <section className="landing-overview" aria-labelledby="overview-heading">
+    <div className="landing-overview-copy">
+      <h2 id="overview-heading" tabIndex={-1}>From demo<br />to download.</h2>
+      <p id="overview-description">Follow the Grocery starter. Find it in the catalog, try the live storefront, and see the setup commands and files you get in the ZIP.</p>
+    </div>
+    <video controls playsInline preload="none" width="1280" height="720"
+      aria-label="Starter Kits walkthrough" aria-describedby="overview-description"
+      poster={siteHref('showcase/starter-kits-walkthrough.webp')}>
+      <source src={siteHref('showcase/starter-kits-walkthrough.mp4')} type="video/mp4" />
+    </video>
+  </section>;
 }
 
 export function SetupPanel({ startup, environment }: { startup: string[]; environment: string[] }) {

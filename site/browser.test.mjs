@@ -43,6 +43,39 @@ async function followHeader(page, name) {
   await link.click();
 }
 
+test('the homepage walkthrough plays on demand under a repository prefix', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 844 }, reducedMotion: 'reduce' });
+  const movieUrl = new URL('showcase/starter-kits-walkthrough.mp4', origin).href;
+  const videoRequests = [];
+  page.on('request', (request) => { if (request.url() === movieUrl) videoRequests.push(request); });
+
+  await page.goto(origin);
+  await page.getByRole('link', { name: 'Watch the walkthrough', exact: true }).click();
+  assert.equal(new URL(page.url()).hash, '#overview-heading');
+  const video = page.getByLabel('Starter Kits walkthrough', { exact: true });
+  await video.waitFor();
+  assert.equal(await video.locator('source').getAttribute('src'), movieUrl);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(videoRequests.length, 0);
+
+  const playback = await video.evaluate(async (element) => {
+    const initial = { controls: element.controls, paused: element.paused, autoplay: element.autoplay };
+    await element.play();
+    await new Promise((resolve) => element.addEventListener('timeupdate', resolve, { once: true }));
+    element.pause();
+    return { ...initial, duration: element.duration, currentTime: element.currentTime };
+  });
+  assert.equal(playback.controls, true);
+  assert.equal(playback.paused, true);
+  assert.equal(playback.autoplay, false);
+  assert.ok(playback.duration > 8 && playback.duration < 16);
+  assert.ok(playback.currentTime > 0);
+  assert.ok(videoRequests.length > 0);
+});
+
 test('Get started and Log in lead to GitHub sign-in with a hosted fallback', { timeout: 35_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });

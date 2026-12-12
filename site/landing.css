@@ -53,6 +53,14 @@
 .landing-cta span { font-size: 1.04em; }
 .landing-catalog-link { color: var(--text, #24212d); font-size: .95rem; font-weight: 650; }
 .landing-catalog-link:hover { color: var(--accent, #5134bf); text-decoration: underline; }
+.landing-overview-link {
+  display: inline-block;
+  margin-block-start: 1rem;
+  color: var(--muted, #5e5b68);
+  font-size: .9rem;
+  font-weight: 620;
+}
+.landing-overview-link span { margin-inline-start: .25rem; }
 
 .landing-showcase { min-width: 0; margin: 0; }
 .landing-stage {
@@ -150,6 +158,39 @@
 .landing-preview-actions a:hover { color: #331c78; background: #e7dbff; }
 .landing-preview-actions a span { margin-inline-start: .18rem; }
 
+.landing-overview {
+  display: grid;
+  grid-template-columns: minmax(0, .55fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  margin-block-start: clamp(2.75rem, 6vw, 5.6rem);
+  padding: clamp(1rem, 3.2vw, 2.9rem);
+  border-radius: clamp(.95rem, 2vw, 1.6rem);
+  background: #1b1929;
+  color: #fbf9ff;
+}
+.landing-overview h2 {
+  font-size: clamp(2.05rem, 3.8vw, 3.6rem);
+  line-height: 1;
+}
+.landing-overview h2:focus-visible { outline-color: #d4c0ff; }
+.landing-overview p {
+  max-width: 33ch;
+  margin-block-start: .85rem;
+  color: #ded8eb;
+  line-height: 1.6;
+}
+.landing-overview video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #a69ab946;
+  border-radius: .75rem;
+  background: #141321;
+}
+.landing-overview video:focus-visible { outline-color: #d4c0ff; }
+
 @media (prefers-reduced-motion: no-preference) {
   @keyframes landing-enter { from { opacity: .7; transform: translateY(.65rem); } }
   @keyframes landing-preview-enter { from { opacity: .64; } }
@@ -161,9 +202,10 @@
 }
 
 @media (max-width: 58rem) {
-  .landing-hero { grid-template-columns: minmax(0, 1fr); }
+  .landing-hero, .landing-overview { grid-template-columns: minmax(0, 1fr); }
   .landing-copy h1 { font-size: clamp(3.3rem, 9vw, 5.3rem); }
   .landing-showcase { width: 100%; }
+  .landing-overview p { max-width: 52ch; }
 }
 
 @media (max-width: 36rem) {

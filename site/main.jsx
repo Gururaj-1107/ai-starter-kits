@@ -6,7 +6,7 @@ import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { parseProjectBrief, recommendProject } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
-import { Landing } from './builder.tsx';
+import { Landing, LandingOverview } from './builder.tsx';
 import { CatalogView, catalogLinkFilters } from './catalog-view.tsx';
 import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
@@ -329,6 +329,7 @@ function App() {
 
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
+        <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
