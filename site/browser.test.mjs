@@ -43,7 +43,39 @@ async function followHeader(page, name) {
   await link.click();
 }
 
-test('the homepage walkthrough plays on demand under a repository prefix', { timeout: 30_000 }, async (t) => {
+test('the homepage walkthrough starts muted in view and respects a manual pause', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 320, height: 620 }, reducedMotion: 'no-preference' });
+  const movieUrl = new URL('showcase/starter-kits-walkthrough.mp4', origin).href;
+  const videoRequests = [];
+  page.on('request', (request) => { if (request.url() === movieUrl) videoRequests.push(request); });
+
+  await page.goto(origin);
+  const video = page.getByLabel('Starter Kits walkthrough', { exact: true });
+  await video.waitFor();
+  assert.equal(await video.evaluate((element) => element.paused), true);
+  assert.equal(videoRequests.length, 0);
+
+  await page.getByRole('link', { name: 'Watch the walkthrough', exact: true }).click();
+  await page.waitForFunction(() => {
+    const video = document.querySelector('.landing-overview video');
+    return video && !video.paused && video.currentTime > 0;
+  });
+  assert.equal(await video.evaluate((element) => element.muted), true);
+  assert.ok(videoRequests.length > 0);
+  await video.evaluate((element) => element.pause());
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForFunction(() => document.querySelector('.landing-overview video').getBoundingClientRect().top >= innerHeight);
+  await video.scrollIntoViewIfNeeded();
+  assert.equal(await video.evaluate(async (element) => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return element.paused;
+  }), true);
+});
+
+test('the homepage walkthrough plays on demand with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());

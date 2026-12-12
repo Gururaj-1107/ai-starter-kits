@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { routeHref, siteHref } from './routes.mjs';
 import './landing.css';
 
@@ -48,12 +48,34 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
 }
 
 export function LandingOverview() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const visibleFraction = 0.5;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < visibleFraction) return;
+      observer.disconnect();
+      if (!motion.matches) void video.play().catch(() => {});
+    }, { threshold: visibleFraction });
+    const stopObserving = () => observer.disconnect();
+    video.addEventListener('play', stopObserving, { once: true });
+    observer.observe(video);
+    return () => {
+      stopObserving();
+      video.removeEventListener('play', stopObserving);
+      video.pause();
+    };
+  }, []);
+
   return <section className="landing-overview" aria-labelledby="overview-heading">
     <div className="landing-overview-copy">
       <h2 id="overview-heading" tabIndex={-1}>From demo<br />to download.</h2>
       <p id="overview-description">Follow the Grocery starter. Find it in the catalog, try the live storefront, and see the setup commands and files you get in the ZIP.</p>
     </div>
-    <video controls playsInline preload="none" width="1280" height="720"
+    <video ref={videoRef} controls muted playsInline preload="none" width="1280" height="720"
       aria-label="Starter Kits walkthrough" aria-describedby="overview-description"
       poster={siteHref('showcase/starter-kits-walkthrough.webp')}>
       <source src={siteHref('showcase/starter-kits-walkthrough.mp4')} type="video/mp4" />
