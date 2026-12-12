@@ -1,4 +1,4 @@
-import type { QualityReport } from './quality-score';
+import type { QualitySummary } from './quality-score';
 
-export function starterQuality(starter: { id: string; version: string; defaultConfiguration: string }): QualityReport | null;
-export function curatedQuality(slug: string, version: string): QualityReport | null;
+export function starterQuality(starter: { id: string; version: string; defaultConfiguration: string }): QualitySummary | null;
+export function curatedQuality(slug: string, version: string): QualitySummary | null;

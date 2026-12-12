@@ -3,7 +3,7 @@ import { archiveBytes, communityCategories, screenshotBytes, screenshotType } fr
 import curated from '../community/curated.json';
 import { evidenceNoteLength, qualityRubric } from '../community/quality.mjs';
 import { curatedQuality } from './template-quality.mjs';
-import { QualityBadge, QualityBreakdown } from './quality-score';
+import { QualityBadge } from './quality-score';
 import { routeHref, siteHref } from './routes.mjs';
 import './community.css';
 
@@ -128,7 +128,7 @@ function Listing({ template, navigate }) {
   return <>
     <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
     <p className="community-description">{template.description}</p>
-    <QualityBreakdown score={template.quality} version={template.version} />
+    <QualityBadge score={template.quality} />
     <div className="community-actions">
       <a className="primary" href={template.archiveUrl}>Download ZIP</a>
       {template.demoUrl && <a className="secondary" href={template.demoUrl}>Open live demo →</a>}
@@ -341,7 +341,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         <h3>{title}</h3>
         <p>{description}</p>
         <p><a href={siteHref(`community/${slug}-${version}.zip`)} download>Download ZIP</a> · v{version} · MIT</p>
-        <QualityBreakdown score={curatedQuality(slug, version)} version={version} />
+        <QualityBadge score={curatedQuality(slug, version)} />
         <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
       </li>)}</ul>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
@@ -423,7 +423,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         <p className="community-meta">v{detail.submission.version} · {labels[detail.submission.status]}</p>
         {detail.submission.reviewNote && <p className="community-message">{detail.submission.reviewNote}</p>}
         {detail.submission.status === 'published' &&
-          <QualityBreakdown score={detail.submission.quality} version={detail.submission.version} />}
+          <QualityBadge score={detail.submission.quality} />}
         {!detail.reviewing && detail.submission.isPublic &&
           <PublishedTemplateActions listingId={detail.submission.listingId} navigate={navigate} />}
         {!detail.reviewing && detail.submission.status === 'draft' && <ProjectForm detail={detail} busy={busy} onUpload={send} />}

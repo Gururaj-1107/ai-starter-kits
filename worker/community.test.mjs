@@ -429,9 +429,9 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await visitor.getByRole('link', { name: 'Community retail pilot', exact: true }).click();
   assert.equal(visitor.url(), templateUrl);
   await visitor.getByRole('link', { name: /Open live demo/ }).waitFor();
-  await visitor.getByText('View breakdown', { exact: true }).click();
+  assert.equal(await visitor.getByText('View breakdown', { exact: true }).count(), 0);
   await visitor.getByText('Quality score · 80/100', { exact: true }).waitFor();
-  await visitor.getByText('Scalability', { exact: true }).waitFor();
+  assert.equal(await visitor.getByText('Scalability', { exact: true }).count(), 0);
   assert.equal(await visitor.getByRole('link', { name: /Open live demo/ }).getAttribute('href'), metadata().demoUrl);
   assert.equal(await visitor.getByRole('link', { name: /View source/ }).getAttribute('href'), metadata().sourceUrl);
   const [download] = await Promise.all([
