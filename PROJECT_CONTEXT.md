@@ -12,6 +12,13 @@
 - The homepage refresh and automatic loop passed the site build, 13 unit checks, the benchmark check, and all 17 browser checks on Node 24.23.0 with Chrome. The focused checks cover looping in view, reduced motion, and image paths under a Pages prefix. The local preview fit the homepage and walkthrough at 320, 390, 768, 1024, 1440, and 1920 pixels. The preceding slideshow update also passed five Worker/D1 checks.
 - Before release, check the exact PR revision in GitHub Actions and verify direct routes after deployment to Workers and GitHub Pages. Keep anonymous briefs and composition in browser memory and persist drafts through the explicit save flow.
 
+## Community staging pilot
+
+- The code under test is `8071e92` on `feature/site-routing`. The local site build, five Worker/D1 checks, and two private workspace and recovery checks passed. [GitHub Quality run](https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/48964718257)
+- Rehearsed the pilot on the loopback Worker with separate contributor, maintainer, and guest browser sessions. Both synthetic Retail ZIP versions stayed private in review. The maintainer requested changes, downloaded version `1.0.1`, verified it with `community/review.mjs`, and approved it. The guest download matched the verified SHA-256. Unlisting returned 404 for the public entry and ZIP while repository-reviewed downloads remained available.
+- The exact corrected ZIP built and passed Retail shopper, merchant, and restart-persistence checks in isolated Docker Compose. Local fixtures and logs are in the ignored `.verify/community-staging-pilot/` directory. The corrected ZIP SHA-256 is `6420825ecb17e26b71fe2fae3cb4f3c6a412ddcf2453046154909726059d3970`.
+- The staging capability endpoints report saved projects enabled and Community uploads disabled. This checkout has no authenticated Wrangler session or staging override. Hosted verification needs staging maintainer authorization and approved staging R2 storage. Resume with the staging steps in [docs/WORKER.md](docs/WORKER.md). Production uploads require a separate release decision.
+
 ## Next release checkpoint
 
 - Resume a Project adds browser-local folder and ZIP review, scoped context suggestions, bounded line previews where source is known, and an editable token budget. The downloadable checkpoint restores task and setup progress and requires a fresh selection for changed or missing files.
