@@ -18,4 +18,6 @@ export const roles = {
   'publishing-desk': ['author', 'publisher'],
   'conference-review': ['author', 'chair', 'reviewer'],
   'procedure-acknowledgment': ['member', 'coordinator'],
+  'resource-directory': ['contributor', 'moderator'],
+  'training-matrix': ['volunteer', 'coordinator'],
 };

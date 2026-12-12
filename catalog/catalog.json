@@ -1415,6 +1415,338 @@
           ]
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "recipe-scaling",
+      "version": "0.1.0",
+      "name": "Recipe Scaling Notebook",
+      "description": "Record recipes and scale exact ingredient quantities for a different serving count.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Data & Reporting",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "recipe-scaling"
+      ],
+      "keywords": [
+        "recipe scaling",
+        "scale recipes",
+        "adjust servings",
+        "ingredient quantities"
+      ],
+      "files": [
+        {
+          "source": "recipe-scaling/client.tsx",
+          "output": "recipe-scaling/client.tsx"
+        },
+        {
+          "source": "recipe-scaling/server.mjs",
+          "output": "recipe-scaling/server.mjs"
+        },
+        {
+          "source": "recipe-scaling/migrations/001-recipes.sql",
+          "output": "recipe-scaling/migrations/001-recipes.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "recipe-scaling-local",
+      "configurations": [
+        {
+          "id": "recipe-scaling-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "recipe-scaling": {
+          "sources": [
+            "recipe-scaling/client.tsx",
+            "recipe-scaling/server.mjs",
+            "recipe-scaling/migrations/001-recipes.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "public-changelog",
+      "version": "0.1.0",
+      "name": "Public Changelog",
+      "description": "Draft release notes, publish a version, and share the read-only published feed.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Independent Developers",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "release-notes"
+      ],
+      "keywords": [
+        "public changelog",
+        "release notes",
+        "publish releases",
+        "draft a release"
+      ],
+      "files": [
+        {
+          "source": "public-changelog/client.tsx",
+          "output": "public-changelog/client.tsx"
+        },
+        {
+          "source": "public-changelog/server.mjs",
+          "output": "public-changelog/server.mjs"
+        },
+        {
+          "source": "public-changelog/migrations/001-changelog.sql",
+          "output": "public-changelog/migrations/001-changelog.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "public-changelog-local",
+      "configurations": [
+        {
+          "id": "public-changelog-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "release-notes": {
+          "sources": [
+            "public-changelog/client.tsx",
+            "public-changelog/server.mjs",
+            "public-changelog/migrations/001-changelog.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "resource-directory",
+      "version": "0.1.0",
+      "name": "Community Resource Directory",
+      "description": "Submit community resources for moderation and publish approved listings to a public directory.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "directory-moderation"
+      ],
+      "keywords": [
+        "community resource directory",
+        "moderated resource listings",
+        "approve resource listings",
+        "public resource directory"
+      ],
+      "files": [
+        {
+          "source": "resource-directory/client.tsx",
+          "output": "resource-directory/client.tsx"
+        },
+        {
+          "source": "resource-directory/server.mjs",
+          "output": "resource-directory/server.mjs"
+        },
+        {
+          "source": "resource-directory/migrations/001-resources.sql",
+          "output": "resource-directory/migrations/001-resources.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "resource-directory-docker-auth",
+      "configurations": [
+        {
+          "id": "resource-directory-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "directory-moderation": {
+          "sources": [
+            "resource-directory/client.tsx",
+            "resource-directory/server.mjs",
+            "resource-directory/migrations/001-resources.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "training-matrix",
+      "version": "0.1.0",
+      "name": "Volunteer Training Matrix",
+      "description": "Assign courses to volunteers and check their completion in a coordinator view.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Hackathons"
+        ]
+      },
+      "capabilities": [
+        "training-coverage"
+      ],
+      "keywords": [
+        "volunteer training matrix",
+        "assign volunteer training",
+        "track training completion",
+        "volunteer orientation"
+      ],
+      "files": [
+        {
+          "source": "training-matrix/client.tsx",
+          "output": "training-matrix/client.tsx"
+        },
+        {
+          "source": "training-matrix/server.mjs",
+          "output": "training-matrix/server.mjs"
+        },
+        {
+          "source": "training-matrix/migrations/001-training.sql",
+          "output": "training-matrix/migrations/001-training.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "training-matrix-docker-auth",
+      "configurations": [
+        {
+          "id": "training-matrix-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "training-coverage": {
+          "sources": [
+            "training-matrix/client.tsx",
+            "training-matrix/server.mjs",
+            "training-matrix/migrations/001-training.sql"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }

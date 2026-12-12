@@ -23,6 +23,10 @@
 
 ## Next release checkpoint
 
+- Team Routing PR #25 merged at `09793de` after its required CI, targeted route and resume checks, and the local Community creator migration rehearsal. Maintenance now uses `work/gururaj` with reviewed PRs into protected `main`. Nine already-merged owner branches were retired. The active v2 worktree and teammate branches were preserved for their owners.
+- Verified Project Delivery adds prerequisites and self-reported acceptance outcomes on Build, a local `DELIVERY_PLAN.json`, and version 2 resume checkpoints. Older checkpoints remain readable. The handoff includes approved source excerpts or diffs, with an estimated input budget and no uploaded notes or source. Historical checksums from `09793de` retain file-level comparison for the previous catalog.
+- The catalog reaches 34 starters and 41 configurations with Recipe Scaling Notebook, Public Changelog, Community Resource Directory, and Volunteer Training Matrix. Check `node site/delivery-benchmark.mjs --check` for the four delivery fixtures and the 50% median supplied-input reduction gate. Production deployment and the six observed usability trials remain separate.
+
 - Resume a Project adds browser-local folder and ZIP review, scoped context suggestions, bounded line previews where source is known, and an editable token budget. The downloadable checkpoint restores task and setup progress and requires a fresh selection for changed or missing files.
 - The catalog adds Accessibility Remediation Board, Field Inspection Log, Dataset Labeling Queue, Conference Proposal Review, and Procedure Acknowledgment. The source tree has 30 starters and 37 configurations. The browser recognizes exports from `b87175f` using its 32-configuration fingerprint snapshot and preserves the two source-backed upgrade pilots.
 - Run `npm run benchmark:resume -- --check` for the four continued-project fixtures within the ten-case benchmark. The documents and reports count supplied input text. The six observed usability trials and deployment approval remain pending. This change requires no hosted migration.

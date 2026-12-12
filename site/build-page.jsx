@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
@@ -8,6 +8,8 @@ import { BriefReview } from './brief-review.jsx';
 import { SetupChecklist } from './setup-checklist.jsx';
 import { projectPlanPath } from './project-plan.mjs';
 import { routeHref, siteHref } from './routes.mjs';
+import { DeliveryPanel } from './delivery-panel.jsx';
+import { deliveryPath, deliveryStatus, editDeliveryTask, newDeliveryTask, removeDeliveryTask } from './delivery-plan.mjs';
 
 const DecisionWalkthrough = lazy(() => import('./decision-walkthrough.jsx'));
 const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publishing-desk']);
@@ -39,10 +41,21 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
   const { resolved, setup, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
   const { template, configuration } = resolved;
   const { tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask,
-    handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough } = editor;
+    handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough, taskBudget, taskExcerpts } = editor;
   const { select, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask,
     setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex, previewTask,
-    downloadTask, estimateTokens, toggleSetupStep, setWalkthrough } = actions;
+    downloadTask, estimateTokens, toggleSetupStep, setWalkthrough, setTaskBudget, setTaskExcerpts } = actions;
+  const [sourcePreview, setSourcePreview] = useState(null);
+  const selectedTask = tasks[selectedPromptIndex];
+  const states = deliveryStatus(tasks);
+  const blocked = selectedTask && ['blocked','review'].includes(states.get(selectedTask.id));
+  const context = contexts.find(({ id }) => id === selectedTask?.area) ?? contexts[0];
+  const sources = sourcePreview?.configuration === configuration.id ? sourcePreview.files : null;
+  const evidence = context?.tests ?? [];
+  function chooseTask(id) {
+    setPromptIndex(Math.max(0, tasks.findIndex((task) => task.id === id)));
+    setTaskExcerpts([]);
+  }
   useEffect(() => {
     if (!document.getElementById('configure-panel')?.closest('[hidden]')) {
       revealSection(location.hash.slice(1) || 'configure-heading', !location.hash);
@@ -51,7 +64,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
   return <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
     <nav className="project-steps" aria-label="Project steps">
-      <a href={routeHref('compare')} onClick={navigate}>Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a>
+      <a href={routeHref('compare')} onClick={navigate}>Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a><a href="#delivery-heading">Delivery plan</a>
     </nav>
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
@@ -137,7 +150,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             setError('');
             try {
               const files = await prepareProject(configuration.id, tasks);
-              setFileList([...files.keys(), projectPlanPath]);
+              setFileList([...files.keys(), projectPlanPath, ...(tasks.length ? [deliveryPath] : [])]);
             }
             catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
             finally { setBusy(null); }
@@ -161,11 +174,12 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           {task.review === false && <div className="pending-review">
             {task.checks.length > 0 && <ul>{task.checks.map((check, item) => <li key={item}>{check}</li>)}</ul>}
             <label>Area for task {index + 1} <select value={contexts.some(({ id }) => id === task.area) ? task.area : contexts[0]?.id}
-              onChange={(event) => setTasks(tasks.map((entry, item) => item === index ? { ...entry, area: event.target.value } : entry))}>
+              onChange={(event) => setTasks(editDeliveryTask(tasks, task.id, { area: event.target.value }))}>
               {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select></label>
-            <button type="button" disabled={Boolean(busy) || editingTask !== null} onClick={() => setTasks(tasks.map((entry, item) => item === index
-              ? { ...entry, area: contexts.some(({ id }) => id === entry.area) ? entry.area : contexts[0]?.id, review: true } : entry))}>
+            <button type="button" disabled={Boolean(busy) || editingTask !== null} onClick={() => setTasks(editDeliveryTask(tasks, task.id, {
+              area: contexts.some(({ id }) => id === task.area) ? task.area : contexts[0]?.id, review: true,
+            }))}>
               Confirm task {index + 1} for this configuration
             </button>
           </div>}
@@ -177,7 +191,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
           }}>Edit</button>
           <button type="button" disabled={Boolean(busy) || editingTask !== null} aria-label={`Remove task ${index + 1}`} onClick={() => {
-            setTasks(tasks.filter((_, item) => item !== index));
+            setTasks(removeDeliveryTask(tasks, task.id));
+            setTaskExcerpts([]);
             setEstimate(null);
           }}>Remove</button>
         </li>)}
@@ -185,8 +200,9 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       {(tasks.length < 8 || editingTask !== null) && <form className="task-form" onSubmit={(event) => {
         event.preventDefault();
         if (!taskText.trim() || checksInvalid) return;
-        const reviewed = { area: selectedArea, text: taskText.trim(), checks };
-        setTasks(editingTask === null ? [...tasks, reviewed] : tasks.map((task, index) => index === editingTask ? reviewed : task));
+        const reviewed = { area: selectedArea, text: taskText.trim(), checks, review: true };
+        setTasks(editingTask === null ? [...tasks, newDeliveryTask(reviewed)] : editDeliveryTask(tasks, tasks[editingTask].id, reviewed));
+        setTaskExcerpts([]);
         resetTaskForm();
         setEstimate(null);
       }}>
@@ -207,15 +223,39 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </div>
       </form>}
       {tasks.length > 0 && <div className="task-preview">
-        <label>Task to preview <select value={selectedPromptIndex} onChange={(event) => setPromptIndex(Number(event.target.value))}>
+        <label>Task to preview <select value={selectedPromptIndex} onChange={(event) => chooseTask(tasks[Number(event.target.value)].id)}>
           {tasks.map(({ text }, index) => <option key={index} value={index}>Task {index + 1} · {text.slice(0, 55)}</option>)}
         </select></label>
-        <button type="button" disabled={busy || needsReview} onClick={previewTask}>Preview selected task and tokens</button>
+        <label>Handoff input budget <select value={taskBudget} onChange={(event) => setTaskBudget(Number(event.target.value))}>
+          {[2000,4000,8000].map((budget) => <option key={budget} value={budget}>{budget.toLocaleString('en-US')} estimated tokens</option>)}
+        </select></label>
+        {blocked && <p>Check the delivery plan for prerequisites before exporting this task.</p>}
+        <button type="button" className="secondary" disabled={busy || blocked || needsReview} onClick={async () => {
+          setBusy('files');
+          setError('');
+          try {
+            const { excerptPaths } = await import('./resume-handoff.mjs');
+            const files = await prepareProject(configuration.id, []);
+            setSourcePreview({ configuration: configuration.id, files: new Map(excerptPaths(files).map((path) => [path, files.get(path)])) });
+          } catch { setError('Unable to load starter excerpts.'); }
+          finally { setBusy(null); }
+        }}>Choose source excerpts</button>
+        {sources && <fieldset><legend>Optional starter excerpts</legend>
+          {[...new Set([...(context?.sources ?? []), ...evidence])].filter((path) => sources.has(path)).map((path) =>
+            <details key={path}><summary>{path}</summary><pre className="guide">{sources.get(path).slice(0,1600)}</pre>
+              <label><input type="checkbox" checked={taskExcerpts.includes(path)}
+                disabled={Boolean(busy) || (!taskExcerpts.includes(path) && taskExcerpts.length === 3)}
+                onChange={(event) => setTaskExcerpts(event.target.checked ? [...taskExcerpts, path] : taskExcerpts.filter((entry) => entry !== path))} />
+                Include {path}</label>
+            </details>)}
+        </fieldset>}
+        <button type="button" disabled={busy || needsReview || blocked} onClick={previewTask}>Preview selected task and tokens</button>
         {promptPreview?.key === handoffKey && <>
           <p role="status">{promptPreview.tokens.toLocaleString()} estimated input tokens for this guide and task (o200k_base).</p>
           <details><summary>AGENTS.md for this task</summary><pre className="guide" aria-label="Selected task agent guide">{promptPreview.agents}</pre></details>
           <pre className="guide" aria-label="Selected task prompt">{promptPreview.prompt}</pre>
-          <button type="button" disabled={busy} onClick={downloadTask}>Download selected handoff</button>
+          {promptPreview.tokens > taskBudget && <p>Remove excerpts or raise the budget to export this handoff.</p>}
+          <button type="button" disabled={Boolean(busy) || blocked || promptPreview.tokens > taskBudget} onClick={downloadTask}>Download selected handoff</button>
         </>}
       </div>}
       <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
@@ -227,6 +267,19 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         onTask={prefillTask} taskDisabled={!canPrefillTask} />
       <details><summary>Preview PROJECT_PLAN.md</summary><pre className="guide" aria-label="Build checklist preview">{plan}</pre></details>
     </section>
+    <div id="delivery-heading">
+      <DeliveryPanel configuration={configuration.id} tasks={tasks} selected={selectedTask?.id} setTasks={setTasks} onSelect={chooseTask}
+        evidence={evidence} disabled={Boolean(busy) || editingTask !== null} onImport={(file) => {
+          const allowed = new Set(contexts.map(({ id }) => id));
+          const imported = file.tasks.reduce((current, task) => allowed.has(task.area) ? current
+            : editDeliveryTask(current, task.id, { area: contexts[0]?.id ?? '', review: false }), file.tasks);
+          setTasks(imported);
+          setPromptIndex(Math.max(0, file.tasks.findIndex(({ id }) => id === file.selected)));
+          setTaskExcerpts([]);
+          setEstimate(null);
+          resetTaskForm();
+        }} />
+    </div>
     <div className="build-feedback">
       {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
       {status && <p className="notice" role="status">{status}</p>}

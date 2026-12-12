@@ -1,6 +1,32 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  'recipe-scaling': {
+    name: "Scale a recipe without rounding",
+    actions: ["Save a four-serving recipe with 1.5 cups of an ingredient.","Scale it to three servings and reopen the original recipe."],
+    result: "The scaled quantity is 9/8 cups and the saved quantity remains 1.5 cups.",
+    task: { area: 'recipe-scaling', text: "Add an option to show both an exact fraction and a decimal estimate.", checks: ["The exact fraction stays visible when the rounded decimal is displayed."] },
+  },
+  'public-changelog': {
+    name: "Publish a reviewed release",
+    actions: ["Create a release draft or load the sample. Update the draft and open the published feed.","Publish the draft, then refresh the read-only feed."],
+    result: "The feed shows the published release, while a new draft stays out of the feed.",
+    task: { area: 'release-notes', text: "Filter the editor by draft or published status.", checks: ["The editor filter leaves the public feed unchanged."] },
+  },
+  'resource-directory': {
+    name: "Moderate a submitted resource",
+    accounts: 2,
+    actions: ["Submit a synthetic resource as a contributor and open the public directory.","Sign in separately as a moderator, approve the resource, and refresh the public directory."],
+    result: "Only the approved listing becomes visible in the public directory.",
+    task: { area: 'directory-moderation', text: "Add a moderator-only record of publication decisions.", checks: ["Anonymous visitors and contributors cannot read the moderation record."] },
+  },
+  'training-matrix': {
+    name: "Assign and record volunteer training",
+    accounts: 2,
+    actions: ["Create a course as coordinator or use the sample. Assign it to a registered volunteer.","Open the volunteer profile and mark the course complete. Refresh coordinator coverage."],
+    result: "The assigned volunteer’s row shows a completion while other volunteers see no new assignment.",
+    task: { area: 'training-coverage', text: "Show the completion date in the coordinator’s training coverage.", checks: ["The date appears only on completed assignments and scope is unchanged."] },
+  },
   'accessibility-remediation': {
     name: 'Verify a canonical accessibility fix',
     actions: ["Add an original finding and a duplicate, then link the duplicate to the original.","Add verification notes to the original and close it."],
@@ -138,6 +164,8 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  'recipe-scaling': 'Use Load sample data after startup.',
+  'public-changelog': 'Use Load sample data after startup.',
   'accessibility-remediation': 'Use Load sample data after startup.',
   'field-inspection': 'Use Load sample data after startup.',
   'dataset-labeling': 'Use Load sample data after startup.',

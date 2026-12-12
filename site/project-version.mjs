@@ -1,11 +1,13 @@
 import { isSafeProjectPath } from '../catalog/schema.mjs';
 import { projectPlanPath } from './project-plan.mjs';
+import { deliveryPath } from './delivery-plan.mjs';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const manifest = 'project.json';
 const hashPattern = /^[0-9a-f]{64}$/;
-export const generatedPath = (path) => path === manifest || path === 'AGENTS.md' || path === projectPlanPath || /^prompts\/task-\d+\.md$/.test(path);
+export const generatedPath = (path) => path === manifest || path === 'AGENTS.md' || path === projectPlanPath
+  || path === deliveryPath || /^prompts\/task-\d+\.md$/.test(path);
 
 export async function sha256(contents) {
   const bytes = typeof contents === 'string' ? encoder.encode(contents) : contents;

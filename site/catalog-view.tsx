@@ -47,6 +47,10 @@ const taxonomy: Record<string, [domain: string, workflow: string]> = {
   'dataset-labeling': ['Data & reporting', 'Dataset labeling'],
   'conference-review': ['Events and community', 'Proposal review'],
   'procedure-acknowledgment': ['Operations', 'Procedure acknowledgments'],
+  'recipe-scaling': ['Food and hospitality', 'Recipe scaling'],
+  'public-changelog': ['IT and engineering', 'Release notes'],
+  'resource-directory': ['Events and community', 'Resource moderation'],
+  'training-matrix': ['Events and community', 'Volunteer training'],
 };
 const readable = (id: string) => id.replaceAll('-', ' ').replace(/^./, (letter) => letter.toUpperCase());
 export function stackLabel(stack: string) {

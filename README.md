@@ -18,11 +18,11 @@ npm run site:dev
 
 Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
 
-Browse 30 starters with 37 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 34 starters with 41 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-Open Compare configurations below the catalog to check required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+Open Compare to check the required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.
@@ -53,6 +53,10 @@ Open Compare configurations below the catalog to check required tools, environme
 - **Dataset Labeling Queue** imports CSV rows by stable ID and exports the completed labels.
 - **Conference Proposal Review** gives assigned reviewers anonymized proposals and records one review per assignment.
 - **Procedure Acknowledgment** tracks which members have acknowledged the current procedure revision.
+- **Recipe Scaling Notebook** scales ingredient quantities as exact fractions while preserving the original recipe.
+- **Public Changelog** keeps release drafts editable and exposes published entries in a read-only feed.
+- **Community Resource Directory** lets contributors submit entries and moderators approve them for public listing.
+- **Volunteer Training Matrix** assigns courses to volunteers and tracks each volunteer’s own completion.
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. If a save fails, download the configured project and reviewed tasks directly from the browser. [Worker setup](docs/WORKER.md)
 
@@ -60,17 +64,23 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 
+Use the Build page’s **Delivery plan** to set prerequisites and record acceptance check outcomes. The project ZIP records this progress in `PROJECT_PLAN.md` and `DELIVERY_PLAN.json`. Download a separate delivery plan when you only need to save the tasks and their results. Use **Open existing project** to restore it or continue from a resume checkpoint. The user’s verification notes stay in these local records. The separate handoff ZIP contains the reviewed task and any selected source context. [Delivery benchmark report](site/public/delivery-benchmark.json)
+
 The benchmark reports six audience cases across Students, Hackathons, Independent Developers, and Small Teams. The focused and full-context inputs describe the same task and acceptance checks. The scratch input is reported separately.
 
 The offline fixtures report a concise scratch prompt, the full starter context, and the focused handoff for the same requested outcome. See the [counts and verified prebuilt checks](site/public/benchmark-results.json). Run `npm run benchmark -- --check` to reproduce the counts or `node site/benchmark.mjs --inputs` for the exact source text used. These figures measure supplied input text. They exclude agent output, file reads, retries, and cost.
 
 ## Reopen and upgrade a project
 
-Use **Open existing project** to inspect a folder or ZIP locally. Versioned downloads record the baseline and file hashes so the builder can identify additions, removals, and edits. Trusted source versions support line previews. The fingerprint snapshot for `b87175f` supports file-level comparisons with those 32 configurations. Upgrade pilots remain available for `tracker-local` and `inventory-docker-auth` from v1.1.
+Use **Open existing project** to inspect a folder or ZIP locally. Versioned downloads record the baseline and file hashes so the builder can identify additions, removals, and edits. Trusted source versions support line previews. Retained fingerprint snapshots support file-level comparisons for exports from `b87175f` and `09793de`. Upgrade pilots remain available for `tracker-local` and `inventory-docker-auth` from v1.1.
 
 The resume editor exports a separate handoff ZIP with `AGENTS.md` and the selected task prompt. Choose and review optional excerpts or changed lines, and set an estimated input budget. Download a checkpoint to recover the task, setup progress, and references to selected files. Changed or missing files are flagged on restore. Reproduce ten scenarios with `npm run benchmark:resume -- --check`. [Resume benchmark report](site/public/resume-benchmark.json)
 
 Before upgrading a running app, back up its database and copy the upgraded source into a separate checkout. The tracker can reuse the existing SQLite file. For Inventory Operations, rebuild against the existing PostgreSQL volume so startup can add the reorder threshold column and preserve the ledger, account sessions, and stock. Keep the pre-upgrade source and backup together.
+
+## Working on the repository
+
+Use one working branch per contributor. The maintainer works on `work/gururaj`. Each milestone opens a focused PR into protected `main` and uses a merge commit after Linux and Windows checks pass. After merging, switch to your working branch and run `git pull --ff-only origin main` before pushing or starting the next milestone. For overlapping work already in progress, merge `origin/main` into your branch and resolve conflicts there before requesting review.
 
 ## Run the tracker proof locally
 

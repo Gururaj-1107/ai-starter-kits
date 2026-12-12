@@ -7,7 +7,7 @@ const line = (value, limit) => String(value ?? '').replace(/[\p{Cc}\p{Cf}]/gu, '
 const escapeText = (value, limit) => line(value, limit).replace(/[\\`*_\[\]<>|]/g, '\\$&');
 const unescapeText = (value) => value.replace(/\\([\\`*_\[\]<>|])/g, '$1');
 
-export function createProjectPlan(resolved, name, tasks, taskIndex, completedSetup = new Set()) {
+export function createProjectPlan(resolved, name, tasks, taskIndex, completedSetup = new Set(), verifiedTasks = new Set()) {
   const title = escapeText(name, 80) || resolved.template.name;
   const { steps, workflow, seedCommand } = projectSetup(resolved);
   const checklist = steps.flatMap(({ id, label, commands }) => [
@@ -16,7 +16,7 @@ export function createProjectPlan(resolved, name, tasks, taskIndex, completedSet
     ...(id === 'start' && workflow && seedCommand ? ['', 'Optional sample data command after startup:', '', '```sh', seedCommand, '```', ''] : []),
   ]);
   const task = tasks[taskIndex];
-  const remaining = tasks.map(({ text }, index) => `- [ ] ${escapeText(text, 700)}${index === taskIndex ? ' <!-- next -->' : ''}`);
+  const remaining = tasks.map(({ text, id }, index) => `- [${verifiedTasks.has(id) ? 'x' : ' '}] ${escapeText(text, 700)}${index === taskIndex ? ' <!-- next -->' : ''}`);
   const checks = task?.checks?.length ? task.checks.map((value) => `- [ ] ${escapeText(value, 300)}`) : [];
   return [`# ${title}`, '', `Starter configuration: \`${resolved.configuration.id}\`.`, '',
     '## Setup checklist', '', ...checklist, '',

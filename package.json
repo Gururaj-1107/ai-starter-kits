@@ -15,7 +15,8 @@
     "test:increments": "node --test site/journey-increments.test.mjs",
     "benchmark": "node site/benchmark.mjs",
     "benchmark:resume": "node site/resume-benchmark.mjs",
-    "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local|study-planner-local|csv-review-local|reading-library-local|budget-ledger-local|grant-tracker-local|accessibility-remediation-local|field-inspection-local|dataset-labeling-local\" site/export.test.mjs"
+    "benchmark:delivery": "node site/delivery-benchmark.mjs",
+    "test:local-exports": "node --test --test-name-pattern=\"tracker-local|help-desk-local|approvals-local|study-planner-local|csv-review-local|reading-library-local|budget-ledger-local|grant-tracker-local|accessibility-remediation-local|field-inspection-local|dataset-labeling-local|recipe-scaling-local|public-changelog-local\" site/export.test.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.30",
