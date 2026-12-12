@@ -358,14 +358,31 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
     return input.webkitdirectory === true;
   });
   async function reopen() {
-    if (folderPicker) {
-      await panel.getByLabel('Project folder').setInputFiles(root);
-      return;
-    }
-    await panel.getByText('This browser supports ZIP import for existing projects.', { exact: true }).waitFor();
     const edited = new Map(Object.entries(files));
     edited.set('tracker/client.tsx', await readFile(client));
     for (const name of ['alpha.txt', 'beta.txt', 'gamma.txt']) edited.set(name, await readFile(join(root, name)));
+    if (folderPicker) {
+      const input = panel.getByLabel('Project folder');
+      if (process.platform === 'win32' && !process.env.PLAYWRIGHT_SIMULATE_FOLDER_PICKER) {
+        await input.setInputFiles(root);
+      } else {
+        // Headless Linux CDP does not consistently dispatch the directory input event.
+        edited.set('.env', await readFile(join(root, '.env')));
+        const entries = [...edited].map(([path, bytes]) => ({ path, bytes: Array.from(bytes) }));
+        await input.evaluate((node, files) => {
+          const transfer = new DataTransfer();
+          for (const { path, bytes } of files) {
+            const file = new File([Uint8Array.from(bytes)], path.split('/').at(-1));
+            Object.defineProperty(file, 'webkitRelativePath', { value: `edited-project/${path}` });
+            transfer.items.add(file);
+          }
+          node.files = transfer.files;
+          node.dispatchEvent(new Event('change', { bubbles: true }));
+        }, entries);
+      }
+      return;
+    }
+    await panel.getByText('This browser supports ZIP import for existing projects.', { exact: true }).waitFor();
     await panel.getByLabel('Project ZIP').setInputFiles({ name: 'edited-project.zip', mimeType: 'application/zip',
       buffer: Buffer.from(archiveProject(edited)) });
   }
