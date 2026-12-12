@@ -410,6 +410,10 @@ footer a { color: var(--muted); }
 .resume-checkpoint { margin-top: .75rem; }
 .resume-checkpoint fieldset label { display: flex; align-items: baseline; }
 .resume-checkpoint input[type='checkbox'] { width: auto; flex: none; }
+.delivery-panel { display: grid; gap: .65rem; margin-block: 1rem; min-width: 0; }
+.delivery-panel fieldset { min-width: 0; display: grid; gap: .5rem; margin-block: .55rem; }
+.delivery-panel code, .delivery-panel label { overflow-wrap: anywhere; }
+.delivery-panel input[type='checkbox'], .task-preview input[type='checkbox'] { width: auto; }
 .project-import .primary, .project-import .secondary { justify-self: start; }
 .project-import ul { display: grid; gap: .6rem; overflow-wrap: anywhere; }
 .project-import pre { max-height: 18rem; padding: .8rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

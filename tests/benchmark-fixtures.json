@@ -560,6 +560,62 @@
       "remainingChecks": [
         "Members cannot access coverage and the pending count follows the current revision."
       ]
+    },
+    {
+      "id": "recipe-scaling-first-change",
+      "configuration": "recipe-scaling-local",
+      "area": "recipe-scaling",
+      "brief": "Recipe Scaling Notebook. Add an option to show both an exact fraction and a decimal estimate.",
+      "scratchPrompt": "Build this starter workflow. Record recipes and scale exact ingredient quantities for a different serving count. Add an option to show both an exact fraction and a decimal estimate.",
+      "remainingTask": "Add an option to show both an exact fraction and a decimal estimate.",
+      "prebuiltChecks": [
+        "The scaled quantity is 9/8 cups and the saved quantity remains 1.5 cups."
+      ],
+      "remainingChecks": [
+        "The exact fraction stays visible when the rounded decimal is displayed."
+      ]
+    },
+    {
+      "id": "public-changelog-first-change",
+      "configuration": "public-changelog-local",
+      "area": "release-notes",
+      "brief": "Public Changelog. Filter the editor by draft or published status.",
+      "scratchPrompt": "Build this starter workflow. Draft release notes, publish a version, and share the read-only published feed. Filter the editor by draft or published status.",
+      "remainingTask": "Filter the editor by draft or published status.",
+      "prebuiltChecks": [
+        "The feed shows the published release, while a new draft stays out of the feed."
+      ],
+      "remainingChecks": [
+        "The editor filter leaves the public feed unchanged."
+      ]
+    },
+    {
+      "id": "resource-directory-first-change",
+      "configuration": "resource-directory-docker-auth",
+      "area": "directory-moderation",
+      "brief": "Community Resource Directory. Add a moderator-only record of publication decisions.",
+      "scratchPrompt": "Build this starter workflow. Submit community resources for moderation and publish approved listings to a public directory. Add a moderator-only record of publication decisions.",
+      "remainingTask": "Add a moderator-only record of publication decisions.",
+      "prebuiltChecks": [
+        "Only the approved listing becomes visible in the public directory."
+      ],
+      "remainingChecks": [
+        "Anonymous visitors and contributors cannot read the moderation record."
+      ]
+    },
+    {
+      "id": "training-matrix-first-change",
+      "configuration": "training-matrix-docker-auth",
+      "area": "training-coverage",
+      "brief": "Volunteer Training Matrix. Show the completion date in the coordinator’s training coverage.",
+      "scratchPrompt": "Build this starter workflow. Assign courses to volunteers and check their completion in a coordinator view. Show the completion date in the coordinator’s training coverage.",
+      "remainingTask": "Show the completion date in the coordinator’s training coverage.",
+      "prebuiltChecks": [
+        "The assigned volunteer’s row shows a completion while other volunteers see no new assignment."
+      ],
+      "remainingChecks": [
+        "The date appears only on completed assignments and scope is unchanged."
+      ]
     }
   ]
 }

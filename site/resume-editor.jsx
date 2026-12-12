@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { createInspectionHandoff, createResumeHandoff } from './resume-handoff.mjs';
-import { changePreview, createCheckpoint, restoreCheckpoint, reviewFiles } from './resume-review.mjs';
+import { changePreview, checkpointLimit, createCheckpoint, restoreCheckpoint, reviewFiles } from './resume-review.mjs';
+import { DeliveryPanel } from './delivery-panel.jsx';
+import { deliveryStatus } from './delivery-plan.mjs';
 
 export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
-  const [area, setArea] = useState(areas[0]?.id ?? '');
+  const [delivery, setDelivery] = useState(opened.delivery);
+  const [area, setArea] = useState(areas.find(({ id }) => id === opened.delivery?.tasks.find((entry) => entry.text === task)?.area)?.id ?? areas[0]?.id ?? '');
   const [budget, setBudget] = useState(4000);
   const [selected, setSelected] = useState([]);
   const [stale, setStale] = useState([]);
@@ -17,6 +20,9 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
   const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
   const filename = opened.project?.configuration ?? 'project';
+  const planned = delivery?.tasks.find((entry) => entry.id === delivery.selected && entry.text === task)
+    ?? delivery?.tasks.find((entry) => entry.text === task);
+  const blocked = planned && ['blocked','review'].includes(deliveryStatus(delivery.tasks).get(planned.id));
 
   async function perform(operation) {
     setBusy(true);
@@ -50,7 +56,20 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
     });
   }
 
-  return <section aria-labelledby="resume-heading">
+  const evidence = areas.find(({ id }) => id === (delivery?.tasks.find((task) => task.id === delivery.selected)?.area ?? area))?.tests
+    .filter((path) => opened.files.has(path)) ?? [];
+  return <>
+    {opened.known && <DeliveryPanel configuration={filename} tasks={delivery?.tasks ?? []} selected={delivery?.selected}
+      disabled={busy} evidence={evidence} areaLabels={areas}
+      setTasks={(tasks) => setDelivery({ ...delivery, tasks })} onSelect={(id) => setDelivery({ ...delivery, selected: id })}
+      onImport={setDelivery} onUse={(entry) => {
+        setTask(entry.text);
+        setChecks(entry.checks.join('\n'));
+        setArea(areas.find(({ id }) => id === entry.area)?.id ?? areas[0]?.id ?? '');
+        setSelected([]);
+        setPreview(null);
+      }} />}
+    <section aria-labelledby="resume-heading">
     <h4 id="resume-heading">Prepare a resume handoff</h4>
     {error && <p role="alert">{error}</p>}
     {!!stale.length && <ul aria-label="Selections that need review">{stale.map(({ path, reason }) =>
@@ -60,7 +79,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         <legend>Review the next task</legend>
         {areas.length > 0 && <label>Relevant area <select value={area} onChange={(event) => setArea(event.target.value)}>
           {areas.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>}
-        <label>Remaining task <textarea value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
+        <label>Remaining task <textarea aria-label="Remaining task" value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
         <label>Acceptance checks, one per line <textarea maxLength={2400} value={checks} onChange={(event) => setChecks(event.target.value)} /></label>
         <label>Handoff input budget <select value={budget} onChange={(event) => setBudget(Number(event.target.value))}>
           {[2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
@@ -82,7 +101,8 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
             <pre>{mode === 'diff' ? diff : excerpt(opened.files.get(path))}</pre>
           </details>;
         })}
-        <button type="submit" className="secondary">Preview resume handoff</button>
+        {blocked && <p>Resolve this task’s prerequisites or review in the delivery plan before exporting.</p>}
+        <button type="submit" className="secondary" disabled={Boolean(blocked)}>Preview resume handoff</button>
       </fieldset>
     </form>
     {visible && <>
@@ -91,7 +111,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         <ul aria-label="Selected context by size">{visible.contributions.map(({ path, tokens }) =>
           <li key={path}><code>{path}</code> · {tokens} estimated tokens</li>)}</ul></>}
       <pre aria-label="Resume handoff preview">{[...visible.files.values()].join('\n\n')}</pre>
-      <button type="button" className="primary" disabled={visible.estimate > budget || busy}
+      <button type="button" className="primary" disabled={Boolean(blocked) || visible.estimate > budget || busy}
         onClick={() => downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}>Download handoff ZIP</button>
     </>}
     <details className="resume-checkpoint">
@@ -104,7 +124,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         }} />{text}</label>)}</fieldset>}
       <button type="button" className="secondary" disabled={busy || !task.trim()} onClick={() => void perform(async () => {
         const checkpoint = await createCheckpoint({ ...opened, checklist: { ...opened.checklist, setup } },
-          { task, checks: currentChecks(), area, budget }, selected);
+          { task, checks: currentChecks(), area, budget, ...(delivery && { delivery }) }, selected);
         downloadArchive(JSON.stringify(checkpoint, null, 2), `${filename}-checkpoint.json`, 'application/json');
       })}>Download resume checkpoint</button>
       <label>Open checkpoint <input type="file" accept=".json,application/json" disabled={busy} onChange={(event) => {
@@ -112,7 +132,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         event.target.value = '';
         if (!file) return;
         void perform(async () => {
-          if (file.size > 32 * 1024) throw new Error('Choose a checkpoint smaller than 32 KiB.');
+          if (file.size > checkpointLimit) throw new Error('Choose a checkpoint smaller than 128 KiB.');
           const restored = await restoreCheckpoint(opened, await file.text());
           const { draft } = restored;
           setTask(draft.task);
@@ -122,11 +142,12 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           setSetup(draft.setup);
           setSelected(restored.selected);
           setStale(restored.stale);
+          if (draft.delivery) setDelivery(draft.delivery);
           setPreview(null);
         });
       }} /></label>
     </details>
-  </section>;
+  </section></>;
 }
 
 function excerpt(bytes) {

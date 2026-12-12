@@ -1,0 +1,4 @@
+BEGIN;
+CREATE TABLE releases (id INTEGER PRIMARY KEY, version TEXT NOT NULL UNIQUE, title TEXT NOT NULL, notes TEXT NOT NULL, published_at TEXT);
+PRAGMA user_version=1;
+COMMIT;

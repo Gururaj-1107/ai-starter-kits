@@ -621,6 +621,88 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });
 
+test('delivery plans preserve the next task and invalidate dependent checks after reopening', { timeout: 60_000 }, async (t) => {
+  const origin = await previewOrigin(t,'/ai-starter-kits/');
+  const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined});
+  t.after(() => browser.close());
+  const page = await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844}});
+  const requests = [];
+  page.on('request',(request) => { if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url()); });
+  await page.goto(new URL('build/?configuration=tracker-local',origin).href);
+  await page.getByText('Review AI handoff',{exact:true}).click();
+  const initial = 'Show the status filter before the list';
+  const followup = 'Remember the current filter on reload';
+  for (const [task,check] of [[initial,'Keyboard focus reaches the filter first.'],[followup,'Reload retains the selected filter.']]) {
+    await page.getByLabel('Remaining task',{exact:true}).fill(task);
+    await page.getByLabel('Acceptance checks (optional, one per line)').fill(check);
+    await page.getByRole('button',{name:'Add reviewed task'}).click();
+  }
+  const plan = page.getByRole('region',{name:'Delivery plan'});
+  const choose = async (text) => plan.getByLabel('Delivery task').selectOption(await plan.getByRole('option',{name:new RegExp(text)}).getAttribute('value'));
+  const prerequisites = plan.getByRole('group',{name:'Prerequisites'});
+  await choose(followup);
+  await prerequisites.getByRole('checkbox',{name:initial}).check();
+  await plan.getByText('Task status · Blocked',{exact:true}).waitFor();
+  const previewButton = page.getByRole('button',{name:'Preview selected task and tokens'});
+  assert.ok(await previewButton.isDisabled());
+  await choose(initial);
+  await prerequisites.getByRole('checkbox',{name:followup}).click();
+  await plan.getByRole('alert').filter({hasText:'form a cycle'}).waitFor();
+  await plan.getByText('Verification evidence',{exact:true}).click();
+  await plan.getByText('tests/starter.test.mjs',{exact:true}).waitFor();
+  await plan.getByLabel(/Outcome for check 1/).selectOption('passed');
+  await plan.getByLabel('Reviewer notes').fill('Tested manually in a private browser');
+  await plan.getByText('Task status · Verified by you',{exact:true}).waitFor();
+  await choose(followup);
+  await plan.getByText('Task status · Ready',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Choose source excerpts'}).click();
+  const excerpts = page.getByRole('group',{name:'Optional starter excerpts'});
+  await excerpts.getByText('tracker/client.tsx',{exact:true}).click();
+  await excerpts.getByRole('checkbox',{name:'Include tracker/client.tsx'}).check();
+  await previewButton.click();
+  const preview = await page.getByLabel('Selected task prompt').textContent();
+  assert.match(preview,/Reload retains the selected filter/);
+  assert.match(preview,/Selected file excerpts/);
+  assert.doesNotMatch(preview,/private browser/);
+  const promptDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download selected handoff'}).click();
+  const promptFiles = unzipSync(await readFile(await (await promptDownload).path()));
+  assert.equal(strFromU8(promptFiles['prompts/task-2.md']),preview);
+  const projectDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download project ZIP'}).click();
+  const projectZip = await readFile(await (await projectDownload).path());
+  const projectFiles = unzipSync(projectZip);
+  const recorded = JSON.parse(strFromU8(projectFiles['DELIVERY_PLAN.json']));
+  assert.equal(recorded.selected,recorded.tasks[1].id);
+  assert.deepEqual(recorded.tasks[0].outcomes,['passed']);
+  await page.goto(new URL('open/',origin).href);
+  await page.getByLabel('Project ZIP').setInputFiles({name:'project.zip',mimeType:'application/zip',buffer:projectZip});
+  await page.getByText('Project files match the verified starter baseline.').waitFor();
+  assert.equal(await page.getByLabel('Remaining task',{exact:true}).inputValue(),followup);
+  assert.equal(await plan.getByLabel('Delivery task').inputValue(),recorded.selected);
+  await page.getByText('Resume checkpoint',{exact:true}).click();
+  const checkpointDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download resume checkpoint'}).click();
+  const checkpoint = await readFile(await (await checkpointDownload).path());
+  assert.equal(JSON.parse(checkpoint).schemaVersion,2);
+  delete projectFiles['DELIVERY_PLAN.json'];
+  await page.reload();
+  await page.getByLabel('Project ZIP').setInputFiles({name:'legacy.zip',mimeType:'application/zip',
+    buffer:Buffer.from(archiveProject(new Map(Object.entries(projectFiles))))});
+  await page.getByText('Resume checkpoint',{exact:true}).click();
+  await page.getByLabel('Open checkpoint').setInputFiles({name:'checkpoint.json',mimeType:'application/json',buffer:checkpoint});
+  await plan.getByRole('option',{name:/Remember the current filter on reload.*Ready/}).waitFor({state:'attached'});
+  assert.equal(await plan.getByLabel('Delivery task').inputValue(),recorded.selected);
+  await choose(initial);
+  await plan.getByText('Revise delivery task',{exact:true}).click();
+  await plan.getByRole('button',{name:'Edit task definition'}).click();
+  await plan.getByLabel('Task acceptance checks').fill('The filter remains first on small screens.');
+  await plan.getByRole('button',{name:'Save definition'}).click();
+  await choose(followup);
+  await plan.getByText('Task status · Blocked',{exact:true}).waitFor();
+  assert.deepEqual(requests,[]);
+});
+
 test('documentation is linkable and keeps the builder draft when going back', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
@@ -890,6 +972,7 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   await compare.getByText('tests/discovery-ops-harness.mjs', { exact: true }).waitFor();
   await compare.getByRole('button', { name: 'Use configuration classroom-quiz-docker-auth' }).click();
   assert.equal(new URL(page.url()).searchParams.get('audience'), 'Students');
+  await page.getByRole('heading', { name: 'Configure Classroom Quiz', exact: true }).waitFor();
   const report = page.getByRole('region', { name: 'Starter fit report' });
   assert.equal(await report.getByLabel('Requirement 1').inputValue(), 'Already included');
   await report.getByRole('button', { name: 'Use requirement 3 as a task' }).click();

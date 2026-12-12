@@ -8,6 +8,7 @@ import { ResumeEditor } from './resume-editor.jsx';
 import { catalogBaseline, changePreview } from './resume-review.mjs';
 import { projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { RecoveredChecklist } from './setup-checklist.jsx';
+import { deliveryPath, deliveryStatus, readDelivery } from './delivery-plan.mjs';
 
 function snippet(contents) {
   if (contents === undefined) return 'File removed or absent.';
@@ -71,11 +72,19 @@ export default function OpenProject({ prepareProject, configurationIds, makeHand
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
         const checklist = readProjectPlan(files.get(projectPlanPath));
+        let delivery = null;
+        if (known && files.has(deliveryPath)) {
+          try { delivery = readDelivery(files.get(deliveryPath), project.configuration); }
+          catch (cause) { setError(cause.message); }
+        }
+        const states = deliveryStatus(delivery?.tasks ?? []);
+        const active = delivery?.tasks.find(({ id }) => id === delivery.selected && states.get(id) === 'ready')
+          ?? delivery?.tasks.find(({ id }) => states.get(id) === 'ready');
         setPendingChoice(checklist?.next ?? '');
-        setTask(checklist?.next ?? '');
-        setChecks(checklist?.checkedTask === checklist?.next ? checklist?.checks.join('\n') ?? '' : '');
+        setTask(delivery ? active?.text ?? '' : checklist?.next ?? '');
+        setChecks(delivery ? active?.checks.join('\n') ?? '' : checklist?.checkedTask === checklist?.next ? checklist?.checks.join('\n') ?? '' : '');
         setSession(id);
-        setOpened({ ...reviewed, files, current, upgrades, checklist, title, skipped });
+        setOpened({ ...reviewed, files, current, upgrades, checklist, delivery, known, title, skipped });
       }
     } catch (error) {
       if (id === request.current) setError(error instanceof Error ? error.message : 'Unable to open the ZIP.');

@@ -2,14 +2,14 @@ import { z } from 'zod';
 import { isSafeProjectPath } from '../catalog/schema.mjs';
 import { sha256 } from './project-version.mjs';
 import { excerptPaths } from './resume-handoff.mjs';
+import { deliverySchema } from './delivery-plan.mjs';
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
 const text = (value) => typeof value === 'string' ? value : decoder.decode(value);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const path = z.string().max(500).refine(isSafeProjectPath);
 const reference = z.strictObject({ path, hash, mode: z.enum(['excerpt', 'diff']) });
-const schema = z.strictObject({
-  schemaVersion: z.literal(1),
+const fields = {
   configuration: z.string().regex(/^[a-z][a-z0-9-]{0,100}$/).nullable(),
   baseline: hash.nullable(),
   task: z.string().trim().min(1).max(700),
@@ -18,12 +18,21 @@ const schema = z.strictObject({
   budget: z.union([z.literal(2000), z.literal(4000), z.literal(8000)]),
   setup: z.array(z.strictObject({ text: z.string().min(1).max(700), completed: z.boolean() })).max(40),
   selections: z.array(reference).max(3).refine((items) => new Set(items.map(({ path }) => path)).size === items.length),
-});
+};
+const schema = z.discriminatedUnion('schemaVersion', [
+  z.strictObject({ schemaVersion: z.literal(1), ...fields }),
+  z.strictObject({ schemaVersion: z.literal(2), ...fields, delivery: deliverySchema }),
+]);
+export const checkpointLimit = 128 * 1024;
 
 export async function catalogBaseline(project) {
   if (project.schemaVersion !== 2) return null;
-  const { default: index } = await import('./baselines/catalog-b87175f.json', { with: { type: 'json' } });
-  return index.schemaVersion === 1 ? index.entries.find(({ baselineId }) => baselineId === project.baselineId) ?? null : null;
+  const [older, newer] = await Promise.all([
+    import('./baselines/catalog-b87175f.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-09793de.json', { with: { type: 'json' } }),
+  ]);
+  return [newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
+    .flatMap(({ entries }) => entries).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
 }
 
 export function reviewFiles(opened, context) {
@@ -77,17 +86,20 @@ export function changePreview(before, after) {
 export async function createCheckpoint(opened, draft, selections) {
   const files = opened.files;
   const references = await Promise.all(selections.map(async ({ path, mode }) => ({ path, mode, hash: await sha256(files.get(path)) })));
-  return schema.parse({ schemaVersion: 1, configuration: opened.project?.configuration ?? null,
+  const configuration = opened.project?.configuration ?? null;
+  if (draft.delivery && draft.delivery.configuration !== configuration) throw new Error('This delivery plan belongs to a different configuration.');
+  return schema.parse({ schemaVersion: draft.delivery ? 2 : 1, configuration,
     baseline: opened.baseline?.baselineId ?? null, ...draft,
     setup: (opened.checklist?.setup ?? []).map(({ text, completed }) => ({ text, completed })), selections: references });
 }
 
 export async function restoreCheckpoint(opened, json) {
-  if (json.length > 32 * 1024) throw new Error('Choose a checkpoint smaller than 32 KiB.');
-  const result = schema.safeParse(JSON.parse(json));
-  if (!result.success) throw new Error('Choose a valid Starter Kits resume checkpoint.');
-  const draft = result.data;
+  if (json.length > checkpointLimit) throw new Error('Choose a checkpoint smaller than 128 KiB.');
+  let draft;
+  try { draft = schema.parse(JSON.parse(json)); }
+  catch { throw new Error('Choose a valid Starter Kits resume checkpoint.'); }
   if (draft.configuration !== (opened.project?.configuration ?? null)) throw new Error('This checkpoint belongs to a different configuration.');
+  if (draft.delivery && draft.delivery.configuration !== draft.configuration) throw new Error('The delivery plan does not match this checkpoint.');
   const eligible = new Set(excerptPaths(opened.files));
   const stale = [];
   const selected = [];

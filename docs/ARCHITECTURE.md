@@ -28,6 +28,10 @@ Folder import checks normalized paths and limits before reading contents. It ski
 
 Resume checkpoints are versioned JSON files containing the reviewed task, acceptance checks, progress, and selected file hashes. Restoring a checkpoint flags stale selections for manual review. Preview and export use the same handoff files, with the existing tokenizer enforcing the chosen supplied-input budget before download.
 
+The Build route manages delivery tasks with stable IDs and explicit prerequisites. The browser validates the dependency graph and derives status from each task’s review and recorded check outcomes. Editing a task definition invalidates its results and dependent results. Removing a task also clears its dependency links. `DELIVERY_PLAN.json` is a local project record excluded from baseline hashing and AI excerpts. Version 2 resume checkpoints can carry that plan alongside the existing task and selected file hashes. Version 1 checkpoints remain readable.
+
+The Build and Open routes list test paths from the starter metadata and check them against the exported or reopened files. The selected handoff includes the task, its acceptance checks, a verification command, and explicitly approved context. The browser captures self-reported outcomes locally. It never executes imported project commands.
+
 ## Hosted workspace
 
 Cloudflare serves the same static build and routes `/api/*` to the Worker. Better Auth supplies the owner ID from the session. D1 statements bind that ID on every project operation. A conditional update checks the version the browser last opened. A database trigger creates the matching revision and trims the history in the same write. Restoring an older revision creates a new current version. Deletion removes the revisions with the project.

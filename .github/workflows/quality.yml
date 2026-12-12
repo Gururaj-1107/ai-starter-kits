@@ -30,7 +30,8 @@ jobs:
       - run: npm run build && npm test
       - run: node --test worker/projects.test.mjs
       - run: npm run benchmark -- --check
-      - run: node site/resume-benchmark.mjs --check && node --test site/project-import.test.mjs
+      - run: npm run benchmark:delivery -- --check
+      - run: node site/resume-benchmark.mjs --check && node --test site/project-import.test.mjs site/delivery-plan.test.mjs
       - run: npm run site:build
       - run: npx wrangler d1 migrations apply DB --local && npm run test:d1
         working-directory: worker
@@ -57,5 +58,5 @@ jobs:
         working-directory: site
       - run: npm run build
       - run: npm test
-      - run: node --test site/project-import.test.mjs
+      - run: node --test site/project-import.test.mjs site/delivery-plan.test.mjs
       - run: npm run test:local-exports

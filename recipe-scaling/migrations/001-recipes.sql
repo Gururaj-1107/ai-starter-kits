@@ -1,0 +1,4 @@
+BEGIN;
+CREATE TABLE recipes (id INTEGER PRIMARY KEY, title TEXT NOT NULL, servings INTEGER NOT NULL CHECK (servings BETWEEN 1 AND 1000), ingredients TEXT NOT NULL);
+PRAGMA user_version=1;
+COMMIT;
