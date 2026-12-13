@@ -46,3 +46,5 @@ Practice, Construction and Learning Roadmap can also add up to three linked enti
 
 ## Continue a task
 Choose the task intent, scope and estimated input budget. Name a function in the task to select its source. Compare checkpoints against the opened project to review stale selections. Recheck the imported verification results before updating the verification summary. The estimate excludes tools, retries and agent output.
+
+On each of the 17 supported hosts, Rename starter labels and actions changes native interface copy while leaving route names and stored data intact. The records panel supports additional fields and owner-scoped sample data. For deployment keep schema changes additive.

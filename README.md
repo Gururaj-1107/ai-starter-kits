@@ -30,11 +30,21 @@ Extract the ZIP and follow its README. Run `npm run doctor` before startup. Comp
 
 For help, paste only the JSON line from `node doctor.mjs --json` into **Troubleshoot startup** in the builder or reopened project. Reports contain only version, configuration, mode and failure codes. Never paste logs or environment values. Review the proposed repair prompt locally. Reproduce the [repair comparison](site/public/repair-benchmark.json) with `node site/repair-benchmark.mjs`. It measures supplied text only and excludes agent activity.
 
-Browse 56 starters with 85 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 59 starters with 88 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
 Open Compare to check the required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+
+### AI Tools
+
+The demos run in your browser. Leaving the demo clears your entries. Download a starter for local SQLite storage and optional generation with an installed Ollama model. All three work without a model or API key.
+
+- [AI Resume Analyzer](resume-analyzer/guide.md) compares a resume against a job description and exports a writing report.
+- [Chat with PDF (RAG)](pdf-chat/guide.md) retrieves passages from a text PDF and links each answer to its source pages.
+- [Personal Assistant](personal-assistant/guide.md) turns plain English into a schedule you can review and checks for overlapping tasks.
+
+### Other starters
 
 - **Task Tracker** supports local use, Better Auth, and Docker Compose with authentication.
 - **Grocery Management System** pairs a searchable Cedar & Stem storefront and barcode checkout with supplier purchase orders, partial multi-lot receiving, and expiry-aware inventory.

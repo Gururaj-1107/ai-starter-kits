@@ -3,7 +3,15 @@ import { routeHref } from './routes.mjs';
 
 export type DemoProps = { navigate?: React.MouseEventHandler<HTMLAnchorElement> };
 
+function studio(load: () => Promise<{default: React.ComponentType<{demo?:boolean; navigation?:React.ReactNode}>}>, id:string) {
+  const App = lazy(load);
+  return ({navigate}: DemoProps) => <App demo navigation={<DemoLinks configuration={id + '-local'} navigate={navigate} />} />;
+}
+
 const demos = {
+  'resume-analyzer': studio(() => import('../resume-analyzer/App'), 'resume-analyzer'),
+  'pdf-chat': studio(() => import('../pdf-chat/App'), 'pdf-chat'),
+  'personal-assistant': studio(() => import('../personal-assistant/App'), 'personal-assistant'),
   grocery: lazy(() => import('./grocery-demo')),
   retail: lazy(() => import('./retail-demo')),
   employees: lazy(() => import('./employees-demo')),

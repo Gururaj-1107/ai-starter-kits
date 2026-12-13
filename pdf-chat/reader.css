@@ -1,0 +1,111 @@
+.leaf {
+  --accent: #2749bc;
+  --canvas: #f1f4fc;
+  --tint: #ebefff;
+}
+.leaf .paper,
+.leaf .chat {
+  height: clamp(530px, 72dvh, 920px);
+}
+.leaf .paper {
+  padding: 0;
+  overflow: auto;
+  position: relative;
+}
+.leaf .tools {
+  position: sticky;
+  top: 0;
+  padding: 12px 20px;
+  background: white;
+  border-bottom: 1px solid #e1e5ed;
+  font-size: 14px;
+}
+.leaf .tools strong {
+  flex: 1;
+  min-width: 100px;
+}
+.leaf article {
+  padding: clamp(24px, 4vw, 64px);
+}
+.leaf article .prose {
+  font:
+    1.24rem/1.72 Georgia,
+    serif;
+  margin: 30px 0;
+}
+.leaf mark {
+  background: #fff0a7;
+}
+.leaf .chat {
+  display: flex;
+  flex-direction: column;
+}
+.leaf .thread {
+  overflow: auto;
+  flex: 1;
+  margin-block: 15px;
+  padding: 5px;
+}
+.leaf .welcome {
+  margin: 6% auto;
+  max-width: 330px;
+  text-align: center;
+}
+.leaf .welcome h2 {
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+.leaf .star {
+  font-size: 52px;
+  color: var(--accent);
+}
+.leaf .welcome button {
+  margin: 5px auto;
+  display: block;
+}
+.leaf .bubble {
+  background: var(--accent);
+  padding: 13px 18px;
+  border-radius: 20px 20px 4px 20px;
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  color: white;
+}
+.leaf .citation {
+  background: var(--tint);
+  color: var(--accent);
+  border: 0;
+}
+.leaf form {
+  display: flex;
+  border: 1px solid #b6bfd2;
+  padding: 7px;
+  border-radius: 16px;
+  align-items: center;
+}
+.leaf form input {
+  border: 0;
+  margin: 0;
+}
+.leaf form button {
+  font-size: 21px;
+  padding: 8px 17px;
+}
+.leaf .muted {
+  margin: 10px 0 0;
+}
+.leaf select {
+  max-width: min(280px, 100%);
+}
+@media (max-width: 800px) {
+  .leaf .paper {
+    height: 310px;
+  }
+  .leaf .chat {
+    height: 540px;
+  }
+  .leaf .welcome {
+    margin: 0 auto;
+  }
+}

@@ -35,6 +35,7 @@ const model=z.strictObject({id:key,label:safe(40).min(1),statuses:choices,parent
  create:z.boolean(),update:z.boolean(),remove:z.boolean(),fields:z.array(field).max(6).refine(unique)});
 const models=z.array(model).min(1).max(4).refine(a=>unique(a)&&a.every((m,i)=>!m.parent||a.slice(0,i).some(x=>x.id===m.parent)));
 const studio=z.strictObject({
+ labels:z.record(z.string().min(1).max(52),safe(60).min(1)).refine(v=>Object.keys(v).length<=8).optional(),
  models:models.optional(),font:z.enum(['system-ui','Georgia','monospace']),nav:safe(40).min(1),entity:safe(40).min(1),
  samples:z.array(safe(100).min(1)).min(1).max(5),decisions:safe(500),
  assignments:z.record(z.string().regex(/^step-([1-9]|1[0-9]|2[0-4])$/),safe(60))

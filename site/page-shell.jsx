@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
-  starter:'starter-heading',home: 'page-title', plan: 'plan-heading', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
+  trials:'trials-heading',starter:'starter-heading',home: 'page-title', plan: 'plan-heading', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
   open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 

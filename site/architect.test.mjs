@@ -23,9 +23,9 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
   ...describe('Study planner for students. No Docker. Calendar export. CSV summary. Add printable reports.')};
 
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
-  assert.equal(catalog.templates.length,56);
+  assert.equal(catalog.templates.length,59);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,85);
+  assert.equal(presets.length,88);
   assert.equal(presets.filter(c=>c.features.length).length,22);
   for(const {id} of presets){
     const files=prepare(id);
@@ -150,4 +150,19 @@ test('read-only diagnostics compare dependencies, runtime, imports and declarati
  files.set('package.json',JSON.stringify(pkg));files.set('test.mjs',"import './gone.mjs'");
  const h=projectHealth({files,current});
  assert.match(h.repair,/gone.mjs/);assert.match(h.repair,/Lock mismatch for express/);assert.match(h.repair,/Node version/);
+});
+test('AI Tools briefs resolve to their local app with no Docker or account requirement', () => {
+  for (const [brief, id] of [
+    ['AI resume analyzer for students', 'resume-analyzer'],
+    ['Chat with PDF (RAG)', 'pdf-chat'],
+    ['A private personal assistant for tasks and notes', 'personal-assistant'],
+  ]) {
+    const { requirements, setup } = parseProjectBrief(brief);
+    const [first] = recommendProject(catalog, requirements, setup).suggestions;
+    assert.equal(first.configuration.id, id + '-local');
+    assert.equal(first.template.discovery.genre, 'AI Tools');
+    assert.equal(first.traits.needsDocker, false);
+    assert.equal(first.traits.auth, 'anonymous');
+    assert.ok(first.capabilities.includes('local-generation'));
+  }
 });

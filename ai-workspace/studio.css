@@ -1,0 +1,297 @@
+body:has(.studio) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+.studio {
+  --ink: #182528;
+  --muted: #566167;
+  --border: #dce1df;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  text-align: left;
+  font:
+    16px/1.5 'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.studio *,
+.studio *::before,
+.studio *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.studio header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 16px 5%;
+  gap: 12px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+.studio header strong {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 24px;
+  letter-spacing: -0.055em;
+}
+.studio nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+}
+.studio a {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.studio a:hover {
+  text-decoration: underline;
+}
+.studio main {
+  max-width: 1240px;
+  padding: clamp(28px, 4vw, 58px) 28px 60px;
+  margin: auto;
+}
+.studio fieldset {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.studio .line,
+.studio .actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio .line {
+  justify-content: space-between;
+}
+.studio .title {
+  margin: 0 0 26px;
+}
+.studio h1,
+.studio h2 {
+  margin: 0;
+  line-height: 1.12;
+  font-weight: 650;
+}
+.studio h1 {
+  font-size: clamp(39px, 5vw, 66px);
+  letter-spacing: -0.055em;
+  margin-top: 5px;
+}
+.studio h2 {
+  font-size: 21px;
+  letter-spacing: -0.036em;
+}
+.studio small {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--accent);
+}
+.studio .mode {
+  border-radius: 20px;
+  padding: 7px 13px;
+  background: var(--tint);
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-size: 12px;
+}
+.studio .muted {
+  font-size: 13px;
+  color: var(--muted);
+}
+.studio .split {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  align-items: start;
+  gap: 22px;
+}
+.studio .card {
+  --pad: clamp(19px, 2.2vw, 32px);
+  padding: var(--pad);
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  box-shadow: 0 4px 10px #19242b04;
+}
+.studio :is(input, textarea, select, button, .file) {
+  font: inherit;
+  color: inherit;
+  border-radius: 10px;
+  border: 1px solid #c7cfce;
+  background: white;
+  max-width: 100%;
+  padding: 10px 12px;
+}
+.studio label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 17px;
+}
+.studio input,
+.studio textarea,
+.studio select {
+  font-size: 16px;
+  font-weight: 400;
+}
+.studio textarea,
+.studio input {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  resize: vertical;
+}
+.studio input[type='checkbox'] {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  vertical-align: middle;
+  margin: 0;
+  flex: none;
+}
+.studio button,
+.studio .file {
+  display: inline-block;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 15px;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+.studio .file {
+  position: relative;
+  overflow: hidden;
+  margin-top: 0;
+}
+.studio .file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+}
+.studio .primary {
+  color: white;
+  background: var(--accent);
+  border-color: transparent;
+}
+.studio .wide {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 20px;
+  padding: 13px 18px;
+  font-size: 16px;
+}
+.studio :is(button, .file):hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+.studio :is(input, button, textarea, select, a):focus-visible,
+.studio .file:focus-within {
+  outline: 3px solid #4288bf;
+  outline-offset: 2px;
+}
+.studio button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+.studio .prose {
+  white-space: pre-wrap;
+}
+.studio [role='alert'] {
+  color: #8f2827;
+  padding: 14px;
+  background: #fff2ed;
+  border-radius: 10px;
+}
+.studio .progress {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: var(--ink);
+  color: white;
+  padding: 9px 24px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio .result,
+  .studio .editor,
+  .studio .thread > div {
+    animation: studioIn 0.32s ease-out;
+  }
+  @keyframes studioIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+@media (max-width: 800px) {
+  .studio .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .studio main {
+    padding: 24px 14px 45px;
+  }
+  .studio nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .studio button,
+  .studio .file {
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .studio .title {
+    margin-bottom: 18px;
+  }
+}
+
+.studio header .mode {
+  border: 0;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 8px 13px;
+}
+.studio dialog {
+  max-width: min(450px, 90vw);
+  padding: 26px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+}
+.studio dialog::backdrop {
+  background: #1825286b;
+}
+.studio label :is(input, textarea, select) {
+  font-weight: 400;
+}
+.folio .card textarea + .line {
+  margin-top: 12px;
+}

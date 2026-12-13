@@ -1,3 +1,4 @@
+import {labels} from '../catalog/labels.mjs';
 import {RecordEditor} from './record-editor.jsx';
 import React,{useState} from 'react';
 import {analyzeBrief,contrast,defaults,integrate,ready,issue} from './studio.mjs';
@@ -21,7 +22,7 @@ export function Customizer({plan,patch,starter}){
      <button onClick={()=>size(!mobile)}>{mobile?'Desktop preview':'Phone preview'}</button>
      <button disabled={!history.length} onClick={()=>{redo([...future,plan]);patch(history.at(-1));save(history.slice(0,-1));}}>Undo</button>
      <button disabled={!future.length} onClick={()=>{save([...history,plan]);patch(future.at(-1));redo(future.slice(0,-1));}}>Redo</button>
-     <button onClick={()=>apply({theme:'Ocean',dark:false,studio:{...s,font:defaults.font,nav:defaults.nav,entity:defaults.entity,models:undefined,samples:defaults.samples}})}>Reset style</button>
+     <button onClick={()=>apply({theme:'Ocean',dark:false,studio:{...s,font:defaults.font,nav:defaults.nav,entity:defaults.entity,models:undefined,labels:undefined,samples:defaults.samples}})}>Reset style</button>
    </div>
    <div style={{maxWidth:mobile?300:'100%',fontFamily:s.font,background:plan.dark?'#182438':'#fff',color:plan.dark?'white':'#142743',border:'1px solid #dedad2'}}>
     <div style={{padding:18,background:themes[plan.theme],color:'white'}}><strong style={{fontSize:24,display:'block'}}>{plan.name}</strong>{plan.description}</div>
@@ -34,6 +35,10 @@ export function Customizer({plan,patch,starter}){
    <label>Guide navigation label<input maxLength="40" value={s.nav} onChange={e=>edit({nav:e.target.value})}/></label>
    <label>Record label<input maxLength="40" value={s.entity} onChange={e=>edit({entity:e.target.value})}/></label>
    <label>Example records, one per line (up to five)<textarea value={s.samples.join('\n')} onChange={e=>edit({samples:e.target.value.split('\n')})}/></label>
+   <details><summary>Rename starter labels and actions</summary>
+    <p>Edit the built-in interface. Stored field names and integrations stay unchanged.</p>
+    {labels[starter].map(key=><label key={key}>{key}<input maxLength={60} value={s.labels?.[key]??key} onChange={e=>edit({labels:{...s.labels,[key]:e.target.value}})}/></label>)}
+   </details>
    <RecordEditor starter={starter} s={s} edit={edit} mobile={mobile}/>
  </>;
 }

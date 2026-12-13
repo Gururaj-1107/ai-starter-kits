@@ -738,6 +738,48 @@
       ]
     },
     {
+      "id": "resume-analyzer-first-change",
+      "configuration": "resume-analyzer-local",
+      "area": "resume-analyzer",
+      "brief": "AI Resume Analyzer. Filter saved reviews by target role.",
+      "scratchPrompt": "Build this starter workflow. Compare a PDF resume with a role, identify missing keywords and export a writing report. Filter saved reviews by target role.",
+      "remainingTask": "Filter saved reviews by target role.",
+      "prebuiltChecks": [
+        "The saved review can be reopened with its role and keyword coverage."
+      ],
+      "remainingChecks": [
+        "Other roles stay hidden while the filter is active."
+      ]
+    },
+    {
+      "id": "pdf-chat-first-change",
+      "configuration": "pdf-chat-local",
+      "area": "pdf-chat",
+      "brief": "Chat with PDF (RAG). Search saved conversations by question.",
+      "scratchPrompt": "Build this starter workflow. Ask questions about a PDF, inspect highlighted sources and export a conversation with page references. Search saved conversations by question.",
+      "remainingTask": "Search saved conversations by question.",
+      "prebuiltChecks": [
+        "The answer links to the grant amount on page 2."
+      ],
+      "remainingChecks": [
+        "The matches keep their document and page links."
+      ]
+    },
+    {
+      "id": "personal-assistant-first-change",
+      "configuration": "personal-assistant-local",
+      "area": "personal-assistant",
+      "brief": "Personal Assistant. Add an export for the selected week.",
+      "scratchPrompt": "Build this starter workflow. Capture tasks and notes in plain English, review a daily plan and resolve scheduling conflicts. Add an export for the selected week.",
+      "remainingTask": "Add an export for the selected week.",
+      "prebuiltChecks": [
+        "The next day shows the task at 3 PM."
+      ],
+      "remainingChecks": [
+        "Exclude entries outside the displayed week."
+      ]
+    },
+    {
       "id": "practice-first-change",
       "configuration": "practice-local",
       "area": "practice",

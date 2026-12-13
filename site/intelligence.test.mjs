@@ -150,3 +150,14 @@ test('clean exported hosts do not trigger repair prompts for conditional harness
    assert.deepEqual(projectHealth({files,current:{files}}).problems,[],id);
  }
 });
+
+test('study reports separate simulations, assisted attempts and observed completions',async()=>{
+ const {trialResults,stages}=await import('./trials.mjs');
+ const record={kind:'Simulation',audience:'Developer',durations:Object.fromEntries(stages.map(k=>[k,110])),outcome:'Independent',blocker:'None',comprehension:'Clear',usage:null};
+ const session={...record,kind:'Observed'};
+ const r=trialResults([record,session,{...session,outcome:'Assisted',usage:3000}]);
+ assert.equal(r.observed,2);assert.equal(r.independentWithin15Minutes,1);assert.equal(r.reportedUsageCount,1);
+ assert.throws(()=>trialResults([{...session,email:'private'}]));
+ assert.throws(()=>trialResults(Array(7).fill(record)));
+ assert.throws(()=>trialResults([{...session,durations:{...session.durations,start:null}}]));
+});
