@@ -10,6 +10,7 @@ import {buildPlan,newRow} from './architect.mjs';
 import {archiveProject} from './archive.mjs';
 import {inspectArchive} from './project-import.mjs';
 import {defaults} from './studio.mjs';
+import {labels,customizeLabels} from '../catalog/labels.mjs';
 import {themed} from '../catalog/blueprint.mjs';
 import {createCatalog} from '../catalog/engine.mjs';
 import {sourcePaths,composeProject} from '../catalog/compose.mjs';
@@ -72,5 +73,17 @@ for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP p
    assert.equal((await call('entries/1','DELETE')).status,409);
    assert.equal((await call('notes/1','DELETE')).status,404);
   }finally{if(child.exitCode===null){const stopped=once(child,'exit');child.kill();await stopped;}}
+ }
+});
+
+test('every native label can be renamed without altering executable markup',async()=>{
+ assert.equal(themed.length,17);
+ for(const id of themed){
+  const {files}=await build(id,[m]);
+  const path=id+'/client.tsx';
+  customizeLabels(files,id,Object.fromEntries(labels[id].map(k=>[k,'Name " </script> $&'])));
+  assert.ok(!files.get(path).includes('</script>'));
+  assert.ok(files.get(path).includes('Name '),id);
+  assert.throws(()=>customizeLabels(files,id,{unknown:'Bad'}));
  }
 });

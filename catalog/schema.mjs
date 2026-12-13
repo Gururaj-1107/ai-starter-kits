@@ -44,7 +44,7 @@ export const templateManifest = z.strictObject({
   description: text,
   stack: id,
   discovery: z.strictObject({
-    genre: z.enum(['Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community']),
+    genre: z.enum(['AI Tools', 'Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community']),
     audiences: z.array(z.enum(['Students', 'Hackathons', 'Independent Developers', 'Small Teams'])).min(1)
       .refine((values) => new Set(values).size === values.length),
   }).optional(),

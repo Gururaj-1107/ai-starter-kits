@@ -1,15 +1,15 @@
 # Project Studio 2.0
 ## Evidence
-PR #31 merged as e246bda. Prior observations and outstanding checks are tracked in [the matrix](COMPLETION_MATRIX.md).
+Start at [the completion matrix](COMPLETION_MATRIX.md) for the twelve engineering steps. Baseline PR #31 merged as e246bda.
+
+- PR #32 merged as 7bc1ad6 after the recovery, requirements, discovery and diagnostics work. Eight database preservation tests passed.
+- PR #33 merged as a3da632. The context benchmark covers 50 synthetic cases with 100% expected file coverage and 84% median estimated supplied-input reduction. See [the study protocol](USER_TRIALS.md) before discussing total usage.
+- PR #34 merged as d8db277. Five new starter workflows and four new feature configurations passed Windows and Linux CI.
+- The final integration incorporates work/vaidy through c00fec7, including #28, with nine conflicts resolved. See 98c40a9 for the combined application and 46200d9 for the optimized previews. The catalog contains 59 starters and 88 presets. All 60 local browser tests passed. Local D1 passed seven scenarios and a recovery check.
+- Staging version 2fecb413-0f2d-4a83-a21b-2193bc6f17b9 served the optimized build. Five hosted checks passed, including two page loads that required a retry. The signed-out projects request returned 401.
+
 ## Next
-Complete the first unfinished row in order. Record test outcomes and Git revisions before proceeding to the next integration cycle. Preserve anonymous use and previous blueprints.
+Check the protected PR from work/gururaj containing 46200d9 and the matching GitHub Actions run. Use Git history and the deployment records to distinguish pending from completed steps. The owner requested a separate website update for this integration. Verify Cloudflare production and the Pages workflow against the merged main revision. Do not republish an already verified build. Preserve the guest path, existing blueprints and disabled direct uploads.
+
 ## Blockers
-Six observed sessions need participants. Keep draft #28 and the teammate branch independent. No deployment.
-
-Cycle 1 local checks passed 45 tests, 8 database preservation tests, the site build, 501900 initial JS bytes, the input benchmark and a mobile detail journey. Confirm all CI jobs before merging. The next work extends record design, context selection and resumption.
-
-Cycle 2 local build and 47 tests passed. The 50 synthetic context cases measured 84% median estimated supplied-input reduction and 100% expected file coverage. No total usage claims.
-
-All 55 browser journeys passed on the local Studio 2 build before catalog expansion. PR #32 tests the first batch only.
-
-Cycle 3 local clean install evidence covers all five additions and all four new feature presets. Two original Docker builds collided on the mount import. The aliased panel mount fixed both. Recheck all 85 configurations on CI.
+Six observed sessions need volunteers and consent. Keep synthetic trials separate. No claim of measured total agent savings.

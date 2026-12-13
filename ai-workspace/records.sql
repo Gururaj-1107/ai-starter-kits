@@ -1,0 +1,8 @@
+BEGIN;
+CREATE TABLE records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  revision INTEGER NOT NULL DEFAULT 1,
+  payload TEXT NOT NULL CHECK(json_valid(payload))
+) STRICT;
+PRAGMA user_version = 1;
+COMMIT;

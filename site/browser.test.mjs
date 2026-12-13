@@ -43,6 +43,39 @@ async function followHeader(page, name) {
   await link.click();
 }
 
+test('the homepage gallery cycles through all live demos and configures the selected starter', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true });
+  await page.goto(origin);
+  const gallery = page.getByRole('group', { name: 'Featured starter previews' });
+  const demo = gallery.getByRole('link', { name: 'Try live demo', exact: true });
+  await demo.waitFor();
+  assert.equal(await page.locator('.landing-actions').getByRole('link').count(), 2);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1024, 930, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
+  }
+
+  for (const id of ['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']) {
+    assert.equal(await demo.getAttribute('href'), new URL('demo/?starter=' + id, origin).href);
+    await gallery.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await gallery.getByRole('button', { name: 'Next starter' }).click();
+  }
+  assert.equal(await demo.getAttribute('href'), new URL('demo/?starter=retail', origin).href);
+  await gallery.evaluate(target => {
+    const touch = clientX => new Touch({ identifier: 1, target, clientX, clientY: 400 });
+    target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(240)], bubbles: true }));
+    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(80)], bubbles: true }));
+  });
+  await gallery.getByText('AI Resume Analyzer', { exact: true }).waitFor();
+  await gallery.getByRole('button', { name: 'Configure starter' }).click();
+  await page.waitForURL(new URL('build/?configuration=resume-analyzer-local', origin).href);
+  assert.equal(page.context().pages().length, 1);
+});
+
 test('the homepage slideshow loops in view with only step buttons', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
@@ -73,6 +106,52 @@ test('the homepage slideshow loops in view with only step buttons', { timeout: 3
   await slides.locator('.walkthrough-caption[aria-live="polite"]').waitFor();
   await page.clock.runFor(6000);
   assert.equal(await browse.getAttribute('aria-pressed'), 'true');
+});
+
+test('the walkthrough handles the wheel over either column and releases the page at its edges', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1366, height: 720 }, reducedMotion: 'no-preference' });
+  page.setDefaultTimeout(5000);
+  await page.goto(origin);
+  const tour = page.getByRole('group', { name: 'Starter Kits walkthrough' });
+  const screen = tour.locator('.walkthrough-screen');
+  const active = (name) => tour.getByRole('button', { name, pressed: true });
+  await screen.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await tour.locator('.walkthrough-caption[aria-live="off"]').waitFor();
+  const top = await page.evaluate(() => scrollY);
+  assert.ok(top > 0 && await page.evaluate(() => scrollY + innerHeight < document.documentElement.scrollHeight));
+  await screen.hover();
+  await page.mouse.wheel(0, 110);
+  await active('Try live').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.equal(await page.evaluate(() => scrollY), top);
+
+  // Zoom, horizontal motion and modified scrolling must stay native. A burst of
+  // small trackpad events should move back once, without scrolling the page.
+  const results = await screen.evaluate(el => {
+    const wheel = init => el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init }));
+    return [wheel({ ctrlKey: true, deltaY: 100 }), wheel({ deltaX: 80, deltaY: 4 }),
+      wheel({ shiftKey: true, deltaY: 100 }), ...Array.from({ length: 20 }, () => wheel({ deltaY: -4 }))];
+  });
+  assert.deepEqual(results.slice(0, 3), [true, true, true]);
+  assert.ok(results.slice(3).every(value => !value));
+  await active('Browse').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  await page.mouse.wheel(0, -80);
+  await page.waitForFunction(y => scrollY < y, top);
+
+  await active('Browse').click();
+  await tour.getByRole('button', { name: 'Try live' }).click();
+  await tour.locator('.landing-overview-copy').hover();
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 100);
+  await active('Download').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.equal(await page.evaluate(() => scrollY), before);
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(y => scrollY > y, before);
 });
 
 test('the homepage slideshow supports manual steps with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
@@ -203,6 +282,8 @@ test('routed pages support deep links and the checklist fits desktop and phone l
   await page.goto(new URL('?configuration=grocery-docker-auth', origin).href);
   await page.getByRole('heading', { name: 'Configure Grocery Management System', level: 1 }).waitFor();
   assert.equal(new URL(page.url()).pathname, new URL('build/', origin).pathname);
+  assert.match(await page.locator('.configuration-summary .quality-badge').innerText(), /^Quality score \u00b7 \d+(?:\.\d)?\/100$/);
+  assert.equal(await page.getByText('View breakdown', { exact: true }).count(), 0);
   const checkbox = page.getByRole('checkbox', { name: 'Have the required tools ready' });
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -793,6 +874,7 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await find.click();
   const starter = catalog.getByRole('button', { name: 'Study Planner' });
   assert.match(await starter.innerText(), /Recommended/);
+  assert.match(await starter.innerText(), /Quality score · \d+(?:\.\d)?\/100/);
   await starter.click();
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'study-planner-local');
@@ -822,6 +904,8 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await followHeader(page, 'Community');
   await page.getByText(/Direct uploads are unavailable/).waitFor();
   const reviewed = page.getByRole('region', { name: 'Repository-reviewed downloads' });
+  assert.match(await reviewed.locator('.quality-badge').innerText(), /^Quality score \u00b7 \d+(?:\.\d)?\/100$/);
+  assert.equal(await reviewed.getByText('View breakdown', { exact: true }).count(), 0);
   const expected = (await reviewed.locator('code').textContent()).trim();
   const [curated] = await Promise.all([page.waitForEvent('download'), reviewed.getByRole('link', { name: 'Download ZIP' }).click()]);
   assert.equal(createHash('sha256').update(await readFile(await curated.path())).digest('hex'), expected);
@@ -1057,10 +1141,11 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   assert.equal(await brief.isVisible(), false);
   const featured = page.getByRole('group', { name: 'Featured starter previews' });
   const featuredDemo = page.getByRole('link', { name: 'Try live demo', exact: true });
-  await featured.getByRole('button', { name: 'Team chat', exact: true }).press('Enter');
+  const previous = featured.getByRole('button', { name: 'Previous starter' });
+  await previous.press('Enter');
   assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=chat', origin).href);
-  assert.equal(await featured.getByRole('button', { name: 'Team chat', exact: true }).getAttribute('aria-pressed'), 'true');
-  await featured.getByRole('button', { name: 'Grocery', exact: true }).press('Enter');
+  assert.equal(await featured.locator('strong').innerText(), 'Real-time Team Chat');
+  await previous.press('Enter');
   assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=grocery', origin).href);
   const requests = [];
   page.context().on('request', (request) => {
@@ -1390,7 +1475,7 @@ test('worker analysis recommends context, compares snapshots and stores decision
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   await page.goto(origin);
-  await page.locator('.landing-actions').getByText('Continue project').click();
+  await followHeader(page, 'Continue project');
   const zip=value=>({name:'local.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([
     ['service.ts',"import './model'; export const service="+value],['model.ts','export const value=1;']
   ])))});
@@ -1406,6 +1491,79 @@ test('worker analysis recommends context, compares snapshots and stores decision
   const [download]=await Promise.all([page.waitForEvent('download'),page.getByText('Download resume checkpoint',{exact:true}).click()]);
   assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).schemaVersion,3);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+
+test('AI Tools demos import real PDF text, cite pages and capture a dated task without uploading data', {timeout:70000}, async t=>{
+  const origin=await previewOrigin(t,'/ai-starter-kits/');
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1340,height:950}});
+  page.setDefaultTimeout(10000);
+  await page.setContent('<article style="break-after:page">Built web applications with HTML and CSS for 14 customers.</article><article>Travel reimbursement is 625 euros per researcher.</article>');
+  const file={name:'field-guide.pdf',mimeType:'application/pdf',buffer:await page.pdf()};
+  const posts=[];
+  page.on('request',req=>{if(req.method()==='POST') posts.push(req.url());});
+  const button=name=>page.getByRole('button',{name,exact:true});
+  for(const [id,name] of [['resume-analyzer','AI Resume Analyzer'],['pdf-chat','Chat with PDF (RAG)'],['personal-assistant','Personal Assistant']]){
+    await page.goto(new URL('catalog/?genre=AI+Tools',origin).href);
+    await button(name).click();
+    await page.getByRole('link',{name:'Try the '+name+' demo'}).click();
+    await page.locator('.studio h1').waitFor();
+    const directory=process.env.STARTER_PREVIEW_DIR;
+    if(directory){
+      await mkdir(directory,{recursive:true});
+      await page.screenshot({path:join(directory,id+'.png'),animations:'disabled'});
+    }
+    for(const width of [390,320,768,1340]){
+      await page.setViewportSize({width,height:950});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' overflow at '+width);
+    }
+    if(id==='resume-analyzer'){
+      await page.locator('.studio input[type=file]').setInputFiles(file);
+      await page.locator('.empty').waitFor();
+      assert.match(await page.getByLabel('Resume text').inputValue(),/14 customers/);
+      await page.getByLabel('Job description').fill('CSS and HTML');
+      await button('Analyze resume →').click();
+      await page.getByText('2 / 2',{exact:true}).waitFor();
+      await button('Save review').click();
+      await button('Saved reviews (1)').click();
+      await page.locator('.saved button').first().click();
+    }else if(id==='pdf-chat'){
+      await page.locator('.studio input[type=file]').setInputFiles(file);
+      await page.locator('.tools strong').filter({hasText:'field-guide.pdf'}).waitFor();
+      await page.getByLabel('Question',{exact:true}).fill('What is the reimbursement?');
+      await button('Send question').click();
+      await button('Page 2 ↗').click();
+      assert.match(await page.locator('mark').innerText(),/625 euros/);
+      await button('Save to library').click();
+      await page.getByLabel('Open a document').selectOption('0');
+      await page.getByLabel('Open a document').selectOption('1');
+      assert.match(await page.locator('.thread').innerText(),/625 euros/);
+    }else{
+      await page.getByLabel('Quick capture').fill('Call Sam tomorrow at 3pm !');
+      await button('Review ↗').click();
+      assert.equal(await page.getByLabel('Time',{exact:true}).inputValue(),'15:00');
+      await button('Save item').click();
+      await button('Ask Daylight').click();
+      await button('Priorities this week').click();
+      await page.locator('.responses').getByText(/Call Sam/).waitFor();
+      await page.getByLabel('Complete Call Sam').check();
+      await button('Open').click();
+      assert.equal(await page.getByLabel('Complete Call Sam').count(),0);
+    }
+    await page.getByRole('link',{name:/Use this starter/}).click();
+    assert.equal(new URL(page.url()).searchParams.get('configuration'),id+'-local');
+    const [zip] = await Promise.all([
+      page.waitForEvent('download'), button('Download project ZIP').click(),
+    ]);
+    const files = unzipSync(await readFile(await zip.path()));
+    assert.equal(JSON.parse(strFromU8(files['project.json'])).configuration, id + '-local');
+    assert.match(strFromU8(files['README.md']), /OLLAMA_MODEL/);
+    assert.ok(files[id + '/App.tsx'] && files[id + '/server.mjs'] && files['ai-workspace/records.sql']);
+    assert.equal(Boolean(files['ai-workspace/pdf.ts']), id !== 'personal-assistant');
+  }
+  assert.deepEqual(posts,[]);
 });
 
 test('Project Architect exports a reviewed plan and reopens it privately on mobile', {timeout:50000}, async t=>{
@@ -1586,3 +1744,44 @@ for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-revie
    await page.locator('#plan-heading').waitFor();
  });
 }
+
+test('session collector keeps simulation results local and downloads aggregate evidence',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ await page.goto(origin+'trials/');
+ page.setDefaultTimeout(6000);
+ const writes=[];
+ page.on('request',r=>{if(r.method()!=='GET')writes.push(r.method());});
+ await page.getByRole('button',{name:'Record session locally'}).click();
+ await page.getByText(/0 observed .*1 simulated/).waitFor();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByText('Download anonymous report').click()]);
+ const report=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(report.observed,0);assert.equal(report.simulations,1);
+ assert.deepEqual(writes,[]);
+});
+
+test('guest exports an edited native action and a validated records table',{timeout:45000},async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(8500);
+ await page.goto(origin+'plan/');
+ const click=name=>page.getByRole('button',{name,exact:true}).click();
+ await click('Try a study planner example');await click('Review requirements');await click('Find starters');
+ await page.getByRole('button',{name:/Study Planner.*Schedule study sessions/i}).click();
+ await click('Customize project');
+ await page.getByText('Rename starter labels and actions',{exact:true}).click();
+ await page.getByLabel('Add assignment',{exact:true}).fill('Plan lab work');
+ await click('Enable saved records');await click('Add field');
+ await page.getByLabel('Column label').fill('Room');
+ await click('Prepare export');
+ await page.getByLabel(/I reviewed the scope/).check();
+ const [zip]=await Promise.all([page.waitForEvent('download'),click('Download planned project')]);
+ const files=unzipSync(await readFile(await zip.path()));
+ assert.match(strFromU8(files['study-planner/client.tsx']),/Plan lab work/);
+ assert.equal(JSON.parse(strFromU8(files['local-workspace/records.json']))[0].fields[0].label,'Room');
+ assert.match(strFromU8(files['local-workspace/records.sql']),/CREATE TABLE IF NOT EXISTS custom_entries/);
+ assert.equal(JSON.parse(strFromU8(files['VERIFICATION_REPORT.json'])).status,'pending');
+});

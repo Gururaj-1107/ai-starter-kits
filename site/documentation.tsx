@@ -54,7 +54,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
         <section className="docs-article" id="docs-quickstart" aria-labelledby="docs-quickstart-heading" tabIndex={-1}>
           <h2 id="docs-quickstart-heading">Quickstart</h2>
           <ol className="docs-steps">
-            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Grocery, Retail, Employee Management, and Real-time Team Chat have live demos with sample data. Open a demo from the starter details to try its workflows.</p></li>
+            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Grocery, Retail, Employee Management, Team Chat and the three <a href={routeHref('catalog', { genre: 'AI Tools' })} onClick={onBrowse}>AI Tools</a> starters include sample data. Open one and choose <strong>Try live demo</strong>.</p></li>
             <li><h3>Pick a configuration</h3><p>Check the working features and choose a tested combination of database, sign-in, and deployment.</p></li>
             <li><h3>Download the ZIP</h3><p>Extract it into a project folder and open the included <code>README.md</code> for the setup steps.</p></li>
           </ol>
@@ -76,6 +76,10 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
           </div>
 
           <p>For a local Node.js configuration with PostgreSQL, start the bundled database first with <code>docker compose up -d --wait db</code>. When the app is ready, open <code>http://127.0.0.1:3000</code> or the port configured in the README.</p>
+          <h3>Try the AI tools</h3>
+          <p>Compare a resume with a job description, ask a PDF a question and follow the page citation, or type “Call Sam tomorrow at 3pm” in Personal Assistant. For PDF imports, use a file with selectable text.</p>
+          <p>The demos keep your work in memory until you leave. Each downloaded app saves to SQLite on your device and works without a model. For generated responses, start Ollama with a local text model, set <code>OLLAMA_MODEL</code> in <code>.env</code> to its installed name and restart the app.</p>
+          <h3>Set up accounts</h3>
           <p>For role-based starters, register in the app and use the README’s role-provisioning command with the displayed account ID. The README also explains how to load synthetic demo data where available. Run <code>npm test</code> after the build to verify the starter.</p>
         </section>
 

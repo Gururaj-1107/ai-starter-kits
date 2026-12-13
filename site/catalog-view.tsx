@@ -1,9 +1,12 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { siteHref } from './routes.mjs';
+import { QualityBadge } from './quality-score';
+import { starterQuality } from './template-quality.mjs';
 import './catalog-gallery.css';
 
 type Starter = {
   id: string;
+  version: string;
   name: string;
   description: string;
   stack: string;
@@ -17,6 +20,9 @@ type Starter = {
 type Recommendation = { template: Starter; matches: string[]; score: number };
 
 const taxonomy: Record<string, [domain: string, workflow: string]> = {
+  "resume-analyzer": ["AI Tools","Career writing"],
+  "pdf-chat": ["AI Tools","Document search"],
+  "personal-assistant": ["AI Tools","Daily planning"],
   practice: ['Education', 'Coding practice'],
   construction: ['Operations', 'Construction costs'],
   recruitment: ['Team Tools', 'Interview scheduling'],
@@ -92,17 +98,9 @@ const facets = [
 ] as const;
 type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
-const genres = ['Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
-const audiences = ['Students', 'Hackathons', 'Independent Developers', 'Small Teams'];
-const shareableFilters = { genre: genres, audience: audiences };
-export function catalogLinkFilters(params: URLSearchParams) {
-  return Object.fromEntries(Object.entries(shareableFilters).flatMap(([key, options]) => {
-    const value = params.get(key);
-    return value && options.includes(value) ? [[key, value]] : [];
-  }));
-}
+import {genres,audiences,shareableFilters} from './catalog-filters';
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-const pageSize = 8;
+const pageSize = 12;
 
 function catalogConfiguration(starter: Starter, deployment: string) {
   const fallback = starter.defaultConfiguration;
@@ -291,7 +289,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     <div className="catalog-gallery-grid">
       {cards.map(({ template, matches, metadata }) => <div className="catalog-entry" key={template.id}><button className="catalog-gallery-card" type="button"
         aria-pressed={template.id === selected} aria-labelledby={`title-${template.id}`}
-        aria-describedby={`summary-${template.id} details-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
+        aria-describedby={`summary-${template.id} details-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
         onClick={()=>{
           const id=template.configurations.find(c=>c.features?.some(ref=>ref.startsWith(ability+'@')))?.id
             ||(!filters.deployment && recommendedConfigurations[template.id])||catalogConfiguration(template,filters.deployment);
@@ -305,6 +303,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
           <span className="catalog-gallery-arrow" aria-hidden="true">→</span>
           <span className="catalog-gallery-description" id={`summary-${template.id}`}>{template.description}</span>
           <span className="catalog-gallery-meta" id={`details-${template.id}`}><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
+          <QualityBadge score={starterQuality(template)} id={`score-${template.id}`} />
           {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={`match-${template.id}`}>
             {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
