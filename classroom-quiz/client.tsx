@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -62,4 +63,10 @@ function Classroom({ user }: { user: User }) {
     </section>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<OpsShell title="Classroom Quiz">{(user) => <Classroom user={user} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Quiz room" tone="#584b95" layout="board">
+    <OpsShell title="Classroom Quiz">{(user) => <Classroom user={user} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

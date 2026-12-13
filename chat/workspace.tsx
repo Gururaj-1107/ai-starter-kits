@@ -359,7 +359,7 @@ export function ChatWorkspace({ transport, initialRoomId, onRoomChange }: {
             <p>Start the conversation with a message.</p></div>}
           {active.hasMore && <button className="relay-load-more" type="button" disabled={loadingOlder} onClick={() => void loadOlder()}>{loadingOlder ? 'Loading…' : 'Load earlier messages'}</button>}
           {historyError && <p role="alert" className="relay-error">{historyError}</p>}
-          <ol className="relay-messages" role="log" aria-label="Messages" aria-live="polite" aria-relevant="additions">
+          <div role="log" aria-label="Messages" aria-live="polite" aria-relevant="additions"><ol className="relay-messages">
             {active.messages.map((message, position) => {
               const previous = active.messages[position - 1];
               const startsDay = !previous || dateKey(previous.createdAt) !== dateKey(message.createdAt);
@@ -388,7 +388,7 @@ export function ChatWorkspace({ transport, initialRoomId, onRoomChange }: {
                   <button type="button" onClick={removePending}>Discard</button></div>}
               </div>
             </li>}
-          </ol>
+          </ol></div>
         </div>
         {!nearEnd && <button className="relay-to-latest" type="button" onClick={jumpToLatest}>↓ Latest messages</button>}
         <div className="relay-composer-wrap">
@@ -403,7 +403,7 @@ export function ChatWorkspace({ transport, initialRoomId, onRoomChange }: {
               <button type="submit" className="relay-primary relay-send" aria-label="Send message" disabled={!draft.text.trim() || Boolean(currentPending)}>Send <span aria-hidden="true">↗</span></button>
             </div>
           </form>
-          <p className="relay-keyboard-hint">Enter to send <span>·</span> Shift+Enter for a new line</p>
+          <p className="relay-keyboard-hint">{draft.text.length > 1200 && <strong>{1600 - draft.text.length} characters left · </strong>}Enter to send <span>·</span> Shift+Enter for a new line</p>
         </div>
       </> : <div className="relay-start">
         {roomVisible && <button className="relay-back" type="button" onClick={backToRooms}>← Conversations</button>}

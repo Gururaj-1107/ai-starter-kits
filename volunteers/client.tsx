@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -56,6 +57,12 @@ function ShiftBoard({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Volunteer Scheduling">
+export default function AppScreen() {
+  return <Workbench name="Community shifts" tone="#226550" layout="agenda">
+    <OpsShell title="Volunteer Scheduling">
   {(user) => <ShiftBoard key={user.id} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

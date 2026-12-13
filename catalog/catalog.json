@@ -727,6 +727,7 @@
       ],
       "capabilities": ["task-crud"],
       "keywords": ["task", "tracker", "todo", "checklist"],
+      "presentation": {"screenshot":"previews/tracker.png","alt":"Task list with open and completed work","demo":"Mark an open task as completed."},
       "defaultConfiguration": "tracker-local",
       "configurations": [
         { "id": "tracker-local", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
@@ -768,6 +769,7 @@
       ],
       "capabilities": ["article-search"],
       "keywords": ["help desk", "support", "knowledge base", "faq"],
+      "presentation": {"screenshot":"previews/help-desk.png","alt":"Campus knowledge base and article search","demo":"Search for password to find the reset guide."},
       "defaultConfiguration": "help-desk-local",
       "configurations": [
         { "id": "help-desk-local", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
@@ -799,6 +801,7 @@
       ],
       "capabilities": ["approval-requests", "review-decisions"],
       "keywords": ["approval", "approval requests", "review queue", "expense approval", "internal tool", "access request", "purchase request"],
+      "presentation": {"screenshot":"previews/approvals.png","alt":"Requester dashboard with a pending room booking","demo":"Switch to reviewer and decide a pending request."},
       "defaultConfiguration": "approvals-local-auth",
       "configurations": [
         { "id": "approvals-local-auth", "lockfile": "package-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
@@ -814,7 +817,7 @@
       "schemaVersion": 1, "id": "supplier-quotes", "version": "0.1.0", "name": "Supplier Quote Comparison",
       "discovery": {"genre":"Commerce","audiences":["Independent Developers","Small Teams"]},
       "description": "Collect competing supplier quotes for a purchase request, compare price and lead time, and document a final selection.",
-      "presentation": { "screenshot": "previews/supplier-quotes.png", "alt": "Supplier Quote Comparison showing three synthetic quotes and the selection rationale", "demo": "Provision a reviewer and seed the workshop purchase to compare quotes and inspect the selection rationale." },
+      "presentation": {"screenshot":"previews/supplier-quotes.png","alt":"Purchase requests and supplier bids","demo":"Create a purchase request as requester and record a supplier quote."},
       "stack": "react-express-postgres", "capabilities": ["quote-comparison"],
       "keywords": ["supplier quote comparison", "supplier quotes", "competing quotes", "purchase request", "vendor selection", "procurement"],
       "files": [{ "source": "supplier-quotes/client.tsx", "output": "supplier-quotes/client.tsx" }, { "source": "supplier-quotes/style.css", "output": "supplier-quotes/style.css" }, { "source": "supplier-quotes/server.mjs", "output": "supplier-quotes/server.mjs" }, { "source": "supplier-quotes/migrations/001-supplier-quotes.sql", "output": "supplier-quotes/migrations/001-supplier-quotes.sql" }, { "source": "tests/supplier-quotes-harness.mjs", "output": "tests/supplier-quotes-harness.mjs" }],
@@ -828,7 +831,7 @@
       "schemaVersion": 1, "id": "inventory", "version": "0.2.0", "name": "Inventory Operations",
       "discovery": {"genre":"Operations","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Track warehouse stock with atomic transfers, manager permissions, and movement history.",
-      "presentation": { "screenshot": "previews/inventory.png", "alt": "Inventory Operations showing stock balances and movement history", "demo": "Provision a manager, seed the sample stock, and move a kit between the two demo locations." },
+      "presentation": {"screenshot":"previews/inventory.png","alt":"Inventory Operations showing stock balances and movement history","demo":"Choose a product and destination, leave Source empty and record a positive quantity."},
       "stack": "react-express-postgres", "capabilities": ["stock-ledger"],
       "keywords": ["inventory", "stock", "warehouse", "stock transfer", "warehouse stock"],
       "files": [{ "source": "inventory/client.tsx", "output": "inventory/client.tsx" }, { "source": "inventory/server.mjs", "output": "inventory/server.mjs" }, { "source": "inventory/migrations/001-inventory.sql", "output": "inventory/migrations/001-inventory.sql" }, { "source": "inventory/migrations/002-reorder-threshold.sql", "output": "inventory/migrations/002-reorder-threshold.sql" }],
@@ -843,7 +846,7 @@
       "schemaVersion": 1, "id": "print-jobs", "version": "0.1.0", "name": "Print Shop Job Tickets",
       "discovery": {"genre":"Operations","audiences":["Independent Developers","Small Teams"]},
       "description": "Dispatch print tickets, assign each production job to one operator, and track it through pickup.",
-      "presentation": { "screenshot": "previews/print-jobs.png", "alt": "Print shop dispatch queue with synthetic postcard and booklet tickets", "demo": "Provision a dispatcher and an operator, then claim a seeded print ticket and record its pickup." },
+      "presentation": {"screenshot":"previews/print-jobs.png","alt":"Dispatcher view of print tickets","demo":"Create a new print job as dispatcher."},
       "stack": "react-express-postgres", "capabilities": ["print-job-tickets"],
       "keywords": ["print shop job tickets", "print tickets", "print shop", "print queue", "production jobs", "print pickup"],
       "files": [{ "source": "print-jobs/client.tsx", "output": "print-jobs/client.tsx" }, { "source": "ops/queue.css", "output": "ops/queue.css" }, { "source": "print-jobs/server.mjs", "output": "print-jobs/server.mjs" }, { "source": "print-jobs/migrations/001-print-jobs.sql", "output": "print-jobs/migrations/001-print-jobs.sql" }, { "source": "tests/print-jobs-harness.mjs", "output": "tests/print-jobs-harness.mjs" }],
@@ -857,7 +860,7 @@
       "schemaVersion": 1, "id": "translation-review", "version": "0.1.0", "name": "Translation Review Queue",
       "discovery": {"genre":"Team Tools","audiences":["Students","Independent Developers","Small Teams"]},
       "description": "Submit translated drafts, capture feedback for each revision, and request changes or approve the latest draft.",
-      "presentation": { "screenshot": "previews/translation-review.png", "alt": "Translation reviewer comparing synthetic source text and translated drafts", "demo": "Provision a reviewer, seed the museum and library drafts, and review the pending library notice." },
+      "presentation": {"screenshot":"previews/translation-review.png","alt":"Source text and drafts in the translation queue","demo":"As contributor, submit a new translation for review."},
       "stack": "react-express-postgres", "capabilities": ["translation-reviews"],
       "keywords": ["translation review queue", "translation review", "localization review", "translated drafts", "language revisions"],
       "files": [{ "source": "translation-review/client.tsx", "output": "translation-review/client.tsx" }, { "source": "ops/queue.css", "output": "ops/queue.css" }, { "source": "translation-review/server.mjs", "output": "translation-review/server.mjs" }, { "source": "translation-review/migrations/001-translation-review.sql", "output": "translation-review/migrations/001-translation-review.sql" }, { "source": "tests/translation-review-harness.mjs", "output": "tests/translation-review-harness.mjs" }],
@@ -871,7 +874,7 @@
       "schemaVersion": 1, "id": "plant-care", "version": "0.1.0", "name": "Plant Care Rounds",
       "discovery": {"genre":"Operations","audiences":["Students","Small Teams"]},
       "description": "Schedule recurring plant care, run dated watering and inspection rounds, and record one completion for each task.",
-      "presentation": { "screenshot": "previews/plant-care.png", "alt": "Plant Care Rounds with a synthetic greenhouse round and a completed fern care task", "demo": "Provision a caretaker and seed the greenhouse schedules to try a dated care round." },
+      "presentation": {"screenshot":"previews/plant-care.png","alt":"Greenhouse care schedules and task history","demo":"Mark a due plant care task complete as caretaker."},
       "stack": "react-express-postgres", "capabilities": ["care-rounds"],
       "keywords": ["plant care rounds", "recurring plant care", "plant care", "watering schedules", "greenhouse maintenance", "watering rounds"],
       "files": [{ "source": "plant-care/client.tsx", "output": "plant-care/client.tsx" }, { "source": "plant-care/style.css", "output": "plant-care/style.css" }, { "source": "plant-care/server.mjs", "output": "plant-care/server.mjs" }, { "source": "plant-care/migrations/001-plant-care.sql", "output": "plant-care/migrations/001-plant-care.sql" }, { "source": "tests/plant-care-harness.mjs", "output": "tests/plant-care-harness.mjs" }],
@@ -885,7 +888,7 @@
       "schemaVersion": 1, "id": "incidents", "version": "0.1.0", "name": "Incident Response",
       "discovery": {"genre":"Operations","audiences":["Hackathons","Independent Developers","Small Teams"]},
       "description": "Run incidents from triage to resolution with responder roles, an audit timeline, and response metrics.",
-      "presentation": { "screenshot": "previews/incidents.png", "alt": "Incident Response showing a resolved incident and its timeline", "demo": "Provision a responder and seed the demo incident to inspect its timeline and response metrics." },
+      "presentation": {"screenshot":"previews/incidents.png","alt":"Incident status and response timeline","demo":"As responder, move an incident to its next status."},
       "stack": "react-express-postgres", "capabilities": ["incident-workflow"],
       "keywords": ["incident", "incident response", "outage", "incident timeline", "incident metrics"],
       "files": [{ "source": "incidents/client.tsx", "output": "incidents/client.tsx" }, { "source": "incidents/server.mjs", "output": "incidents/server.mjs" }, { "source": "incidents/migrations/001-incidents.sql", "output": "incidents/migrations/001-incidents.sql" }],
@@ -900,7 +903,7 @@
       "schemaVersion": 1, "id": "assignments", "version": "0.1.0", "name": "Assignment Review",
       "discovery": {"genre":"Education","audiences":["Students","Small Teams"]},
       "description": "Publish assignments, collect private student responses, and return reviewer feedback.",
-      "presentation": { "screenshot": "previews/assignments.png", "alt": "Assignment Review showing coursework and student feedback", "demo": "Provision a reviewer and student, seed the example assignment, and follow a submission through review." },
+      "presentation": {"screenshot":"previews/assignments.png","alt":"Student assignments with deadlines and submissions","demo":"Submit work for an open assignment as student."},
       "stack": "react-express-postgres", "capabilities": ["assignment-review"],
       "keywords": ["assignment", "assignments", "student", "student submissions", "review feedback", "coursework"],
       "files": [{ "source": "assignments/client.tsx", "output": "assignments/client.tsx" }, { "source": "assignments/server.mjs", "output": "assignments/server.mjs" }, { "source": "assignments/migrations/001-assignments.sql", "output": "assignments/migrations/001-assignments.sql" }],
@@ -914,10 +917,10 @@
       "schemaVersion": 1, "id": "events", "version": "0.1.0", "name": "Event Registration",
       "discovery": {"genre":"Events & Community","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Publish capacity-limited events, manage attendee cancellations, and promote the waitlist in order.",
-      "presentation": { "screenshot": "previews/events.png", "alt": "Event Registration showing confirmed capacity and the waitlist", "demo": "Provision an organizer and attendees, then fill a workshop and cancel a reservation to promote the first waiting attendee." },
+      "presentation": {"screenshot":"previews/events.png","alt":"Workshop capacity, confirmed places and waitlist","demo":"As attendee, cancel your confirmed place at the design workshop."},
       "stack": "react-express-postgres", "capabilities": ["event-waitlist"],
       "keywords": ["event registration", "events", "attendee", "waitlist", "event capacity", "workshop registration"],
-      "files": [{ "source": "events/client.tsx", "output": "events/client.tsx" }, { "source": "events/server.mjs", "output": "events/server.mjs" }, { "source": "events/migrations/001-events.sql", "output": "events/migrations/001-events.sql" }],
+      "files": [{ "source": "events/client.tsx", "output": "events/client.tsx" }, { "source": "events/agenda.css", "output": "events/agenda.css" }, { "source": "events/server.mjs", "output": "events/server.mjs" }, { "source": "events/migrations/001-events.sql", "output": "events/migrations/001-events.sql" }],
       "defaultConfiguration": "events-docker-auth",
       "configurations": [
         { "id": "events-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
@@ -928,7 +931,7 @@
       "schemaVersion": 1, "id": "lending", "version": "0.1.0", "name": "Equipment Lending",
       "discovery": {"genre":"Operations","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Track equipment availability, authorized checkouts, returns, and overdue loans.",
-      "presentation": { "screenshot": "previews/lending.png", "alt": "Equipment Lending showing available items and returned loans", "demo": "Provision a custodian and borrower, seed a sample asset, and take the asset through checkout and return." },
+      "presentation": {"screenshot":"previews/lending.png","alt":"Equipment availability and borrower loans","demo":"Choose custodian, then lend an item to borrower@example.test with a future due time."},
       "stack": "react-express-postgres", "capabilities": ["equipment-loans"],
       "keywords": ["equipment lending", "equipment checkout", "borrower", "asset tag", "overdue loans", "field equipment"],
       "files": [{ "source": "lending/client.tsx", "output": "lending/client.tsx" }, { "source": "lending/server.mjs", "output": "lending/server.mjs" }, { "source": "lending/migrations/001-lending.sql", "output": "lending/migrations/001-lending.sql" }],
@@ -942,7 +945,7 @@
       "schemaVersion": 1, "id": "volunteers", "version": "0.1.0", "name": "Volunteer Scheduling",
       "discovery": {"genre":"Events & Community","audiences":["Students","Hackathons","Small Teams"]},
       "description": "Publish volunteer shifts, fill open positions, and track coverage and cancellations.",
-      "presentation": { "screenshot": "previews/volunteers.png", "alt": "Volunteer Scheduling showing assigned and open shift positions", "demo": "Provision a coordinator and volunteers, seed a sample shift, and see coverage change as a volunteer signs up or cancels." },
+      "presentation": {"screenshot":"previews/volunteers.png","alt":"Upcoming shifts and volunteer coverage","demo":"Sign up for an available shift as volunteer."},
       "stack": "react-express-postgres", "capabilities": ["volunteer-coverage"],
       "keywords": ["volunteer scheduling", "volunteer shift", "shift coverage", "volunteer signup", "community volunteers"],
       "files": [{ "source": "volunteers/client.tsx", "output": "volunteers/client.tsx" }, { "source": "volunteers/server.mjs", "output": "volunteers/server.mjs" }, { "source": "volunteers/migrations/001-volunteers.sql", "output": "volunteers/migrations/001-volunteers.sql" }],
@@ -1005,6 +1008,7 @@
           "output": "tests/local-workflow.test.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/study-planner.png","alt":"Weekly workload with session completion and deadlines","demo":"Tick Completed on an unfinished session this week."},
       "defaultConfiguration": "study-planner-local",
       "configurations": [
         {
@@ -1139,6 +1143,7 @@
           "output": "tests/local-workflow.test.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/csv-review.png","alt":"Editable CSV rows with a missing email","demo":"Correct a field in the sample dataset and save the row."},
       "defaultConfiguration": "csv-review-local",
       "configurations": [
         {
@@ -1211,6 +1216,7 @@
           "output": "tests/appointment-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/appointments.png","alt":"Appointment availability and client bookings","demo":"Book a future appointment as client."},
       "defaultConfiguration": "appointments-docker-auth",
       "configurations": [
         {
@@ -1302,6 +1308,7 @@
           "output": "tests/discovery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/reading-library.png","alt":"Saved papers, reading status and notes","demo":"Change the status or notes of a saved paper."},
       "defaultConfiguration": "reading-library-local",
       "configurations": [
         {
@@ -1409,6 +1416,7 @@
           "output": "tests/discovery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/budget-ledger.png","alt":"Monthly balances and transaction history","demo":"Add an income or expense to this month."},
       "defaultConfiguration": "budget-ledger-local",
       "configurations": [
         {
@@ -1499,6 +1507,7 @@
           "output": "tests/discovery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/grant-tracker.png","alt":"Grant deadlines and application stages","demo":"Change the status of an existing grant."},
       "defaultConfiguration": "grant-tracker-local",
       "configurations": [
         {
@@ -1617,6 +1626,7 @@
           "output": "tests/discovery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/classroom-quiz.png","alt":"Teacher dashboard for published quizzes and questions","demo":"Choose learner and submit an attempt on a published quiz."},
       "defaultConfiguration": "classroom-quiz-docker-auth",
       "configurations": [
         {
@@ -1688,6 +1698,7 @@
           "output": "tests/discovery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/publishing-desk.png","alt":"Article drafts and publication status","demo":"Write a new article and save it as author."},
       "defaultConfiguration": "publishing-desk-docker-auth",
       "configurations": [
         {
@@ -1778,6 +1789,7 @@
           "output": "tests/resume-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/accessibility-remediation.png","alt":"Accessibility findings with verification controls","demo":"Record a verification for an open finding."},
       "defaultConfiguration": "accessibility-remediation-local",
       "configurations": [
         {
@@ -1867,6 +1879,7 @@
           "output": "tests/resume-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/field-inspection.png","alt":"Inspection checklists and previously filed reports","demo":"Create a report using an existing checklist."},
       "defaultConfiguration": "field-inspection-local",
       "configurations": [
         {
@@ -1961,6 +1974,7 @@
           "output": "tests/resume-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/dataset-labeling.png","alt":"Sample rows awaiting classification","demo":"Give one row in the queue a label."},
       "defaultConfiguration": "dataset-labeling-local",
       "configurations": [
         {
@@ -2038,6 +2052,7 @@
           "output": "tests/resume-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/conference-review.png","alt":"Talk submission form and author proposals","demo":"Submit a conference proposal as author."},
       "defaultConfiguration": "conference-review-docker-auth",
       "configurations": [
         {
@@ -2115,6 +2130,7 @@
           "output": "tests/resume-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/procedure-acknowledgment.png","alt":"Current procedures and acknowledgment records","demo":"As member, acknowledge the latest procedure."},
       "defaultConfiguration": "procedure-acknowledgment-docker-auth",
       "configurations": [
         {
@@ -2204,6 +2220,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/recipe-scaling.png","alt":"Ingredient quantities and serving controls","demo":"Save a new recipe with servings and ingredients."},
       "defaultConfiguration": "recipe-scaling-local",
       "configurations": [
         {
@@ -2293,6 +2310,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/public-changelog.png","alt":"Release drafts and public updates","demo":"Publish a draft release to the public feed."},
       "defaultConfiguration": "public-changelog-local",
       "configurations": [
         {
@@ -2370,6 +2388,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/resource-directory.png","alt":"Directory submissions and review status","demo":"As moderator, review a pending listing."},
       "defaultConfiguration": "resource-directory-docker-auth",
       "configurations": [
         {
@@ -2447,6 +2466,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/training-matrix.png","alt":"Course assignments and training progress","demo":"Switch to coordinator and assign a course to the volunteer account ID."},
       "defaultConfiguration": "training-matrix-docker-auth",
       "configurations": [
         {
@@ -2536,6 +2556,7 @@
         "output": "tests/delivery-local-harness.mjs"
       }
     ],
+    "presentation": {"screenshot":"previews/hackathon-team.png","alt":"Team goals and project assignments","demo":"Add a goal for a team."},
     "defaultConfiguration": "hackathon-team-local",
     "configurations": [
         {
@@ -2735,6 +2756,7 @@
         "output": "tests/delivery-local-harness.mjs"
       }
     ],
+    "presentation": {"screenshot":"previews/incident-status.png","alt":"Service health and incident updates","demo":"Record an incident for a service."},
     "defaultConfiguration": "incident-status-local",
     "configurations": [
       {
@@ -2812,6 +2834,7 @@
         "output": "tests/delivery-ops-harness.mjs"
       }
     ],
+    "presentation": {"screenshot":"previews/equipment-lending.png","alt":"Equipment availability and reservations","demo":"Reserve an item as borrower."},
     "defaultConfiguration": "equipment-lending-docker-auth",
     "configurations": [
       {
@@ -2889,6 +2912,7 @@
         "output": "tests/delivery-ops-harness.mjs"
       }
     ],
+    "presentation": {"screenshot":"previews/feedback-roadmap.png","alt":"Customer ideas and voting controls","demo":"Vote on an idea as customer."},
     "defaultConfiguration": "feedback-roadmap-docker-auth",
     "configurations": [
       {
@@ -2977,6 +3001,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/subscription-planner.png","alt":"Recurring expenses and subscription totals","demo":"Cancel an active subscription."},
       "defaultConfiguration": "subscription-planner-local",
       "configurations": [
         {
@@ -3065,6 +3090,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/experiment-tracker.png","alt":"Experiments and recorded runs","demo":"Add a run to an existing experiment."},
       "defaultConfiguration": "experiment-tracker-local",
       "configurations": [
         {
@@ -3141,6 +3167,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/hackathon-judging.png","alt":"Project entries and judging status","demo":"Submit a new entry as team."},
       "defaultConfiguration": "hackathon-judging-docker-auth",
       "configurations": [
         {
@@ -3217,6 +3244,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/service-sla.png","alt":"Ticket submission form and request status","demo":"Open a service ticket as customer."},
       "defaultConfiguration": "service-sla-docker-auth",
       "configurations": [
         {
@@ -3321,6 +3349,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/practice.png","alt":"Practice problems with attempt history","demo":"Log an attempt against a problem."},
       "defaultConfiguration": "practice-local",
       "configurations": [
         {
@@ -3425,6 +3454,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/construction.png","alt":"Project budgets and expense entries","demo":"Add an expense to a project."},
       "defaultConfiguration": "construction-local",
       "configurations": [
         {
@@ -3502,6 +3532,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/recruitment.png","alt":"Job openings and candidate stages","demo":"Create a new job as recruiter."},
       "defaultConfiguration": "recruitment-docker-auth",
       "configurations": [
         {
@@ -3594,6 +3625,7 @@
           "output": "tests/delivery-ops-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/restaurant.png","alt":"Menu management and order status","demo":"Choose server and submit an order for a menu item."},
       "defaultConfiguration": "restaurant-docker-auth",
       "configurations": [
         {
@@ -3679,6 +3711,7 @@
           "output": "placement/workflow.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/placement.png","alt":"Student profile and campus drives","demo":"Save a student profile with a valid GPA."},
       "defaultConfiguration": "placement-docker-auth",
       "configurations": [
         {
@@ -3766,6 +3799,7 @@
           "output": "freelance/workflow.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/freelance.png","alt":"Client projects with milestones and invoices","demo":"Create a project as freelancer using client as the client account ID."},
       "defaultConfiguration": "freelance-docker-auth",
       "configurations": [
         {
@@ -3853,6 +3887,7 @@
           "output": "warehouse/workflow.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/warehouse.png","alt":"Warehouse locations and stock history","demo":"As manager, receive stock at a warehouse location."},
       "defaultConfiguration": "warehouse-docker-auth",
       "configurations": [
         {
@@ -3940,6 +3975,7 @@
           "output": "submission/workflow.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/submission.png","alt":"Challenge setup and participating teams","demo":"As participant, register a team for an open challenge."},
       "defaultConfiguration": "submission-docker-auth",
       "configurations": [
         {
@@ -4031,6 +4067,7 @@
           "output": "tests/delivery-local-harness.mjs"
         }
       ],
+      "presentation": {"screenshot":"previews/roadmap.png","alt":"Skills and learning prerequisites","demo":"Master a skill with no unmet prerequisite."},
       "defaultConfiguration": "roadmap-local",
       "configurations": [
         {

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, call, type User } from '../ops/client';
@@ -118,6 +119,12 @@ function CareRounds({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Plant Care Rounds">
+export default function AppScreen() {
+  return <Workbench name="Greenhouse" tone="#306239" layout="queue">
+    <OpsShell title="Plant Care Rounds">
   {(user) => <CareRounds key={`${user.id}:${user.role}`} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

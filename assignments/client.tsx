@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -67,6 +68,12 @@ function ReviewBoard({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Assignment Review">
+export default function AppScreen() {
+  return <Workbench name="Coursework" tone="#373b94" layout="board">
+    <OpsShell title="Assignment Review">
   {(user) => <ReviewBoard key={user.id} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, call, type User } from '../ops/client';
@@ -85,6 +86,12 @@ function Translations({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Translation Review Queue">
+export default function AppScreen() {
+  return <Workbench name="Language desk" tone="#5e4482" layout="journal">
+    <OpsShell title="Translation Review Queue">
   {(user) => <Translations key={`${user.id}:${user.role}`} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

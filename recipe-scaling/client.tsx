@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call } from '../local-workspace/client';
@@ -37,4 +38,10 @@ function Notebook() {
     </article>)}</section>
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Notebook />);
+export default function AppScreen() {
+  return <Workbench name="Test kitchen" tone="#7d4527" layout="journal">
+    <Notebook />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

@@ -109,3 +109,5 @@
     margin: 0 auto;
   }
 }
+
+.leaf .citation[aria-pressed=true] { box-shadow: inset 0 0 0 2px currentColor; }

@@ -4,11 +4,13 @@ import { readPdf } from '../ai-workspace/pdf';
 import { analyze, example, type Profile } from './analysis';
 import './folio.css';
 
-export default function App({ demo = false, navigation }: Mode) {
+export default function App({ demo = false, navigation, onActivity }: Mode) {
   const db = useRecords<Profile>(demo);
   const [draft, setDraft] = useState(example);
   const [profile, setProfile] = useState<Profile | null>(example);
   const [coach, setCoach] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+  const reviews = db.rows.filter(row => row.payload.role.toLowerCase().includes(roleFilter.trim().toLowerCase()));
   const [history, setHistory] = useState(false);
   const [notice, setNotice] = useState('');
   const report = profile && analyze(profile);
@@ -41,7 +43,9 @@ export default function App({ demo = false, navigation }: Mode) {
       {history && (
         <section className="card saved">
           {!db.rows.length && <p>Save a review to compare versions here.</p>}
-          {db.rows.map((row) => (
+          {db.rows.length > 0 && <label>Filter saved roles<input type="search" value={roleFilter} onChange={e => setRoleFilter(e.target.value)} /></label>}
+          {db.rows.length > 0 && !reviews.length && <p>No saved roles match.</p>}
+          {reviews.map((row) => (
             <div key={row.id} className="line">
               <button onClick={() => load(row.payload)}>
                 {row.payload.role} · #{row.id} · {analyze(row.payload).score}/100
@@ -196,6 +200,7 @@ export default function App({ demo = false, navigation }: Mode) {
                   onClick={() =>
                     db.run(async () => {
                       await db.save(profile);
+                      onActivity?.('review');
                       setNotice('Review saved.');
                     })
                   }

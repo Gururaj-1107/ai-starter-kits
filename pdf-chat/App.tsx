@@ -4,7 +4,7 @@ import { readPdf } from '../ai-workspace/pdf';
 import { sample, extract, retrieve, type Book, type Source } from './search';
 import './reader.css';
 
-export default function App({ demo = false, navigation }: Mode) {
+export default function App({ demo = false, navigation, onActivity }: Mode) {
   const db = useRecords<Book>(demo);
   const [id, setId] = useState(0);
   const row = db.rows.find((r) => r.id === id);
@@ -54,6 +54,7 @@ export default function App({ demo = false, navigation }: Mode) {
         }
       }
       await update({ ...book, turns: [...book.turns, turn].slice(-40) });
+      if (book.pages === sample.pages && /grant/i.test(q) && sources.some(s => s.page === 2)) onActivity?.('grant');
       setQuestion('');
       if (sources.length) setSource(sources[0]);
     });
@@ -230,9 +231,12 @@ export default function App({ demo = false, navigation }: Mode) {
                   {turn.sources.map((s, j) => (
                     <button
                       className="citation"
+                      aria-pressed={source.page === s.page && source.text === s.text}
+                      title={s.text.slice(0,120)}
                       key={j}
                       onClick={() => {
                         setSource({ ...s });
+                        if (book.pages === sample.pages && /grant/i.test(turn.question) && s.page === 2) onActivity?.('citation');
                         reader.current?.focus({ preventScroll: true });
                         reader.current?.scrollIntoView({ block: 'nearest' });
                       }}
@@ -244,6 +248,7 @@ export default function App({ demo = false, navigation }: Mode) {
               </div>
             ))}
           </div>
+          {book.turns.length > 0 && <p className="line"><small>{book.turns.length} / 40 questions · {new Set(book.turns.flatMap(t => t.sources.map(s => s.page))).size} pages cited</small></p>}
           {problem && <p role="status">{problem}</p>}
           <form
             onSubmit={(e) => {
