@@ -37,7 +37,7 @@ export async function catalogBaseline(project) {
     import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
   ]);
   return [studio.default,architect.default, run.default, delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
-    .flatMap(({ entries }) => entries).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
+    .flatMap(({ entries,revision }) => entries.map(e=>({...e,revision}))).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
 }
 
 export function reviewFiles(opened, context) {

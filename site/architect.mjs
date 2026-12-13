@@ -1,3 +1,4 @@
+import {memory,contrast} from './studio.mjs';
 import {agents,themes,themed,parseBlueprint} from '../catalog/blueprint.mjs';
 import {parseProjectBrief,requirementCoverage,configurationTraits,matchesSetup} from '../catalog/recommend-project.mjs';
 import {reviewContext} from '../catalog/handoff.mjs';
@@ -96,8 +97,14 @@ export async function buildPlan(catalog,value,prepare){
   let html=base.get('index.html').replace(/<title>[^<]*<\/title>/,()=>'<title>'+escape(plan.name)+'</title>');
   if(themed.includes(resolved.template.id)){
     const accent=themes[plan.theme];
-    const css='body{margin:0;background:'+(plan.dark?'#142031':'#f4f7fb')+'}body main,body aside{background:#f4f7fb;color:#142743}body .project-brand{color:white;background:'+accent+';padding:1.5rem 6%;font:1rem/1.5 system-ui}body .project-brand strong{display:block;font-size:1.7rem}body button:not(:disabled){background:'+accent+';color:white}';
+    if(contrast(accent)<4.5)throw Error('Choose a higher contrast accent.');
+    let css='body{margin:0;background:'+(plan.dark?'#142031':'#f4f7fb')+'}body main,body aside{background:#f4f7fb;color:#142743}body .project-brand{color:white;background:'+accent+';padding:1.5rem 6%;font:1rem/1.5 system-ui}body .project-brand strong{display:block;font-size:1.7rem}body button:not(:disabled){background:'+accent+';color:white}';
     html=html.replace('</head>','<link rel="stylesheet" href="/project-theme.css"></head>').replace('<body>',()=>'<body><div class="project-brand"><strong>'+escape(plan.name)+'</strong>'+escape(plan.description)+'</div>');
+    if(plan.studio){
+      const {font,nav,entity,samples}=plan.studio;
+      css+='body,body .project-brand{font-family:'+font+'}body .project-samples{padding:1rem 6%;background:'+ (plan.dark?'#182438;color:white':'white;color:#142743')+'}';
+      html=html.replace('<div id="root">',()=>'<details class="project-samples"><summary>'+escape(nav)+'</summary><strong>'+escape(entity)+'</strong><ul>'+samples.map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul></details><div id="root">');
+    }
     files.set('project-theme.css',css);
   }
   files.set('index.html',html);
@@ -119,5 +126,7 @@ export async function buildPlan(catalog,value,prepare){
     for(const [path,source] of files)if(path.startsWith('prompts/')||path===projectPlanPath)
       files.set(path,source.replaceAll('`AGENTS.md`','`'+guide+'`'));
   }
-  return {files:await stampProject(files,base),graph,tasks,guide,plan};
+  const team=await memory(files,plan,tasks,guide);
+  const changed=[...new Set([...base.keys(),...files.keys()])].filter(p=>files.get(p)!==base.get(p));
+  return {files:await stampProject(files,base),graph,tasks,guide,plan,changed,...team};
 }

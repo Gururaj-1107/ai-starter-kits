@@ -1,6 +1,8 @@
 import { describeBaseline } from './project-version.mjs';
 
 const pilots = {
+  'practice-local':()=>import('./baselines/practice-local.json',{with:{type:'json'}}),
+  'hackathon-team-local':()=>import('./baselines/hackathon-team-local.json',{with:{type:'json'}}),
   'study-planner-local': () => import('./baselines/study-planner-local.json', {with:{type:'json'}}),
   'csv-review-local': () => import('./baselines/csv-review-local.json', {with:{type:'json'}}),
   'approvals-local-auth': () => import('./baselines/approvals-local-auth.json', {with:{type:'json'}}),

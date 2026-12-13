@@ -21,7 +21,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   }));
   t.after(() => worker.dispose());
   const db = await worker.getD1Database('DB');
-  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql']) {
+  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql','0007_studio.sql']) {
     const migration = await readFile(new URL(`./migrations/${file}`, import.meta.url), 'utf8');
     const statements = migration.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean);
     await db.batch(statements.map((statement) => db.prepare(statement)));
@@ -54,7 +54,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   assert.equal((await call('/api/auth/get-session', { session: first })).user.id, owner.id);
   await call(projects, { status: 401 });
   const draft = { schemaVersion: 1, configuration: 'tracker-local', brief: 'Private browser draft', tasks: [] };
-  draft.blueprint={schemaVersion:1,configuration:draft.configuration,name:'Practice',slug:'practice',description:'',
+  draft.blueprint={schemaVersion:2,studio:{font:'Georgia',entity:'Example',nav:'Guide',samples:['Demo'],assignments:{},decisions:''},configuration:draft.configuration,name:'Practice',slug:'practice',description:'',
     audience:'Students',roles:'',agent:'Codex',theme:'Plum',dark:false,setup:{},
     requirements:[{priority:'required',text:'Filter tasks',decision:'auto',check:'',area:'',afterPrevious:false}]};
   const created = await call(projects, { session: first, method: 'POST', body: { title: 'First draft', draft }, status: 201 });

@@ -23,10 +23,10 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
   ...describe('Study planner for students. No Docker. Calendar export. CSV summary. Add printable reports.')};
 
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
-  assert.equal(catalog.templates.length,46);
+  assert.equal(catalog.templates.length,51);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,62);
-  assert.equal(presets.filter(c=>c.features.length).length,9);
+  assert.equal(presets.length,76);
+  assert.equal(presets.filter(c=>c.features.length).length,18);
   for(const {id} of presets){
     const files=prepare(id);
     for(const f of catalog.features)
@@ -85,16 +85,39 @@ test('recorded usage rejects failed runs, unpaired rows and changed conditions',
   for(const bad of [usageExample.replace('true','false'),usageExample.replace('Node24','unknown'),usageExample.replace('scratch','starter'),usageExample.replace('950','-1')])
     assert.throws(()=>compareUsage(bad));
 });
-test('at least 90% top-three fit across 60 frozen briefs and hard constraints',t=>{
+test('at least 90% top-three fit across 120 frozen briefs and hard constraints',t=>{
   const cases=read('tests/fit-cases.txt').trim().split(/\r?\n/);
-  assert.equal(cases.length,60);
+  assert.equal(cases.length,120);
   const misses=[];
   for(const row of cases){
     const [id,text]=row.split('|');
     const {requirements,setup}=parseProjectBrief(text);
     if(!recommendProject(catalog,requirements,setup).suggestions.some(s=>s.template.id===id))misses.push(id);
   }
-  t.diagnostic('Top-three matches '+(cases.length-misses.length)+'/60. Missed '+misses.join(', '));
-  assert.ok(misses.length<=6);
+  t.diagnostic('Top-three matches '+(cases.length-misses.length)+'/120. Missed '+misses.join(', '));
+  assert.ok(misses.length<=12);
   assert.equal(recommendProject(catalog,['Study planner'],{deployment:'conflict'}).eligible.length,0);
+});
+
+test('every preset and agent profile round-trips a Studio plan with memory',async()=>{
+ const {defaults,integrate,ready}=await import('./studio.mjs');
+ for(const t of catalog.templates)for(const c of t.configurations)for(const [agent,guide] of Object.entries(agents)){
+   const input={...plan,schemaVersion:2,configuration:c.id,studio:{...defaults,assignments:{'step-1':'Pat'}},agent,setup:{},
+     requirements:[newRow('Add color picker'),{...newRow('Persist color picker'),afterPrevious:true}]};
+   const {files,manifest,team}=await buildPlan(catalog,input,prepare);
+   const restored=inspectArchive(archiveProject(files));
+   for(const p of ['DECISIONS.md','PROJECT_MEMORY.md','NEXT_TASK.md','CONTEXT_MANIFEST.json',guide])assert.ok(restored.has(p));
+   assert.equal(parseBlueprint(files.get('BLUEPRINT.json')).configuration,c.id);
+   assert.equal(team[0].owner,'Pat');
+   const report={version:1,planId:manifest.planId,tasks:[{id:'step-1',owner:'Pat',result:'passed',note:'Tested'}]};
+   assert.equal(ready(team[1],{},team),false);
+   assert.equal(ready(team[1],integrate({},report,manifest).changes,team),true);
+   assert.throws(()=>integrate({}, {...report,planId:'bad'},manifest));
+ }
+});
+test('health exports describe conflicts and omitted environment names without values',async()=>{
+ const {projectHealth}=await import('./health.mjs');
+ const h=projectHealth({files:new Map(),current:{files:new Map([['.env.example','PORT=DO_NOT_REPORT']])},upgrades:[{path:'migrations/v2.sql',status:'conflict'}]});
+ assert.deepEqual(h.missing,['PORT']);assert.equal(h.conflicts.length,1);
+ assert.ok(!JSON.stringify(h).includes('DO_NOT_REPORT'));
 });
