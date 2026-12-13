@@ -8,31 +8,33 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
 import { Landing } from './builder.tsx';
 import { LandingOverview } from './landing-overview.tsx';
-import { CatalogView, catalogLinkFilters } from './catalog-view.tsx';
-import { ProjectMatches } from './project-matches.jsx';
+import {catalogLinkFilters} from './catalog-filters.ts';
+const CatalogView=lazy(()=>import('./catalog-view.tsx').then(m=>({default:m.CatalogView})));
+const ProjectMatches=lazy(()=>import('./project-matches.jsx').then(m=>({default:m.ProjectMatches})));
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
 import { projectSetup } from './project-setup.mjs';
 const Workspace=lazy(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
 const LoginPage=lazy(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
-import { LiveDemo } from './live-demo.tsx';
+const LiveDemo=lazy(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDemo})));
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
 const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
-const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation);
+const liveDemos = new Set(['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']);
+const featured = Array.from(liveDemos, id => catalog.templates.find(t => t.id === id && t.presentation)).filter(Boolean);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
 const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
 const Studio = lazy(()=>import('./plan.jsx'));
+const Trials=lazy(()=>import('./trials.jsx'));
 const StarterPage=lazy(()=>import('./starter-page.jsx'));
-const pageTitles = {starter:'Starter details',
+const pageTitles = {trials:'Usability sessions',starter:'Starter details',
   plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
   saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
@@ -86,7 +88,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [route, setRoute] = useState(initialRoute);
-  const demo = route.page === 'demo' && featured.find(({ id }) => id === route.url.searchParams.get('starter'));
+  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => liveDemos.has(id) && id === route.url.searchParams.get('starter'));
   const [visited, setVisited] = useState(() => new Set([initialRoute.page]));
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});
@@ -335,6 +337,7 @@ function App() {
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
       <Suspense fallback={<p role="status">Loading page...</p>}>
+      {route.page==='trials'&&<Trials/>}
       {route.page==='starter'&&<StarterPage catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
         <h2 id="switch-title">Switch starters?</h2>
@@ -355,7 +358,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
-        <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
+        <Landing featured={featured} count={catalog.templates.length} onSelectFeatured={openBuild} navigate={navigate} />
         <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} />}
@@ -444,6 +447,7 @@ function App() {
     </Suspense></main>
     <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
+      <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
       <a href={siteHref('benchmark-results.json')}>Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
@@ -453,7 +457,7 @@ function App() {
 
   return <>
     {site}
-    {demo && <LiveDemo key={demo.id} starter={demo.id} navigate={navigate} />}
+    {demo && <Suspense fallback={<p role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} navigate={navigate} /></Suspense>}
   </>;
 }
 

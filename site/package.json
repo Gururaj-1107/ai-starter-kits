@@ -6,9 +6,11 @@
   "dependencies": {
     "@babel/parser": "7.28.5",
     "fflate": "0.8.4",
-    "js-tiktoken": "1.0.21"
+    "js-tiktoken": "1.0.21",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "playwright": "1.65.2"
   }
 }

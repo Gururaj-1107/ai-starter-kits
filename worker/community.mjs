@@ -2,6 +2,7 @@ import {
   archiveBytes, compareVersions, communityCategories, decisionSchema, idPattern,
   screenshotBytes, screenshotType, sha256Pattern, submissionSchema,
 } from '../community/contract.mjs';
+import { qualityReport, qualityScore } from '../community/quality.mjs';
 import { json } from './projects.mjs';
 
 const prefix = '/api/v1/community';
@@ -12,13 +13,13 @@ const pageSize = 24;
 const currentlyPublic = "l.unlisted=0 AND l.published_id=s.id AND s.status='published'";
 const templateFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
   s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
-  s.screenshot_count AS screenshotCount`;
+  s.screenshot_count AS screenshotCount, s.quality_record AS qualityRecord`;
 const publicFields = `${templateFields}, c.id AS creatorId, c.name AS creatorName`;
 const projectFields = `${templateFields}, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
   (${currentlyPublic}) AS isPublic`;
 const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
 const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner_id`;
-const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)\/(archive|1|2|3))?)?$/;
+const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)(?:\/(archive|1|2|3))?)?)?$/;
 const creatorPath = /^\/creators\/([^/]+)$/;
 const creatorIdPattern = /^[a-f0-9]{32}$/;
 const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|review|archive|1|2|3))?)?$/;
@@ -59,14 +60,14 @@ async function readBytes(request, limit) {
   return bytes;
 }
 
-async function readJson(request, schema) {
+async function readJson(request, schema, invalidMessage = 'Check the required fields, manifest, and HTTPS links.') {
   if (request.headers.get('content-type')?.split(';')[0] !== 'application/json') fail(415, 'Send JSON.');
   const bytes = await readBytes(request, 16 * 1024);
   let value;
   try { value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
   catch { fail(400, 'Send valid JSON.'); }
   const result = schema.safeParse(value);
-  if (!result.success) fail(400, 'Check the required fields, manifest, and HTTPS links.');
+  if (!result.success) fail(400, invalidMessage);
   return result.data;
 }
 
@@ -77,13 +78,14 @@ function publicDetail(row) {
   return {
     id: listingId, title, description, category, author, version, demoUrl, sourceUrl, license: 'MIT',
     creator: { id: creatorId, name: creatorName },
+    quality: qualityScore(JSON.parse(row.qualityRecord)),
     archiveUrl: `${base}/archive`,
     screenshots: Array.from({ length: screenshotCount }, (_, index) => `${base}/${index + 1}`),
   };
 }
 
-function submissionDetail(row) {
-  return { ...row, isPublic: Boolean(row.isPublic) };
+function submissionDetail({ qualityRecord, ...row }, presentQuality = qualityScore) {
+  return { ...row, isPublic: Boolean(row.isPublic), quality: presentQuality(JSON.parse(qualityRecord)) };
 }
 
 function attachments(bucket, sql) {
@@ -246,7 +248,7 @@ export async function handleCommunity(request, env, user, signIn) {
         WHERE l.id=? AND l.unlisted=0 AND s.status='published' AND s.id=COALESCE(?,l.published_id)`, id, revision ?? null).first();
       if (!row) missing();
       if (slot) return await sendAsset(row, slot, true);
-      return json({ template: { ...publicDetail(row), sha256: row.sha256 } });
+      return json({ template: { ...publicDetail(row), sha256: row.sha256, quality: qualityReport(JSON.parse(row.qualityRecord)) } });
     }
     if (path === '/session' && method === 'GET') return json({ signedIn: Boolean(user), reviewer: isReviewer, ...signIn });
     if (!user) fail(401, 'Sign in to continue.');
@@ -263,7 +265,7 @@ export async function handleCommunity(request, env, user, signIn) {
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
         ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
-      return json({ submissions: results.map(submissionDetail) });
+      return json({ submissions: results.map((row) => submissionDetail(row)) });
     }
     const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
     if (unlist && method === 'POST') {
@@ -280,7 +282,7 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!id && method === 'GET') {
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE l.owner_id=? ORDER BY s.created_at DESC LIMIT 100`, user.id).all();
-      return json({ submissions: results.map(submissionDetail) });
+      return json({ submissions: results.map((row) => submissionDetail(row)) });
     }
     if (!idPattern.test(id)) missing();
     const row = await sql(`SELECT ${projectFields},l.owner_id AS ownerId ${joined} WHERE s.id=?`, id).first();
@@ -288,7 +290,7 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!action && method === 'GET') {
       const { ownerId, ...submission } = row;
       const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
-      return json({ submission: submissionDetail(submission), assets: results });
+      return json({ submission: submissionDetail(submission, qualityReport), assets: results });
     }
     if (['archive','1','2','3'].includes(action)) {
       if (method === 'GET') return await sendAsset(row, action, false);
@@ -296,13 +298,26 @@ export async function handleCommunity(request, env, user, signIn) {
     }
     if (action === 'review' && method === 'POST') {
       if (!isReviewer) fail(403, 'Maintainer access is required.');
-      const decision = await readJson(request, decisionSchema);
+      const decision = await readJson(request, decisionSchema, 'Check the review decision, ZIP checksum, and all quality ratings and evidence notes.');
+      const now = Date.now();
+      const qualityRecord = decision.quality
+        ? JSON.stringify({ ...decision.quality, reviewedOn: new Date(now).toISOString().slice(0, 10) })
+        : null;
+      if (decision.decision === 'score_published') {
+        const updated = await sql(`UPDATE community_submissions SET quality_record=?
+          WHERE id=? AND status='published' AND quality_record IS NULL
+            AND EXISTS(SELECT 1 FROM community_listings WHERE published_id=? AND unlisted=0)
+            AND EXISTS(SELECT 1 FROM community_assets WHERE submission_id=? AND slot='archive' AND sha256=?)
+          RETURNING status`, qualityRecord, id, id, id, decision.sha256).first();
+        if (!updated) conflict();
+        return json(updated);
+      }
       const next = decision.decision === 'approve' ? 'published' : 'changes_requested';
-      const verifiedHash = decision.decision === 'approve' ? decision.sha256 : null;
-      const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?
+      const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?,quality_record=?
         WHERE id=? AND status='pending' AND (? IS NULL OR EXISTS(
           SELECT 1 FROM community_assets WHERE submission_id=? AND slot='archive' AND sha256=?))
-        RETURNING status`, next, Date.now(), user.id, decision.note ?? null, id, verifiedHash, id, verifiedHash).first();
+        RETURNING status`, next, now, user.id, decision.note ?? null, qualityRecord,
+        id, decision.sha256 ?? null, id, decision.sha256 ?? null).first();
       if (!updated) conflict();
       return json(updated);
     }

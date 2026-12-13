@@ -46,7 +46,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
   function choose(item){
     const switchTemplate=item.template.id!==resolved?.template.id;
     const areas=reviewContext(item);
-    patch({configuration:item.configuration.id,...(switchTemplate?{studio:{...plan.studio,models:undefined},name:item.template.name,slug:item.template.id,description:item.template.description}:{}),
+    patch({configuration:item.configuration.id,...(switchTemplate?{studio:{...plan.studio,models:undefined,labels:undefined},name:item.template.name,slug:item.template.id,description:item.template.description}:{}),
       requirements:rows.map(r=>r.area&&!areas.some(a=>a.id===r.area)?{...r,area:''}:r)});
   }
   function field(key,label){

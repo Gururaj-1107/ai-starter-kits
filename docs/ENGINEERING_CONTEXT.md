@@ -14,11 +14,11 @@ Use the runtime in .nvmrc. Install locked dependencies separately at root, site 
 ## Project Architect
 - catalog/blueprint.mjs is the shared v1 and v2 schema. site/plan.jsx owns the five steps, site/architect.mjs resolves, prepares and stamps exports and site/architect-review.jsx presents the map, handoff and usage comparison. Never run imported files. Explicit saves use worker/projects.mjs and existing version triggers. Migration 0006 avoids the pending Community migration number.
 - Feature contracts live in catalog/catalog.json. Resolve only declared presets and load separate feature packs. Preserve the base fingerprint for customizations. The comparison baseline for PR #29 is site/baselines/catalog-444a31c.json. Cache only per-open-project dependency graphs in memory.
-- Run npm run feature:validate and node --test site/architect.test.mjs before the full quality gates. Test the browser under a repository prefix and use the 32-case context benchmark. Token estimates and manually imported totals have separate labels.
+- Run npm run feature:validate and node --test site/architect.test.mjs before the full quality gates. Test the browser under a repository prefix and use the 50-case context benchmark. Token estimates and manually imported totals have separate labels.
 
 ## Studio recovery
 The v2 blueprint adds studio settings and assignments keyed by task IDs. Validate with the shared schema and accept v1 plans. Migration 0007 broadens the project triggers to accept both versions. Worker tests run against disposable local D1. Run node catalog/context-check.mjs and the quality workflow checks. A portable progress report requires a matching plan fingerprint. Keep it local and require explicit review of conflicting results.
-Historical baselines include 7d86929 for all 62 prior presets. The twelve upgrade paths include four database preservation pilots. Avoid claiming migrations for file-only upgrades. The catalog examples are interactive simulations. Run clean ZIP tests to verify the real backends. A generated guide must preserve the memory recovery instructions for every agent profile.
+Historical baselines include 7d86929 for all 62 prior presets. Eight preservation tests cover seven SQLite upgrades and a PostgreSQL volume. Avoid claiming migrations for file-only upgrades. The catalog examples are interactive simulations. Run clean ZIP tests to verify the real backends. A generated guide must preserve the memory recovery instructions for every agent profile.
 
 Studio 2.0 uses optional v2 studio.models. The trusted records generator attaches behind the host middleware. SQLite pilot relationships are additive and non-cascading. No change to the hosted D1 schema. Use node --test site/records.test.mjs for exported record APIs.
 
@@ -27,3 +27,5 @@ Continue Project uses Babel in the browser to locate named functions. Scope snip
 The health panel identifies the next ready task and exports a summary only after validation of local evidence. Imported verification remains unsigned. Direct detail links use starter/?id= under the current site prefix.
 
 Cycle 3 adds assets and career to the SQLite delivery harness and apartment, research and fleet to the PostgreSQL delivery harness. Test the CSV import preview, rollback, duplicate rejection and manager access. Keep inbox queries scoped to visible rows. Rebuild the seven local previews only from trusted source with node site/capture-starters.mjs.
+
+The trials page holds six records in React state only. Do not record identifying data. Contribution review reads tracked metadata and Git history. The output is advisory. Run node community/quality-catalog.mjs --check when changing generated code. Keep direct uploads disabled. The optional AI Tools apps can connect to a local model only after setup.

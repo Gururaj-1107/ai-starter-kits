@@ -3,7 +3,7 @@
   "method": "Focused uses the exported agent guide and reviewed delta prompt. Full adds the starter setup, manifest, source, migrations, and verification code. Scratch is a concise prompt for the same outcome and checks.",
   "encoding": "o200k_base",
   "tokenizer": "js-tiktoken@1.0.21",
-  "medianContextReductionPercent": 98,
+  "medianContextReductionPercent": 97.8,
   "audienceCases": {
     "count": 6,
     "medianContextReductionPercent": 96.4
@@ -883,6 +883,57 @@
       ]
     },
     {
+      "id": "resume-analyzer-first-change",
+      "configuration": "resume-analyzer-local",
+      "counts": {
+        "scratch": 57,
+        "full": 11941,
+        "focused": 379
+      },
+      "contextReductionPercent": 96.8,
+      "focusedMinusScratch": 322,
+      "prebuiltChecks": [
+        "The saved review can be reopened with its role and keyword coverage."
+      ],
+      "remainingChecks": [
+        "Other roles stay hidden while the filter is active."
+      ]
+    },
+    {
+      "id": "pdf-chat-first-change",
+      "configuration": "pdf-chat-local",
+      "counts": {
+        "scratch": 54,
+        "full": 12588,
+        "focused": 371
+      },
+      "contextReductionPercent": 97.1,
+      "focusedMinusScratch": 317,
+      "prebuiltChecks": [
+        "The answer links to the grant amount on page 2."
+      ],
+      "remainingChecks": [
+        "The matches keep their document and page links."
+      ]
+    },
+    {
+      "id": "personal-assistant-first-change",
+      "configuration": "personal-assistant-local",
+      "counts": {
+        "scratch": 54,
+        "full": 13782,
+        "focused": 367
+      },
+      "contextReductionPercent": 97.3,
+      "focusedMinusScratch": 313,
+      "prebuiltChecks": [
+        "The next day shows the task at 3 PM."
+      ],
+      "remainingChecks": [
+        "Exclude entries outside the displayed week."
+      ]
+    },
+    {
       "id": "practice-first-change",
       "configuration": "practice-local",
       "counts": {
@@ -1040,11 +1091,11 @@
       "configuration": "apartment-docker-auth",
       "counts": {
         "scratch": 123,
-        "full": 19227,
-        "focused": 305
+        "full": 19233,
+        "focused": 311
       },
       "contextReductionPercent": 98.4,
-      "focusedMinusScratch": 182,
+      "focusedMinusScratch": 188,
       "prebuiltChecks": [
         "A second reservation at the same facility and hour is rejected."
       ],
@@ -1057,11 +1108,11 @@
       "configuration": "fleet-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 18901,
-        "focused": 296
+        "full": 18907,
+        "focused": 302
       },
       "contextReductionPercent": 98.4,
-      "focusedMinusScratch": 187,
+      "focusedMinusScratch": 193,
       "prebuiltChecks": [
         "Distance totals and service status update after each trip."
       ],
@@ -1074,11 +1125,11 @@
       "configuration": "research-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 18792,
-        "focused": 297
+        "full": 18798,
+        "focused": 303
       },
       "contextReductionPercent": 98.4,
-      "focusedMinusScratch": 183,
+      "focusedMinusScratch": 189,
       "prebuiltChecks": [
         "Only the assigned contributor and lead can view the experiment."
       ],
@@ -1091,11 +1142,11 @@
       "configuration": "assets-local",
       "counts": {
         "scratch": 102,
-        "full": 9180,
-        "focused": 261
+        "full": 9188,
+        "focused": 269
       },
-      "contextReductionPercent": 97.2,
-      "focusedMinusScratch": 159,
+      "contextReductionPercent": 97.1,
+      "focusedMinusScratch": 167,
       "prebuiltChecks": [
         "Both versions appear and duplicate content is rejected."
       ],
@@ -1108,11 +1159,11 @@
       "configuration": "career-local",
       "counts": {
         "scratch": 107,
-        "full": 9188,
-        "focused": 263
+        "full": 9194,
+        "focused": 269
       },
       "contextReductionPercent": 97.1,
-      "focusedMinusScratch": 156,
+      "focusedMinusScratch": 162,
       "prebuiltChecks": [
         "The dashboard keeps the next follow-up and completed goals after restarting."
       ],

@@ -250,6 +250,30 @@
     }
   ],
   "modules": [
+    {
+      "schemaVersion": 1,
+      "id": "local-ai",
+      "version": "0.1.0",
+      "slot": "chatbot",
+      "provides": [
+        "local-generation"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "environment": [
+        {
+          "key": "OLLAMA_MODEL",
+          "scope": "server",
+          "required": false,
+          "description": "Installed local Ollama model for optional generation"
+        }
+      ],
+      "provenance": {
+        "source": "First-party local inference adapter",
+        "license": "MIT"
+      }
+    },
     { "schemaVersion": 1, "id": "react-vite", "version": "0.1.0", "slot": "frontend", "provides": ["browser-ui"], "provenance": { "source": "https://github.com/vitejs/vite", "license": "MIT" } },
     { "schemaVersion": 1, "id": "express", "version": "0.1.0", "slot": "backend", "provides": ["http-api"], "provenance": { "source": "https://github.com/expressjs/express", "license": "MIT" } },
     { "schemaVersion": 1, "id": "sqlite", "version": "0.1.0", "slot": "database", "provides": ["sqlite-storage"], "environment": [{ "key": "DATABASE_PATH", "scope": "server", "required": false, "description": "Override the local SQLite file path" }], "provenance": { "source": "https://github.com/nodejs/node", "license": "MIT" } },
@@ -356,6 +380,398 @@
       "defaultConfiguration": "chat-docker-auth",
       "configurations": [{"id": "chat-docker-auth", "lockfile": "catalog/ops-lock.json", "modules": {"frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "postgres@0.1.0", "auth": "better-auth-pg@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0"}}],
       "context": {"realtime-chat": {"sources": ["chat/workspace.tsx", "chat/server.mjs", "chat/migrations/001-chat.sql"], "tests": ["tests/chat-harness.mjs"]}}
+    },
+    {
+      "schemaVersion": 1,
+      "id": "resume-analyzer",
+      "version": "0.1.0",
+      "name": "AI Resume Analyzer",
+      "description": "Compare a PDF resume with a role, identify missing keywords and export a writing report.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "AI Tools",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Independent Developers"
+        ]
+      },
+      "presentation": {
+        "screenshot": "previews/resume-analyzer.png",
+        "alt": "Folio resume editor with a match gauge and suggested edits",
+        "demo": "Import a resume or use the sample to check the role match."
+      },
+      "capabilities": [
+        "resume-analyzer"
+      ],
+      "keywords": [
+        "ai resume analyzer",
+        "resume analyzer",
+        "resume analysis",
+        "resume review",
+        "resume matcher",
+        "cv analyzer",
+        "analyze my resume",
+        "resume pdf",
+        "resume keyword match"
+      ],
+      "files": [
+        {
+          "source": "resume-analyzer/client.tsx",
+          "output": "resume-analyzer/client.tsx"
+        },
+        {
+          "source": "resume-analyzer/server.mjs",
+          "output": "resume-analyzer/server.mjs"
+        },
+        {
+          "source": "resume-analyzer/App.tsx",
+          "output": "resume-analyzer/App.tsx"
+        },
+        {
+          "source": "resume-analyzer/analysis.ts",
+          "output": "resume-analyzer/analysis.ts"
+        },
+        {
+          "source": "resume-analyzer/folio.css",
+          "output": "resume-analyzer/folio.css"
+        },
+        {
+          "source": "resume-analyzer/guide.md",
+          "output": "resume-analyzer/guide.md"
+        },
+        {
+          "source": "ai-workspace/ui.tsx",
+          "output": "ai-workspace/ui.tsx"
+        },
+        {
+          "source": "ai-workspace/studio.css",
+          "output": "ai-workspace/studio.css"
+        },
+        {
+          "source": "ai-workspace/server.mjs",
+          "output": "ai-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/records.sql",
+          "output": "ai-workspace/records.sql"
+        },
+        {
+          "source": "ai-workspace/guide.md",
+          "output": "ai-workspace/guide.md"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/pdf.ts",
+          "output": "ai-workspace/pdf.ts"
+        },
+        {
+          "source": "ai-workspace/workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "resume-analyzer/checks.mjs",
+          "output": "resume-analyzer/checks.mjs"
+        }
+      ],
+      "defaultConfiguration": "resume-analyzer-local",
+      "configurations": [
+        {
+          "id": "resume-analyzer-local",
+          "lockfile": "catalog/pdf-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "local-ai@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "resume-analyzer": {
+          "sources": [
+            "resume-analyzer/client.tsx",
+            "resume-analyzer/server.mjs",
+            "resume-analyzer/App.tsx",
+            "resume-analyzer/analysis.ts",
+            "resume-analyzer/folio.css",
+            "ai-workspace/ui.tsx",
+            "ai-workspace/studio.css",
+            "ai-workspace/server.mjs",
+            "ai-workspace/records.sql",
+            "local-workspace/server.mjs",
+            "ai-workspace/pdf.ts"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs",
+            "resume-analyzer/checks.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pdf-chat",
+      "version": "0.1.0",
+      "name": "Chat with PDF (RAG)",
+      "description": "Ask questions about a PDF, inspect highlighted sources and export a conversation with page references.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "AI Tools",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Independent Developers"
+        ]
+      },
+      "presentation": {
+        "screenshot": "previews/pdf-chat.png",
+        "alt": "Leaflet text reader and document conversation",
+        "demo": "Ask about the sample or open your own text PDF."
+      },
+      "capabilities": [
+        "pdf-chat"
+      ],
+      "keywords": [
+        "chat with pdf",
+        "chat with a pdf",
+        "chat with my pdf",
+        "pdf chat",
+        "rag",
+        "pdf questions",
+        "pdf assistant",
+        "document chat",
+        "pdf chatbot"
+      ],
+      "files": [
+        {
+          "source": "pdf-chat/client.tsx",
+          "output": "pdf-chat/client.tsx"
+        },
+        {
+          "source": "pdf-chat/server.mjs",
+          "output": "pdf-chat/server.mjs"
+        },
+        {
+          "source": "pdf-chat/App.tsx",
+          "output": "pdf-chat/App.tsx"
+        },
+        {
+          "source": "pdf-chat/search.ts",
+          "output": "pdf-chat/search.ts"
+        },
+        {
+          "source": "pdf-chat/reader.css",
+          "output": "pdf-chat/reader.css"
+        },
+        {
+          "source": "pdf-chat/guide.md",
+          "output": "pdf-chat/guide.md"
+        },
+        {
+          "source": "ai-workspace/ui.tsx",
+          "output": "ai-workspace/ui.tsx"
+        },
+        {
+          "source": "ai-workspace/studio.css",
+          "output": "ai-workspace/studio.css"
+        },
+        {
+          "source": "ai-workspace/server.mjs",
+          "output": "ai-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/records.sql",
+          "output": "ai-workspace/records.sql"
+        },
+        {
+          "source": "ai-workspace/guide.md",
+          "output": "ai-workspace/guide.md"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/pdf.ts",
+          "output": "ai-workspace/pdf.ts"
+        },
+        {
+          "source": "ai-workspace/workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "pdf-chat/checks.mjs",
+          "output": "pdf-chat/checks.mjs"
+        }
+      ],
+      "defaultConfiguration": "pdf-chat-local",
+      "configurations": [
+        {
+          "id": "pdf-chat-local",
+          "lockfile": "catalog/pdf-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "local-ai@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "pdf-chat": {
+          "sources": [
+            "pdf-chat/client.tsx",
+            "pdf-chat/server.mjs",
+            "pdf-chat/App.tsx",
+            "pdf-chat/search.ts",
+            "pdf-chat/reader.css",
+            "ai-workspace/ui.tsx",
+            "ai-workspace/studio.css",
+            "ai-workspace/server.mjs",
+            "ai-workspace/records.sql",
+            "local-workspace/server.mjs",
+            "ai-workspace/pdf.ts"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs",
+            "pdf-chat/checks.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "personal-assistant",
+      "version": "0.1.0",
+      "name": "Personal Assistant",
+      "description": "Capture tasks and notes in plain English, review a daily plan and resolve scheduling conflicts.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "AI Tools",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Independent Developers"
+        ]
+      },
+      "presentation": {
+        "screenshot": "previews/personal-assistant.png",
+        "alt": "Daylight agenda with a weekly date picker and a daily brief",
+        "demo": "Turn a quick note into a scheduled task and check it off."
+      },
+      "capabilities": [
+        "personal-assistant"
+      ],
+      "keywords": [
+        "personal assistant",
+        "daily assistant",
+        "plan my day",
+        "daily planner",
+        "personal organizer",
+        "daily agenda",
+        "natural language tasks"
+      ],
+      "files": [
+        {
+          "source": "personal-assistant/client.tsx",
+          "output": "personal-assistant/client.tsx"
+        },
+        {
+          "source": "personal-assistant/server.mjs",
+          "output": "personal-assistant/server.mjs"
+        },
+        {
+          "source": "personal-assistant/App.tsx",
+          "output": "personal-assistant/App.tsx"
+        },
+        {
+          "source": "personal-assistant/planner.ts",
+          "output": "personal-assistant/planner.ts"
+        },
+        {
+          "source": "personal-assistant/day.css",
+          "output": "personal-assistant/day.css"
+        },
+        {
+          "source": "personal-assistant/guide.md",
+          "output": "personal-assistant/guide.md"
+        },
+        {
+          "source": "ai-workspace/ui.tsx",
+          "output": "ai-workspace/ui.tsx"
+        },
+        {
+          "source": "ai-workspace/studio.css",
+          "output": "ai-workspace/studio.css"
+        },
+        {
+          "source": "ai-workspace/server.mjs",
+          "output": "ai-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/records.sql",
+          "output": "ai-workspace/records.sql"
+        },
+        {
+          "source": "ai-workspace/guide.md",
+          "output": "ai-workspace/guide.md"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ai-workspace/workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "personal-assistant/checks.mjs",
+          "output": "personal-assistant/checks.mjs"
+        }
+      ],
+      "defaultConfiguration": "personal-assistant-local",
+      "configurations": [
+        {
+          "id": "personal-assistant-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "local-ai@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "personal-assistant": {
+          "sources": [
+            "personal-assistant/client.tsx",
+            "personal-assistant/server.mjs",
+            "personal-assistant/App.tsx",
+            "personal-assistant/planner.ts",
+            "personal-assistant/day.css",
+            "ai-workspace/ui.tsx",
+            "ai-workspace/studio.css",
+            "ai-workspace/server.mjs",
+            "ai-workspace/records.sql",
+            "local-workspace/server.mjs"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs",
+            "personal-assistant/checks.mjs"
+          ]
+        }
+      }
     },
     {
       "schemaVersion": 1,

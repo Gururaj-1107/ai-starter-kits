@@ -1,3 +1,4 @@
+import {customizeLabels} from '../catalog/labels.mjs';
 import {addRecords} from './record-generator.mjs';
 import {memory,contrast} from './studio.mjs';
 import {agents,themes,themed,parseBlueprint} from '../catalog/blueprint.mjs';
@@ -114,6 +115,7 @@ export async function buildPlan(catalog,value,prepare){
   }
   files.set('index.html',html);
   if(plan.studio?.models&&!themed.includes(resolved.template.id))throw Error('Choose a customizable starter.');
+  customizeLabels(files,resolved.template.id,plan.studio?.labels);
   addRecords(files,plan,resolved.template.id);
   const graph=architecture(files,resolved);
   files.set(blueprintPath,JSON.stringify(plan));

@@ -5,3 +5,5 @@ These exported file maps come from Starter Kits `v1.1.0` at `0945b214a80dab853d5
 To verify provenance, check out the tag and compose `tracker-local` and `inventory-docker-auth` using that checkout's catalog, `sourcePaths`, and `composeProject`. Compare the resulting path and content entries with the matching JSON maps. The runtime tests boot those exact file maps, apply the browser upgrade, and reopen the previous SQLite file or PostgreSQL volume.
 
 The construction, roadmap, field-inspection and experiment-tracker maps and catalog-e246bda.json preserve the pre-Studio 2.0 export from e246bda. Recompose the corresponding local presets at that revision to verify them.
+
+The catalog-3ed0689.json fingerprint inventory is the 85-preset tree before integrating work/vaidy. Recompose the defaults and feature presets at 3ed0689 to verify the file hashes.
