@@ -2,9 +2,11 @@
 
 The contributor branch `work/vaidy` includes `main` through PR #30 (7d86929). Keep the teammate merge and deployment separate. Recheck Git status, remote branches, open PRs and Linux and Windows checks on the reviewed head.
 
-## Homepage walkthrough
+## Homepage gallery and walkthrough
 
-Open `/#overview-heading` to try the Grocery walkthrough. While the preview is at least half visible, scroll over either column to move between steps. A new gesture beyond either end scrolls the page. Keep the three step buttons, automatic rotation and reduced-motion behavior. The preview images in `site/public/showcase/` come from the Commerce catalog, the live Grocery demo and the Grocery configuration page. Run `node --test --test-name-pattern="homepage slideshow|walkthrough handles the wheel" site/browser.test.mjs` after building the site.
+Keep the opening actions focused on browsing starters and seeing the walkthrough. Use the header to start or continue a project and the catalog to enter a brief. The gallery starts with Retail and cycles through seven live demos using the arrows or a horizontal swipe. Clicking the center preview opens that demo in the same tab. Configure starter uses the selected project's default configuration.
+
+Open `/#overview-heading` to try the Grocery walkthrough. While the preview is at least half visible, scroll over either column to move between steps. A new gesture beyond either end scrolls the page. Keep the three step buttons, automatic rotation and reduced-motion behavior. The preview images in `site/public/showcase/` come from the Commerce catalog, the live Grocery demo and the Grocery configuration page. Run `node --test --test-name-pattern="homepage|walkthrough handles the wheel" site/browser.test.mjs` after building the site.
 
 ## Project Architect checks
 

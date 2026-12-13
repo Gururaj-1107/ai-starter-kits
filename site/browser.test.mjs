@@ -43,6 +43,39 @@ async function followHeader(page, name) {
   await link.click();
 }
 
+test('the homepage gallery cycles through all live demos and configures the selected starter', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true });
+  await page.goto(origin);
+  const gallery = page.getByRole('group', { name: 'Featured starter previews' });
+  const demo = gallery.getByRole('link', { name: 'Try live demo', exact: true });
+  await demo.waitFor();
+  assert.equal(await page.locator('.landing-actions').getByRole('link').count(), 2);
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1440, 1024, 930, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Overflow at ' + width);
+  }
+
+  for (const id of ['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']) {
+    assert.equal(await demo.getAttribute('href'), new URL('demo/?starter=' + id, origin).href);
+    await gallery.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await gallery.getByRole('button', { name: 'Next starter' }).click();
+  }
+  assert.equal(await demo.getAttribute('href'), new URL('demo/?starter=retail', origin).href);
+  await gallery.evaluate(target => {
+    const touch = clientX => new Touch({ identifier: 1, target, clientX, clientY: 400 });
+    target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(240)], bubbles: true }));
+    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(80)], bubbles: true }));
+  });
+  await gallery.getByText('AI Resume Analyzer', { exact: true }).waitFor();
+  await gallery.getByRole('button', { name: 'Configure starter' }).click();
+  await page.waitForURL(new URL('build/?configuration=resume-analyzer-local', origin).href);
+  assert.equal(page.context().pages().length, 1);
+});
+
 test('the homepage slideshow loops in view with only step buttons', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
@@ -1108,10 +1141,11 @@ test('Grocery live demo runs the storefront, cart, and purchasing entirely in th
   assert.equal(await brief.isVisible(), false);
   const featured = page.getByRole('group', { name: 'Featured starter previews' });
   const featuredDemo = page.getByRole('link', { name: 'Try live demo', exact: true });
-  await featured.getByRole('button', { name: 'Team chat', exact: true }).press('Enter');
+  const previous = featured.getByRole('button', { name: 'Previous starter' });
+  await previous.press('Enter');
   assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=chat', origin).href);
-  assert.equal(await featured.getByRole('button', { name: 'Team chat', exact: true }).getAttribute('aria-pressed'), 'true');
-  await featured.getByRole('button', { name: 'Grocery', exact: true }).press('Enter');
+  assert.equal(await featured.locator('strong').innerText(), 'Real-time Team Chat');
+  await previous.press('Enter');
   assert.equal(await featuredDemo.getAttribute('href'), new URL('demo/?starter=grocery', origin).href);
   const requests = [];
   page.context().on('request', (request) => {
@@ -1441,7 +1475,7 @@ test('worker analysis recommends context, compares snapshots and stores decision
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   await page.goto(origin);
-  await page.locator('.landing-actions').getByText('Continue project').click();
+  await followHeader(page, 'Continue project');
   const zip=value=>({name:'local.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([
     ['service.ts',"import './model'; export const service="+value],['model.ts','export const value=1;']
   ])))});

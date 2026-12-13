@@ -23,8 +23,8 @@ import './site.css';
 import { Documentation } from './documentation.tsx';
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat','pdf-chat','personal-assistant','resume-analyzer']);
-const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation).slice(0, 4);
+const liveDemos = new Set(['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']);
+const featured = Array.from(liveDemos, id => catalog.templates.find(t => t.id === id && t.presentation)).filter(Boolean);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
@@ -352,7 +352,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
-        <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
+        <Landing featured={featured} count={catalog.templates.length} onSelectFeatured={openBuild} navigate={navigate} />
         <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} />}
