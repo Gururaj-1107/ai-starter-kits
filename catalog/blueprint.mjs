@@ -6,7 +6,7 @@ export const agents={
   Codex:'AGENTS.md',Claude:'CLAUDE.md',Cursor:'.cursor/rules/starter.mdc',Copilot:'.github/copilot-instructions.md'
 };
 export const themes={Ocean:'#0959a6',Forest:'#13664f',Plum:'#703d94',Ember:'#a33c20'};
-export const themed=['study-planner','grant-tracker','hackathon-team','practice','construction','recruitment','restaurant','placement','freelance','warehouse','submission','roadmap'];
+export const themed=['study-planner','grant-tracker','hackathon-team','practice','construction','recruitment','restaurant','placement','freelance','warehouse','submission','roadmap','apartment','research','fleet','assets','career'];
 export const blueprintLimit=24*1024;
 const original=z.strictObject({
   schemaVersion:z.literal(1),

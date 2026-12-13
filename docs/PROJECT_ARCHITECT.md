@@ -37,4 +37,12 @@ Each project contains PROJECT_MEMORY.md, DECISIONS.md, NEXT_TASK.md and CONTEXT_
 - Hackathon Submission Hub exposes only published projects through the public showcase JSON route. Approval locks further revisions.
 - Personal Learning Roadmap keeps skill dependencies and weekly review dates in local SQLite.
 
-The 120 recommendation fixtures use known vocabulary. The 32 synthetic context fixtures include 16 structural file checks. Estimate results describe supplied text only. Record failed trials separately.
+The 200 recommendation fixtures use known vocabulary. The 50 synthetic context fixtures include 34 structural file checks. Estimate results describe supplied text only. Record failed trials separately.
+
+## Saved records
+Enable saved records on a supported starter to add owner-scoped tables on PostgreSQL or local SQLite tables. The panel has configurable fields, statuses, columns, sample data and search. The host app keeps its built-in domain tables. Open the records panel after startup and use Load examples once. Reload the panel after a sign-in change.
+
+Practice, Construction and Learning Roadmap can also add up to three linked entities. Select a parent and review the generated routes, request shapes and SQL. Read access follows the starter, and create, update and delete controls configure which write endpoints exist. Back up data before changing a previously used schema. The designer only creates tables. It does not migrate existing records to changed field definitions.
+
+## Continue a task
+Choose the task intent, scope and estimated input budget. Name a function in the task to select its source. Compare checkpoints against the opened project to review stale selections. Recheck the imported verification results before updating the verification summary. The estimate excludes tools, retries and agent output.

@@ -25,3 +25,5 @@ Studio 2.0 uses optional v2 studio.models. The trusted records generator attache
 Continue Project uses Babel in the browser to locate named functions. Scope snippets after explicit selection. Checkpoint comparison validates both inputs against the open project. Pending verification files are placeholders until tests run. For Studio 2.0 run node site/context-benchmark.mjs for the 50-case file selection benchmark.
 
 The health panel identifies the next ready task and exports a summary only after validation of local evidence. Imported verification remains unsigned. Direct detail links use starter/?id= under the current site prefix.
+
+Cycle 3 adds assets and career to the SQLite delivery harness and apartment, research and fleet to the PostgreSQL delivery harness. Test the CSV import preview, rollback, duplicate rejection and manager access. Keep inbox queries scoped to visible rows. Rebuild the seven local previews only from trusted source with node site/capture-starters.mjs.

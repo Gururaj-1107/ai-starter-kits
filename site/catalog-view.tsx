@@ -243,7 +243,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </select></label>
       <label>Capability or collection <select value={ability} onChange={event=>{setAbility(event.target.value);setPage(0);}}>
         <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
-        <option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
+        <option value="csv-import">Import CSV</option><option value="notifications">Notifications</option><option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
         <option value="reporting">CSV reporting</option><option value="activity">Activity history</option>
       </select></label>
       {!!recent.length&&<span>Recent in this tab {recent.map(id=><button key={id} className="text-button" onClick={()=>onSelect(id)}>{id}</button>)}</span>}

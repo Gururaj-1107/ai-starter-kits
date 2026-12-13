@@ -1,7 +1,8 @@
 import {serve,requireRole,Failure} from '../ops/server.mjs';
 import * as workflow from './workflow.mjs';
 
-await serve('warehouse','warehouse/migrations/001-init.sql',(app,db)=>{
+await serve('warehouse','warehouse/migrations/001-init.sql',async (app,db)=>{
+  // feature registrations
   app.get('/api/workspace',async(_req,res)=>{
     const {id,role}=res.locals.user;
     const data={};
