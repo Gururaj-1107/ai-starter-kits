@@ -2,7 +2,7 @@
   "starters": {
     "grocery": {
       "version": "0.4.1",
-      "baselineId": "d22acd04a34514c5fc16db250d5eb10b9d22bfeae8208dd2636902b7d6c3c939",
+      "baselineId": "9f451db35f85f4c24865739d4f660868fe571f5a26e259ed1dfd303f3e814139",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -27,7 +27,7 @@
     },
     "retail": {
       "version": "0.2.0",
-      "baselineId": "70074da19421e1feb7f3e7deb5330a8178dac88de88ee9b687c513befd42f14c",
+      "baselineId": "7b88881b3d79be718e184048a84d269b0233ff7ca41e95e6cd3d5e4bc5cef57c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -52,7 +52,7 @@
     },
     "employees": {
       "version": "0.2.0",
-      "baselineId": "28e2ab3913c8bebe231fb8ddd06d43385e3e2ca00aa5e68adbaf698b3855d139",
+      "baselineId": "394bd37ef2b1dab85b921f2921c250528cb7a603067137b18a44ed2b25cdf2f2",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -77,7 +77,7 @@
     },
     "chat": {
       "version": "0.1.0",
-      "baselineId": "78f4e296dfdd73ebee60ee35074294bdb3b27ff3a7f5b09f4a970e8464ad2526",
+      "baselineId": "977aff7b93f315a97c122d88780a0b3bc085e91ff58359078781034f100a9af4",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -177,7 +177,7 @@
     },
     "supplier-quotes": {
       "version": "0.1.0",
-      "baselineId": "0fedbb6798a50df076e2043b35f7b4d5b1fc979067005f3fdca099f2308b2049",
+      "baselineId": "ae9b4247de1a6c4a4e19ff522f718d9059947fcbff5df831eb78864efa415209",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -202,7 +202,7 @@
     },
     "inventory": {
       "version": "0.2.0",
-      "baselineId": "57f47ec39d6ff7913bf81ec8e6bda9cbdf912aeb8b65206bfef371dac60f7159",
+      "baselineId": "4437f68e76503f06f47632f88f66af994d60dc8e1ac949788cc4ec88912cdecc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -227,7 +227,7 @@
     },
     "print-jobs": {
       "version": "0.1.0",
-      "baselineId": "f1623f292aa35f31bfa160c3ad9d2d24870755a92eb2b0cba85e7fd273f7f485",
+      "baselineId": "8880b698c0f96dfb0f9d91c3a8cd5a40cbe1b26d3947e62dc9b63863e320bc7e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -252,7 +252,7 @@
     },
     "translation-review": {
       "version": "0.1.0",
-      "baselineId": "56751cd88ea9082c90f9276ae8d57e216526cabc6f6f37438f75d571f4610f9d",
+      "baselineId": "5091b113096db6472ecb79c3aafd812446ad863cc88736b5c00ab49ec5ba2d30",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -277,7 +277,7 @@
     },
     "plant-care": {
       "version": "0.1.0",
-      "baselineId": "8be0c173809c85f86c17897de8c0ff1a49a6846dcc5df0806f02499198cd80db",
+      "baselineId": "7cb0adaf42e89998698b50c9ac77429c6d48ab9be300b80e6a16f6153b142b9a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -302,7 +302,7 @@
     },
     "incidents": {
       "version": "0.1.0",
-      "baselineId": "ff03d25c3da445d321bc872ed962330e91538c66f9ae0ff33159ed79c4ffa0ab",
+      "baselineId": "59fbb29c1e6d1c0c5bb0755b35ba1df10226b359a15d5015c5432b78885dad9c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -327,7 +327,7 @@
     },
     "assignments": {
       "version": "0.1.0",
-      "baselineId": "cbf04cc2acc352d935361edee3f9a9505ac46085a72d085dc480d987ff49aa08",
+      "baselineId": "0a53668bec86cc7322bed5b42804630f956f3680c75b8ba978d9b6fc7d11a9ff",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -352,7 +352,7 @@
     },
     "events": {
       "version": "0.1.0",
-      "baselineId": "c983cde28f5e3403856a7065938d382237d8fb69032678aa4f9c9ab81ebfc48b",
+      "baselineId": "1ef4fd9b1c4604eabb5711a738ca3e8e808b601ca69278429224de8f4532461e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -377,7 +377,7 @@
     },
     "lending": {
       "version": "0.1.0",
-      "baselineId": "a4a3839af749295ac6f947ca234ce915c82d0bb91e456a1ecd43ba5c608f5db5",
+      "baselineId": "11510d9530eb4ede482dd98e1369886770e66e453282ad193b5a5b6279ac6df4",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -402,7 +402,7 @@
     },
     "volunteers": {
       "version": "0.1.0",
-      "baselineId": "51a0c9aa71add6c9f5b15d651da2dbbcb4c4654fb25f74dca78429d49a8b254f",
+      "baselineId": "d237c3aff6ada254b6e169d2a03bcab4943eb4ad2387c9530da3f0fe3e01b320",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -427,7 +427,7 @@
     },
     "study-planner": {
       "version": "0.1.0",
-      "baselineId": "eeac1522cd072364decf785d9e2134b62ffdcdc9ec07e4786199c16ebb1f4d46",
+      "baselineId": "41b593b061d7a2514c4544067f8cd44d57d5e5b6313b64c6593517d335b26782",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -452,7 +452,7 @@
     },
     "csv-review": {
       "version": "0.1.0",
-      "baselineId": "bfecfe0eedf7986d8d1a48828eee402522091922bee1bf7f70393c7b88a316bb",
+      "baselineId": "002e49c059bdd947c2f362a930987f843af28805e505ac12d93f3d596f53c9ac",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -477,7 +477,7 @@
     },
     "appointments": {
       "version": "0.1.0",
-      "baselineId": "4653071f87b6e4932500822ce9fdad9d5156d2965b0c337b0a90a87553d8472a",
+      "baselineId": "ac35bf7e85fdad0c7375f8ec377c3e29c988356e07ff96ab6ba352d5784422c9",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -502,7 +502,7 @@
     },
     "reading-library": {
       "version": "0.1.0",
-      "baselineId": "de2f51ad081be33328c1075ba96e473224abeb95b4d78a3dc2241809433b9d33",
+      "baselineId": "0d1e2270c819043ce134c6a0c9f8eda3bb4fd3e72202876f026712b254ccc78a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -527,7 +527,7 @@
     },
     "budget-ledger": {
       "version": "0.1.0",
-      "baselineId": "c80f064e403d0e17e37bc1049cdcdf41aaf0fe31ef7820570453e8934ac58c1e",
+      "baselineId": "894b1d8693b04e787887335145a3da7d3188c9ca7be45a36ce840654c31b5f2a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -552,7 +552,7 @@
     },
     "grant-tracker": {
       "version": "0.1.0",
-      "baselineId": "72083540fcef28f71d19278ed4eabb0d9a057766a19551bb930be9408c92d4bc",
+      "baselineId": "2004515c7836c437d20f545da323b74c2e615ba3526ed70b26f2fca1f61ce84e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -577,7 +577,7 @@
     },
     "classroom-quiz": {
       "version": "0.1.0",
-      "baselineId": "a5ee3d145546e2cfeadf1704bea5ddde6d776fea63f9a262a84492c9dd459cc4",
+      "baselineId": "38e93972a02ebf2ad7c407887a2364c636e9cbb44ab0ab8ec3ae31c171e99358",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -602,7 +602,7 @@
     },
     "publishing-desk": {
       "version": "0.1.0",
-      "baselineId": "6c88015615b3680402b8e72ba638dd669ee9b1a2b4930579ae77fc8ea7b1fcbb",
+      "baselineId": "183d0926c5f728c0c9b7e5b0f720034bb45db59f71f9cace8786a28ba22f4461",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -627,7 +627,7 @@
     },
     "accessibility-remediation": {
       "version": "0.1.0",
-      "baselineId": "2374c7fa68c3bac51fb939590b2635f472e9ba574f5c3aca4d1452802e26d16c",
+      "baselineId": "bd282e92f4869cace67bfed23ef5fde4ff478b943ee8784ba8f12a6d6cbba834",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -652,7 +652,7 @@
     },
     "field-inspection": {
       "version": "0.1.0",
-      "baselineId": "fc4860e5322edb02e90643c30ec02413b3faee3ded500628eac9672eeddb329b",
+      "baselineId": "4eb829ac7ffad44988bb14dae0ea05d6f6181f9b49141cd201ccdd298c296d13",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -677,7 +677,7 @@
     },
     "dataset-labeling": {
       "version": "0.1.0",
-      "baselineId": "061d49e241b3e554a3b9f060629c40a7cb1328195e548f7504699965696c6137",
+      "baselineId": "f6ddd0a38e89868371a8f4553b5e9652bf7201b1952db3c8d8e70005f69b30b8",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -702,7 +702,7 @@
     },
     "conference-review": {
       "version": "0.1.0",
-      "baselineId": "849299915f14b777767cb74f6cb43e0f1cb66e4b03727d0945bee0af9c81bd40",
+      "baselineId": "704cb037218f5e9e5192eaf8355b7cd087eb43ebdaec8a3d951b8f8c9723571e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -727,7 +727,7 @@
     },
     "procedure-acknowledgment": {
       "version": "0.1.0",
-      "baselineId": "e5990d7aadf185bfe7bc85b9b2f467e1d507c4a5444272a4636ebce0edea6ec6",
+      "baselineId": "e146662e8220423b386753b529293c0e9ea1878489b89de6c07b2c96ab4fa715",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -752,7 +752,7 @@
     },
     "recipe-scaling": {
       "version": "0.1.0",
-      "baselineId": "81dc17868135e96a6de0ad379312b4f3a9ee5519dfdc7552d9803bcf99fdd9e9",
+      "baselineId": "9bf370edd39ab4ebbf6cac86ac376c71619fcde8028c3dfbbc1a5f8b0837081a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -777,7 +777,7 @@
     },
     "public-changelog": {
       "version": "0.1.0",
-      "baselineId": "e5cf88497cd22af756de12404f6714018a3dc0fa88511367cf816bf4fa5e249b",
+      "baselineId": "c81b3c947270dae4c1686a80d7fcc5c41ac61ec8db18dfc79d770e83c161ca02",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -802,7 +802,7 @@
     },
     "resource-directory": {
       "version": "0.1.0",
-      "baselineId": "4ed0c89e984e6f1b46a9a60c8d504c98cfde3643002e67e3b6a3589e5632b93e",
+      "baselineId": "586e74d80b6c6f63929fe2ecc8ac234b9d836ed01190a05fbc6a035eec78221f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -827,7 +827,7 @@
     },
     "training-matrix": {
       "version": "0.1.0",
-      "baselineId": "9f60a023f324c1fdbddbe45371fb92fae01a2fab2f41a7dbb2a9c7cbfe55737f",
+      "baselineId": "ae614c84dcdc23e5bc539de2ec60c99184e77ebfa4a34d130ff9596f138b30db",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -852,7 +852,7 @@
     },
     "hackathon-team": {
       "version": "0.1.0",
-      "baselineId": "06536bded45d4a230da51c336b6d6fb56a67d6c71448f4e4b35baf327cbab629",
+      "baselineId": "d31c595c643076495ca0fbcb4d5cb3b459bc35b0805f7b9f16499daa66a2b927",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -877,7 +877,7 @@
     },
     "incident-status": {
       "version": "0.1.0",
-      "baselineId": "a499d16a5e40a1e4ef87933d6448a20b69c469420f2370cda2d742d269c7d0c2",
+      "baselineId": "cbecfdac11b544d22959a38f7d2a0249c94542fc10d18ca2a22373653fc7960e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -902,7 +902,7 @@
     },
     "equipment-lending": {
       "version": "0.1.0",
-      "baselineId": "e35eb0ebd4e41a2a24c09302bd7c57d8aa509ccf4f05bd0f1bca5ca257e6ca6a",
+      "baselineId": "b643b8a190bae58f441cbadbfec4a9cd30b85bf1882684cf5bbbce211f2c49f8",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -927,7 +927,7 @@
     },
     "feedback-roadmap": {
       "version": "0.1.0",
-      "baselineId": "16ee58190935bf05cba227040e53abd25efdc1e7ecd9b6ac34a9278f2cfb7e85",
+      "baselineId": "95b2b4380fbf05aef7909de55c4b87743ff1f5f53500a43b10996f700431d6bc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -960,7 +960,7 @@
           "ui": { "rating": 4, "note": "The split view pairs editable job and resume text with a labelled score, metrics and keyword chips." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 113 ms. No sustained workload measurement." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 144 ms. No sustained workload measurement." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Checks reject blank resumes and distinguish Java from JavaScript. The heuristic can miss synonyms." },
@@ -985,7 +985,7 @@
           "ui": { "rating": 4, "note": "The text reader and conversation share a page with highlighted evidence and page navigation." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 133 ms. No sustained workload measurement." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 120 ms. No sustained workload measurement." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Tests verify page two, reject forged sources and handle questions with no matching terms. Scans require OCR." },
@@ -1010,7 +1010,7 @@
           "ui": { "rating": 4, "note": "A daily brief and progress summary sit alongside a dated agenda with priority and completion states." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 119 ms. No sustained workload measurement." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 105 ms. No sustained workload measurement." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Checks cover a year boundary, overlapping times, invalid time input and completion. The parser supports limited English formats." },
@@ -1027,7 +1027,7 @@
     },
     "subscription-planner": {
       "version": "0.1.0",
-      "baselineId": "44d6cc7d854fac93e81b1365db0ccc6cabc7f6596e69a5babcaaaced5dda91a5",
+      "baselineId": "b30c2c8981b121b5df9dbc5bf8100f2f9c4cb1e0a1f6861d51f165b320b37d51",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1052,7 +1052,7 @@
     },
     "experiment-tracker": {
       "version": "0.1.0",
-      "baselineId": "183d9ef5954c94e75ef69ad6016bac88f7e8cdcc93557bca0a726a43a058e6d3",
+      "baselineId": "aeee75502e6dfe847fa2090c033cd3ca9308592ca8d807359556a6807607b62c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1077,7 +1077,7 @@
     },
     "hackathon-judging": {
       "version": "0.1.0",
-      "baselineId": "0c2f251919d8a5e3992e4b55099b91efab29e76f9f2a2ba5e45f87cd1fe0dc1c",
+      "baselineId": "30eb901568e047500ff3b90e762102b8d650a47f8694f730429ec851c5e90e19",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1102,7 +1102,7 @@
     },
     "service-sla": {
       "version": "0.1.0",
-      "baselineId": "83d8c72ed660f155db520622296c43588ad185b815f79e05d7d4f265a03bd00f",
+      "baselineId": "1e3f77cb74ddab8b8c4612e8f401b5691a1cc18845bc44af0eeacd09f19b2ccc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1122,6 +1122,106 @@
           "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
         },
         "testedConfiguration": "service-sla-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "practice": {
+      "version": "0.1.0",
+      "baselineId": "a85717f7a8241e722a525409f268226d4cb583a1a045a84f8739d249751e96ff",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Organize competitive programming problems by topic and difficulty, import CSV and schedule revision from attempt history." },
+          "ui": { "rating": 3, "note": "Problems and attempts share a topic-based review queue." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 122 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "Checks reject malformed imports and formula titles and verify a saved attempt." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Attempts update the revision queue and weak topics." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "practice-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "construction": {
+      "version": "0.1.0",
+      "baselineId": "d5aff2ae0721ff67c509b893cc0e5722ddfc21e7a98ca6e8521f72730596fb6f",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Track project milestones, material purchases by supplier and planned versus actual costs." },
+          "ui": { "rating": 3, "note": "The project view brings milestones and spending together." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 121 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "The workflow rejects negative costs and preserves the budget variance on restart." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Links milestones with supplier expenses and budget variance." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "construction-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "recruitment": {
+      "version": "0.1.0",
+      "baselineId": "4f03faf96c0340313bcb56a076746741080d95e8410fa76f77a7cd78b03ff912",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Schedule interviews, collect assigned reviewer evaluations and make hiring decisions." },
+          "ui": { "rating": 3, "note": "Recruiter and reviewer actions follow a candidate through the interview stages." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 133 ms. No sustained workload measurement." },
+          "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
+          "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
+          "reliability": { "rating": 4, "note": "Role checks and invalid stage transitions are exercised in the exported workflow." },
+          "scalability": { "rating": 2, "note": "Database-backed roles and transactions. No sustained traffic measurement." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Scheduling and feedback gate a hiring decision." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "recruitment-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "restaurant": {
+      "version": "0.1.0",
+      "baselineId": "ac10d4b79680c6f4eca604e5ecdaff16b821af59f47305f1c94a2a57e34a6e24",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Manage menu availability, table orders, kitchen tickets, bills and daily sales without a payment gateway." },
+          "ui": { "rating": 3, "note": "Role-specific views follow a table order from service to the kitchen and settlement." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 136 ms. No sustained workload measurement." },
+          "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
+          "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
+          "reliability": { "rating": 4, "note": "Workflow checks reject unauthorized menu changes and duplicate order items." },
+          "scalability": { "rating": 2, "note": "Database-backed roles and transactions. No sustained traffic measurement." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "The ticket ties kitchen status to settlement and manager-only sales figures." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "restaurant-docker-auth",
         "reviewedOn": "2026-12-13"
       }
     }

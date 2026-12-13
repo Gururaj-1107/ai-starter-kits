@@ -778,6 +778,62 @@
       "remainingChecks": [
         "Exclude entries outside the displayed week."
       ]
+    },
+    {
+      "id": "practice-first-change",
+      "configuration": "practice-local",
+      "area": "practice",
+      "brief": "Coding Practice Journal. Filter the collection to problems due today.",
+      "scratchPrompt": "Build this starter workflow. Organize competitive programming problems by topic and difficulty, import CSV and schedule revision from attempt history. Filter the collection to problems due today.",
+      "remainingTask": "Filter the collection to problems due today.",
+      "prebuiltChecks": [
+        "The weak topic and next revision date appear."
+      ],
+      "remainingChecks": [
+        "Future revisions are excluded."
+      ]
+    },
+    {
+      "id": "construction-first-change",
+      "configuration": "construction-local",
+      "area": "construction",
+      "brief": "Construction Cost Planner. Add a cost breakdown by supplier.",
+      "scratchPrompt": "Build this starter workflow. Track project milestones, material purchases by supplier and planned versus actual costs. Add a cost breakdown by supplier.",
+      "remainingTask": "Add a cost breakdown by supplier.",
+      "prebuiltChecks": [
+        "The variance CSV includes the signed difference in cents."
+      ],
+      "remainingChecks": [
+        "Supplier totals match the project actual cost."
+      ]
+    },
+    {
+      "id": "recruitment-first-change",
+      "configuration": "recruitment-docker-auth",
+      "area": "recruitment",
+      "brief": "Recruitment Pipeline. Add a recruiter filter by hiring stage.",
+      "scratchPrompt": "Build this starter workflow. Schedule interviews, collect assigned reviewer evaluations and make hiring decisions. Add a recruiter filter by hiring stage.",
+      "remainingTask": "Add a recruiter filter by hiring stage.",
+      "prebuiltChecks": [
+        "Other reviewers cannot see the applicant."
+      ],
+      "remainingChecks": [
+        "Reviewers cannot access recruiter reports."
+      ]
+    },
+    {
+      "id": "restaurant-first-change",
+      "configuration": "restaurant-docker-auth",
+      "area": "restaurant",
+      "brief": "Restaurant Service. Add a printable table bill.",
+      "scratchPrompt": "Build this starter workflow. Manage menu availability, table orders, kitchen tickets, bills and daily sales without a payment gateway. Add a printable table bill.",
+      "remainingTask": "Add a printable table bill.",
+      "prebuiltChecks": [
+        "Only the manager sees the daily sales totals."
+      ],
+      "remainingChecks": [
+        "The bill uses the price recorded on the order."
+      ]
     }
   ]
 }

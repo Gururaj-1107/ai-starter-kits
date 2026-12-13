@@ -3,7 +3,7 @@ import { routeHref, siteHref } from './routes.mjs';
 import './landing.css';
 
 export type DraftTask = { text: string; area?: string; checks: string[]; review?: boolean };
-export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: string; tasks: DraftTask[] };
+export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: string; tasks: DraftTask[]; blueprint?: unknown };
 
 type FeaturedStarter = { id: string; name: string; defaultConfiguration: string; presentation: { screenshot: string; alt?: string } };
 const previewNames: Record<string, string> = { grocery: 'Grocery', retail: 'Retail', employees: 'People', chat: 'Team chat' };
@@ -19,7 +19,8 @@ export function Landing({ featured, onSelectFeatured, navigate }: {
       <p>Explore full-stack projects you can run yourself. Try a live demo, then download the source, database setup, and run instructions.</p>
       <div className="landing-actions">
         <a href={routeHref('catalog')} className="primary landing-cta" onClick={navigate}>Browse starters</a>
-        <a href={routeHref('catalog',null,'#brief')} onClick={navigate}>Describe your project</a>
+        <a href={routeHref('plan')} onClick={navigate}>Project Architect</a>
+          <a href={routeHref('catalog',null,'#brief')} onClick={navigate}>Describe your project</a>
         <a href={routeHref('open')} onClick={navigate}>Continue project</a>
       </div>
       <a className="landing-overview-link" href={routeHref('home', null, '#overview-heading')} onClick={navigate}>

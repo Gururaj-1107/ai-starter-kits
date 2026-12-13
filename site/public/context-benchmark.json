@@ -4,6 +4,72 @@
   "median": 86.5,
   "cases": [
     {
+      "id": "study-planner-local-calendar",
+      "task": "Test calendar backend export",
+      "referencePassed": "Calendar date formatted",
+      "manual": [
+        "features/calendar.mjs"
+      ],
+      "paths": [
+        "features/calendar.mjs",
+        "tests/tracker-harness.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "tests/tracker-harness.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "auto": 1311,
+      "manualTokens": 465,
+      "full": 8758,
+      "reduction": 85
+    },
+    {
+      "id": "study-planner-local-calendar-reporting",
+      "task": "Filter reporting by category in frontend panel",
+      "referencePassed": "Single category selected",
+      "manual": [
+        "features/panel.tsx"
+      ],
+      "paths": [
+        "features/panel.tsx",
+        "local-workspace/desk.tsx",
+        "features/reporting.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "features/reporting.mjs"
+      ],
+      "auto": 1267,
+      "manualTokens": 549,
+      "full": 9101,
+      "reduction": 86
+    },
+    {
+      "id": "grant-tracker-local-activity",
+      "task": "Review activity database schema",
+      "referencePassed": "Activity references preserved",
+      "manual": [
+        "features/activity.sql"
+      ],
+      "paths": [
+        "features/activity.sql",
+        "features/activity.mjs",
+        "grant-tracker/migrations/001-grants.sql"
+      ],
+      "missing": [],
+      "extra": [
+        "features/activity.mjs",
+        "grant-tracker/migrations/001-grants.sql"
+      ],
+      "auto": 587,
+      "manualTokens": 151,
+      "full": 9016,
+      "reduction": 93
+    },
+    {
       "id": "hackathon-team-local",
       "task": "Continue roster frontend changes",
       "referencePassed": "Roster shows only assigned participants",
@@ -22,8 +88,30 @@
       ],
       "auto": 1482,
       "manualTokens": 525,
-      "full": 7964,
-      "reduction": 81
+      "full": 8369,
+      "reduction": 82
+    },
+    {
+      "id": "hackathon-team-local-reporting",
+      "task": "Review reporting backend summary",
+      "referencePassed": "Completed milestone count",
+      "manual": [
+        "features/reporting.mjs"
+      ],
+      "paths": [
+        "features/reporting.mjs",
+        "local-workspace/server.mjs",
+        "hackathon-team/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "hackathon-team/server.mjs"
+      ],
+      "auto": 1279,
+      "manualTokens": 409,
+      "full": 9552,
+      "reduction": 87
     },
     {
       "id": "incident-status-local",
@@ -42,10 +130,10 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1364,
-      "manualTokens": 952,
-      "full": 7672,
-      "reduction": 82
+      "auto": 1359,
+      "manualTokens": 947,
+      "full": 8072,
+      "reduction": 83
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -66,7 +154,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 15851,
+      "full": 16492,
       "reduction": 96
     },
     {
@@ -88,8 +176,8 @@
       ],
       "auto": 1357,
       "manualTokens": 946,
-      "full": 15591,
-      "reduction": 91
+      "full": 16232,
+      "reduction": 92
     },
     {
       "id": "subscription-planner-local",
@@ -110,8 +198,8 @@
       ],
       "auto": 1485,
       "manualTokens": 528,
-      "full": 7732,
-      "reduction": 81
+      "full": 8132,
+      "reduction": 82
     },
     {
       "id": "experiment-tracker-local",
@@ -130,10 +218,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1409,
+      "auto": 1404,
       "manualTokens": 526,
-      "full": 7614,
-      "reduction": 81
+      "full": 8014,
+      "reduction": 82
     },
     {
       "id": "hackathon-judging-docker-auth",
@@ -152,10 +240,10 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1057,
-      "manualTokens": 894,
-      "full": 16165,
-      "reduction": 93
+      "auto": 1077,
+      "manualTokens": 914,
+      "full": 16806,
+      "reduction": 94
     },
     {
       "id": "service-sla-docker-auth",
@@ -176,8 +264,96 @@
       ],
       "auto": 721,
       "manualTokens": 656,
-      "full": 15882,
-      "reduction": 95
+      "full": 16523,
+      "reduction": 96
+    },
+    {
+      "id": "practice-local",
+      "task": "Show frontend revision topic filters",
+      "referencePassed": "Only due topics selected",
+      "manual": [
+        "practice/client.tsx"
+      ],
+      "paths": [
+        "practice/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1455,
+      "manualTokens": 498,
+      "full": 8445,
+      "reduction": 83
+    },
+    {
+      "id": "construction-local",
+      "task": "Test backend budget regression",
+      "referencePassed": "Budget difference in cents",
+      "manual": [
+        "construction/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "paths": [
+        "tests/delivery-local-harness.mjs",
+        "tests/tracker-harness.mjs",
+        "construction/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "tests/tracker-harness.mjs"
+      ],
+      "auto": 1402,
+      "manualTokens": 990,
+      "full": 8464,
+      "reduction": 83
+    },
+    {
+      "id": "recruitment-docker-auth",
+      "task": "Add database schema for evaluations",
+      "referencePassed": "Score constraint rejects zero",
+      "manual": [
+        "recruitment/migrations/001-init.sql"
+      ],
+      "paths": [
+        "recruitment/migrations/001-init.sql",
+        "recruitment/demo.sql",
+        "ops/database.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "recruitment/demo.sql",
+        "ops/database.mjs"
+      ],
+      "auto": 694,
+      "manualTokens": 267,
+      "full": 17000,
+      "reduction": 96
+    },
+    {
+      "id": "restaurant-docker-auth",
+      "task": "Review backend permissions on sales",
+      "referencePassed": "Kitchen cannot read sales in reference",
+      "manual": [
+        "restaurant/server.mjs",
+        "ops/roles.mjs"
+      ],
+      "paths": [
+        "ops/roles.mjs",
+        "auth/session.mjs",
+        "restaurant/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "auth/session.mjs"
+      ],
+      "auto": 1047,
+      "manualTokens": 884,
+      "full": 17063,
+      "reduction": 94
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {recommendFiles} from './ranking.mjs';
 import React,{useEffect,useRef,useState} from 'react';
 import {remember,verifyEvidence} from './workspace-review.mjs';
 
@@ -42,6 +43,7 @@ export function Evidence({opened,evidence,task}){
 
 export function Intelligence({opened,task,context,budget,setSelected,onAnalysis}){
   const worker=useRef();
+  const cache=useRef(null);
   const [mode,setMode]=useState('Balanced');
   const [busy,setBusy]=useState(false);
   const [result,setResult]=useState();
@@ -50,17 +52,29 @@ export function Intelligence({opened,task,context,budget,setSelected,onAnalysis}
     setResult(null);
     setBusy(false);
     return ()=>{worker.current?.terminate();worker.current=null;};
-  },[task,context?.id,budget,mode]);
+  },[task,context?.id,budget,mode,opened.files]);
   async function start(file){
     stop();setBusy(true);setResult(null);
     try{
+      if(!file&&cache.current?.files===opened.files){
+        const graph=cache.current.graph;
+        if(cache.current?.files===opened.files){
+          const matched=recommendFiles(graph,task,context,mode,budget);
+          setResult({...graph,...matched});onAnalysis(graph.full);setBusy(false);
+        }
+        return;
+      }
       if(file?.size>16*1024*1024)throw Error();
       const w=new Worker(new URL('./intelligence.worker.mjs',import.meta.url),{type:'module'});
       worker.current=w;
       w.onerror=()=>{stop();setResult({error:'Analysis unavailable. Choose context manually.'});};
       w.onmessage=({data})=>{
         if(worker.current!==w)return;
-        stop();setResult(data);if(data.ranked)onAnalysis(data.full);
+        stop();setResult(data);
+        if(data.ranked){
+          cache.current={files:opened.files,graph:data.graph};
+          onAnalysis(data.full);
+        }
       };
       const snapshot=await file?.arrayBuffer();
       if(worker.current===w)w.postMessage({files:opened.files,changes:opened.changes.map(c=>c.path),task,context,mode,budget,snapshot});

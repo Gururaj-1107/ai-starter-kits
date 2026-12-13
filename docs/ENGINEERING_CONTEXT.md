@@ -10,3 +10,8 @@ Use the runtime in .nvmrc. Install locked dependencies separately at root, site 
 - Follow .github/workflows/quality.yml for exact gates. Run npm test, npm run build, npm run site:build, npm run test:phase2, npm run test:increments, benchmark checks, import/upgrade tests and Worker suites as applicable. Record environment limitations and CI evidence separately.
 
 - Continue project uses site/intelligence.worker.mjs and site/analysis.mjs for cancellable Babel parsing and token estimates. Checkpoints with decisions use v3. Preserve v1 and v2. Verification reports are unsigned local evidence. Rebuild historical snapshots only from a trusted revision. See CONTRIBUTING.md for starter commands.
+
+## Project Architect
+- catalog/blueprint.mjs is the shared version 1 schema. site/plan.jsx owns the five steps, site/architect.mjs resolves, prepares and stamps exports and site/architect-review.jsx presents the map, handoff and usage comparison. Never run imported files. Explicit saves use worker/projects.mjs and existing version triggers. Migration 0006 avoids the pending Community migration number.
+- Feature contracts live in catalog/catalog.json. Resolve only declared presets and load separate feature packs. Preserve the base fingerprint for customizations. The comparison baseline for PR #29 is site/baselines/catalog-444a31c.json. Cache only per-open-project dependency graphs in memory.
+- Run npm run feature:validate and node --test site/architect.test.mjs before the full quality gates. Test the browser under a repository prefix and use the 16-case context benchmark. Token estimates and manually imported totals have separate labels.

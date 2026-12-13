@@ -30,7 +30,9 @@ const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) 
 const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
 const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
+const Studio = lazy(()=>import('./plan.jsx'));
 const pageTitles = {
+  plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
   saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
 };
@@ -41,11 +43,19 @@ async function prepareProject(configuration, tasks) {
   const [{ default: packs }, { composeProject }] = await Promise.all([
     import('virtual:starter-sources'), import('../catalog/compose.mjs'),
   ]);
-  const { default: sources } = await packs[catalog.resolve(configuration).template.id]();
+  const {template,features}=catalog.resolve(configuration);
+  const chunks=await Promise.all([template.id,...features.map(f=>'feature-'+f.id)].map(id=>packs[id]()));
+  const sources=Object.assign({},...chunks.map(chunk=>chunk.default));
   return composeProject(catalog, sources, configuration, { tasks });
 }
 
 function App() {
+  const [savedPlan,savePlan]=useState(null);
+  const [openedPlan,openPlan]=useState(null);
+  function loadPlan(data){
+    openPlan(structuredClone(data));
+    go(routeHref('plan'));
+  }
   const [walkthrough, setWalkthrough] = useState(null);
   const [brief, setBrief] = useState('');
   const [submittedBrief, setSubmittedBrief] = useState('');
@@ -130,6 +140,7 @@ function App() {
   }, [route]);
 
   function visit(next) {
+    if(next.page!=='saved')savePlan(null);
     if (next.page === 'catalog') catalogFilters.current = catalogLinkFilters(next.url.searchParams);
     setVisited((previous) => previous.has(next.page) ? previous : new Set([...previous, next.page]));
     setRoute(next);
@@ -335,6 +346,11 @@ function App() {
         </form>
       </dialog>
 
+      {visited.has('plan')&&<div hidden={route.page!=='plan'}>
+        <Suspense fallback={<p role="status">Opening Project Architect...</p>}>
+          <Studio catalog={catalog} prepareProject={prepareProject} opened={openedPlan} onSave={data=>{savePlan(data);go(routeHref('saved'));}}/>
+        </Suspense>
+      </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} onSelectFeatured={openBuild} navigate={navigate} />
         <LandingOverview />
@@ -391,7 +407,7 @@ function App() {
       </div>}
       {visited.has('open') && <div hidden={route.page !== 'open'}>
         <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
-          <OpenProject prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
+          <OpenProject onPlan={loadPlan} prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
             setVisited((previous) => new Set([...previous].filter((page) => page !== 'open')));
             go(routeHref('catalog'));
           }}
@@ -400,10 +416,15 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'saved' && <>
-        <Workspace readyToSave={!needsReview} exporting={Boolean(busy)} onLocalExport={download}
-          draft={{ schemaVersion: 1, configuration: selection, brief, tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }}
+        {savedPlan&&<p>Saving the reviewed blueprint for {savedPlan.name}. <button onClick={()=>go(routeHref('plan'))}>Return to plan</button></p>}
+        <Workspace readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
+          const {downloadArchive}=await import('./archive.mjs');
+          downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
+        }:download}
+          draft={savedPlan?{schemaVersion:1,configuration:savedPlan.configuration,blueprint:savedPlan,brief:'',tasks:[]}:{ schemaVersion: 1, configuration: selection, brief, tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }}
           onOpen={(draft) => {
             if (!configurationIds.has(draft.configuration)) { setError('This saved configuration is no longer available.'); return; }
+            if(draft.blueprint){loadPlan(draft.blueprint);return;}
             openBuild(draft.configuration, 'discard');
             setProjectName('');
             setSetupProgress({});

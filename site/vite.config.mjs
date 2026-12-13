@@ -3,7 +3,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
-import { sourcePaths } from '../catalog/compose.mjs';
+import { sourcePaths, featurePaths } from '../catalog/compose.mjs';
 import { qualityScore } from '../community/quality.mjs';
 import { checkQualityCoverage } from '../community/quality-catalog.mjs';
 import { pages } from './routes.mjs';
@@ -40,6 +40,8 @@ const scopePreviewStyles = {
 
 export default defineConfig({
   root,
+  // Preserve the PDF worker's ?url import during development.
+  optimizeDeps: { exclude: ['pdfjs-dist'] },
   resolve: { alias: { 'pdfjs-dist': resolve(root, 'node_modules/pdfjs-dist') } },
   base: './',
   css: { postcss: { plugins: [scopePreviewStyles] } },
@@ -100,11 +102,13 @@ export default defineConfig({
       this.addWatchFile(manifestPath);
       const catalog = createCatalog(JSON.parse(readFileSync(manifestPath, 'utf8')));
       if (name === `\0${sourceIndex}`) {
-        const entries = catalog.templates.map(({ id }) => `${JSON.stringify(id)}: () => import(${JSON.stringify(packPrefix + id)})`);
+        const entries = [...catalog.templates,...catalog.features.map(f=>({id:"feature-"+f.id}))].map(({ id }) => `${JSON.stringify(id)}: () => import(${JSON.stringify(packPrefix + id)})`);
         return `export default {${entries.join(',')}};`;
       }
       const templateId = name.slice(packPrefix.length + 1);
-      const sources = Object.fromEntries(sourcePaths(catalog, templateId).map((path) => {
+      const feature=catalog.features.find(f=>"feature-"+f.id===templateId);
+      const paths=feature?featurePaths(feature):sourcePaths(catalog,templateId,false);
+      const sources = Object.fromEntries(paths.map((path) => {
         const filename = realpathSync(resolve(product, path));
         const fromProduct = relative(product, filename);
         if (isAbsolute(fromProduct) || fromProduct.startsWith('..')) throw new Error(`Source file is outside the product: ${path}`);

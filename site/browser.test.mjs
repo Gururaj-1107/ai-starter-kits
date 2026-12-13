@@ -1474,6 +1474,77 @@ test('AI Tools demos import real PDF text, cite pages and capture a dated task w
     }
     await page.getByRole('link',{name:/Use this starter/}).click();
     assert.equal(new URL(page.url()).searchParams.get('configuration'),id+'-local');
+    const [zip] = await Promise.all([
+      page.waitForEvent('download'), button('Download project ZIP').click(),
+    ]);
+    const files = unzipSync(await readFile(await zip.path()));
+    assert.equal(JSON.parse(strFromU8(files['project.json'])).configuration, id + '-local');
+    assert.match(strFromU8(files['README.md']), /OLLAMA_MODEL/);
+    assert.ok(files[id + '/App.tsx'] && files[id + '/server.mjs'] && files['ai-workspace/records.sql']);
+    assert.equal(Boolean(files['ai-workspace/pdf.ts']), id !== 'personal-assistant');
   }
   assert.deepEqual(posts,[]);
+});
+
+test('Project Architect exports a reviewed plan and reopens it privately on mobile', {timeout:50000}, async t=>{
+  const origin=await previewOrigin(t,'/ai-starter-kits/');
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:375,height:812}});
+  const errors=[],writes=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
+  page.setDefaultTimeout(8500);
+  await page.goto(origin+'plan/');
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await click('Try a study planner example');
+  await fits();
+  await click('Review requirements');
+  await click('Find starters');
+  await page.getByRole('button',{name:/Study Planner.*Schedule study sessions/i}).click();
+  await page.getByText('study-planner-local-calendar-reporting',{exact:true}).waitFor();
+  await fits();
+  await click('Customize project');
+  await page.getByLabel('Project name',{exact:true}).fill('Study Club');
+  await page.getByLabel('Agent instructions').selectOption('Claude');
+  await click('Prepare export');
+  await click('Database');
+  await click('Requests');
+  await fits();
+  await page.getByRole('checkbox',{name:/I reviewed the scope/}).check();
+  const pending=page.waitForEvent('download');
+  await click('Download planned project');
+  const buffer=await readFile(await (await pending).path());
+  const files=unzipSync(buffer);
+  assert.ok(files['CLAUDE.md']&&!files['AGENTS.md']);
+  assert.ok(files['features/calendar.mjs']&&files['features/reporting.mjs']&&!files['features/activity.mjs']);
+  assert.match(strFromU8(files['prompts/task-1.md']),/printable weekly view/);
+  assert.ok(!files['prompts/task-2.md']);
+  await page.goto(origin+'open/');
+  await page.getByLabel('Project ZIP').setInputFiles({name:'project.zip',mimeType:'application/zip',buffer});
+  await click('Reopen blueprint');
+  await page.getByRole('heading',{name:'Review the brief'}).waitFor();
+  assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+});
+
+test('catalog favorites persist by choice and comparison stays limited to three',async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();page.setDefaultTimeout(7000);
+  await page.goto(origin+'catalog/');
+  await page.getByLabel('Capability or collection').selectOption('calendar');
+  const buttons=page.locator('.catalog-save button');
+  assert.equal(await buttons.count(),4);
+  await buttons.first().click();
+  await buttons.nth(1).click();
+  await buttons.nth(3).click();
+  await page.getByLabel('Capability or collection').selectOption('');
+  await page.locator('.catalog-save button[aria-label^="Compare"][aria-pressed=false]').first().click();
+  assert.equal(await page.locator('.catalog-comparison article').count(),3);
+  assert.ok(await page.locator('.catalog-save button:disabled').count());
+  await page.reload();
+  await page.getByLabel('Capability or collection').selectOption('favorites');
+  assert.equal(await page.locator('.catalog-gallery-card').count(),1);
 });

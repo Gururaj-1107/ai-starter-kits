@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { serveLocal } from '../local-workspace/server.mjs';
 
 serveLocal('grant-tracker', new URL('./migrations/001-grants.sql', import.meta.url), (app, db) => {
+  // feature registrations
   app.get('/api/grants', (_req, res) => {
     const rows = db.prepare(`SELECT id,title,status,due_on AS dueOn,document_ready AS documentReady,
       status='draft' AND due_on<date('now') AS overdue FROM grants ORDER BY due_on,id`).all();

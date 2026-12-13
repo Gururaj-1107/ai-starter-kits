@@ -41,7 +41,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 359,
-        "full": 15638
+        "full": 15664
       },
       "reductionPercent": 97.7
     },
@@ -51,7 +51,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 15632
+        "full": 15658
       },
       "reductionPercent": 97.7
     },
@@ -61,7 +61,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 354,
-        "full": 15632
+        "full": 15658
       },
       "reductionPercent": 97.7
     },
@@ -72,7 +72,7 @@
       "configuration": "study-planner-local",
       "counts": {
         "focused": 361,
-        "full": 7516
+        "full": 7561
       },
       "reductionPercent": 95.2
     },
@@ -83,7 +83,7 @@
       "configuration": "csv-review-local",
       "counts": {
         "focused": 805,
-        "full": 8852
+        "full": 8892
       },
       "reductionPercent": 90.9
     },
@@ -105,7 +105,7 @@
       "configuration": "reading-library-local",
       "counts": {
         "focused": 347,
-        "full": 8095
+        "full": 8135
       },
       "reductionPercent": 95.7
     }

@@ -9,7 +9,11 @@ const common = ['catalog/verify.mjs', 'catalog/doctor.mjs', 'package.json', 'tsc
 const opsFiles = ['ops/database.mjs', 'ops/roles.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
-export function sourcePaths(catalog, templateId) {
+export function featurePaths(feature) {
+  return [...feature.files.map(f=>f.source),feature.component,...feature.tests,'local-workspace/desk.tsx','local-workspace/client.ts'];
+}
+
+export function sourcePaths(catalog, templateId, includeFeatures=true) {
   const paths = new Set(common);
   const addFiles = (files) => files.forEach(({ source }) => paths.add(source));
   const templates = templateId ? catalog.templates.filter(({ id }) => id === templateId) : catalog.templates;
@@ -22,6 +26,7 @@ export function sourcePaths(catalog, templateId) {
     addFiles(template.files);
     for (const configuration of template.configurations) {
       if (!configuration.lockfile) throw new Error(`Lockfile missing for ${configuration.id}.`);
+      if(includeFeatures) catalog.resolve(configuration.id).features.flatMap(featurePaths).forEach(path=>paths.add(path));
       paths.add(configuration.lockfile);
       addFiles(configuration.files);
       catalog.resolve(configuration.id).modules.forEach(({ files }) => addFiles(files));
@@ -78,6 +83,20 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
   for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
   if (postgres) for (const path of [...opsFiles, `${template.id}/demo.sql`]) add(path, source(path));
+  if (resolved.features.length) {
+    for(const path of ['local-workspace/desk.tsx','local-workspace/client.ts','features/panel.tsx','features/check.mjs'])
+      if(!files.has(path)) add(path,source(path));
+    const imports=[], registrations=[];
+    for(const [index,feature] of resolved.features.entries()){
+      for(const file of feature.files) add(file.output,source(file.source));
+      imports.push("import {register as feature"+index+"} from '../features/"+feature.id+".mjs';");
+      registrations.push("  feature"+index+"(app,db,'"+template.id+"');");
+    }
+    const marker='  // feature registrations';
+    if(files.get(runtime).split(marker).length!==2) throw new Error('Missing registration point.');
+    files.set(runtime,[...imports,files.get(runtime).replace(marker,registrations.join('\n'))].join('\n'));
+    files.set(ui,files.get(ui)+"\nimport {mount} from '../features/panel';\nmount("+JSON.stringify(resolved.features.map(f=>f.id))+");\n");
+  }
   const localWorkflow = files.has('tests/local-workflow.test.mjs');
   if (!postgres && !approvals && !localWorkflow) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));
 
@@ -206,11 +225,12 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     (docker?' It checks Compose by default. For host Node use `npm run doctor -- --local`.':''),
     'For a local repair prompt, paste the single JSON line from `node doctor.mjs --json` into Run your project. Never paste .env or logs.', '');
   setup.push('', '## Local verification', '', 'With host dependencies installed and app stopped, run `npm run verify` in a trusted checkout. For PostgreSQL start the bundled database and configure the local URL first. This runs doctor, build and tests and replaces verification.json with check outcomes and source fingerprints. Import the report in Continue project. Never run commands from an untrusted archive.');
+  for(const feature of resolved.features) setup.push('',feature.label+' is available below the workflow and via GET '+feature.route+'.');
   add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
   add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
     `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');
   add('project.json', json({ schemaVersion: 1, template: `${template.id}@${template.version}`, configuration: configuration.id,
-    modules: configuration.modules, capabilities }));
+    modules: configuration.modules, ...(configuration.features.length && {features:configuration.features}), capabilities }));
   const { agents, prompts } = createHandoff(resolved, files.keys(), tasks);
   add('AGENTS.md', agents);
   for (const prompt of prompts) add(prompt.path, prompt.contents);

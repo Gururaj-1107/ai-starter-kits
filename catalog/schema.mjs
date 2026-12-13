@@ -55,6 +55,7 @@ export const templateManifest = z.strictObject({
   defaultConfiguration: id,
   configurations: z.array(z.strictObject({
     id,
+    features: z.array(ref).default([]),
     modules: z.record(z.enum(slots), ref),
     lockfile: relativePath.optional(),
     files: z.array(fileMapping).default([]),
@@ -62,7 +63,13 @@ export const templateManifest = z.strictObject({
   context: z.record(id, z.strictObject({ sources: z.array(relativePath), tests: z.array(relativePath) })),
 });
 
+export const featureManifest=z.strictObject({
+  ...descriptor, label:text, provides:z.array(id).min(1), requires:z.array(id), conflicts:z.array(id),
+  compatible:z.array(ref).min(1), files:z.array(fileMapping), route:z.string().regex(/^\/api\/features\/[a-z-]+$/),
+  migrations:z.array(relativePath), component:relativePath, tests:z.array(relativePath).min(1), license:z.literal('MIT')
+});
 export const catalogManifest = z.strictObject({
+  features:z.array(featureManifest).default([]),
   modules: z.array(moduleManifest),
   templates: z.array(templateManifest),
 });
