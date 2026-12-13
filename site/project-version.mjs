@@ -7,7 +7,7 @@ const decoder = new TextDecoder('utf-8', { fatal: true });
 const manifest = 'project.json';
 const hashPattern = /^[0-9a-f]{64}$/;
 export const generatedPath = (path) => path === manifest || ['AGENTS.md','CLAUDE.md','.cursor/rules/starter.mdc','.github/copilot-instructions.md',
-    'PROJECT_MEMORY.md','DECISIONS.md','NEXT_TASK.md','CONTEXT_MANIFEST.json','BLUEPRINT.json','BLUEPRINT.md','ARCHITECTURE.md','IMPLEMENTATION_PLAN.md'].includes(path) || path === projectPlanPath
+    'CHANGE_SUMMARY.md','VERIFICATION_REPORT.json','PROJECT_MEMORY.md','DECISIONS.md','NEXT_TASK.md','CONTEXT_MANIFEST.json','BLUEPRINT.json','BLUEPRINT.md','ARCHITECTURE.md','IMPLEMENTATION_PLAN.md'].includes(path) || path === projectPlanPath
   || path === deliveryPath || /^prompts\/task-\d+\.md$/.test(path);
 
 export async function sha256(contents) {

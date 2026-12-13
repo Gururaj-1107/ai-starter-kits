@@ -117,3 +117,36 @@ for(const id of ['practice-local','hackathon-team-local','grant-tracker-local','
     assert.ok((await reviewProject(result,[target])).baseline);
   });
 }
+
+test('named functions can be scoped beyond the first excerpt without running code',async()=>{
+ const {scopeFunctions}=await import('./analysis.mjs');
+ const files=new Map([['lib.mjs','throw Error();'+ ' '.repeat(2000)+'function saveNote(){return 1}']]);
+ const chosen=[{path:'lib.mjs',mode:'function'}];
+ const value=scopeFunctions(files,chosen,'Debug saveNote').get('lib.mjs');
+ assert.match(value,/return 1/);assert.doesNotMatch(value,/throw/);
+ assert.throws(()=>scopeFunctions(files,chosen,'Unknown function'));
+});
+
+test('checkpoint comparison reports changed evidence and stale function references',async()=>{
+ const {compareCheckpoints}=await import('./resume-review.mjs');
+ const opened={files:new Map([['lib.mjs','function build(){}']])};
+ const draft={task:'Refactor build',decisions:'Keep behavior',checks:[],budget:1000,area:''};
+ const before=await createCheckpoint(opened,draft,[{path:'lib.mjs',mode:'function'}]);
+ opened.files.set('lib.mjs','function build(){return true}');
+ const after=await createCheckpoint(opened,{...draft,task:'Test build'},[{path:'lib.mjs',mode:'function'}]);
+ assert.deepEqual(compareCheckpoints(before,after),['Changed task','Changed lib.mjs']);
+ assert.equal((await restoreCheckpoint(opened,JSON.stringify(before))).stale.length,1);
+});
+
+test('clean exported hosts do not trigger repair prompts for conditional harness imports',async()=>{
+ const {projectHealth}=await import('./health.mjs');
+ const {createCatalog}=await import('../catalog/engine.mjs');
+ const {sourcePaths,composeProject}=await import('../catalog/compose.mjs');
+ const read=p=>readFileSync(p,'utf8');
+ const c=createCatalog(JSON.parse(read('catalog/catalog.json')));
+ const sources=Object.fromEntries(sourcePaths(c).map(p=>[p,read(p)]));
+ for(const t of c.templates)for(const {id} of t.configurations){
+   const files=composeProject(c,sources,id);
+   assert.deepEqual(projectHealth({files,current:{files}}).problems,[],id);
+ }
+});

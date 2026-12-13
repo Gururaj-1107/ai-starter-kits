@@ -42,6 +42,10 @@ export function Evidence({opened,evidence,task}){
     </div>:<p>No local evidence imported.</p>}
     <section><h4>{health.status}</h4>
       <p>{health.upgradeChanges} available file changes / {health.conflicts.length} conflicts / {health.pending.length} pending tasks</p>
+      {health.next&&<p>Next unblocked task / {health.next}</p>}
+      {report&&<button type="button" onClick={()=>saveHealth(JSON.stringify({schemaVersion:1,configuration:opened.project.configuration,
+        status:report.stale?'stale':Object.values(report.checks).every(s=>s==='pass')?'reported pass':'review needed',
+        time:report.time,checks:report.checks,source:'Unsigned local verification.json'},null,2),'VERIFICATION_REPORT.json','application/json')}>Download verification summary</button>}
       <p>Missing environment declarations / {health.missing.join(', ')||'None detected'}</p>
       <p>Changed package or migration files / {[...health.dependencies,...health.migrations].join(', ')||'None detected'}</p>
       {health.revision&&<p>Recognized catalog revision {health.revision}</p>}
@@ -115,6 +119,7 @@ export function Intelligence({opened,task,context,budget,setSelected,onAnalysis}
         {result.ranked.map(r=><article key={r.path}>
           <strong>{r.path}</strong> / {r.kind} / {r.tokens} tokens {r.partial?'(first 1,600 characters)':''}
           <p>{r.reasons.join(', ')} / {r.skip||'suggested'}</p>
+          {!!r.symbols?.length&&<p>Available functions / {r.symbols.map(s=>s.name).join(', ')}</p>}
           {!!r.edges.length&&<p>Imports {r.edges.join(', ')}</p>}
           {!!r.routes.length&&<p>{r.routes.join(', ')}</p>}
         </article>)}

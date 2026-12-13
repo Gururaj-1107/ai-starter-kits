@@ -1,3 +1,4 @@
+import DesignMap from './design-map.jsx';
 import {Insights,Customizer} from './studio.jsx';
 import {defaults} from './studio.mjs';
 import React,{useState,useMemo,useEffect,useRef} from 'react';
@@ -152,7 +153,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <label>Agent instructions<select value={plan.agent} onChange={e=>patch({agent:e.target.value})}>{Object.entries(agents).map(([k,path])=><option key={k} value={k}>{k} / {path}</option>)}</select></label>
       </div>
       <div className="arc-block">{themed.includes(resolved.template.id)?<>
-        <h2>Live preview</h2><Customizer starter={resolved.template.id} plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
+        <DesignMap plan={plan} resolved={resolved} prepare={prepareProject}/><h2>Live preview</h2><Customizer starter={resolved.template.id} plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
     </div>}
     {step===4&&result&&<Review result={result} resolved={resolved} onSave={onSave}/>}
     {error&&<p role="alert" className="error">{error}</p>}
