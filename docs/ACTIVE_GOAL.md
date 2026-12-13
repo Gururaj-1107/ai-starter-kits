@@ -2,6 +2,12 @@
 
 The contributor branch `work/vaidy` includes `main` through PR #30 (7d86929). Keep the teammate merge and deployment separate. Recheck Git status, remote branches, open PRs and Linux and Windows checks on the reviewed head.
 
+## Homepage walkthrough
+
+Open `/#overview-heading` to try the Grocery walkthrough. While the preview is at least half visible, scroll over either column to move between steps. A new gesture beyond either end scrolls the page. Keep the three step buttons, automatic rotation and reduced-motion behavior. The preview images in `site/public/showcase/` come from the Commerce catalog, the live Grocery demo and the Grocery configuration page. Run `node --test --test-name-pattern="homepage slideshow|walkthrough handles the wheel" site/browser.test.mjs` after building the site.
+
+## Project Architect checks
+
 - PR #30 provided 46 starters and 62 declared configurations. Recruitment and Restaurant use PostgreSQL, Practice and Construction use local SQLite. Nine feature presets cover three compatible host pairs.
 - Exercise /plan/ with the built-in study example. Export a theme, reopen the ZIP in Continue project, and import a standalone JSON blueprint. Optional saves reuse project versions. Keep raw briefs, source and usage reports local.
 - Local development checks covered the 13 new clean exports, a customized export, blueprint import, D1 ownership and restoration, previous SQLite and Postgres upgrade pilots, and all five benchmark reports. Use the PR checks for final evidence. A frozen set of 60 authored briefs tests top-three fit. Sixteen synthetic context scenarios compare estimated input only.

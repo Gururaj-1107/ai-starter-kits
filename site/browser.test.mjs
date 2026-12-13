@@ -75,6 +75,52 @@ test('the homepage slideshow loops in view with only step buttons', { timeout: 3
   assert.equal(await browse.getAttribute('aria-pressed'), 'true');
 });
 
+test('the walkthrough handles the wheel over either column and releases the page at its edges', { timeout: 30_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1366, height: 720 }, reducedMotion: 'no-preference' });
+  page.setDefaultTimeout(5000);
+  await page.goto(origin);
+  const tour = page.getByRole('group', { name: 'Starter Kits walkthrough' });
+  const screen = tour.locator('.walkthrough-screen');
+  const active = (name) => tour.getByRole('button', { name, pressed: true });
+  await screen.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await tour.locator('.walkthrough-caption[aria-live="off"]').waitFor();
+  const top = await page.evaluate(() => scrollY);
+  assert.ok(top > 0 && await page.evaluate(() => scrollY + innerHeight < document.documentElement.scrollHeight));
+  await screen.hover();
+  await page.mouse.wheel(0, 110);
+  await active('Try live').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.equal(await page.evaluate(() => scrollY), top);
+
+  // Zoom, horizontal motion and modified scrolling must stay native. A burst of
+  // small trackpad events should move back once, without scrolling the page.
+  const results = await screen.evaluate(el => {
+    const wheel = init => el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init }));
+    return [wheel({ ctrlKey: true, deltaY: 100 }), wheel({ deltaX: 80, deltaY: 4 }),
+      wheel({ shiftKey: true, deltaY: 100 }), ...Array.from({ length: 20 }, () => wheel({ deltaY: -4 }))];
+  });
+  assert.deepEqual(results.slice(0, 3), [true, true, true]);
+  assert.ok(results.slice(3).every(value => !value));
+  await active('Browse').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  await page.mouse.wheel(0, -80);
+  await page.waitForFunction(y => scrollY < y, top);
+
+  await active('Browse').click();
+  await tour.getByRole('button', { name: 'Try live' }).click();
+  await tour.locator('.landing-overview-copy').hover();
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 100);
+  await active('Download').waitFor();
+  await screen.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.equal(await page.evaluate(() => scrollY), before);
+  await page.mouse.wheel(0, 100);
+  await page.waitForFunction(y => scrollY > y, before);
+});
+
 test('the homepage slideshow supports manual steps with reduced motion under a repository prefix', { timeout: 30_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
