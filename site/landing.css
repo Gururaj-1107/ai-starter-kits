@@ -254,15 +254,6 @@
 }
 .walkthrough-arrow { margin-left: auto; opacity: 0; }
 .walkthrough-steps button:is(:hover, [aria-pressed='true']) .walkthrough-arrow { opacity: 1; }
-.walkthrough-hint {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  margin-top: clamp(1.1rem, 2.4vw, 2.25rem);
-  color: var(--muted);
-  font-size: .83rem;
-}
-@media (hover: none) { .walkthrough-hint { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes landing-enter { from { opacity: .7; transform: translateY(.65rem); } }
@@ -293,7 +284,7 @@
   .landing-overview-copy p { max-width: 52ch; }
   .walkthrough-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
   .walkthrough-steps button { min-height: 2.75rem; padding: .5rem .25rem; justify-content: center; gap: .45rem; }
-  .walkthrough-arrow, .walkthrough-hint { display: none; }
+  .walkthrough-arrow { display: none; }
 }
 
 @media (max-width: 36rem) {

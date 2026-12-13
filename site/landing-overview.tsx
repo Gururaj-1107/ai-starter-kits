@@ -110,12 +110,6 @@ export function LandingOverview() {
             </svg>
           </button>)}
         </div>
-        <span className="walkthrough-hint" aria-hidden="true">
-          <svg viewBox="0 0 18 24" width="15" height="20">
-            <rect x="2" y="1" width="14" height="22" rx="7" /><path d="M9 6v4" />
-          </svg>
-          Scroll to change steps
-        </span>
       </div>
       <div className="walkthrough-preview">
         <div className="walkthrough-screen" ref={screenRef} id="walkthrough-screen">
