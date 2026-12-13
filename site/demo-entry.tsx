@@ -4,4 +4,4 @@ import { LiveDemo } from './live-demo';
 
 const root = document.getElementById('root')!;
 const starter = root.dataset.starter as ComponentProps<typeof LiveDemo>['starter'];
-createRoot(root).render(<LiveDemo starter={starter} />);
+createRoot(root).render(<LiveDemo starter={starter} configuration={starter + '-docker-auth'} />);

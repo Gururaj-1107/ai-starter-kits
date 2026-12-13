@@ -1,0 +1,72 @@
+type Detail = { [key:string]: unknown };
+export type Activity = (event:string, body?:unknown, result?:unknown) => void;
+type Step = [hint:string, event:RegExp, check?:(body:Detail, result:Detail) => boolean];
+type Challenge = [name:string, ...steps:Step[]];
+
+export const challenges:Record<string,Challenge> = {
+  grocery: ['Make a sale', ['Add a product, open Cart and finish checkout.', /^POST checkout$/],
+    ['Switch to Manager to check the remaining stock.', /^role manager$/]],
+  events: ['Free a seat', ['As attendee, cancel your confirmed place at the design workshop.', /^DELETE events\/b086b6c8-0a41-4dea-8087-06be7dad561f\/register$/],
+    ['Switch to attendee-3 and check their new registration.', /^promoted$/]],
+  'study-planner': ['Finish a study session', ['Tick Completed on an unfinished session this week.', /^PATCH sessions\//, b => b.completed === true]],
+  'pdf-chat': ['Verify the travel grant', ['Ask about the travel grant in the sample document.', /^grant$/],
+    ['Open the Page 2 citation in the answer.', /^citation$/]],
+  retail: ['Pack an order', ['Check out as Shopper using a sample address.', /^POST orders$/],
+    ['Switch to Merchant and mark the order packed.', /^POST orders\/[^/]+\/transition$/, b => b.status === 'packed']],
+  employees: ['Approve time off', ['Open the Leave desk as Employee and request a weekday off.', /^POST leave$/],
+    ['Switch to Manager and approve the request with a decision note in the Leave desk.', /^POST leave\/[^/]+\/decide$/, b => b.decision === 'approved']],
+  chat: ['Reply in context', ['Choose Reply on a message, write your answer and send it.', /^POST chat\/rooms\/[^/]+\/messages$/, b => Boolean(b.replyToId)]],
+  'resume-analyzer': ['Save a review', ['Analyze the sample or edit it, then save your review.', /^review$/]],
+  'personal-assistant': ['Schedule a task', ['Enter “Call Sam tomorrow at 3pm”, review the time and save.', /^scheduled$/]],
+  tracker: ['Close a task', ['Mark an open task as completed.', /^PATCH tasks\//, b => b.completed === true]],
+  'help-desk': ['Find a campus guide', ['Search for password to find the reset guide.', /^GET articles\?q=.+/i, (_,r) => Array.isArray(r) && r.some(a => a.id === 1) && r.length === 1]],
+  approvals: ['Clear a request', ['Switch to reviewer and decide a pending request.', /^POST reviews\//]],
+  'supplier-quotes': ['Compare bids', ['Create a purchase request as requester and record a supplier quote.', /^POST purchase-requests\/[^/]+\/quotes$/]],
+  inventory: ['Move stock', ['Choose a product and destination, leave Source empty and record a positive quantity.', /^POST movements$/]],
+  'print-jobs': ['Queue a job', ['Create a new print job as dispatcher.', /^POST jobs$/]],
+  'translation-review': ['Submit a translation', ['As contributor, submit a new translation for review.', /^POST translations$/]],
+  'plant-care': ['Log a care round', ['Mark a due plant care task complete as caretaker.', /^POST schedules\/[^/]+\/completions$/]],
+  incidents: ['Advance an incident', ['As responder, move an incident to its next status.', /^POST incidents\/[^/]+\/transition$/]],
+  assignments: ['Turn in work', ['Submit work for an open assignment as student.', /^POST assignments\/[^/]+\/submissions$/]],
+  lending: ['Borrow equipment', ['Choose custodian, then lend an item to borrower@example.test with a future due time.', /^POST equipment\/[^/]+\/checkout$/]],
+  volunteers: ['Join a shift', ['Sign up for an available shift as volunteer.', /^POST volunteers\/[^/]+\/signup$/]],
+  'csv-review': ['Clean a row', ['Correct a field in the sample dataset and save the row.', /^PATCH rows\//]],
+  appointments: ['Book a slot', ['Book a future appointment as client.', /^POST appointments\/[^/]+\/book$/]],
+  'reading-library': ['Update a paper', ['Change the status or notes of a saved paper.', /^PATCH papers\//]],
+  'budget-ledger': ['Balance the ledger', ['Add an income or expense to this month.', /^POST entries$/]],
+  'grant-tracker': ['Advance a grant', ['Change the status of an existing grant.', /^PATCH grants\//]],
+  'classroom-quiz': ['Take a quiz', ['Choose learner and submit an attempt on a published quiz.', /^POST quizzes\/[^/]+\/attempt$/]],
+  'publishing-desk': ['Start a story', ['Write a new article and save it as author.', /^POST articles$/]],
+  'accessibility-remediation': ['Verify a fix', ['Record a verification for an open finding.', /^POST findings\/[^/]+\/verify$/]],
+  'field-inspection': ['Run an inspection', ['Create a report using an existing checklist.', /^POST reports$/]],
+  'dataset-labeling': ['Classify a sample', ['Give one row in the queue a label.', /^PATCH queue\//]],
+  'conference-review': ['Propose a talk', ['Submit a conference proposal as author.', /^POST proposals$/]],
+  'procedure-acknowledgment': ['Confirm a policy', ['As member, acknowledge the latest procedure.', /^POST procedures\/[^/]+\/acknowledge$/]],
+  'recipe-scaling': ['Build a recipe', ['Save a new recipe with servings and ingredients.', /^POST recipes$/]],
+  'public-changelog': ['Ship a release', ['Publish a draft release to the public feed.', /^POST releases\/[^/]+\/publish$/]],
+  'resource-directory': ['Review a resource', ['As moderator, review a pending listing.', /^POST resources\/[^/]+\/review$/]],
+  'training-matrix': ['Assign a course', ['Switch to coordinator and assign a course to the volunteer account ID.', /^POST courses\/[^/]+\/assign$/]],
+  'hackathon-team': ['Set a team goal', ['Add a goal for a team.', /^POST goals$/]],
+  'incident-status': ['Log a service update', ['Record an incident for a service.', /^POST events$/]],
+  'equipment-lending': ['Reserve equipment', ['Reserve an item as borrower.', /^POST items\/[^/]+\/reserve$/]],
+  'feedback-roadmap': ['Back an idea', ['Vote on an idea as customer.', /^POST ideas\/[^/]+\/vote$/]],
+  'subscription-planner': ['Cut a recurring cost', ['Cancel an active subscription.', /^POST cancel$/]],
+  'experiment-tracker': ['Record a result', ['Add a run to an existing experiment.', /^POST runs$/]],
+  'hackathon-judging': ['Enter a project', ['Submit a new entry as team.', /^POST entries$/]],
+  'service-sla': ['Request help', ['Open a service ticket as customer.', /^POST tickets$/]],
+  practice: ['Record practice', ['Log an attempt against a problem.', /^POST attempts$/]],
+  construction: ['Record a cost', ['Add an expense to a project.', /^POST expenses$/]],
+  recruitment: ['Open a position', ['Create a new job as recruiter.', /^POST jobs$/]],
+  restaurant: ['Take an order', ['Choose server and submit an order for a menu item.', /^POST orders$/]],
+  placement: ['Complete a profile', ['Save a student profile with a valid GPA.', /^POST profile$/]],
+  freelance: ['Start client work', ['Create a project as freelancer using client as the client account ID.', /^POST project$/]],
+  warehouse: ['Receive goods', ['As manager, receive stock at a warehouse location.', /^POST receive$/]],
+  submission: ['Join a challenge', ['As participant, register a team for an open challenge.', /^POST register$/]],
+  roadmap: ['Unlock a skill', ['Master a skill with no unmet prerequisite.', /^POST master$/]],
+};
+
+export function advance(starter:string, index:number, event:string, body:unknown, result:unknown) {
+  const step = challenges[starter][index + 1] as Step | undefined;
+  if (!step || !step[1].test(event)) return index;
+  return !step[2] || step[2]((body || {}) as Detail, (result || {}) as Detail) ? index + 1 : index;
+}

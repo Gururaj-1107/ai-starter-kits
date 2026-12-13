@@ -6,6 +6,7 @@ import { createCatalog } from '../catalog/engine.mjs';
 import { sourcePaths, featurePaths } from '../catalog/compose.mjs';
 import { qualityScore } from '../community/quality.mjs';
 import { checkQualityCoverage } from '../community/quality-catalog.mjs';
+import { demoPlugin } from './play/plugin.mjs';
 import { pages } from './routes.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,11 @@ const scopePreviewStyles = {
     if (!file) return;
     const [directory, name] = relative(product, file).split(sep);
     let scope;
-    if (directory === 'chat' || (directory === 'site' && name === 'chat-demo.css')) scope = ':root[data-live-demo="chat"]';
+    if (directory === 'site' && name === 'play') scope = ':root[data-live-demo]';
+    else if (directory === 'ops' && ['queue.css','workbench.css'].includes(name)) scope = ':root[data-workspace-demo]';
+    else if (directory === 'ops' && name === 'style.css') scope = ':root:is([data-workspace-demo],[data-live-demo="retail"],[data-live-demo="grocery"],[data-live-demo="employees"])';
+    else if (['events','approvals','plant-care','supplier-quotes'].includes(directory)) scope = ':root[data-live-demo="' + directory + '"]';
+    else if (directory === 'chat' || (directory === 'site' && name === 'chat-demo.css')) scope = ':root[data-live-demo="chat"]';
     else if (operationsStyles.has(directory) || (directory === 'site' && name === 'demo-shell.css')) scope = ':root:is([data-live-demo="retail"],[data-live-demo="grocery"],[data-live-demo="employees"])';
     else if (directory === 'site' && name !== 'fonts.css') scope = ':root:not([data-live-demo])';
     if (!scope) return;
@@ -41,7 +46,7 @@ const scopePreviewStyles = {
 export default defineConfig({
   root,
   // Preserve the PDF worker's ?url import during development.
-  optimizeDeps: { exclude: ['pdfjs-dist'] },
+  optimizeDeps: { exclude: ['pdfjs-dist', '@electric-sql/pglite'] },
   resolve: { alias: { 'pdfjs-dist': resolve(root, 'node_modules/pdfjs-dist') } },
   base: './',
   css: { postcss: { plugins: [scopePreviewStyles] } },
@@ -53,7 +58,8 @@ export default defineConfig({
       input: ['index.html', 'grocery-demo.html', 'retail-demo.html', 'employees-demo.html', 'chat-demo.html'].map((file) => resolve(root, file)),
     },
   },
-  plugins: [{
+  worker: { format: 'es', plugins: () => [demoPlugin()] },
+  plugins: [demoPlugin(), {
     name: 'production-site-metadata',
     apply: 'build',
     async buildStart() { await checkQualityCoverage(); },
@@ -66,7 +72,8 @@ export default defineConfig({
     },
     generateBundle() {
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
-      licenses.push(['PDF.js','site/node_modules/pdfjs-dist/LICENSE'], ['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
+      licenses.push(['PGlite','site/node_modules/@electric-sql/pglite/LICENSE'], ['sql.js','site/node_modules/sql.js/LICENSE'],
+        ['PDF.js','site/node_modules/pdfjs-dist/LICENSE'], ['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
         ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],
         ['Bricolage Grotesque', 'site/public/fonts/bricolage-grotesque-OFL.txt'],
         ['Geist', 'site/public/fonts/geist-OFL.txt'], ['IBM Plex Mono', 'site/public/fonts/ibm-plex-mono-OFL.txt']);

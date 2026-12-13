@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "paths": { "pdfjs-dist": ["./node_modules/pdfjs-dist"] } },
-  "include": ["*.tsx"]
+  "include": ["*.tsx", "play/*.d.ts"]
 }

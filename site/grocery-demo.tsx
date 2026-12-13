@@ -5,8 +5,8 @@ import { DemoShell } from './demo-shell';
 
 import type { DemoProps } from './live-demo';
 
-export default function GroceryDemo({ navigate }: DemoProps) {
-  return <DemoShell title="Grocery Management System" configuration="grocery-docker-auth" navigate={navigate}
+export default function GroceryDemo({ navigate, onActivity }: DemoProps) {
+  return <DemoShell onActivity={onActivity} title="Grocery Management System" configuration="grocery-docker-auth" navigate={navigate}
     description="Try the live workspace with sample inventory, orders, and receipts." Desk={Grocery} createDemo={createGroceryDemo}
     storefrontRole="cashier"
     personas={[

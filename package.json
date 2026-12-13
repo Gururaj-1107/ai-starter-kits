@@ -19,6 +19,7 @@
     "site:dev": "vite --config site/vite.config.mjs",
     "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",
+    "test:demos": "node site/play/check.mjs",
     "test:phase2": "node --test site/export.test.mjs site/browser.test.mjs",
     "test:increments": "node --test site/journey-increments.test.mjs",
     "benchmark": "node site/benchmark.mjs",

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
+import { projectSetup } from './project-setup.mjs';
 import { SetupPanel } from './builder';
 import { stackLabel } from './catalog-view';
 import { BriefReview } from './brief-review.jsx';
@@ -41,7 +42,8 @@ function ScreenshotPreview({ name, presentation }) {
 }
 
 export function BuildPage({ project, editor, actions, navigate, revealSection }) {
-  const { resolved, setup, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
+  const setup = projectSetup(project.resolved);
+  const { resolved, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
   const { template, configuration } = resolved;
   const { tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask,
     handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough, taskBudget, taskExcerpts } = editor;

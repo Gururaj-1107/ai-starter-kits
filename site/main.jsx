@@ -8,23 +8,33 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
 import { Landing } from './builder.tsx';
 import { LandingOverview } from './landing-overview.tsx';
-import { CatalogView, catalogLinkFilters } from './catalog-view.tsx';
+import { catalogLinkFilters } from './catalog-filters';
 import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
-import { projectSetup } from './project-setup.mjs';
 import { Workspace } from './workspace.tsx';
 import { LoginPage } from './login.tsx';
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
-import { LiveDemo } from './live-demo.tsx';
+const LiveDemo = lazy(() => import('./live-demo.tsx').then(({ LiveDemo }) => ({ default:LiveDemo })));
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
-import { Documentation } from './documentation.tsx';
+const CatalogView = lazy(() => import('./catalog-view.tsx').then(({ CatalogView }) => ({ default: CatalogView })));
+const Documentation = lazy(() => import('./documentation.tsx').then(({ Documentation }) => ({ default: Documentation })));
+
+// Run after the lazy page has mounted so direct section links and keyboard focus survive a cold load.
+function RouteFocus({ route, reveal }) {
+  useEffect(() => {
+    if (route !== initialRoute || route.url.hash) {
+      reveal(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
+    }
+  }, [route.page, route.url.hash]);
+  return null;
+}
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']);
-const featured = Array.from(liveDemos, id => catalog.templates.find(t => t.id === id && t.presentation)).filter(Boolean);
+const featuredIds = new Set(['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']);
+const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation)).filter(Boolean);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
@@ -85,7 +95,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [route, setRoute] = useState(initialRoute);
-  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => liveDemos.has(id) && id === route.url.searchParams.get('starter'));
+  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => id === route.url.searchParams.get('starter'));
   const [visited, setVisited] = useState(() => new Set([initialRoute.page]));
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});
@@ -105,7 +115,6 @@ function App() {
   }, [matchResult, activeRequirements]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
-  const setup = projectSetup(resolved);
   const completedSetup = setupProgress[configuration.id] ?? new Set();
   const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
   const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex, completedSetup, verified);
@@ -128,7 +137,7 @@ function App() {
   useEffect(() => {
     const title = demo ? `${demo.name} demo` : pageTitles[route.page];
     document.title = title ? `${title} | Starter Kits` : 'Starter Kits';
-    if (!demo && (route !== initialRoute || route.url.hash)) {
+    if (!demo && !['docs','catalog'].includes(route.page) && (route !== initialRoute || route.url.hash)) {
       revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
     }
   }, [demo, route.page, route.url.hash]);
@@ -360,12 +369,16 @@ function App() {
         <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
       </section>}
-      {route.page === 'docs' && <Documentation onBrowse={navigate} />}
+      {route.page === 'docs' && <Suspense fallback={<p role="status">Opening documentation…</p>}>
+        <Documentation onBrowse={navigate} />
+        <RouteFocus route={route} reveal={revealSection} />
+      </Suspense>}
       {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
         <Community listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>
+        <Suspense fallback={<p role="status">Opening catalog…</p>}>
         <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommendedConfigurations={recommendedConfigurations}
           hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={openBuild}
           publicFilters={route.page === 'catalog' ? catalogLinkFilters(route.url.searchParams) : catalogFilters.current}
@@ -387,6 +400,8 @@ function App() {
             </div>}
           </form>
         </CatalogView>
+        {route.page === 'catalog' && <RouteFocus route={route} reveal={revealSection} />}
+        </Suspense>
         <a className="back-to-catalog" href={routeHref('compare',catalogFilters.current)} onClick={navigate}>Compare configurations</a>
       </div>}
       {visited.has('compare') && <div className="compare-page" hidden={route.page !== 'compare'}>
@@ -396,8 +411,8 @@ function App() {
       {visited.has('build') && <div hidden={route.page !== 'build'}>
         <Suspense fallback={<p role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
-            project={{ resolved, setup, plan, completedSetup, activeRequirements, eligible: matchResult.eligible,
-              liveDemo: liveDemos.has(template.id), projectName, busy, status, error, linkStatus, fileList }}
+            project={{ resolved, plan, completedSetup, activeRequirements, eligible: matchResult.eligible,
+              liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough }}
             actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject,
@@ -450,7 +465,7 @@ function App() {
 
   return <>
     {site}
-    {demo && <LiveDemo key={demo.id} starter={demo.id} navigate={navigate} />}
+    {demo && <Suspense fallback={<p role="status">Loading live demo…</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
   </>;
 }
 

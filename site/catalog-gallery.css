@@ -294,7 +294,9 @@
 .catalog-entry {min-width:0;display:flex;flex-direction:column;gap:.35rem}
 .catalog-entry .catalog-gallery-card {flex:1}
 .catalog-save,.catalog-extras {display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;justify-content:space-between}
-.catalog-save button {font-size:.83rem}
+.catalog-save button, .catalog-save a {font-size:.83rem}
+.catalog-save a {font-weight:650; text-decoration:none; color:var(--accent); border:1px solid var(--line); padding:.5em .75em; border-radius:.6rem}
+.catalog-save a:hover {background:var(--accent-soft)}
 .catalog-save [aria-pressed=true] {color:var(--notice);text-decoration:underline}
 .catalog-extras {margin:.75rem 0}
 .catalog-extras select {width:auto;max-width:100%}

@@ -1,5 +1,6 @@
+import { genres, audiences, shareableFilters } from './catalog-filters';
 import React, { useRef, useState, useMemo } from 'react';
-import { siteHref } from './routes.mjs';
+import { siteHref, routeHref } from './routes.mjs';
 import { QualityBadge } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
 import './catalog-gallery.css';
@@ -98,15 +99,6 @@ const facets = [
 ] as const;
 type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
-const genres = ['AI Tools', 'Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
-const audiences = ['Students', 'Hackathons', 'Independent Developers', 'Small Teams'];
-const shareableFilters = { genre: genres, audience: audiences };
-export function catalogLinkFilters(params: URLSearchParams) {
-  return Object.fromEntries(Object.entries(shareableFilters).flatMap(([key, options]) => {
-    const value = params.get(key);
-    return value && options.includes(value) ? [[key, value]] : [];
-  }));
-}
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const pageSize = 12;
 
@@ -142,7 +134,7 @@ function Detail({t}:{t:Starter}){
    <p>{team?'Team / Docker and PostgreSQL':'Local / SQLite'} / {t.configurations.length} configurations</p>
    <p>React interface / Express API / {team?'PostgreSQL':'SQLite'}</p>
    <p>Included / {t.capabilities.join(', ')}</p>
-   {steps&&<section><strong>Interactive example</strong><p>Simulated with sample data in this tab.</p>
+   {steps&&<section><strong>Quick calculation</strong><p>Simulated with sample data in this tab.</p>
      <label>{labels[t.id]}<input type="number" min={1} max={10000} value={qty} onChange={e=>{setQty(Math.min(10000,Math.max(1,Math.floor(Number(e.target.value)))));advance(0);}}/></label>
      <p aria-live="polite">{progress[t.id]}</p>
      <progress value={index} max={steps.length}/><ol>{steps.slice(0,index).map(step=><li key={step}>{step}</li>)}</ol>
@@ -319,6 +311,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </button>
       <Detail t={template}/>
       <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
+        <a href={routeHref('demo',{starter:template.id})} aria-label={'Try live demo of ' + template.name}>Try live demo</a>
         <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}
           onClick={()=>favorite(template.id)}>{saved.includes(template.id)?'Saved on device':'Favorite'}</button>
         <button className="text-button" aria-label="Compare" aria-describedby={`title-${template.id}`} aria-pressed={shortlist.includes(template.id)}
