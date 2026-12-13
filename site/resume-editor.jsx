@@ -1,3 +1,4 @@
+import {CheckpointReview} from './checkpoint-review.jsx';
 import React, { useState } from 'react';
 import { archiveProject, downloadArchive } from './archive.mjs';
 import { createInspectionHandoff, createResumeHandoff } from './resume-handoff.mjs';
@@ -9,6 +10,8 @@ import { deliveryStatus } from './delivery-plan.mjs';
 export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
   const [delivery, setDelivery] = useState(opened.delivery);
   const [area, setArea] = useState(areas.find(({ id }) => id === opened.delivery?.tasks.find((entry) => entry.text === task)?.area)?.id ?? areas[0]?.id ?? '');
+  const [intent,setIntent]=useState('Implement');
+  const [prior,remember]=useState([]);
   const [decisions,setDecisions]=useState('');
   const [sourceTokens,setSourceTokens]=useState(0);
   const [budget, setBudget] = useState(4000);
@@ -18,7 +21,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const key = JSON.stringify([task, checks, area, budget, selected]);
+  const key = JSON.stringify([task, checks, area, budget, selected,intent]);
   const visible = preview?.key === key ? preview : null;
   const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
   const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -42,6 +45,10 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
       const paths = selected.map(({ path }) => path);
       const diffs = new Map(selected.filter(({ mode }) => mode === 'diff')
         .map(({ path }) => [path, changePreview(opened.baseline?.files?.get(path), opened.files.get(path))]));
+      if(selected.some(r=>r.mode==='function')){
+        const {scopeFunctions}=await import('./analysis.mjs');
+        for(const [path,value] of scopeFunctions(opened.files,selected,task))diffs.set(path,value);
+      }
       const data = currentChecks();
       let files;
       if (!opened.baseline?.files) {
@@ -55,6 +62,8 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         const types=[...new Set(paths.map(path=>path.endsWith('.sql')?'SQL migration':path.startsWith('tests/')?'verification':/tsx|jsx|css/.test(path)?'UI':'application code'))];
         files.set('AGENTS.md',files.get('AGENTS.md')+'\nSelected architecture areas: '+types.join(', ')+'. Excerpts show up to 1,600 characters each. Review the full file before editing.\n');
       }
+      const directions={Implement:'Implement only the remaining change.',Debug:'Reproduce, isolate the cause and add a failing regression before fixing it.',Test:'Cover the acceptance checks and report failing behavior before editing production code.',Refactor:'Preserve observable behavior and verify parity with existing tests.'};
+      files.set('AGENTS.md',files.get('AGENTS.md')+'\n'+directions[intent]+' Check existing project memory and verification before continuing.\n');
       const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
       const estimate = inputTokens(handoffInput(files));
       const contributions = selected.map(({ path }) => ({ path, tokens: inputTokens(diffs.get(path) ?? excerpt(opened.files.get(path))) }))
@@ -90,8 +99,9 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           {areas.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>}
         <label>Remaining task <textarea aria-label="Remaining task" value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
         <label>Acceptance checks, one per line <textarea maxLength={2400} value={checks} onChange={(event) => setChecks(event.target.value)} /></label>
+        <label>Task intent<select value={intent} onChange={e=>setIntent(e.target.value)}>{['Implement','Debug','Test','Refactor'].map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Handoff input budget <select value={budget} onChange={(event) => setBudget(Number(event.target.value))}>
-          {[2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
+          {[1000, 2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
         <Intelligence opened={opened} task={task} context={areas.find(c=>c.id===area)} budget={budget}
           setSelected={setSelected} onAnalysis={setSourceTokens}/>
         <label>Optional excerpts, choose up to three <select multiple size={5} value={selected.map(({ path }) => path)} onChange={(event) => {
@@ -105,11 +115,11 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         {selected.map(({ path, mode }) => {
           const diff = changePreview(opened.baseline?.files?.get(path), opened.files.get(path));
           return <details key={path}><summary>Review {path}</summary>
-            {diff && <label>Context for {path} <select value={mode} onChange={(event) => {
+            {(diff||/\.(?:[jt]sx?|mjs)$/.test(path)) && <label>Context for {path} <select value={mode} onChange={(event) => {
               const value = event.target.value;
               setSelected(selected.map((item) => item.path === path ? { path, mode: value } : item));
-            }}><option value="excerpt">File excerpt</option><option value="diff">Changed lines</option></select></label>}
-            <pre>{mode === 'diff' ? diff : excerpt(opened.files.get(path))}</pre>
+            }}><option value="excerpt">File excerpt</option>{diff&&<option value="diff">Changed lines</option>}<option value="function">Function named in task</option></select></label>}
+            <pre>{mode==='function'?'Review the selected function in the handoff preview.':mode === 'diff' ? diff : excerpt(opened.files.get(path))}</pre>
           </details>;
         })}
         {blocked && <p>Resolve this task’s prerequisites or review in the delivery plan before exporting.</p>}
@@ -122,10 +132,13 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         <ul aria-label="Selected context by size">{visible.contributions.map(({ path, tokens }) =>
           <li key={path}><code>{path}</code> · {tokens} estimated tokens</li>)}</ul></>}
       {sourceTokens>0&&<p>Compared with {sourceTokens.toLocaleString()} eligible source tokens, this handoff uses {Math.abs(Math.round(100*(1-visible.estimate/sourceTokens)))}% {visible.estimate>sourceTokens?'more':'less'} estimated input. Agent usage varies.</p>}
+      {sourceTokens>0&&<p>Estimated source tokens excluded / {Math.max(0,sourceTokens-visible.contributions.reduce((s,c)=>s+c.tokens,0))}. Named functions / {selected.filter(r=>r.mode==='function').length}.</p>}
       <pre aria-label="Resume handoff preview">{[...visible.files.values()].join('\n\n')}</pre>
       <button type="button" className="primary" disabled={Boolean(blocked) || visible.estimate > budget || busy}
-        onClick={() => downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}>Download handoff ZIP</button>
+        onClick={() => {remember(selected.map(s=>s.path));downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}}>Download handoff ZIP</button>
     </>}
+    {!!prior.length&&<p>Previous context in this tab / {prior.join(', ')}. <button type="button" onClick={()=>setSelected(selected.filter(s=>!prior.includes(s.path)))}>Omit previously sent files</button></p>}
+    <CheckpointReview opened={opened}/>
     <details className="resume-checkpoint">
       <summary>Resume checkpoint</summary>
       <label>Implementation decisions (local checkpoint only)<textarea value={decisions} onChange={e=>setDecisions(e.target.value)} maxLength={1500}/></label>
@@ -154,7 +167,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           setBudget(draft.budget);
           setDecisions(draft.decisions??'');
           setSetup(draft.setup);
-          setSelected(restored.selected);
+          remember(restored.selected.map(s=>s.path));setSelected(restored.selected);
           setStale(restored.stale);
           if (draft.delivery) setDelivery(draft.delivery);
           setPreview(null);

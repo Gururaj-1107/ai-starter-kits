@@ -1,4 +1,3 @@
-import { genres, audiences, shareableFilters } from './catalog-filters';
 import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
 import { QualityBadge } from './quality-score';
@@ -99,6 +98,7 @@ const facets = [
 ] as const;
 type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
+import {genres,audiences,shareableFilters} from './catalog-filters';
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const pageSize = 12;
 
@@ -241,7 +241,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </select></label>
       <label>Capability or collection <select value={ability} onChange={event=>{setAbility(event.target.value);setPage(0);}}>
         <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
-        <option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
+        <option value="csv-import">Import CSV</option><option value="notifications">Notifications</option><option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
         <option value="reporting">CSV reporting</option><option value="activity">Activity history</option>
       </select></label>
       {!!recent.length&&<span>Recent in this tab {recent.map(id=><button key={id} className="text-button" onClick={()=>onSelect(id)}>{id}</button>)}</span>}
@@ -259,7 +259,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     </section>}
     <div className="catalog-gallery-tools">
       <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
-        <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
+        <input type="search" accessKey="k" onKeyDown={e=>{if(e.key==='Escape'){setSearch('');setPage(0);}}} value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
       </label>
       <div className="catalog-gallery-facets">{facets.map(({ key, label }) => <div className="catalog-facet" key={key}>
         <select aria-label={`Filter by ${label.toLowerCase()}`} data-active={Boolean(filters[key])} value={filters[key]}
@@ -309,6 +309,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </span>
       </button>
+      <a className="starter-detail-link" href={siteHref('starter/?id='+template.id)}>Explore {template.name}</a>
       <Detail t={template}/>
       <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
         <a href={routeHref('demo',{starter:template.id})} aria-label={'Try live demo of ' + template.name}>Try live demo</a>

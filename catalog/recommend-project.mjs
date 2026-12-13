@@ -4,8 +4,9 @@ const normalize = (text) => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p
 const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `);
 
 // Each phrase refers to behavior covered by its starter's exported tests.
-export const dictionaryVersion=2;
+export const dictionaryVersion=3;
 const aliases = {
+  notifications:['notifications','internal notifications'],'csv-import':['csv import','import csv'],
   kanban:['kanban','kanban board','move cards'],filters:['saved filters','save searches'],comments:['discussion threads','record comments'],
   placement:['placement portal','student recruitment'],freelance:['freelance client','freelancer invoices'],warehouse:['warehouse stock','warehouse inventory'],submission:['hackathon submissions','hackathon showcase'],roadmap:['study roadmap','learning path'],
   calendar:['calendar export','export calendar','download calendar','ics export','export ics'],
@@ -36,7 +37,9 @@ export const setupFields = [
 export function parseProjectBrief(brief) {
   const requirements = [...new Set(brief.split(/\r?\n|[.!?](?=\s|$)|;\s+|\s+(?:and|plus|with)\s+(?=(?:also\s+)?(?:add|include|send|support|offer|print|export|notify|automatic|email|calendar|payment)\b)/iu)
     .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/u, '').trim()).filter(Boolean))];
-  const text = normalize(brief);
+  const text = normalize(brief).replace(/\b(?:must not use|do not use|don t want|don t use|exclude|avoid|forbid|cannot use|never use) (?:any |a )?/g,'no ')
+    .replace(/\bno (?:auth|logins|sign up)\b/g,'no login')
+    .replace(/\b(?:no|without) better auth\b/g,'no login');
   const setup = {};
   function detect(key, pairs) {
     const matches = pairs.flatMap(([value, expression]) => {
@@ -63,6 +66,11 @@ export function parseProjectBrief(brief) {
     ['anonymous', /\b(?:no sign in|no accounts|no login|no authentication|without (?:sign in|accounts|login|authentication))\b/],
     ['account', /(?<!no )(?<!without )\b(?:sign in required|require(?:s)? (?:sign in|accounts|login)|better auth|password protected|with sign in|authenticated accounts)\b/],
   ]);
+  for(const [re,value] of [[/\b(no|without) sqlite\b/,'postgres'],[/\b(no|without) postgres(ql)?\b/,'sqlite']]){
+    if(!re.test(text))continue;
+    const prior=setup.database;
+    setup.database=prior==='conflict'||(prior?.startsWith('require:')&&prior!=='require:'+value&&prior!=='require:none')?'conflict':prior==='require:none'?prior:'require:'+value;
+  }
   return { requirements, setup };
 }
 
@@ -81,6 +89,11 @@ export function matchesSetup(traits, key, constraint) {
   return key === 'deployment' && value === 'no-docker' ? !traits.needsDocker : Boolean(value && traits[key] === value);
 }
 
+function excluded(text,phrase){
+ const target=' '+normalize(phrase)+' ';
+ const prior=(' '+text+' ').split(target);
+ return prior.length>1&&prior.slice(0,-1).every(p=>/\b(?:no|not|avoid|without|exclude|skip|never|do not include|must not have)(?: a| any)?$/.test(p));
+}
 export function requirementCoverage(resolved, requirements) {
   const { template, capabilities } = resolved;
   const primary = template.capabilities[0];
@@ -89,13 +102,21 @@ export function requirementCoverage(resolved, requirements) {
     const text = normalize(requirement);
     const setup = parseProjectBrief(requirement).setup;
     const capabilitiesToCheck = [...new Set([...template.capabilities, ...(resolved.features??[]).map(f=>f.id), 'article-answers'])];
+    const forbidden=[];
     const featureMatches = capabilitiesToCheck.flatMap((capability) => {
       if (!capabilities.includes(capability)) return [];
       const phrases = [...(aliases[capability] ?? []), ...(capability === primary ? template.keywords : [])];
       const matches = [...new Set(phrases.filter((phrase) => !ambiguousKeywords.has(phrase) && contains(text, phrase)))];
+      for(const phrase of [...matches])if(excluded(text,phrase)){
+        forbidden.push(capability);
+        matches.splice(matches.indexOf(phrase),1);
+      }
       return matches.length ? [{ capability, matches, context: contexts.get(capability) }] : [];
     });
-    const extension = text.match(knownExtensions)?.[0];
+    if(forbidden.length)return {requirement,status:'conflict',featureMatches,forbidden};
+    const extension = [...text.matchAll(new RegExp(knownExtensions.source,'g'))].map(m=>m[0]).find(x=>!excluded(text,x));
+    if(/\b(?:can|cannot|must|may|may not) (?:approve|create|read|write|update|delete|assign|review|publish|edit|export|submit)\b/.test(text))
+      return {requirement,status:'next',extension:'Verify role permissions',featureMatches};
     if (extension && !featureMatches.some(({ matches }) => matches.some((phrase) => contains(phrase, extension)))) {
       return { requirement, status: 'next', extension, featureMatches };
     }
@@ -109,7 +130,7 @@ export function requirementCoverage(resolved, requirements) {
   });
 }
 
-export function recommendProject(catalog, requirements, setup) {
+export function recommendProject(catalog, requirements, setup, priorities=[]) {
   const rows = catalog.templates.flatMap((template) => template.configurations.map(({ id }) => {
     const resolved = catalog.resolve(id);
     const traits = configurationTraits(resolved);
@@ -118,18 +139,20 @@ export function recommendProject(catalog, requirements, setup) {
     const evidence = featureRows.reduce((sum, { featureMatches }) => sum + Math.max(...featureMatches.flatMap(({ matches }) =>
       matches.map((phrase) => Math.min(5, normalize(phrase).split(' ').length)))), 0);
     const preferred = setupFields.filter(({ key }) => setup[key]?.startsWith('prefer:') && matchesSetup(traits, key, setup[key])).length;
+    const weight=requirementsCovered.reduce((n,r,i)=>n+(r.featureMatches.length?({optional:1,preferred:2}[priorities[i]]??4):0),0);
     const remaining=requirementsCovered.filter(r=>r.status!=='included').length;
-    return { ...resolved, remaining, traits, requirementsCovered, evidence, preferred, coverage: featureRows.length };
+    return { ...resolved, weight, remaining, traits, requirementsCovered, evidence, preferred, coverage: featureRows.length };
   }));
   const required = setupFields.filter(({ key }) => setup[key]?.startsWith('require:') || setup[key] === 'conflict');
-  const eligible = rows.filter(({ traits }) => required.every(({ key }) => matchesSetup(traits, key, setup[key])))
-    .sort((a, b) => b.coverage - a.coverage || a.remaining-b.remaining || b.preferred - a.preferred || b.evidence - a.evidence
+  const eligible = rows.filter(({ traits,requirementsCovered }) => !requirementsCovered.some(r=>r.forbidden)&&required.every(({ key }) => matchesSetup(traits, key, setup[key])))
+    .sort((a, b) => b.weight-a.weight || b.coverage - a.coverage || a.remaining-b.remaining || b.preferred - a.preferred || b.evidence - a.evidence
       || a.features.length-b.features.length || Number(b.configuration.id === b.template.defaultConfiguration) - Number(a.configuration.id === a.template.defaultConfiguration)
       || a.configuration.id.localeCompare(b.configuration.id));
   const blockers = eligible.length ? [] : required.map(({ key, label, choices }) => {
     const value = setup[key].split(':')[1];
     return value ? `${label}: ${choices.find(([id]) => id === value)?.[1]}` : `${label}: conflicting requirements`;
   });
+  if(!eligible.length&&!blockers.length)blockers.push("Remove a conflicting exclusion");
   const seen = new Set();
   const suggestions = eligible.filter(({ template, evidence }) => {
     if (!evidence || seen.has(template.id)) return false;

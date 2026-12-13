@@ -5,7 +5,7 @@ Students, hackathon teams and developers can discover an original working full-s
 
 ## Project Studio
 
-See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 54 starters and 79 presets, including three local AI Tools apps. Keep 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
+See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 59 starters and 88 presets. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
 
 ## Source of truth
 - Check git status -sb, git log -1, git fetch origin and gh pr list before resuming. Inspect outstanding diffs before changing branches. Counts come from catalog/catalog.json and its configuration lists.
@@ -13,3 +13,9 @@ See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains
 - Merging is separate from publishing. No deployment, remote D1 changes or paid services without explicit direction. Worker production is https://starter-kits.starter-kits-worker.workers.dev/ and static mirror is https://gururaj-1107.github.io/ai-starter-kits/. Check deployment history before claiming a version is live.
 - PR #25 added routes and Community creators. PR #26 added delivery dependencies, resume checkpoints and task budgets. PR #27 added offline diagnostics. See the active handoff for the developer workspace. Earlier release and staging history is in git show be09228:PROJECT_CONTEXT.md. Use README.md, RELEASING.md and docs/WORKER.md for current procedures.
 - Six observed usability sessions remain pending. Follow docs/USER_TRIALS.md. Simulations and token estimates cannot establish actual user savings.
+
+For Studio 2.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) and check protected PR results.
+
+## Interactive demo handoff
+
+Contributor changes remain on `work/vaidy`. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.

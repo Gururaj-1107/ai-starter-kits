@@ -1,3 +1,5 @@
+import {customizeLabels} from '../catalog/labels.mjs';
+import {addRecords} from './record-generator.mjs';
 import {memory,contrast} from './studio.mjs';
 import {agents,themes,themed,parseBlueprint} from '../catalog/blueprint.mjs';
 import {parseProjectBrief,requirementCoverage,configurationTraits,matchesSetup} from '../catalog/recommend-project.mjs';
@@ -12,7 +14,7 @@ export function describe(brief){
   const {requirements,setup}=parseProjectBrief(brief);
   if(!requirements.length||requirements.length>24||requirements.some(r=>r.length>500))throw new Error('Use 1 to 24 requirements with up to 500 characters each.');
   const matches=(re)=>[...new Set(brief.toLowerCase().match(re))].join(', ');
-  return {requirements:requirements.map(text=>({...newRow(text),priority:/^(optional|nice to have|ideally)\b/i.test(text)?'optional':text.endsWith('?')?'clarify':'required'})),
+  return {requirements:requirements.map(text=>({...newRow(text),priority:/^(?:prefer|ideally|preferably|would like)\b/i.test(text)?'preferred':/^(optional|nice to have)\b/i.test(text)?'optional':text.endsWith('?')?'clarify':'required'})),
     setup,audience:matches(/\b(students?|hackathon teams?|developers?|small teams?|teachers?|volunteers?)\b/g),
     roles:matches(/\b(admins?|managers?|reviewers?|servers?|kitchen|recruiters?|organizers?|judges?|customers?|staff|agents?)\b/g)};
 }
@@ -21,6 +23,8 @@ export function validatePlan(catalog,value){
   const resolved=catalog.resolve(plan.configuration);
   if(Object.entries(plan.setup).some(([key,v])=>v.startsWith('require:')&&!matchesSetup(configurationTraits(resolved),key,v)))
     throw new Error('The preset does not meet the required setup.');
+  if(requirementCoverage(resolved,plan.requirements.filter(r=>r.priority!=='clarify'&&r.decision!=='later').map(r=>r.text)).some(m=>m.forbidden))
+    throw Error('Resolve the excluded feature before exporting.');
   if(plan.requirements.some(row=>row.area&&!reviewContext(resolved).some(ctx=>ctx.id===row.area)))
     throw new Error('Choose a valid context area for this preset.');
   return plan;
@@ -86,7 +90,7 @@ export async function buildPlan(catalog,value,prepare){
   const {tasks,decisions}=planWork(resolved,plan.requirements);
   const base=await prepare(plan.configuration,tasks);
   const files=new Map(base);
-  const graph=architecture(files,resolved);
+
   for(const path of ['package.json','package-lock.json']){
     const meta=JSON.parse(base.get(path));
     meta.name=plan.slug;
@@ -103,11 +107,17 @@ export async function buildPlan(catalog,value,prepare){
     if(plan.studio){
       const {font,nav,entity,samples}=plan.studio;
       css+='body,body .project-brand{font-family:'+font+'}body .project-samples{padding:1rem 6%;background:'+ (plan.dark?'#182438;color:white':'white;color:#142743')+'}';
-      html=html.replace('<div id="root">',()=>'<details class="project-samples"><summary>'+escape(nav)+'</summary><strong>'+escape(entity)+'</strong><ul>'+samples.map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul></details><div id="root">');
+      if(!plan.studio.models)html=html.replace('<div id="root">',()=>'<details class="project-samples"><summary>'+escape(nav)+'</summary><strong>'+escape(entity)+'</strong><ul>'+samples.map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul></details><div id="root">');
     }
+    css+='body :is(input,select,textarea,button){font:inherit}body :is(input,select,textarea){accent-color:'+accent+'}body :focus-visible{outline:3px solid #ed9e15;outline-offset:3px}body :is(th,legend){font-weight:700}';
+    if(plan.dark)css+='body #root :is(main,section,article,aside,form,fieldset,header,nav,table,tr,th,td),body main,body aside,body #records :is(section,table,tr,th,td,form){background:#182438;color:#f5f7fa;border-color:#52647e}body :is(#root,#records) :is(h1,h2,h3,h4,p,label,legend,small,summary,li,strong){color:#f5f7fa}body :is(#root,#records) :is(input,select,textarea){background:#101d32;color:#fff;border-color:#8293ae}body :is(#root,#records) a{color:#9cd6ff}';
     files.set('project-theme.css',css);
   }
   files.set('index.html',html);
+  if(plan.studio?.models&&!themed.includes(resolved.template.id))throw Error('Choose a customizable starter.');
+  customizeLabels(files,resolved.template.id,plan.studio?.labels);
+  addRecords(files,plan,resolved.template.id);
+  const graph=architecture(files,resolved);
   files.set(blueprintPath,JSON.stringify(plan));
   files.set('BLUEPRINT.md',blueprintMarkdown(plan,resolved));
   files.set('ARCHITECTURE.md',['# '+resolved.template.name,'',...Object.entries(graph).flatMap(([title,nodes])=>['## '+title,'',

@@ -4,6 +4,25 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if(kind==='assets'){
+    const row={title:'Hero',collection:'Art',tags:'logo',filename:'a.svg',digest:'a'.repeat(64)};
+    const {id:asset}=await send('assets',row);
+    await send('assets',row,400);
+    await send('versions',{asset,filename:'b.svg',digest:'b'.repeat(64)});
+    await restart();
+    const library=await get('library');
+    assert.equal(library.assets.length,1);assert.equal(library.versions.length,2);
+    await send('demo',{});await send('demo',{});return;
+  }
+  if(kind==='career'){
+    const {id:job}=await send('jobs',{title:'Engineer',company:'Studio',followup:'2031-01-01'});
+    await send('interviews',{job,interview:'2031-02-01',followup:'2031-01-01'},400);
+    await send('interviews',{job,interview:'2031-02-01',followup:'2031-02-03'});
+    const {id}=await send('goals',{job,kind:'Portfolio',title:'Demo'});
+    await send('complete',{id});await restart();
+    const data=await get('career');assert.equal(data.goals[0].done,1);assert.equal(data.jobs[0].followup,'2031-02-03');
+    await send('demo',{});await send('demo',{});return;
+  }
   if(kind==='roadmap'){
     const row={title:'Arrays',resource:'Book'};
     const {id}=await send('skills',row);

@@ -54,6 +54,40 @@ function Discussion(){
         <label>Visible to everyone with access to this record<input required name="body" maxLength={1000}/></label>
         <button disabled={busy}>Post message</button></form></article>)}</section>;
 }
+function Inbox(){
+ const path='features/notifications';
+ const {data,error,act,busy}=useDesk<{event:string;title:string;read:boolean}[]>(path,[]);
+ return <section><h2>Notifications</h2>{error&&<p role="alert">{error}</p>}
+  {data.map(r=><p key={r.event}>{r.title} {r.read?'Read':<button disabled={busy} onClick={()=>act(path,'POST',{event:r.event})}>Mark read</button>}</p>)}</section>;
+}
+function ImportRows(){
+ const path='features/csv-import';
+ const {data,error}=useDesk<{fields:string[]}>(path,{fields:[]});
+ const [csv,set]=useState(''),[mapping,map]=useState<number[]>([]),[preview,show]=useState<string[][]>([]),[message,warn]=useState('');
+ const [busy,wait]=useState(false);
+ const [headers,...rows]=csv.trim().split(/\r?\n/).map(line=>line.split(',').map(x=>x.trim()));
+ async function submit(commit:boolean){
+   wait(true);warn('');
+   try{
+    const columns=data.fields.map((_,i)=>mapping[i]??i);
+    if(!rows.length||rows.length>25||new Set(columns).size!==columns.length||csv.includes('"')||rows.some(r=>r.length!==headers.length))throw Error('Check row lengths and select distinct columns. Use 1 to 25 unquoted rows.');
+    const response=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({commit,rows:rows.map(r=>columns.map(i=>r[i]))})});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    show(commit?[]:result.rows);
+    if(commit){set('');warn('Import complete. Refresh the workspace to see the new rows.');}
+   }catch(e){show([]);warn(e instanceof Error?e.message:'Check input.');}finally{wait(false);}
+ }
+ return <section><h2>Import new records</h2>{error?<p role="alert">{error}</p>:<>
+   <label>Paste CSV with headers. Use unquoted values and whole numbers. Budgets are in cents.
+   <textarea maxLength={5500} disabled={busy} value={csv} placeholder={data.fields.join(',')} onChange={e=>{set(e.target.value);map([]);show([]);warn('');}}/></label>
+   {data.fields.map((field,i)=><label key={field}>{field}<select disabled={busy} value={mapping[i]??i} onChange={e=>{const next=mapping.slice();next[i]=Number(e.target.value);map(next);show([]);}}>
+    {headers.map((h,j)=><option key={j} value={j}>{h}</option>)}</select></label>)}
+   <button disabled={busy||!csv} onClick={()=>submit(false)}>Validate and preview</button>
+   {preview.map((r,i)=><p key={i}>{r.join(' / ')}</p>)}
+   {!!preview.length&&<button disabled={busy} onClick={()=>submit(true)}>Import {preview.length} rows</button>}
+   <p role="status">{message}</p></>}</section>;
+}
 export function mount(features:string[]){
   const container=document.createElement('aside');
   container.setAttribute('aria-label','Project features');
@@ -69,7 +103,7 @@ export function mount(features:string[]){
       {features.includes('calendar')&&<a href="/api/features/calendar">Download calendar (.ics)</a>}
       {features.some(name=>name!=='calendar')&&<button onClick={()=>set(version+1)}>Refresh project insights</button>}
       <div key={version}>{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}
-        {features.includes('comments')&&<Discussion/>}{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
+        {features.includes('csv-import')&&<ImportRows/>}{features.includes('notifications')&&<Inbox/>}{features.includes('comments')&&<Discussion/>}{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
     </section>;
   }
   createRoot(container).render(<Panel/>);

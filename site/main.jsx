@@ -6,42 +6,35 @@ import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { parseProjectBrief, recommendProject } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
+import { featuredIds, galleryPath } from './featured.mjs';
 import { Landing } from './builder.tsx';
 import { LandingOverview } from './landing-overview.tsx';
-import { catalogLinkFilters } from './catalog-filters';
-import { ProjectMatches } from './project-matches.jsx';
+import {catalogLinkFilters} from './catalog-filters.ts';
+const CatalogView=lazy(()=>import('./catalog-view.tsx').then(m=>({default:m.CatalogView})));
+const ProjectMatches=lazy(()=>import('./project-matches.jsx').then(m=>({default:m.ProjectMatches})));
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
-import { Workspace } from './workspace.tsx';
-import { LoginPage } from './login.tsx';
+const Workspace=lazy(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
+const LoginPage=lazy(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
-const LiveDemo = lazy(() => import('./live-demo.tsx').then(({ LiveDemo }) => ({ default:LiveDemo })));
+const LiveDemo=lazy(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDemo})));
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
-const CatalogView = lazy(() => import('./catalog-view.tsx').then(({ CatalogView }) => ({ default: CatalogView })));
-const Documentation = lazy(() => import('./documentation.tsx').then(({ Documentation }) => ({ default: Documentation })));
-
-// Run after the lazy page has mounted so direct section links and keyboard focus survive a cold load.
-function RouteFocus({ route, reveal }) {
-  useEffect(() => {
-    if (route !== initialRoute || route.url.hash) {
-      reveal(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
-    }
-  }, [route.page, route.url.hash]);
-  return null;
-}
+const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
-const featuredIds = new Set(['retail', 'resume-analyzer', 'employees', 'personal-assistant', 'pdf-chat', 'grocery', 'chat']);
-const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation)).filter(Boolean);
+const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation))
+  .filter(Boolean).map(starter => ({ ...starter, preview: galleryPath(starter.id) }));
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
 const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
 const Studio = lazy(()=>import('./plan.jsx'));
-const pageTitles = {
+const Trials=lazy(()=>import('./trials.jsx'));
+const StarterPage=lazy(()=>import('./starter-page.jsx'));
+const pageTitles = {trials:'Usability sessions',starter:'Starter details',
   plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
   saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
@@ -137,7 +130,7 @@ function App() {
   useEffect(() => {
     const title = demo ? `${demo.name} demo` : pageTitles[route.page];
     document.title = title ? `${title} | Starter Kits` : 'Starter Kits';
-    if (!demo && !['docs','catalog'].includes(route.page) && (route !== initialRoute || route.url.hash)) {
+    if (!demo && (route !== initialRoute || route.url.hash)) {
       revealSection(route.url.hash.slice(1) || pageHeadings[route.page], !route.url.hash);
     }
   }, [demo, route.page, route.url.hash]);
@@ -342,6 +335,9 @@ function App() {
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
+      <Suspense fallback={<p role="status">Loading page...</p>}>
+      {route.page==='trials'&&<Trials/>}
+      {route.page==='starter'&&<StarterPage catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
         <h2 id="switch-title">Switch starters?</h2>
         <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -369,16 +365,12 @@ function App() {
         <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
       </section>}
-      {route.page === 'docs' && <Suspense fallback={<p role="status">Opening documentation…</p>}>
-        <Documentation onBrowse={navigate} />
-        <RouteFocus route={route} reveal={revealSection} />
-      </Suspense>}
+      {route.page === 'docs' && <Documentation onBrowse={navigate} />}
       {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
         <Community listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>
-        <Suspense fallback={<p role="status">Opening catalog…</p>}>
         <CatalogView key={searchRevision} entries={recommendations} selected={template.id} recommendedConfigurations={recommendedConfigurations}
           hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={openBuild}
           publicFilters={route.page === 'catalog' ? catalogLinkFilters(route.url.searchParams) : catalogFilters.current}
@@ -400,8 +392,6 @@ function App() {
             </div>}
           </form>
         </CatalogView>
-        {route.page === 'catalog' && <RouteFocus route={route} reveal={revealSection} />}
-        </Suspense>
         <a className="back-to-catalog" href={routeHref('compare',catalogFilters.current)} onClick={navigate}>Compare configurations</a>
       </div>}
       {visited.has('compare') && <div className="compare-page" hidden={route.page !== 'compare'}>
@@ -453,9 +443,10 @@ function App() {
           }} />
         {error && <p className="error" role="alert">{error}</p>}
       </>}
-    </main>
+    </Suspense></main>
     <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
+      <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
       <a href={siteHref('benchmark-results.json')}>Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>
@@ -465,7 +456,7 @@ function App() {
 
   return <>
     {site}
-    {demo && <Suspense fallback={<p role="status">Loading live demo…</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
+    {demo && <Suspense fallback={<p role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
   </>;
 }
 

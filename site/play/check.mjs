@@ -59,6 +59,11 @@ const actions = {
   freelance: ['Create project', { title:'Spring campaign', client:'client' }],
   warehouse: ['Receive stock', { sku:'KIT', location:'B', units:'5' }],
   submission: ['Register team', { challenge:1, name:'Team Blue' }],
+  apartment: ['Register unit', { account:'resident', title:'F12' }],
+  fleet: ['Assign vehicle', { title:'CD-58', driver:'driver' }],
+  research: ['Assign study', { title:'City ecology', contributor:'contributor' }],
+  assets: ['Register asset', { title:'Cover art', collection:'Launch', tags:'summer' }],
+  career: ['Add application', { company:'Studio', title:'Engineer', followup:'2032-04-12' }],
   roadmap: ['Mark mastered'],
 };
 
@@ -80,6 +85,9 @@ async function completeAction(page, id) {
   if (id === 'csv-review') await click('Edit row 1');
   if (id === 'classroom-quiz') await main.getByRole('radio').first().check();
   if (id === 'grant-tracker') await main.locator('[name=ready]').first().check();
+  if (id === 'assets') await main.getByLabel('Source file').setInputFiles({
+    name:'sample.txt', mimeType:'text/plain', buffer:Buffer.from('Asset metadata example'),
+  });
   if (id === 'restaurant') await main.getByPlaceholder('Quantity').first().fill('2');
   const [name,fields] = actions[id];
   for (const [key,value] of Object.entries(fields || {})) {
@@ -164,6 +172,43 @@ const challenge = async (page, id) => {
   await button(page,'Explore freely').click();
 };
 
+async function checkEntryPoints() {
+  const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  page.setDefaultTimeout(15000);
+  try {
+    const id = 'events';
+    const t = templates.find(t => t.id === id);
+    const guide = page.locator('.play-guide');
+    await page.goto(base + 'catalog/');
+    await page.locator('.catalog-gallery-search input').fill(t.name);
+    const card = page.locator('.catalog-entry').filter({hasText:t.name}).first();
+    const demo = card.getByRole('link',{name:'Try live demo of ' + t.name});
+    await demo.waitFor();
+    assert.equal(await demo.getAttribute('href'),new URL('demo/?starter=events',base).href);
+    await card.getByRole('link',{name:'Explore ' + t.name}).click();
+    await page.locator('.starter-page').getByRole('link',{name:'Try live demo'}).press('Enter');
+    await guide.waitFor();
+    assert.equal(await guide.locator('code').innerText(), t.defaultConfiguration);
+    assert.equal(await page.locator('.play-progress').innerText(), '');
+    await button(page,'Try challenge').click();
+    assert.equal(new URL(page.url()).searchParams.get('challenge'),'1');
+    await page.reload();
+    await button(page,'Explore freely').waitFor();
+    await page.getByRole('link',{name:'Use this starter'}).click();
+    await page.locator('#configure-heading').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('configuration'),t.defaultConfiguration);
+    await page.getByRole('link',{name:'Try the ' + t.name + ' demo'}).click();
+    await guide.waitFor();
+    await page.getByRole('link',{name:'Starter Kits catalog'}).click();
+    await page.locator('.catalog-gallery-search input').waitFor();
+    assert.equal(await page.locator('html[data-workspace-demo]').count(),0);
+    assert.equal(page.context().pages().length,1);
+    await page.goto(base + 'demo/?starter=unknown-template');
+    await page.getByRole('heading',{name:'Demo unavailable'}).waitFor();
+    assert.equal(await page.locator('.live-demo').count(),0);
+  } finally { await page.close(); }
+}
+
 const only = process.argv.slice(2);
 const queue = templates.filter(t => !only.length || only.includes(t.id));
 const failures = [];
@@ -226,6 +271,8 @@ async function exercise() {
   }
 }
 try {
+  assert.ok(queue.length,'No matching starter IDs');
+  if (!only.length || only.includes('events')) await checkEntryPoints();
   await Promise.all([exercise(),exercise()]);
   assert.deepEqual(failures,[]);
 } finally {

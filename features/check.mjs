@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import {request} from '../tests/tracker-harness.mjs';
 
 export async function verifyFeatures(origin,features,restart,kind){
+  if(features.includes('csv-import@1.0.0')){
+    const path='features/csv-import';
+    const rows=[['New build','222']];
+    const send=(body,status=200)=>request(origin,path,{method:'POST',body,status});
+    await send({rows:[['Bad','-2']]},400);
+    await send({rows});
+    const list=async()=> (await request(origin,'desk')).data.projects.filter(p=>p.title==='New build');
+    assert.equal((await list()).length,0);
+    await send({rows,commit:true});
+    await send({rows,commit:true},409);
+    await restart();assert.equal((await list())[0].budget,222);
+    return;
+  }
   await request(origin,'demo',{method:'POST'});
   if(features.includes('filters@1.0.0')){
     await request(origin,'features/filters',{method:'POST',body:{name:'Mine',term:'',sort:'topic'}});

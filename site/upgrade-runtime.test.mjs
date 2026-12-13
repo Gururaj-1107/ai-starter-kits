@@ -99,11 +99,11 @@ test('upgraded Inventory Operations migrates the existing Postgres volume', { ti
   } finally { cleanup(); }
 });
 
-for(const kind of ['practice','hackathon-team']){
+for(const [kind,route] of Object.entries({practice:'desk','hackathon-team':'board',construction:'desk',roadmap:'skills','field-inspection':'workspace','experiment-tracker':'experiments'})){
   test('reopen previous SQLite records in '+kind,async t=>{
     const {cwd,oldFiles,upgraded,extract}=await pilots(t,kind+'-local');
     const port=await availablePort(),origin='http://127.0.0.1:'+port;
-    const route=kind==='practice'?'desk':'board';
+
     let before;
     for(const files of [oldFiles,upgraded]){
       extract(files);
@@ -113,7 +113,7 @@ for(const kind of ['practice','hackathon-team']){
         if(!before)await request(origin,'demo',{method:'POST'});
         const current=(await request(origin,route)).data;
         if(before)assert.deepEqual(current,before);
-        else{assert.ok(Object.values(current).some(rows=>rows.length));before=current;}
+        else{assert.ok(Array.isArray(current)?current.length:Object.values(current).some(rows=>rows.length));before=current;}
       }finally{if(child.exitCode===null){const stopped=once(child,'exit');child.kill();await stopped;}}
     }
   });

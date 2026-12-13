@@ -2,7 +2,7 @@
   "starters": {
     "grocery": {
       "version": "0.4.1",
-      "baselineId": "5a3ded806928e5177cfab562103b11fd00806bebf938e2a8d1857cd5e9a65589",
+      "baselineId": "c1a9c37582ac5bebb549ee9ee4fd1c1a241d884e8eccc4a7a7122b0093caa907",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -10,7 +10,7 @@
           "ui": { "rating": 4, "note": "Produce-led storefront separates department browsing and the cart from manager operations." },
           "ux": { "rating": 4, "note": "Cashier lookup, cart and checkout lead into receipt and manager views. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 208 ms and first byte of 24 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 229 ms and first byte of 27 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Concurrent checkouts and receiving enforce stock and lot rules." },
@@ -27,7 +27,7 @@
     },
     "retail": {
       "version": "0.2.0",
-      "baselineId": "cf8dd1cba76b92212e74590784cd72b4aab6b9830413907693ad6c20665e61a8",
+      "baselineId": "c1e2cff5dad46da0f6ee3bf4adb06bf37627e193957eb24a773098e4cf12ad3f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -35,7 +35,7 @@
           "ui": { "rating": 4, "note": "Editorial collections use consistent imagery and product hierarchy." },
           "ux": { "rating": 4, "note": "Shopper collection, saved products and cart are distinct from merchant order handling. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 231 ms and first byte of 35 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 158 ms and first byte of 29 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Overselling and invalid fulfillment transitions are exercised." },
@@ -52,7 +52,7 @@
     },
     "employees": {
       "version": "0.2.0",
-      "baselineId": "d2e8ff56a191751359ba293c9cf772fb759bfbecbcf1268ea802240fcbd8d11b",
+      "baselineId": "1dce020a7d88797f295b46ecc1f43a067e3f483a9496503b40072fbaa4e65f73",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -60,7 +60,7 @@
           "ui": { "rating": 4, "note": "Dashboard cards and directory views group attendance and leave information." },
           "ux": { "rating": 4, "note": "Directory, attendance and leave views separate employee work and approvals. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 252 ms and first byte of 23 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 274 ms and first byte of 72 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Leave approval updates entitlements and denies unauthorized approval." },
@@ -77,7 +77,7 @@
     },
     "chat": {
       "version": "0.1.0",
-      "baselineId": "e806f4e7085feded62c5f78becb2bf1f2579184dcbfd026f253979c77d9b77ac",
+      "baselineId": "e59f4f94595a142f7c7372b1bfab1333e72689806d17aa1de49311790077e05b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -85,7 +85,7 @@
           "ui": { "rating": 4, "note": "A dedicated conversation layout distinguishes channels, direct messages and replies." },
           "ux": { "rating": 4, "note": "Conversation selection, message composer and threading support the first conversation. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 126 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 105 ms and first byte of 14 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "The integration harness checks private-room access and delivery across active connections." },
@@ -110,7 +110,7 @@
           "ui": { "rating": 3, "note": "A compact task list uses recurring add, edit and filter controls with little visual hierarchy." },
           "ux": { "rating": 3, "note": "The task filter and inline editing keep the common actions on one screen. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 167 ms and first byte of 12 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 119 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Tests exercise incomplete input and persistence after a restart." },
@@ -135,7 +135,7 @@
           "ui": { "rating": 3, "note": "Article search and results form a simple, consistent two-step layout." },
           "ux": { "rating": 3, "note": "Seeded article search gives a first run a result without setup data. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 102 ms and first byte of 10 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 151 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Empty and invalid searches are covered by the help desk checks." },
@@ -160,7 +160,7 @@
           "ui": { "rating": 3, "note": "Requester and reviewer panels establish a clear hierarchy for the queue and decisions." },
           "ux": { "rating": 3, "note": "Users submit and track requests while a role-specific queue handles review. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 132 ms and first byte of 16 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 146 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Tests distinguish private requests, unauthorized review and completed decisions." },
@@ -177,7 +177,7 @@
     },
     "supplier-quotes": {
       "version": "0.1.0",
-      "baselineId": "0a05e545f2830d440a906739a6dc8e495861bed256b0a345940ad26c551a0d58",
+      "baselineId": "693f0388beeb36bb83299b61a69da643a641c34ff93a008244ad9607042c7168",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -185,7 +185,7 @@
           "ui": { "rating": 4, "note": "The purchasing dashboard visually separates comparison rows and selection status." },
           "ux": { "rating": 4, "note": "Compare lead time and price before selecting a quote with a decision rationale. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 144 ms and first byte of 20 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 150 ms and first byte of 22 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Integration checks reject quotes and selections from the wrong request." },
@@ -202,7 +202,7 @@
     },
     "inventory": {
       "version": "0.2.0",
-      "baselineId": "7e3093479f02419736ff960bdf8a3885c665da682504b645b2cc1750a4d6ddbe",
+      "baselineId": "5703b09ed1cff5801dc1f7e9892f6a34878a6c23779b6883d0544a8212005f4d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -210,7 +210,7 @@
           "ui": { "rating": 3, "note": "Stock actions and movement history are separated into clear workspace panels." },
           "ux": { "rating": 3, "note": "Stock movement connects the transfer form to the warehouse history. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 127 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 131 ms and first byte of 25 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Concurrent transfers are checked against available stock." },
@@ -227,7 +227,7 @@
     },
     "print-jobs": {
       "version": "0.1.0",
-      "baselineId": "1528de65b84101f4a70add37bc3929f781ee12b2ed0e13c860a7fd68f789265e",
+      "baselineId": "4df138fb50278a79fecc79015b4ea870e89c979bc3044554b16f8e9c548e696b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -235,7 +235,7 @@
           "ui": { "rating": 3, "note": "Queue and ticket status are distinct visual groups in the job view." },
           "ux": { "rating": 3, "note": "The ticket advances from claim to ready and pickup through clear role actions. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 123 ms and first byte of 15 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 300 ms and first byte of 83 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Only one operator can claim a ticket in concurrent attempts." },
@@ -252,7 +252,7 @@
     },
     "translation-review": {
       "version": "0.1.0",
-      "baselineId": "1f323974294124fe378eeaa72b59a07fb4b3a8049a715227f2b063e4abba48d5",
+      "baselineId": "4ccf39c4223dcb1deb728aa89e8cf15aac578eb9e8d2528104460070cf972ce9",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -260,7 +260,7 @@
           "ui": { "rating": 3, "note": "Revision and feedback panels use status and headings to organize the review queue." },
           "ux": { "rating": 3, "note": "Reviewers see the latest revision and can request changes or approve it. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 209 ms and first byte of 24 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 77 ms and first byte of 13 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Old revisions retain feedback and cannot silently absorb the newest review." },
@@ -277,7 +277,7 @@
     },
     "plant-care": {
       "version": "0.1.0",
-      "baselineId": "e69b48fc343e669bfc7b67674945a52f9fc732137af0a25482ebae8eea120816",
+      "baselineId": "a28f638255dc4afb6d0c5311e9622e9037bb6d84ad4b53b1492b22171372159e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -285,7 +285,7 @@
           "ui": { "rating": 4, "note": "The workspace distinguishes routine editing, dated rounds and completion." },
           "ux": { "rating": 4, "note": "A dated inspection round turns a saved routine into a list of work. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 129 ms and first byte of 17 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 220 ms and first byte of 46 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "The smoke checks verify one completion per round task." },
@@ -302,7 +302,7 @@
     },
     "incidents": {
       "version": "0.1.0",
-      "baselineId": "74375c02675a37a3f1b567d002ae20dda59225cc5d549a1d795a0a55b1c8d1f2",
+      "baselineId": "2740a90b8b5810882c302b1172c5810438e08a8dca69b1d45b025f0ff3e96d58",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -310,7 +310,7 @@
           "ui": { "rating": 3, "note": "Incident status and the timeline make the next responder action visible." },
           "ux": { "rating": 3, "note": "Stages follow triage, acknowledgment and resolution in sequence. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 132 ms and first byte of 17 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 134 ms and first byte of 14 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Role restrictions, audit timeline and known-time response metrics are tested." },
@@ -327,7 +327,7 @@
     },
     "assignments": {
       "version": "0.1.0",
-      "baselineId": "8007580b641cd14333d4fd26366a09ad1166f89fa631e4c2dbbd0a8c60d961f6",
+      "baselineId": "f636052094aac4dfc6be3b5c55c9d18207616815ed256c26fc213eec4c52598f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -335,7 +335,7 @@
           "ui": { "rating": 3, "note": "Assignment and submission lists use a consistent form-and-results hierarchy." },
           "ux": { "rating": 3, "note": "Owners publish work, learners submit privately, and reviewers return feedback. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 165 ms and first byte of 18 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 73 ms and first byte of 11 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Another learner cannot access the submitted response." },
@@ -352,7 +352,7 @@
     },
     "events": {
       "version": "0.1.0",
-      "baselineId": "a597e6907d9cd5d5dca6f374ddaa52c3c0caa91477a45151c7cd0321fdc56de9",
+      "baselineId": "201db249a14363d9a5b256654fc2505fa310b8658d71ae5fe0f78e8b65366eca",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -360,7 +360,7 @@
           "ui": { "rating": 4, "note": "A live capacity summary and date cards distinguish available seats, confirmations and waitlists." },
           "ux": { "rating": 3, "note": "An attendee can register or cancel without navigating a separate admin view. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 149 ms and first byte of 17 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 68 ms and first byte of 10 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Capacity and order of waitlist promotion are exercised." },
@@ -377,7 +377,7 @@
     },
     "lending": {
       "version": "0.1.0",
-      "baselineId": "8cb570bdc7047f5aa3a348bc29d33570394566c07ac7f4c71d35a6ecbab3e4b7",
+      "baselineId": "bec64297e2fb8b0f400b6d5efbe2df6c8eaabcbf1d0bb0958b4283462e9f0090",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -385,7 +385,7 @@
           "ui": { "rating": 3, "note": "Available equipment and checkout status are grouped in scan-friendly sections." },
           "ux": { "rating": 3, "note": "Staff can lend and return equipment while borrower state stays visible. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 135 ms and first byte of 20 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 168 ms and first byte of 19 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Role checks and loan state protect equipment from conflicting actions." },
@@ -402,7 +402,7 @@
     },
     "volunteers": {
       "version": "0.1.0",
-      "baselineId": "5878a77329a9078808f8b065f6adaeefcf6f652a57c7200fd6ef329392286d70",
+      "baselineId": "3ad9dda099a730509a37c743e72170a2071ed5b366990de443ea6b3993e770da",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -410,7 +410,7 @@
           "ui": { "rating": 3, "note": "Shift cards expose coverage and actions together." },
           "ux": { "rating": 3, "note": "A volunteer can select a shift while a coordinator monitors coverage. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 143 ms and first byte of 22 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 356 ms and first byte of 49 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Coverage tests enforce shift capacity and cancellations." },
@@ -427,7 +427,7 @@
     },
     "study-planner": {
       "version": "0.1.0",
-      "baselineId": "89b4c8d40d00c3e82dc05b396e5aeff108cc18f50250421def47d30762a0a7c1",
+      "baselineId": "7c1927ef3d09d345b6e8327b66838035280c06c9193b0fd2ad2a0bc94ce597b7",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -435,7 +435,7 @@
           "ui": { "rating": 4, "note": "An interactive week strip pairs daily workload with completion progress and assignment deadlines." },
           "ux": { "rating": 3, "note": "Deadline and session planning lead to a weekly total. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 124 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 173 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Session eligibility and persisted planned minutes are checked." },
@@ -452,7 +452,7 @@
     },
     "csv-review": {
       "version": "0.1.0",
-      "baselineId": "843b4790a6b8944315520644ed19964845f25e89f1028383130b641b88111191",
+      "baselineId": "3d13dc563fd7d96fa0f222825c35adbf648948adbd97fd671f8c19e88a3d0824",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -460,7 +460,7 @@
           "ui": { "rating": 3, "note": "The review workspace separates import, findings and the corrected dataset." },
           "ux": { "rating": 3, "note": "The flow goes from CSV import through individual corrections to export. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 119 ms and first byte of 12 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 101 ms and first byte of 10 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Tests cover duplicate or missing data and export of corrected rows." },
@@ -477,7 +477,7 @@
     },
     "appointments": {
       "version": "0.1.0",
-      "baselineId": "1eaafc0aa5fe414d1b95bf2950864a9404e0ba10e1acd0af6a5bf27ddde8e555",
+      "baselineId": "8e25ac36972f04362d36081cc58591550c0cabb62d7c96b18af1dc99cbadf095",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -485,7 +485,7 @@
           "ui": { "rating": 3, "note": "The staff schedule and client booking controls use separate sections." },
           "ux": { "rating": 3, "note": "Staff publishes a slot, a client reserves it, and cancellation frees it. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 224 ms and first byte of 23 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 120 ms and first byte of 15 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "The appointment smoke test checks exclusive reservations and cancellation." },
@@ -502,7 +502,7 @@
     },
     "reading-library": {
       "version": "0.1.0",
-      "baselineId": "4251259a93c09b8d4e2f1e046ef2bc9f5a1b6994d25e95537e232efbcceedafd",
+      "baselineId": "85b3c1fde22792628a8d030ae9281122c54c1402f399f33dc352b0e61b8e9f34",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -510,7 +510,7 @@
           "ui": { "rating": 3, "note": "Reading-stage controls and filters give the list a coherent structure." },
           "ux": { "rating": 3, "note": "Capture by DOI and quickly narrow the list by topic. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 113 ms and first byte of 11 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 94 ms and first byte of 11 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "The local workflow harness checks persisted stages and annotations." },
@@ -527,7 +527,7 @@
     },
     "budget-ledger": {
       "version": "0.1.0",
-      "baselineId": "f1ac9dad4f523efa02933067a5c6f9db63ba43edd186ab4587184accee535169",
+      "baselineId": "38149bb65fca54efd3e1e7534c46be047701cbd8218d97f0abc8590da9882a8f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -535,7 +535,7 @@
           "ui": { "rating": 3, "note": "Balances and category totals summarize the transaction entries." },
           "ux": { "rating": 3, "note": "Entry, category and month selection flow into the resulting balance. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 185 ms and first byte of 15 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 196 ms and first byte of 20 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "The local harness verifies totals and persisted transactions." },
@@ -552,7 +552,7 @@
     },
     "grant-tracker": {
       "version": "0.1.0",
-      "baselineId": "52edbd21671afd5b7c2e933a453c67b72d4d4c211e5434687e4b00473280a09e",
+      "baselineId": "8b953465768334251a57eb5b7184015c964509e9c1b8fe51493cf3a3dd9caccb",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -560,7 +560,7 @@
           "ui": { "rating": 3, "note": "Opportunity fields and decision state are presented in one dense workspace." },
           "ux": { "rating": 3, "note": "Deadline tracking carries through preparation and decision recording. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 122 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 125 ms and first byte of 12 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "The local workflow harness verifies persisted application status." },
@@ -577,7 +577,7 @@
     },
     "classroom-quiz": {
       "version": "0.1.0",
-      "baselineId": "41fe0ea8ac7509283a8a8cf7eec8aa79ca36eec9dcc746f1d36582410bf284c8",
+      "baselineId": "06c971e994edc7d9d6c657def840fdaf2a36a4c50cb555f1b4f25548e67a543a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -585,7 +585,7 @@
           "ui": { "rating": 3, "note": "Separate staff and learner views make answer and result screens distinct." },
           "ux": { "rating": 3, "note": "An instructor publishes a quiz and the learner can see their result. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 190 ms and first byte of 24 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 116 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "The workflow checks private answer keys and account-scoped results." },
@@ -602,7 +602,7 @@
     },
     "publishing-desk": {
       "version": "0.1.0",
-      "baselineId": "24a315b67665cd5529347a884440ae3d02474a3308b61caf324d6771178df19e",
+      "baselineId": "e37bf25b22f0475d2f91de98e990809b2397f26d74ded0cd9aa9faae7a0a3d5d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -610,7 +610,7 @@
           "ui": { "rating": 3, "note": "Draft, editorial review and publication have distinct status treatments." },
           "ux": { "rating": 3, "note": "The editor works from draft through review before sharing a public link. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 130 ms and first byte of 16 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 135 ms and first byte of 17 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests enforce the approved publication path and private draft state." },
@@ -627,7 +627,7 @@
     },
     "accessibility-remediation": {
       "version": "0.1.0",
-      "baselineId": "19a937fa1df78fe9d2b45f9621345bb48c312dbf3b22a0fc905ab43cc2559a32",
+      "baselineId": "4252b174cfa8483d6f1d86e2055b7e9f05e61f2ec3d1089d6d62a5e209cf7b95",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -635,7 +635,7 @@
           "ui": { "rating": 3, "note": "Issue state and verification fields group related remediation work." },
           "ux": { "rating": 3, "note": "An issue can be filed, linked as a duplicate, verified, and closed. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 160 ms and first byte of 18 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 166 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Duplicate links keep the canonical issue and verification notes after restart." },
@@ -652,7 +652,7 @@
     },
     "field-inspection": {
       "version": "0.1.0",
-      "baselineId": "af16ddb8818acf0486b4330c25e949027cbe295941aaaa298def01a34fb3d2e7",
+      "baselineId": "90c61d378b5f9c33e51cd0b3a231e305e502be8b6252380952c6cdde897d2000",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -660,7 +660,7 @@
           "ui": { "rating": 3, "note": "Checklists and saved reports have distinct headings and forms." },
           "ux": { "rating": 3, "note": "An inspection starts from a checklist and then freezes into a report. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 149 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 101 ms and first byte of 10 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Finalized reports preserve the original checklist when a new revision is published." },
@@ -677,7 +677,7 @@
     },
     "dataset-labeling": {
       "version": "0.1.0",
-      "baselineId": "d37b8f7bed1c40f40b41c4e84a6df233188b371260db8fc78c8586af58accccc",
+      "baselineId": "48e14062fb7fbd3ed59e50fbc21ab189a5df2ce50c2c32c50f1ea468f58abdf0",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -685,7 +685,7 @@
           "ui": { "rating": 3, "note": "Rows, labels and deferred state are organized around a review queue." },
           "ux": { "rating": 3, "note": "The queue leads directly from CSV import to labeling, deferral and results export. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 162 ms and first byte of 15 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 122 ms and first byte of 12 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Stable IDs prevent duplicate imports and export checks neutralize formula-like labels." },
@@ -702,7 +702,7 @@
     },
     "conference-review": {
       "version": "0.1.0",
-      "baselineId": "aab8d2f50947313b5b1b8571c8a6725d47a66b652e1c46daf0a904add396dfa2",
+      "baselineId": "bee9e25d336752f4a09a0ede69aff453d61ac92178608f5692afc317bb1efc16",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -710,7 +710,7 @@
           "ui": { "rating": 3, "note": "Submissions and reviewer assignments are separated by role." },
           "ux": { "rating": 3, "note": "Reviewers see assigned proposals and can complete a single review. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 102 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 137 ms and first byte of 28 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests check anonymous assignment and reject duplicate concurrent reviews." },
@@ -727,7 +727,7 @@
     },
     "procedure-acknowledgment": {
       "version": "0.1.0",
-      "baselineId": "4b0a545e9257e6cfa1a7feae24dc534077f6fe5982ca7f5efd311c47df5a9369",
+      "baselineId": "bae41917a286b89ad2df2d457b3a5be0052ca792a647406137263ea38047b42b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -735,7 +735,7 @@
           "ui": { "rating": 3, "note": "Published procedures and coverage use distinct sections." },
           "ux": { "rating": 3, "note": "Members acknowledge the current revision while coordinators track coverage. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 130 ms and first byte of 19 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 165 ms and first byte of 15 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "A new active revision resets its acknowledgment coverage without losing history." },
@@ -752,7 +752,7 @@
     },
     "recipe-scaling": {
       "version": "0.1.0",
-      "baselineId": "56c5f09bca71672240a6f50e0c825d95f58d68f211b3d89389961b74d7e85eb9",
+      "baselineId": "0442ab1d0bd4c4484207179e70d28538fdb0839208d5637f29b7a43dc36d580e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -760,7 +760,7 @@
           "ui": { "rating": 3, "note": "Serving controls group scaled quantities beside named ingredients." },
           "ux": { "rating": 3, "note": "Choose the target servings and keep the original recipe intact. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 137 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 153 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "The workflow verifies exact fractions and preserves original quantities." },
@@ -777,7 +777,7 @@
     },
     "public-changelog": {
       "version": "0.1.0",
-      "baselineId": "684fdb8585f623c34b38d2c6553e74f9d9bbfbe88f6cce5086865bde31178652",
+      "baselineId": "6127aeba8c5d82b3f03902e3556a94c6036aeec11a02ab62514c9a868b5b9f06",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -785,7 +785,7 @@
           "ui": { "rating": 3, "note": "Draft releases and the published view have a clear division." },
           "ux": { "rating": 3, "note": "Write a release note, publish it and share the read-only feed. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 141 ms and first byte of 19 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 96 ms and first byte of 13 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Drafts are excluded from the public feed and published entries persist." },
@@ -802,7 +802,7 @@
     },
     "resource-directory": {
       "version": "0.1.0",
-      "baselineId": "3775631357dbf589fa48c83e7320769a156112cf7d0221f1ca2e35e53cdbfb1e",
+      "baselineId": "8957b4be34c90e8fb0ccb080f53d1b8dfd14c6095532a523aaa9562c9efde41f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -810,7 +810,7 @@
           "ui": { "rating": 3, "note": "Moderation actions and the public directory use distinct views." },
           "ux": { "rating": 3, "note": "A submission passes through private moderation into a public listing. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 94 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 313 ms and first byte of 79 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests hide pending entries from guests and unrelated accounts." },
@@ -827,7 +827,7 @@
     },
     "training-matrix": {
       "version": "0.1.0",
-      "baselineId": "c579db9e7bac3e82881652075aa708b6e8edd45701f4b0aa68aef9c45a5008c4",
+      "baselineId": "491f21b14e1cb211f273ef65da76533e18a562c2b7c4a07763f466e6b56fe3e2",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -835,7 +835,7 @@
           "ui": { "rating": 3, "note": "Coordinator assignments and member tasks prioritize different information." },
           "ux": { "rating": 3, "note": "A coordinator assigns a course and sees completion after the member acts. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 112 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 115 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests verify assignment isolation and persisted completion." },
@@ -852,7 +852,7 @@
     },
     "hackathon-team": {
       "version": "0.1.0",
-      "baselineId": "335669fb344de477c44cadb8162b6e0c91eb19b3e382ad54040edce70ddade4c",
+      "baselineId": "51b39143b97657354c07d61215aa7b574f62278cef3ca19e311fdf9c72861667",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -860,7 +860,7 @@
           "ui": { "rating": 3, "note": "People, skills and milestones use separate sections on one board." },
           "ux": { "rating": 3, "note": "Add participants and connect a team role to a shared milestone. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 140 ms and first byte of 17 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 117 ms and first byte of 13 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "The local harness verifies team and milestone state after restart." },
@@ -877,7 +877,7 @@
     },
     "incident-status": {
       "version": "0.1.0",
-      "baselineId": "3e8cfc53d53d8c016628dc8cd8cf7a0531ac7833ae37b2ab452b4b9f7801bab6",
+      "baselineId": "bd0b87d1f638c1c9009365e797609e3bbd80c6e54c512c64232fefe7fe5bf903",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -885,7 +885,7 @@
           "ui": { "rating": 3, "note": "Service state, maintenance and timelines are grouped on the console." },
           "ux": { "rating": 3, "note": "A service moves through incident updates and scheduled maintenance. First-use feedback from outside testers is pending." },
           "code": { "rating": 3, "note": "React, server handlers and persistence are separated. The app uses a small local codebase." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 133 ms and first byte of 15 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 135 ms and first byte of 18 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The default configuration binds to loopback and targets a single local operator." },
           "architecture": { "rating": 3, "note": "React, Express and SQLite provide a local stack with separable UI, API and storage." },
           "reliability": { "rating": 4, "note": "Tests verify a maintenance state and a durable incident timeline." },
@@ -902,7 +902,7 @@
     },
     "equipment-lending": {
       "version": "0.1.0",
-      "baselineId": "13d386571b69cdbf07f69659c3000fdb6ed02f2f42708058f884d58454def228",
+      "baselineId": "75afcf8571fecb1a6267194bfdb5ce7635fdadc69bf12f0973fff0ca0ce968cd",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -910,7 +910,7 @@
           "ui": { "rating": 3, "note": "Reservation and checkout state are visible in each equipment row." },
           "ux": { "rating": 3, "note": "Members reserve equipment and staff handle checkout and return. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 126 ms and first byte of 18 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 259 ms and first byte of 62 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests distinguish the reservation holder and reject conflicting reservations." },
@@ -927,7 +927,7 @@
     },
     "feedback-roadmap": {
       "version": "0.1.0",
-      "baselineId": "b349fcc2ce1f7ac9c62a612df2168ac2308d5dde19c8033f853a09162d851f1d",
+      "baselineId": "aa2a55eedeba6aa4308a319f00bfda5b92ae285863f0aef9c9be038000506b36",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -935,7 +935,7 @@
           "ui": { "rating": 3, "note": "Vote totals and roadmap stage make status easy to scan." },
           "ux": { "rating": 3, "note": "Create a feature request, vote and follow it through roadmap stages. First-use feedback from outside testers is pending." },
           "code": { "rating": 4, "note": "Domain handlers and migrations are separated from HTTP, persistence and sign-in infrastructure." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 195 ms and first byte of 27 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 114 ms and first byte of 15 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The configured starter has account sessions and tested access boundaries. A complete security assessment was outside this review." },
           "architecture": { "rating": 4, "note": "React, Express and durable PostgreSQL use separate responsibilities with versioned migrations." },
           "reliability": { "rating": 4, "note": "Tests exercise one vote per account and persisted stage transitions." },
@@ -960,7 +960,7 @@
           "ui": { "rating": 4, "note": "The split view pairs editable job and resume text with a labelled score, metrics and keyword chips." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 244 ms and first byte of 24 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 119 ms and first byte of 13 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Checks reject blank resumes and distinguish Java from JavaScript. The heuristic can miss synonyms." },
@@ -985,7 +985,7 @@
           "ui": { "rating": 4, "note": "The text reader and conversation share a page with highlighted evidence and page navigation." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 170 ms and first byte of 19 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 151 ms and first byte of 19 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Tests verify page two, reject forged sources and handle questions with no matching terms. Scans require OCR." },
@@ -1010,7 +1010,7 @@
           "ui": { "rating": 4, "note": "A daily brief and progress summary sit alongside a dated agenda with priority and completion states." },
           "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 223 ms and first byte of 23 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 186 ms and first byte of 32 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Checks cover a year boundary, overlapping times, invalid time input and completion. The parser supports limited English formats." },
@@ -1027,7 +1027,7 @@
     },
     "subscription-planner": {
       "version": "0.1.0",
-      "baselineId": "1161cfd741713336752d306db4a6866ed9fc0d2ff81a51534d0dfb2eacd3101a",
+      "baselineId": "b86086c2992daa851e72b7566c56380396502676f99bc5760b072857b23276a2",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1035,7 +1035,7 @@
           "ui": { "rating": 3, "note": "Annual projection and monthly average share a screen with active subscriptions and category totals." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 120 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 138 ms and first byte of 10 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "The API validates dates, ignores cancelled costs and escapes formula-like CSV cells." },
@@ -1052,7 +1052,7 @@
     },
     "experiment-tracker": {
       "version": "0.1.0",
-      "baselineId": "2bc5174f94cdf738682cf78351cf67dba3ec7983bd04fde51630e4d135227506",
+      "baselineId": "62848660e21d77dc8ebf1bd8af3f31d4cb2e73889fcf1ca39d04dc014c37d745",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1060,7 +1060,7 @@
           "ui": { "rating": 3, "note": "The experiment form and run history present numeric metrics with recorded parameters." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 116 ms and first byte of 11 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 140 ms and first byte of 14 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Run checks include non-object parameters, saved values and persisted history." },
@@ -1077,7 +1077,7 @@
     },
     "hackathon-judging": {
       "version": "0.1.0",
-      "baselineId": "08eac34bf0180288b089c8e2705df51f3e5fe591c1c38bc6e6056154ba6ee73b",
+      "baselineId": "aa4398afaef32659eb6cde41c9d52ee3060474c723b0d1e9fc75d025c3096ff1",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1085,7 +1085,7 @@
           "ui": { "rating": 3, "note": "Teams, organizers and judges have distinct actions for submissions, judging and publication." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 137 ms and first byte of 22 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 106 ms and first byte of 13 ms. No sustained load test." },
           "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
           "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
           "reliability": { "rating": 4, "note": "Integration tests cover the judging workflow, access boundaries and saved data after restart." },
@@ -1102,7 +1102,7 @@
     },
     "service-sla": {
       "version": "0.1.0",
-      "baselineId": "b17cf844adf02b6704dfcc5bf5e4720b791775b822e6e213a03d9d18acb32b99",
+      "baselineId": "3ff2885677ee8acdcbaae3daa489c5575d917a05ab31e3b287e558a19e4fbb6a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1110,7 +1110,7 @@
           "ui": { "rating": 3, "note": "Customer, dispatcher and agent actions are grouped by role." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 178 ms and first byte of 23 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 121 ms and first byte of 17 ms. No sustained load test." },
           "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
           "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
           "reliability": { "rating": 4, "note": "Role and persistence checks cover requests, assignment and service responses." },
@@ -1127,7 +1127,7 @@
     },
     "practice": {
       "version": "0.1.0",
-      "baselineId": "6012c0e88c03d8688fe0c615dabd9f1351892b8c71806b78421192ce14834458",
+      "baselineId": "132144f6c4529523799588a978a4ec59aadad89b2d7aadb10ebdd10ce3c6dac6",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1135,7 +1135,7 @@
           "ui": { "rating": 3, "note": "Problems and attempts share a topic-based review queue." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 134 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 92 ms and first byte of 10 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "Checks reject malformed imports and formula titles and verify a saved attempt." },
@@ -1152,7 +1152,7 @@
     },
     "construction": {
       "version": "0.1.0",
-      "baselineId": "d7a7b042a76b0b8e174e342418811b2c4a9e43702f5681b995662a2ebd4b3d57",
+      "baselineId": "7b595ad63d30c7d8f9d2a2a864fa81cf3fd0dcbbf7495da0af59468d4ec5da12",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1160,7 +1160,7 @@
           "ui": { "rating": 3, "note": "The project view brings milestones and spending together." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 122 ms and first byte of 11 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 94 ms and first byte of 9 ms. No sustained load test." },
           "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
           "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
           "reliability": { "rating": 4, "note": "The workflow rejects negative costs and preserves the budget variance on restart." },
@@ -1177,7 +1177,7 @@
     },
     "recruitment": {
       "version": "0.1.0",
-      "baselineId": "82e56da775086cb02356d123fd94b84310914b0674aa682a7b5caa1cfe8f88bc",
+      "baselineId": "920d246c3603f236e3bb1edeede57b73491267f9e6bddad9955266364b5ad372",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1185,7 +1185,7 @@
           "ui": { "rating": 3, "note": "Recruiter and reviewer actions follow a candidate through the interview stages." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 133 ms and first byte of 18 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 127 ms and first byte of 19 ms. No sustained load test." },
           "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
           "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
           "reliability": { "rating": 4, "note": "Role checks and invalid stage transitions are exercised in the exported workflow." },
@@ -1202,7 +1202,7 @@
     },
     "restaurant": {
       "version": "0.1.0",
-      "baselineId": "3d2abecb81c795969b7ef439123e2fc03b0b196f204efa351e2605d5a7d3ba77",
+      "baselineId": "53d1c0989836c3e8e197dfb62b485226447a157bbc9310e87f663fd6f0826258",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1210,7 +1210,7 @@
           "ui": { "rating": 3, "note": "Role-specific views follow a table order from service to the kitchen and settlement." },
           "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
           "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 165 ms and first byte of 19 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 273 ms and first byte of 87 ms. No sustained load test." },
           "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
           "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
           "reliability": { "rating": 4, "note": "Workflow checks reject unauthorized menu changes and duplicate order items." },
@@ -1233,7 +1233,7 @@
           "ui": { "rating": 3, "note": "Role-specific forms connect student profiles to drives and application history." },
           "ux": { "rating": 3, "note": "The app includes sample data and workflow controls. First-use feedback is still pending." },
           "code": { "rating": 3, "note": "Action definitions and role-specific views share a typed rendering component. Dense SQL limits readability." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 197 ms and first byte of 41 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 175 ms and first byte of 42 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The export exercises session and role boundaries. No independent security review." },
           "architecture": { "rating": 4, "note": "Role-based routes and PostgreSQL constraints separate writes from read models." },
           "reliability": { "rating": 3, "note": "The export checks domain invariants and reopens persisted data. Recovery from interrupted writes needs further coverage." },
@@ -1248,7 +1248,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "0585a3bc3d010aa2ecb0c0c2fbd9d37bbbfb71c15bef7cd206ab0f3d9f598431"
+      "baselineId": "009d7af65c7de9691ba0ea779a4a0ab4de2c7755bab4ef5a47871aec6d8f0bbf"
     },
     "freelance": {
       "report": {
@@ -1258,7 +1258,7 @@
           "ui": { "rating": 3, "note": "The active role controls which delivery and invoice forms are shown." },
           "ux": { "rating": 3, "note": "The app includes sample data and workflow controls. First-use feedback is still pending." },
           "code": { "rating": 3, "note": "Action definitions and role-specific views share a typed rendering component. Dense SQL limits readability." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 86 ms and first byte of 13 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 133 ms and first byte of 18 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The export exercises session and role boundaries. No independent security review." },
           "architecture": { "rating": 4, "note": "Role-based routes and PostgreSQL constraints separate writes from read models." },
           "reliability": { "rating": 3, "note": "The export checks domain invariants and reopens persisted data. Recovery from interrupted writes needs further coverage." },
@@ -1273,7 +1273,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "31958fb89dbd1e59f262bc1dd2a6c860fcfe29d4561f211994386ebbe0ab6292"
+      "baselineId": "6e2f684b18e15079e430f05759a6638bbdbd1ee3dfb64923b5d9a0837a4da5f7"
     },
     "warehouse": {
       "report": {
@@ -1283,7 +1283,7 @@
           "ui": { "rating": 3, "note": "Stock selectors connect the location and SKU to a signed movement log." },
           "ux": { "rating": 3, "note": "The app includes sample data and workflow controls. First-use feedback is still pending." },
           "code": { "rating": 3, "note": "Action definitions and role-specific views share a typed rendering component. Dense SQL limits readability." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 188 ms and first byte of 28 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 127 ms and first byte of 14 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The export exercises session and role boundaries. No independent security review." },
           "architecture": { "rating": 4, "note": "Role-based routes and PostgreSQL constraints separate writes from read models." },
           "reliability": { "rating": 3, "note": "The export checks domain invariants and reopens persisted data. Recovery from interrupted writes needs further coverage." },
@@ -1298,7 +1298,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "0e2067c6f2949093b0460279ace4b1041bad51b5cd59a7dc82a89859dc063cf1"
+      "baselineId": "91ed949b716f0c8e0183e9b6c088c7222b0c7aedc137fcc6a19c4497647d684d"
     },
     "submission": {
       "report": {
@@ -1308,7 +1308,7 @@
           "ui": { "rating": 3, "note": "Organizer and participant screens use the same challenge and revision records." },
           "ux": { "rating": 3, "note": "The app includes sample data and workflow controls. First-use feedback is still pending." },
           "code": { "rating": 3, "note": "Action definitions and role-specific views share a typed rendering component. Dense SQL limits readability." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 145 ms and first byte of 18 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 105 ms and first byte of 16 ms. No sustained load test." },
           "security": { "rating": 4, "note": "The export exercises session and role boundaries. No independent security review." },
           "architecture": { "rating": 4, "note": "Role-based routes and PostgreSQL constraints separate writes from read models." },
           "reliability": { "rating": 3, "note": "The export checks domain invariants and reopens persisted data. Recovery from interrupted writes needs further coverage." },
@@ -1323,7 +1323,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "e5228b151881aed384a6346752383307d341b7b5bec2b1c852cd639094530794"
+      "baselineId": "c46d77cac61abcd0cb7053f1db40f62ebfd5dc29a80581b3bd6a1d378ba94555"
     },
     "roadmap": {
       "report": {
@@ -1333,7 +1333,7 @@
           "ui": { "rating": 3, "note": "Skill dependencies and completion actions are grouped on a learning board." },
           "ux": { "rating": 3, "note": "The app includes sample data and workflow controls. First-use feedback is still pending." },
           "code": { "rating": 3, "note": "The typed client and database handlers are separate. The compact route definitions need clearer formatting." },
-          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 128 ms and first byte of 14 ms. No sustained load test." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 110 ms and first byte of 11 ms. No sustained load test." },
           "security": { "rating": 3, "note": "Local single-user storage with loopback origin checks. No multi-user isolation." },
           "architecture": { "rating": 3, "note": "One React client and one local SQLite database support this single-user workflow." },
           "reliability": { "rating": 3, "note": "The export checks domain invariants and reopens persisted data. Recovery from interrupted writes needs further coverage." },
@@ -1348,7 +1348,132 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "2d11d82379e3847924a54ca8f0f32373fc96fb9fb3cfe00a2b33e34da2a7881d"
+      "baselineId": "d64f5441c323278a4f7cbf84a15b50bed2b117a10f22912edb5168903f137bb7"
+    },
+    "apartment": {
+      "version": "0.1.0",
+      "baselineId": "f6818a53063a4fe285ff5b15450e3459e65d45b230beca4d58399c306f276858",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Register residents, post maintenance dues, check visitors in, resolve complaints and reserve common facilities." },
+          "ui": { "rating": 3, "note": "Role-specific forms and record sections use the shared workspace. Dense records are shown field by field." },
+          "ux": { "rating": 3, "note": "Role setup requires operator commands and separate accounts." },
+          "code": { "rating": 3, "note": "Workflow SQL, HTTP handling and client definitions are separated." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 109 ms and first byte of 14 ms. No sustained load test." },
+          "security": { "rating": 3, "note": "Session and role middleware precede protected writes. No independent audit." },
+          "architecture": { "rating": 3, "note": "PostgreSQL with versioned startup SQL and explicit roles." },
+          "reliability": { "rating": 3, "note": "Unit-linked views and unique hourly reservations limit conflicts. No payment processing." },
+          "scalability": { "rating": 2, "note": "Single service and database. No sustained concurrency trial." },
+          "responsiveness": { "rating": 4, "note": "The sampled export screen fit at 390, 768 and 1440 px without horizontal page overflow." },
+          "accessibility": { "rating": 3, "note": "Automated axe checks passed on the sampled screens. A manual screen-reader pass is pending." },
+          "innovation": { "rating": 3, "note": "Unit-linked views and unique hourly reservations limit conflicts. No payment processing." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "apartment-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "fleet": {
+      "version": "0.1.0",
+      "baselineId": "f7fc09f2d4b9e6549a0e307d4b868801576d9641451bf78c37568edecd52735c",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Assign drivers, log completed trips and fuel, track utilization and schedule maintenance by mileage." },
+          "ui": { "rating": 3, "note": "Role-specific forms and record sections use the shared workspace. Dense records are shown field by field." },
+          "ux": { "rating": 3, "note": "Role setup requires operator commands and separate accounts." },
+          "code": { "rating": 3, "note": "Workflow SQL, HTTP handling and client definitions are separated." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 127 ms and first byte of 17 ms. No sustained load test." },
+          "security": { "rating": 3, "note": "Session and role middleware precede protected writes. No independent audit." },
+          "architecture": { "rating": 3, "note": "PostgreSQL with versioned startup SQL and explicit roles." },
+          "reliability": { "rating": 3, "note": "Driver assignments constrain trips and service indicators follow the odometer." },
+          "scalability": { "rating": 2, "note": "Single service and database. No sustained concurrency trial." },
+          "responsiveness": { "rating": 4, "note": "The sampled export screen fit at 390, 768 and 1440 px without horizontal page overflow." },
+          "accessibility": { "rating": 3, "note": "Automated axe checks passed on the sampled screens. A manual screen-reader pass is pending." },
+          "innovation": { "rating": 3, "note": "Driver assignments constrain trips and service indicators follow the odometer." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "fleet-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "research": {
+      "version": "0.1.0",
+      "baselineId": "d0fd905b59c7170b79b071a57e46fbf832ed22e55e07e5fbae2ba7148d6abd59",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Invite a contributor, record experiment notes and citations and review results with a separate lead." },
+          "ui": { "rating": 3, "note": "Role-specific forms and record sections use the shared workspace. Dense records are shown field by field." },
+          "ux": { "rating": 3, "note": "Role setup requires operator commands and separate accounts." },
+          "code": { "rating": 3, "note": "Workflow SQL, HTTP handling and client definitions are separated." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 86 ms and first byte of 13 ms. No sustained load test." },
+          "security": { "rating": 3, "note": "Session and role middleware precede protected writes. No independent audit." },
+          "architecture": { "rating": 3, "note": "PostgreSQL with versioned startup SQL and explicit roles." },
+          "reliability": { "rating": 3, "note": "Review is restricted to the lead and experiments are scoped to one assigned contributor." },
+          "scalability": { "rating": 2, "note": "Single service and database. No sustained concurrency trial." },
+          "responsiveness": { "rating": 4, "note": "The sampled export screen fit at 390, 768 and 1440 px without horizontal page overflow." },
+          "accessibility": { "rating": 3, "note": "Automated axe checks passed on the sampled screens. A manual screen-reader pass is pending." },
+          "innovation": { "rating": 3, "note": "Review is restricted to the lead and experiments are scoped to one assigned contributor." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "research-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "assets": {
+      "version": "0.1.0",
+      "baselineId": "058cffb05b8d64f7ffa8240d276bb560013356b608b2050f289187f9f989401c",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Organize file metadata by collection and tag, detect duplicate fingerprints and browse version history." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 133 ms and first byte of 12 ms. No sustained load test." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "A unique SHA-256 index prevents duplicates. Metadata only, no object storage." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 4, "note": "The sampled export screen fit at 390, 768 and 1440 px without horizontal page overflow." },
+          "accessibility": { "rating": 3, "note": "Automated axe checks passed on the sampled screens. A manual screen-reader pass is pending." },
+          "innovation": { "rating": 3, "note": "A unique SHA-256 index prevents duplicates. Metadata only, no object storage." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "assets-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "career": {
+      "version": "0.1.0",
+      "baselineId": "90fa0d480355c2f8dc9014537f2313780a38ac7c5cde3029069004162a2f1750",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Track applications, interviews, skill gaps, portfolio milestones and follow-up dates." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median load of 116 ms and first byte of 12 ms. No sustained load test." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "Interview scheduling rejects an earlier follow-up and milestones survive restart." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 4, "note": "The sampled export screen fit at 390, 768 and 1440 px without horizontal page overflow." },
+          "accessibility": { "rating": 3, "note": "Automated axe checks passed on the sampled screens. A manual screen-reader pass is pending." },
+          "innovation": { "rating": 3, "note": "Interview scheduling rejects an earlier follow-up and milestones survive restart." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "career-local",
+        "reviewedOn": "2026-12-13"
+      }
     }
   },
   "curated": {

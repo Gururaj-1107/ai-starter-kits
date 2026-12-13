@@ -18,7 +18,7 @@ export function analyze(files,changed=[]){
   const nodes=[],warnings=[],affected=new Set(changed),reverse=new Map();
   let full=0;
   for(const path of excerptPaths(files)){
-    const edges=new Set(),routes=[];
+    const edges=new Set(),routes=[],symbols=[];
     let text;
     try{text=typeof files.get(path)==='string'?files.get(path):decode.decode(files.get(path));}
     catch{warnings.push(path+' (binary)');continue;}
@@ -30,6 +30,11 @@ export function analyze(files,changed=[]){
       const pending=[parse(text,{sourceType:'unambiguous',plugins:['typescript',...(/\.[jt]sx$/.test(path)?['jsx']:[])]}).program];
       while(pending.length){
         const n=pending.pop();
+        if(symbols.length<100&&['FunctionDeclaration','ObjectMethod','ClassMethod','VariableDeclarator'].includes(n.type)){
+          const name=n.id?.name??n.key?.name;
+          if(name&&(n.type!=='VariableDeclarator'||['ArrowFunctionExpression','FunctionExpression'].includes(n.init?.type)))
+            symbols.push({name,start:n.start,end:n.end});
+        }
         const call=n.type==='CallExpression';
         const spec=n.source?.value??(call&&(n.callee.type==='Import'||n.callee.name==='require')?n.arguments[0]?.value:null);
         if(call&&n.callee.type==='Import'&&!spec)warnings.push(path+' (dynamic import)');
@@ -51,8 +56,24 @@ export function analyze(files,changed=[]){
     }
     const kind=/test|harness/.test(path)?'test':/\.sql$/.test(path)?'migration':/auth|roles/.test(path)?'auth':
       routes.length||path.includes('server')?'backend':/tsx|jsx|css/.test(path)?'frontend':'other';
-    nodes.push({path,kind,routes,edges:[...edges],tokens:inputTokens(text.slice(0,1600)),partial:text.length>1600});
+    nodes.push({path,kind,symbols,routes,edges:[...edges],tokens:inputTokens(text.slice(0,1600)),partial:text.length>1600});
   }
   for(const path of affected)for(const parent of reverse.get(path)??[])affected.add(parent);
   return {nodes,full,warnings:[...new Set(warnings)],changed,affected:[...affected],packages:['package.json','package-lock.json','tsconfig.json'].filter(p=>files.has(p))};
+}
+
+export function scopeFunctions(files,selected,task){
+ const excerpts=new Map();
+ const tokens=task.toLowerCase().split(/\W+/).filter(t=>t.length>2);
+ for(const {path,mode} of selected){
+   if(mode!=='function')continue;
+   const raw=files.get(path);
+   const text=typeof raw==='string'?raw:decode.decode(raw);
+   const node=analyze(new Map([[path,raw]])).nodes[0];
+   const targets=node?.symbols.map(s=>({...s,score:tokens.filter(t=>s.name.toLowerCase().includes(t)).length})).sort((a,b)=>b.score-a.score||a.start-b.start);
+   if(!targets?.[0]?.score)throw Error('Name a matching function in the task or choose a file excerpt for '+path);
+   const {name,start,end}=targets[0];
+   excerpts.set(path,'Function '+name+(end-start>1500?' (truncated)':'')+'\n'+text.slice(start,Math.min(end,start+1500)));
+ }
+ return excerpts;
 }

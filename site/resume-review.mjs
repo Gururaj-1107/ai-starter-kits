@@ -8,14 +8,14 @@ const decoder = new TextDecoder('utf-8', { fatal: true });
 const text = (value) => typeof value === 'string' ? value : decoder.decode(value);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const path = z.string().max(500).refine(isSafeProjectPath);
-const reference = z.strictObject({ path, hash, mode: z.enum(['excerpt', 'diff']) });
+const reference = z.strictObject({ path, hash, mode: z.enum(['excerpt', 'diff','function']) });
 const fields = {
   configuration: z.string().regex(/^[a-z][a-z0-9-]{0,100}$/).nullable(),
   baseline: hash.nullable(),
   task: z.string().trim().min(1).max(700),
   checks: z.array(z.string().trim().min(1).max(300)).max(8),
   area: z.string().max(100),
-  budget: z.union([z.literal(2000), z.literal(4000), z.literal(8000)]),
+  budget: z.union([z.literal(1000),z.literal(2000), z.literal(4000), z.literal(8000)]),
   setup: z.array(z.strictObject({ text: z.string().min(1).max(700), completed: z.boolean() })).max(40),
   selections: z.array(reference).max(3).refine((items) => new Set(items.map(({ path }) => path)).size === items.length),
 };
@@ -28,17 +28,19 @@ export const checkpointLimit = 128 * 1024;
 
 export async function catalogBaseline(project) {
   if (project.schemaVersion !== 2) return null;
-  const [older, newer, delivery, run, architect, studio, ai, merged] = await Promise.all([
+  const snapshots = await Promise.all([
     import('./baselines/catalog-b34652b.json', { with: { type: 'json' } }),
     import('./baselines/catalog-be09228.json', { with: { type: 'json' } }),
     import('./baselines/catalog-b87175f.json', { with: { type: 'json' } }),
     import('./baselines/catalog-09793de.json', { with: { type: 'json' } }),
     import('./baselines/catalog-444a31c.json', { with: { type: 'json' } }),
-    import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
-    import('./baselines/catalog-c00fec7.json', { with: { type: 'json' } }),
     import('./baselines/catalog-e246bda.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-3ed0689.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-c00fec7.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-4e58df9.json', { with: { type: 'json' } }),
   ]);
-  return [merged.default, ai.default, studio.default,architect.default, run.default, delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
+  return snapshots.map(item=>item.default).reverse().filter(({ schemaVersion }) => schemaVersion === 1)
     .flatMap(({ entries,revision }) => entries.map(e=>({...e,revision}))).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
 }
 
@@ -118,4 +120,18 @@ export async function restoreCheckpoint(opened, json) {
     else selected.push({ path, mode });
   }
   return { draft, stale, selected };
+}
+
+export function compareCheckpoints(a,b){
+ const changes=[];
+ for(const key of ['task','checks','area','budget','decisions','setup','delivery','baseline'])
+   if(JSON.stringify(a[key])!==JSON.stringify(b[key]))changes.push('Changed '+key);
+ const map=v=>new Map(v.selections.map(s=>[s.path,s]));
+ const left=map(a),right=map(b);
+ for(const p of new Set([...left.keys(),...right.keys()])){
+   if(!left.has(p))changes.push('Added '+p);
+   else if(!right.has(p))changes.push('Removed '+p);
+   else if(left.get(p).hash!==right.get(p).hash||left.get(p).mode!==right.get(p).mode)changes.push('Changed '+p);
+ }
+ return changes.length?changes:['Identical checkpoints'];
 }

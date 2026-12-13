@@ -904,6 +904,76 @@
       "remainingChecks": [
         "Demonstrate skill dependencies before and after applying the change."
       ]
+    },
+    {
+      "id": "apartment-first-change",
+      "configuration": "apartment-docker-auth",
+      "area": "apartment",
+      "brief": "Apartment Society Management. Add a filter for open complaints.",
+      "remainingTask": "Add a filter for open complaints.",
+      "scratchPrompt": "Build a standalone React and Express Apartment Society Management from scratch with PostgreSQL, Docker, Better Auth and server permissions for manager and resident. Register residents, post maintenance dues, check visitors in, resolve complaints and reserve common facilities. Register a resident and post dues. Reserve a facility and report a complaint as the resident. A second reservation at the same facility and hour is rejected. Include setup instructions, validation, sample records and a restart regression test. Add a filter for open complaints.",
+      "prebuiltChecks": [
+        "A second reservation at the same facility and hour is rejected."
+      ],
+      "remainingChecks": [
+        "Verify the requested change and preserve the first workflow."
+      ]
+    },
+    {
+      "id": "fleet-first-change",
+      "configuration": "fleet-docker-auth",
+      "area": "fleet",
+      "brief": "Vehicle Fleet Management. Export utilization by vehicle.",
+      "remainingTask": "Export utilization by vehicle.",
+      "scratchPrompt": "Build a standalone React and Express Vehicle Fleet Management from scratch with PostgreSQL, Docker, Better Auth and server permissions for dispatcher and driver. Assign drivers, log completed trips and fuel, track utilization and schedule maintenance by mileage. Assign a driver, record a trip and schedule maintenance. Distance totals and service status update after each trip. Include setup instructions, validation, sample records and a restart regression test. Export utilization by vehicle.",
+      "prebuiltChecks": [
+        "Distance totals and service status update after each trip."
+      ],
+      "remainingChecks": [
+        "Verify the requested change and preserve the first workflow."
+      ]
+    },
+    {
+      "id": "research-first-change",
+      "configuration": "research-docker-auth",
+      "area": "research",
+      "brief": "Research Collaboration Workspace. Add a citation format selector.",
+      "remainingTask": "Add a citation format selector.",
+      "scratchPrompt": "Build a standalone React and Express Research Collaboration Workspace from scratch with PostgreSQL, Docker, Better Auth and server permissions for lead and contributor. Invite a contributor, record experiment notes and citations and review results with a separate lead. Create a project, assign a contributor and review a submitted experiment. Only the assigned contributor and lead can view the experiment. Include setup instructions, validation, sample records and a restart regression test. Add a citation format selector.",
+      "prebuiltChecks": [
+        "Only the assigned contributor and lead can view the experiment."
+      ],
+      "remainingChecks": [
+        "Verify the requested change and preserve the first workflow."
+      ]
+    },
+    {
+      "id": "assets-first-change",
+      "configuration": "assets-local",
+      "area": "assets",
+      "brief": "Digital Asset Library. Filter collections by missing tags.",
+      "remainingTask": "Filter collections by missing tags.",
+      "scratchPrompt": "Build a standalone React and Express Digital Asset Library from scratch with local SQLite storage. Organize file metadata by collection and tag, detect duplicate fingerprints and browse version history. Record an asset and add a second version with a distinct SHA-256 checksum. Both versions appear and duplicate content is rejected. Include setup instructions, validation, sample records and a restart regression test. Filter collections by missing tags.",
+      "prebuiltChecks": [
+        "Both versions appear and duplicate content is rejected."
+      ],
+      "remainingChecks": [
+        "Verify the requested change and preserve the first workflow."
+      ]
+    },
+    {
+      "id": "career-first-change",
+      "configuration": "career-local",
+      "area": "career",
+      "brief": "Career Development Dashboard. Group follow-ups into a weekly review.",
+      "remainingTask": "Group follow-ups into a weekly review.",
+      "scratchPrompt": "Build a standalone React and Express Career Development Dashboard from scratch with local SQLite storage. Track applications, interviews, skill gaps, portfolio milestones and follow-up dates. Add an application and schedule an interview. Complete a portfolio milestone. The dashboard keeps the next follow-up and completed goals after restarting. Include setup instructions, validation, sample records and a restart regression test. Group follow-ups into a weekly review.",
+      "prebuiltChecks": [
+        "The dashboard keeps the next follow-up and completed goals after restarting."
+      ],
+      "remainingChecks": [
+        "Verify the requested change and preserve the first workflow."
+      ]
     }
   ]
 }

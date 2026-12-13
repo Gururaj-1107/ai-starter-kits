@@ -5,7 +5,7 @@ import './landing.css';
 export type DraftTask = { text: string; area?: string; checks: string[]; review?: boolean };
 export type ProjectDraft = { schemaVersion: 1; configuration: string; brief: string; tasks: DraftTask[]; blueprint?: unknown };
 
-type FeaturedStarter = { id: string; name: string; defaultConfiguration: string; presentation: { screenshot: string; alt?: string } };
+type FeaturedStarter = { id: string; name: string; defaultConfiguration: string; preview: string; presentation: { alt?: string } };
 type LandingProps = {
   featured: FeaturedStarter[];
   count: number;
@@ -60,7 +60,7 @@ function StarterGallery({ featured, onSelectFeatured, navigate }: Omit<LandingPr
       {[previous, index, next].map((item, position) => {
         const starter = featured[item];
         return <div key={starter.id} className="landing-window" data-position={position} aria-hidden={item !== index}>
-          <img src={siteHref(starter.presentation.screenshot)} alt={starter.presentation.alt ?? starter.name} draggable={false}
+          <img src={siteHref(starter.preview)} alt={starter.presentation.alt ?? starter.name} draggable={false}
             fetchPriority={item === index ? 'high' : 'low'} />
         </div>;
       })}

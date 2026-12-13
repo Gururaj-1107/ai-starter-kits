@@ -75,6 +75,7 @@ export function Review({result,resolved,onSave}){
     </div>
     <details className="arc-block"><summary>Files changed from the preset</summary><ul>{[...new Set([...result.changed,'project.json'])].sort().map(p=><li key={p}>{p}</li>)}</ul></details>
     <Explorer graph={graph}/>
+    {result.changed.filter(p=>p.includes('/records.')||p.endsWith('/client.tsx')).map(p=><details key={p} className="arc-block"><summary>Preview {p}</summary><pre style={{overflow:'auto'}}>{result.files.get(p)}</pre></details>)}
     <Team result={result}/>
     <div className="arc-block"><h3>AI handoff</h3>
       {!tasks.length?<p>No new tasks. Only the project guide will be included.</p>:<label>Preview one task<select value={selected} onChange={e=>set(Number(e.target.value))}>
@@ -112,5 +113,5 @@ function TokenMeter({files,text}){
   },[files,text]);
   if(!metrics)return <p>Waiting for the local tokenizer.</p>;
   return <><meter min={0} max={metrics.full} value={metrics.selected} aria-label="Selected portion of input"/>
-    <p>{metrics.selected} selected / {metrics.full} with eligible source. {Math.round(100*(1-metrics.selected/metrics.full))}% less supplied text.</p></>;
+    <p>{metrics.full-metrics.selected} excluded / {metrics.selected} selected / {metrics.full} with eligible source. {Math.round(100*(1-metrics.selected/metrics.full))}% less supplied text.</p></>;
 }

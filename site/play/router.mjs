@@ -56,7 +56,9 @@ export function registerRoutes(kind, register, options = {}) {
         json(data) { result.data = data; },
         send(data) { result.data = data; },
       };
-      await match.handle({ params, query: Object.fromEntries(url.searchParams), body }, res);
+      // Structured cloning retains undefined keys that JSON requests omit.
+      const payload = body === undefined ? undefined : JSON.parse(JSON.stringify(body));
+      await match.handle({ params, query: Object.fromEntries(url.searchParams), body:payload }, res);
       if (result.status >= 400) throw new Failure(result.status, result.data?.error ?? 'Request failed.');
       // Match Express date serialization and undefined-field handling.
       return JSON.parse(JSON.stringify(result, (_, v) => typeof v === 'bigint' ? String(v) : v));

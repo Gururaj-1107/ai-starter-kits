@@ -186,6 +186,67 @@
         "features/check.mjs"
       ],
       "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "notifications",
+      "version": "1.0.0",
+      "label": "Internal notifications",
+      "provides": [
+        "notifications"
+      ],
+      "requires": [
+        "http-api",
+        "account-sessions"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "recruitment@0.1.0",
+        "freelance@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/notifications.mjs",
+          "output": "features/notifications.mjs"
+        }
+      ],
+      "route": "/api/features/notifications",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "csv-import",
+      "version": "1.0.0",
+      "label": "Validated CSV import",
+      "provides": [
+        "csv-import"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "construction@0.1.0",
+        "warehouse@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/csv-import.mjs",
+          "output": "features/csv-import.mjs"
+        }
+      ],
+      "route": "/api/features/csv-import",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
     }
   ],
   "modules": [
@@ -3468,6 +3529,21 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "local@0.1.0"
           }
+        },
+        {
+          "id": "construction-local-csv-import",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          },
+          "features": [
+            "csv-import@1.0.0"
+          ]
         }
       ],
       "context": {
@@ -3547,22 +3623,37 @@
             "deployment": "docker-compose@0.1.0"
           }
         },
-    {
-      "id": "recruitment-comments-docker-auth",
-      "lockfile": "catalog/ops-lock.json",
-      "modules": {
-        "frontend": "react-vite@0.1.0",
-        "backend": "express@0.1.0",
-        "database": "postgres@0.1.0",
-        "auth": "better-auth-pg@0.1.0",
-        "chatbot": "no-chatbot@0.1.0",
-        "deployment": "docker-compose@0.1.0"
-      },
-      "features": [
-        "comments@1.0.0"
-      ]
-    }
-  ],
+        {
+          "id": "recruitment-comments-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          },
+          "features": [
+            "comments@1.0.0"
+          ]
+        },
+        {
+          "id": "recruitment-notifications-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          },
+          "features": [
+            "notifications@1.0.0"
+          ]
+        }
+      ],
       "context": {
         "recruitment": {
           "sources": [
@@ -3813,6 +3904,21 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "docker-compose@0.1.0"
           }
+        },
+        {
+          "id": "freelance-notifications-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          },
+          "features": [
+            "notifications@1.0.0"
+          ]
         }
       ],
       "context": {
@@ -3901,6 +4007,21 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "docker-compose@0.1.0"
           }
+        },
+        {
+          "id": "warehouse-csv-import-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          },
+          "features": [
+            "csv-import@1.0.0"
+          ]
         }
       ],
       "context": {
@@ -4089,6 +4210,453 @@
             "roadmap/client.tsx",
             "roadmap/server.mjs",
             "roadmap/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "apartment",
+      "version": "0.1.0",
+      "name": "Apartment Society Management",
+      "description": "Register residents, post maintenance dues, check visitors in, resolve complaints and reserve common facilities.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "apartment"
+      ],
+      "keywords": [
+        "apartment society",
+        "housing society",
+        "visitor log",
+        "maintenance dues",
+        "facility booking"
+      ],
+      "files": [
+        {
+          "source": "apartment/client.tsx",
+          "output": "apartment/client.tsx"
+        },
+        {
+          "source": "apartment/server.mjs",
+          "output": "apartment/server.mjs"
+        },
+        {
+          "source": "apartment/migrations/001-init.sql",
+          "output": "apartment/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "apartment/workflow.mjs",
+          "output": "apartment/workflow.mjs"
+        }
+      ],
+      "presentation": {"screenshot":"previews/apartment.png","alt":"Unit registration, dues and resident requests","demo":"Register a unit as manager using resident as the account ID."},
+      "defaultConfiguration": "apartment-docker-auth",
+      "configurations": [
+        {
+          "id": "apartment-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "apartment": {
+          "sources": [
+            "apartment/client.tsx",
+            "apartment/server.mjs",
+            "apartment/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "apartment/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "fleet",
+      "version": "0.1.0",
+      "name": "Vehicle Fleet Management",
+      "description": "Assign drivers, log completed trips and fuel, track utilization and schedule maintenance by mileage.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "fleet"
+      ],
+      "keywords": [
+        "vehicle fleet",
+        "fleet management",
+        "driver assignment",
+        "fuel log",
+        "maintenance schedule"
+      ],
+      "files": [
+        {
+          "source": "fleet/client.tsx",
+          "output": "fleet/client.tsx"
+        },
+        {
+          "source": "fleet/server.mjs",
+          "output": "fleet/server.mjs"
+        },
+        {
+          "source": "fleet/migrations/001-init.sql",
+          "output": "fleet/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "fleet/workflow.mjs",
+          "output": "fleet/workflow.mjs"
+        }
+      ],
+      "presentation": {"screenshot":"previews/fleet.png","alt":"Vehicle assignments and trip records","demo":"Assign a registration to the driver account ID."},
+      "defaultConfiguration": "fleet-docker-auth",
+      "configurations": [
+        {
+          "id": "fleet-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "fleet": {
+          "sources": [
+            "fleet/client.tsx",
+            "fleet/server.mjs",
+            "fleet/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "fleet/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "research",
+      "version": "0.1.0",
+      "name": "Research Collaboration Workspace",
+      "description": "Invite a contributor, record experiment notes and citations and review results with a separate lead.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "research"
+      ],
+      "keywords": [
+        "research collaboration",
+        "research projects",
+        "experiment log",
+        "research citations",
+        "lab workspace"
+      ],
+      "files": [
+        {
+          "source": "research/client.tsx",
+          "output": "research/client.tsx"
+        },
+        {
+          "source": "research/server.mjs",
+          "output": "research/server.mjs"
+        },
+        {
+          "source": "research/migrations/001-init.sql",
+          "output": "research/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "research/workflow.mjs",
+          "output": "research/workflow.mjs"
+        }
+      ],
+      "presentation": {"screenshot":"previews/research.png","alt":"Research projects, contributors and experiments","demo":"Assign a study using contributor as the account ID."},
+      "defaultConfiguration": "research-docker-auth",
+      "configurations": [
+        {
+          "id": "research-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "research": {
+          "sources": [
+            "research/client.tsx",
+            "research/server.mjs",
+            "research/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "research/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "assets",
+      "version": "0.1.0",
+      "name": "Digital Asset Library",
+      "description": "Organize file metadata by collection and tag, detect duplicate fingerprints and browse version history.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "assets"
+      ],
+      "keywords": [
+        "digital asset library",
+        "file metadata",
+        "asset versions",
+        "duplicate files"
+      ],
+      "files": [
+        {
+          "source": "assets/client.tsx",
+          "output": "assets/client.tsx"
+        },
+        {
+          "source": "assets/server.mjs",
+          "output": "assets/server.mjs"
+        },
+        {
+          "source": "assets/migrations/001-init.sql",
+          "output": "assets/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "presentation": {"screenshot":"previews/assets.png","alt":"Asset collections with version history","demo":"Register a file with a title, collection and tags. Use a sample file."},
+      "defaultConfiguration": "assets-local",
+      "configurations": [
+        {
+          "id": "assets-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "assets": {
+          "sources": [
+            "assets/client.tsx",
+            "assets/server.mjs",
+            "assets/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "career",
+      "version": "0.1.0",
+      "name": "Career Development Dashboard",
+      "description": "Track applications, interviews, skill gaps, portfolio milestones and follow-up dates.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "career"
+      ],
+      "keywords": [
+        "career development",
+        "job applications",
+        "interview preparation",
+        "skill gaps",
+        "portfolio milestones"
+      ],
+      "files": [
+        {
+          "source": "career/client.tsx",
+          "output": "career/client.tsx"
+        },
+        {
+          "source": "career/server.mjs",
+          "output": "career/server.mjs"
+        },
+        {
+          "source": "career/migrations/001-init.sql",
+          "output": "career/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "presentation": {"screenshot":"previews/career.png","alt":"Applications with interviews and follow-up dates","demo":"Record an application with a follow-up date."},
+      "defaultConfiguration": "career-local",
+      "configurations": [
+        {
+          "id": "career-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "career": {
+          "sources": [
+            "career/client.tsx",
+            "career/server.mjs",
+            "career/migrations/001-init.sql"
           ],
           "tests": [
             "tests/delivery-local-harness.mjs"

@@ -5,6 +5,10 @@ import {createCatalog} from '../catalog/engine.mjs';
 import {composeProject,sourcePaths} from '../catalog/compose.mjs';
 import {archiveProject} from './archive.mjs';
 
+import { featuredIds, galleryPath } from './featured.mjs';
+
+const galleryBytes = featuredIds.reduce((total, id) => total + statSync('site-dist/' + galleryPath(id)).size, 0);
+assert.ok(galleryBytes <= 450_000, 'Featured previews exceed 450 KB. Run node site/gallery-assets.mjs.');
 const read=p=>readFileSync(p,'utf8');
 const c=createCatalog(JSON.parse(read('catalog/catalog.json')));
 const sources=Object.fromEntries(sourcePaths(c).map(p=>[p,read(p)]));
@@ -17,5 +21,5 @@ for(const t of c.templates)for(const config of t.configurations){
   archiveProject(composeProject(c,sources,config.id));
   maxZipMs=Math.max(maxZipMs,performance.now()-start);
 }
-console.log({platform:platform(),arch:arch(),cpu:cpus()[0].model,runtime:process.version,initialBytes,maxZipMs});
+console.log({platform:platform(),arch:arch(),cpu:cpus()[0].model,runtime:process.version,initialBytes,galleryBytes,maxZipMs});
 assert.ok(initialBytes<=469290*1.1,'Initial JS exceeds the b34652b baseline by more than 10%');

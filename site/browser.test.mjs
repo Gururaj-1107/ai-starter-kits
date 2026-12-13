@@ -1710,3 +1710,78 @@ for(const scenario of ['requirements','theme','team','budget','memory']){
    await page.getByText('PROJECT_MEMORY.md',{exact:true}).waitFor();
  });
 }
+
+for(const id of ['practice','construction','roadmap','warehouse','recruitment','study-planner','placement','restaurant','freelance','submission','hackathon-team','grant-tracker']){
+ test('shareable starter workflow and configuration under a prefix '+id,{timeout:30000},async t=>{
+   const origin=await previewOrigin(t,'/ai-starter-kits/');
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:390,height:844}});
+   page.setDefaultTimeout(5000);
+   await page.goto(origin+'starter/?id='+id);
+   await page.getByText(/static API routes/).waitFor();
+   assert.equal(await page.locator('#starter-heading').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.getByRole('link',{name:'Configure starter',exact:true}).click();
+   await page.waitForURL(/build\/\?configuration=/);
+   await page.goBack();
+   await page.getByText(/static API routes/).waitFor();
+ });
+}
+
+for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-review','reading-library','dataset-labeling','experiment-tracker']){
+ test('keyboard access to project setup '+id,{timeout:30000},async t=>{
+   const origin=await previewOrigin(t);
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:1280,height:850}});
+   page.setDefaultTimeout(5000);
+   await page.goto(origin+'starter/?id='+id);
+   await page.getByText(/static API routes/).waitFor();
+   const start=page.getByRole('link',{name:'Plan a project',exact:true});
+   await start.focus();
+   await page.keyboard.press('Enter');
+   await page.locator('#plan-heading').waitFor();
+ });
+}
+
+test('session collector keeps simulation results local and downloads aggregate evidence',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ await page.goto(origin+'trials/');
+ page.setDefaultTimeout(6000);
+ const writes=[];
+ page.on('request',r=>{if(r.method()!=='GET')writes.push(r.method());});
+ await page.getByRole('button',{name:'Record session locally'}).click();
+ await page.getByText(/0 observed .*1 simulated/).waitFor();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByText('Download anonymous report').click()]);
+ const report=JSON.parse(await readFile(await download.path(),'utf8'));
+ assert.equal(report.observed,0);assert.equal(report.simulations,1);
+ assert.deepEqual(writes,[]);
+});
+
+test('guest exports an edited native action and a validated records table',{timeout:45000},async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();page.setDefaultTimeout(8500);
+ await page.goto(origin+'plan/');
+ const click=name=>page.getByRole('button',{name,exact:true}).click();
+ await click('Try a study planner example');await click('Review requirements');await click('Find starters');
+ await page.getByRole('button',{name:/Study Planner.*Schedule study sessions/i}).click();
+ await click('Customize project');
+ await page.getByText('Rename starter labels and actions',{exact:true}).click();
+ await page.getByLabel('Add assignment',{exact:true}).fill('Plan lab work');
+ await click('Enable saved records');await click('Add field');
+ await page.getByLabel('Column label').fill('Room');
+ await click('Prepare export');
+ await page.getByLabel(/I reviewed the scope/).check();
+ const [zip]=await Promise.all([page.waitForEvent('download'),click('Download planned project')]);
+ const files=unzipSync(await readFile(await zip.path()));
+ assert.match(strFromU8(files['study-planner/client.tsx']),/Plan lab work/);
+ assert.equal(JSON.parse(strFromU8(files['local-workspace/records.json']))[0].fields[0].label,'Room');
+ assert.match(strFromU8(files['local-workspace/records.sql']),/CREATE TABLE IF NOT EXISTS custom_entries/);
+ assert.equal(JSON.parse(strFromU8(files['VERIFICATION_REPORT.json'])).status,'pending');
+});

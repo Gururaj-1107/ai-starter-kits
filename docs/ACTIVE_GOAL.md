@@ -1,39 +1,24 @@
-# Interactive templates
-
-Contributor branch work/vaidy combines e246bda (PR #31) and our AI tools, scores and homepage. Target 54 apps, 79 presets. Preserve the light homepage and seven highlights. Keep deployment separate.
-
-## Homepage gallery and walkthrough
-
-Keep the opening actions focused on browsing starters and seeing the walkthrough. Use the header to start or continue a project and the catalog to enter a brief. The gallery starts with Retail and cycles through seven live demos using the arrows or a horizontal swipe. Clicking the center preview opens that demo in the same tab. Configure starter uses the selected project's default configuration.
-
-Open `/#overview-heading` to try the Grocery walkthrough. While the preview is at least half visible, scroll over either column to move between steps. A new gesture beyond either end scrolls the page. Keep the three step buttons, automatic rotation and reduced-motion behavior. The preview images in `site/public/showcase/` come from the Commerce catalog, the live Grocery demo and the Grocery configuration page. Run `node --test --test-name-pattern="homepage|walkthrough handles the wheel" site/browser.test.mjs` after building the site.
-
-## Project Architect checks
-
-- PR #30 provided 46 starters and 62 declared configurations. Recruitment and Restaurant use PostgreSQL, Practice and Construction use local SQLite. Nine feature presets cover three compatible host pairs.
-- Exercise /plan/ with the built-in study example. Export a theme, reopen the ZIP in Continue project, and import a standalone JSON blueprint. Optional saves reuse project versions. Keep raw briefs, source and usage reports local.
-- Local development checks covered the 13 new clean exports, a customized export, blueprint import, D1 ownership and restoration, previous SQLite and Postgres upgrade pilots, and all five benchmark reports. Use the PR checks for final evidence. A frozen set of 60 authored briefs tests top-three fit. Sixteen synthetic context scenarios compare estimated input only.
-- Six observed user sessions remain outstanding. Follow USER_TRIALS.md, including a return to an edited project. No observed customer savings have been established. Publish only on separate authorization. No production migration has been applied by this work.
-
-## Template quality scores
-
-- Scorecards cover all 49 default starter configurations, the repository-reviewed ZIP, and maintainer-approved Community revisions. The site shows the final score only. Review evidence, ratings, and coverage using [TEMPLATE_QUALITY.md](TEMPLATE_QUALITY.md).
-- The original 39 static reviews are joined by 11 new starter reviews. Changes to existing default exports were checked against historical file hashes. The Worker tests cover atomic approval, current and historical scores, unlisting, and a checksum-bound legacy backfill.
-- Before the hosted rollout, apply D1 migration `0005_community_quality.sql`, rehearse approval and legacy backfill on staging, and check existing published Community templates for missing scorecards. Follow the release process in [WORKER.md](WORKER.md).
-
-## AI templates on work/vaidy
-
-- Open `/catalog/?genre=AI+Tools` or use `/demo/?starter=` with `resume-analyzer`, `pdf-chat` or `personal-assistant`. Demos have temporary memory only. Use sample data in tests and screenshots.
-- Downloads share the loopback API and SQLite storage in `ai-workspace/`. Ollama is opt-in via `OLLAMA_MODEL`. Tests exercise a model fixture. A real local model still needs a manual acceptance pass. PDFs need selectable text.
-- Local checks covered all three fresh AI installs, all 13 new PR #30 exports, Chrome PDF imports and page citations, planner questions, browser ZIP downloads, catalog and feature validation, benchmark checks, and all 50 static scorecards. Run the full CI matrix on the reviewed head before merging.
-
-## PR #31 handoff
-Starting revision 7d86929, PR #30. Deliver 51 starters, 76 presets, team handoffs and upgrade evidence. Keep deployment separate.
+# Project Studio 2.0
 ## Evidence
-Captured 62 original fingerprints and two additional runtime fixtures before changing composition.
-Added six feature host pairs across both database stacks, five starters and 14 new combinations. Local clean installation covered each addition after fixing Docker feature packaging. Both new SQLite upgrade pilots preserve data. All 120 authored fit cases hit the top three.
-Studio v2 includes scoped handoffs, team progress import, memory files, sample customization and health reporting. The 304 profile combinations passed locally. The 32 context fixtures measured 88.5% median estimated input reduction and 100% expected file coverage. D1 dry-run integration and six Worker scenarios passed.
+Start at [the completion matrix](COMPLETION_MATRIX.md) for the twelve engineering steps. Baseline PR #31 merged as e246bda.
+
+- PR #32 merged as 7bc1ad6 after the recovery, requirements, discovery and diagnostics work. Eight database preservation tests passed.
+- PR #33 merged as a3da632. The context benchmark covers 50 synthetic cases with 100% expected file coverage and 84% median estimated supplied-input reduction. See [the study protocol](USER_TRIALS.md) before discussing total usage.
+- PR #34 merged as d8db277. Five new starter workflows and four new feature configurations passed Windows and Linux CI.
+- The final integration incorporates work/vaidy through c00fec7, including #28, with nine conflicts resolved. See 98c40a9 for the combined application and 46200d9 for the optimized previews. The catalog contains 59 starters and 88 presets. All 60 local browser tests passed. Local D1 passed seven scenarios and a recovery check.
+- Staging version 2fecb413-0f2d-4a83-a21b-2193bc6f17b9 served the optimized build. Five hosted checks passed, including two page loads that required a retry. The signed-out projects request returned 401.
+
 ## Next
-Read the latest merge commit and PR checks before resuming. Confirm protected Windows and Linux gates on the reviewed head. Once merged, the next product evidence is the six observed sessions in USER_TRIALS.md. Keep deployment separate.
+Check the protected PR from work/gururaj containing 46200d9 and the matching GitHub Actions run. Use Git history and the deployment records to distinguish pending from completed steps. The owner requested a separate website update for this integration. Verify Cloudflare production and the Pages workflow against the merged main revision. Do not republish an already verified build. Preserve the guest path, existing blueprints and disabled direct uploads.
+
 ## Blockers
-Six observed sessions still needed for real user evidence. Leave draft PR #28 separate.
+Six observed sessions need volunteers and consent. Keep synthetic trials separate. No claim of measured total agent savings.
+
+## Interactive starters on work/vaidy
+
+PR #35 landed as 4e58df9 during the demo work. Keep the seven optimized home highlights separate from the complete catalog. The branch adds one full-page demo per starter, including apartment, fleet, research, assets and career. Preview changes remain in the browser and test identities do not replace authentication in exports.
+
+- All 59 challenges completed against the production build in Chrome. The suite checks role changes, retry, keyboard controls, reduced motion and page width at 320, 390, 768, 1024 and 1440 px. Run `npm run test:demos -- events` for the mobile entry-point test and waitlist example.
+- All 88 clean installs and boots passed across the export batches and isolated retries. The 59 default export reviews match their current fingerprints. Local automated checks cover sampled layouts at 390, 768 and 1440 px. Manual assistive-technology testing is still pending.
+- The production build measured 506,687 bytes of initial JavaScript and 311,400 bytes across the seven gallery images. The unit, project storage, context and benchmark checks passed.
+- Retain the c00fec7 and 4e58df9 export snapshots for ZIP recovery. Merge and deployment are separate owner actions.

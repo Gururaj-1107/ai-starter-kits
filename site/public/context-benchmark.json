@@ -1,7 +1,7 @@
 {
   "scope": "Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.",
   "coverage": 100,
-  "median": 88.5,
+  "median": 84,
   "cases": [
     {
       "id": "tracker-local-kanban",
@@ -20,10 +20,54 @@
         "tracker/server.mjs",
         "features/check.mjs"
       ],
-      "auto": 1308,
+      "auto": 1316,
       "manualTokens": 453,
-      "full": 9705,
-      "reduction": 87
+      "full": 10579,
+      "reduction": 88
+    },
+    {
+      "id": "study-planner-local",
+      "task": "Enforce session bounds in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "study-planner/server.mjs"
+      ],
+      "paths": [
+        "study-planner/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/local-workflow.test.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/local-workflow.test.mjs"
+      ],
+      "auto": 1425,
+      "manualTokens": 554,
+      "full": 7155,
+      "reduction": 80
+    },
+    {
+      "id": "study-planner-local",
+      "task": "Render weekly workload on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "study-planner/client.tsx"
+      ],
+      "paths": [
+        "study-planner/client.tsx",
+        "ops/style.css",
+        "tests/local-workflow.test.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "ops/style.css",
+        "tests/local-workflow.test.mjs"
+      ],
+      "auto": 1534,
+      "manualTokens": 551,
+      "full": 7154,
+      "reduction": 79
     },
     {
       "id": "study-planner-local-calendar",
@@ -44,8 +88,8 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 9818,
-      "reduction": 87
+      "full": 10696,
+      "reduction": 88
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -66,8 +110,52 @@
       ],
       "auto": 1307,
       "manualTokens": 589,
-      "full": 10161,
-      "reduction": 87
+      "full": 11039,
+      "reduction": 88
+    },
+    {
+      "id": "csv-review-local",
+      "task": "Show frontend validation errors",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "csv-review/client.tsx"
+      ],
+      "paths": [
+        "csv-review/client.tsx",
+        "csv-review/csv.mjs",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "csv-review/csv.mjs",
+        "ops/style.css"
+      ],
+      "auto": 1524,
+      "manualTokens": 538,
+      "full": 8029,
+      "reduction": 81
+    },
+    {
+      "id": "reading-library-local",
+      "task": "Reject empty titles in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "reading-library/server.mjs"
+      ],
+      "paths": [
+        "reading-library/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/discovery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/discovery-local-harness.mjs"
+      ],
+      "auto": 1493,
+      "manualTokens": 570,
+      "full": 7735,
+      "reduction": 81
     },
     {
       "id": "reading-library-local-filters",
@@ -88,8 +176,74 @@
       ],
       "auto": 1543,
       "manualTokens": 586,
-      "full": 9955,
+      "full": 10833,
+      "reduction": 86
+    },
+    {
+      "id": "budget-ledger-local",
+      "task": "Add frontend expense summary",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "budget-ledger/client.tsx"
+      ],
+      "paths": [
+        "budget-ledger/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1498,
+      "manualTokens": 541,
+      "full": 8005,
+      "reduction": 81
+    },
+    {
+      "id": "grant-tracker-local",
+      "task": "List overdue grants in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "grant-tracker/server.mjs"
+      ],
+      "paths": [
+        "grant-tracker/server.mjs",
+        "grant-tracker/migrations/001-grants.sql",
+        "local-workspace/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "grant-tracker/migrations/001-grants.sql",
+        "local-workspace/server.mjs"
+      ],
+      "auto": 1205,
+      "manualTokens": 552,
+      "full": 7916,
       "reduction": 85
+    },
+    {
+      "id": "grant-tracker-local",
+      "task": "Group funding stages on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "grant-tracker/client.tsx"
+      ],
+      "paths": [
+        "grant-tracker/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1486,
+      "manualTokens": 529,
+      "full": 7916,
+      "reduction": 81
     },
     {
       "id": "grant-tracker-local-activity",
@@ -110,8 +264,8 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 10076,
-      "reduction": 94
+      "full": 10954,
+      "reduction": 95
     },
     {
       "id": "grant-tracker-local-calendar-activity",
@@ -132,8 +286,118 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 10469,
-      "reduction": 89
+      "full": 11347,
+      "reduction": 90
+    },
+    {
+      "id": "field-inspection-local",
+      "task": "Prevent edits after sign off in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "field-inspection/server.mjs"
+      ],
+      "paths": [
+        "field-inspection/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/resume-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/resume-local-harness.mjs"
+      ],
+      "auto": 1387,
+      "manualTokens": 535,
+      "full": 8343,
+      "reduction": 83
+    },
+    {
+      "id": "field-inspection-local",
+      "task": "Show incomplete items on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "field-inspection/client.tsx"
+      ],
+      "paths": [
+        "field-inspection/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1475,
+      "manualTokens": 518,
+      "full": 8341,
+      "reduction": 82
+    },
+    {
+      "id": "dataset-labeling-local",
+      "task": "Normalize labels in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "dataset-labeling/server.mjs"
+      ],
+      "paths": [
+        "dataset-labeling/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/resume-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/resume-local-harness.mjs"
+      ],
+      "auto": 1399,
+      "manualTokens": 547,
+      "full": 8726,
+      "reduction": 84
+    },
+    {
+      "id": "recipe-scaling-local",
+      "task": "Check ingredient ratios in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "recipe-scaling/server.mjs"
+      ],
+      "paths": [
+        "recipe-scaling/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1467,
+      "manualTokens": 563,
+      "full": 8888,
+      "reduction": 83
+    },
+    {
+      "id": "public-changelog-local",
+      "task": "Render release dates on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "public-changelog/client.tsx"
+      ],
+      "paths": [
+        "public-changelog/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1508,
+      "manualTokens": 551,
+      "full": 8709,
+      "reduction": 83
     },
     {
       "id": "hackathon-team-local",
@@ -154,7 +418,7 @@
       ],
       "auto": 1482,
       "manualTokens": 525,
-      "full": 8491,
+      "full": 8812,
       "reduction": 83
     },
     {
@@ -176,8 +440,8 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 10708,
-      "reduction": 88
+      "full": 11903,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -198,8 +462,8 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 10751,
-      "reduction": 88
+      "full": 11946,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -220,8 +484,30 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 11090,
-      "reduction": 89
+      "full": 12285,
+      "reduction": 90
+    },
+    {
+      "id": "incident-status-local",
+      "task": "Group resolved services on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "incident-status/client.tsx"
+      ],
+      "paths": [
+        "incident-status/client.tsx",
+        "incident-status/server.mjs",
+        "local-workspace/desk.tsx"
+      ],
+      "missing": [],
+      "extra": [
+        "incident-status/server.mjs",
+        "local-workspace/desk.tsx"
+      ],
+      "auto": 1326,
+      "manualTokens": 514,
+      "full": 8516,
+      "reduction": 84
     },
     {
       "id": "incident-status-local",
@@ -240,10 +526,10 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1360,
-      "manualTokens": 948,
-      "full": 8194,
-      "reduction": 83
+      "auto": 1385,
+      "manualTokens": 973,
+      "full": 8515,
+      "reduction": 84
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -264,7 +550,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 17324,
+      "full": 18159,
       "reduction": 96
     },
     {
@@ -286,7 +572,7 @@
       ],
       "auto": 1357,
       "manualTokens": 946,
-      "full": 17064,
+      "full": 17899,
       "reduction": 92
     },
     {
@@ -308,7 +594,29 @@
       ],
       "auto": 1485,
       "manualTokens": 528,
-      "full": 8254,
+      "full": 8575,
+      "reduction": 83
+    },
+    {
+      "id": "experiment-tracker-local",
+      "task": "Compare latest metrics in frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "experiment-tracker/client.tsx"
+      ],
+      "paths": [
+        "experiment-tracker/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1485,
+      "manualTokens": 528,
+      "full": 8457,
       "reduction": 82
     },
     {
@@ -328,9 +636,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1405,
+      "auto": 1430,
       "manualTokens": 526,
-      "full": 8136,
+      "full": 8457,
       "reduction": 83
     },
     {
@@ -350,9 +658,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1113,
-      "manualTokens": 950,
-      "full": 17638,
+      "auto": 1135,
+      "manualTokens": 972,
+      "full": 18473,
       "reduction": 94
     },
     {
@@ -374,7 +682,7 @@
       ],
       "auto": 720,
       "manualTokens": 655,
-      "full": 17361,
+      "full": 18196,
       "reduction": 96
     },
     {
@@ -394,10 +702,32 @@
         "ops/roles.mjs",
         "auth/session.mjs"
       ],
-      "auto": 1025,
+      "auto": 1047,
       "manualTokens": 488,
-      "full": 19655,
+      "full": 21364,
       "reduction": 95
+    },
+    {
+      "id": "practice-local",
+      "task": "Add frontend problem sorting",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "practice/client.tsx"
+      ],
+      "paths": [
+        "practice/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1454,
+      "manualTokens": 497,
+      "full": 8892,
+      "reduction": 84
     },
     {
       "id": "practice-local",
@@ -416,10 +746,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1416,
+      "auto": 1441,
       "manualTokens": 537,
-      "full": 8570,
-      "reduction": 83
+      "full": 8891,
+      "reduction": 84
     },
     {
       "id": "practice-local",
@@ -440,8 +770,8 @@
       ],
       "auto": 1455,
       "manualTokens": 498,
-      "full": 8572,
-      "reduction": 83
+      "full": 8893,
+      "reduction": 84
     },
     {
       "id": "practice-local-filters",
@@ -462,8 +792,30 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 10793,
-      "reduction": 88
+      "full": 11988,
+      "reduction": 89
+    },
+    {
+      "id": "construction-local",
+      "task": "Reject duplicate costs in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "construction/server.mjs"
+      ],
+      "paths": [
+        "construction/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1448,
+      "manualTokens": 544,
+      "full": 8913,
+      "reduction": 84
     },
     {
       "id": "construction-local",
@@ -484,7 +836,7 @@
       ],
       "auto": 1481,
       "manualTokens": 524,
-      "full": 8586,
+      "full": 8912,
       "reduction": 83
     },
     {
@@ -504,9 +856,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1403,
-      "manualTokens": 991,
-      "full": 8586,
+      "auto": 1425,
+      "manualTokens": 1013,
+      "full": 8912,
       "reduction": 84
     },
     {
@@ -528,7 +880,7 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 17838,
+      "full": 18673,
       "reduction": 96
     },
     {
@@ -550,8 +902,8 @@
       ],
       "auto": 1401,
       "manualTokens": 586,
-      "full": 20134,
-      "reduction": 93
+      "full": 21843,
+      "reduction": 94
     },
     {
       "id": "restaurant-docker-auth",
@@ -572,7 +924,7 @@
       ],
       "auto": 705,
       "manualTokens": 275,
-      "full": 17894,
+      "full": 18729,
       "reduction": 96
     },
     {
@@ -592,9 +944,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1083,
-      "manualTokens": 920,
-      "full": 17895,
+      "auto": 1105,
+      "manualTokens": 942,
+      "full": 18730,
       "reduction": 94
     },
     {
@@ -614,9 +966,9 @@
         "ops/studio.tsx",
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1274,
+      "auto": 1280,
       "manualTokens": 446,
-      "full": 17674,
+      "full": 18509,
       "reduction": 93
     },
     {
@@ -636,9 +988,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1010,
-      "manualTokens": 847,
-      "full": 17723,
+      "auto": 1032,
+      "manualTokens": 869,
+      "full": 18565,
       "reduction": 94
     },
     {
@@ -660,8 +1012,8 @@
       ],
       "auto": 819,
       "manualTokens": 376,
-      "full": 17688,
-      "reduction": 95
+      "full": 18530,
+      "reduction": 96
     },
     {
       "id": "submission-docker-auth",
@@ -682,8 +1034,52 @@
       ],
       "auto": 1312,
       "manualTokens": 502,
-      "full": 17792,
+      "full": 18627,
       "reduction": 93
+    },
+    {
+      "id": "roadmap-local",
+      "task": "Check skill cycle validation in backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "roadmap/server.mjs"
+      ],
+      "paths": [
+        "roadmap/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1442,
+      "manualTokens": 538,
+      "full": 8340,
+      "reduction": 83
+    },
+    {
+      "id": "roadmap-local",
+      "task": "Show prerequisites on frontend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "roadmap/client.tsx"
+      ],
+      "paths": [
+        "roadmap/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1470,
+      "manualTokens": 513,
+      "full": 8338,
+      "reduction": 82
     },
     {
       "id": "roadmap-local",
@@ -702,10 +1098,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1416,
+      "auto": 1441,
       "manualTokens": 537,
-      "full": 8018,
-      "reduction": 82
+      "full": 8339,
+      "reduction": 83
     }
   ]
 }

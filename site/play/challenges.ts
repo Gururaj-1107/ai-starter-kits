@@ -62,6 +62,11 @@ export const challenges:Record<string,Challenge> = {
   freelance: ['Start client work', ['Create a project as freelancer using client as the client account ID.', /^POST project$/]],
   warehouse: ['Receive goods', ['As manager, receive stock at a warehouse location.', /^POST receive$/]],
   submission: ['Join a challenge', ['As participant, register a team for an open challenge.', /^POST register$/]],
+  apartment: ['Register a unit', ['Register a unit as manager using resident as the account ID.', /^POST resident$/]],
+  fleet: ['Dispatch a vehicle', ['Assign a registration to the driver account ID.', /^POST assign$/]],
+  research: ['Start a collaboration', ['Assign a study using contributor as the account ID.', /^POST project$/]],
+  assets: ['Catalog an asset', ['Register a file with a title, collection and tags. Use a sample file.', /^POST assets$/]],
+  career: ['Plan a follow-up', ['Record an application with a follow-up date.', /^POST jobs$/]],
   roadmap: ['Unlock a skill', ['Master a skill with no unmet prerequisite.', /^POST master$/]],
 };
 
