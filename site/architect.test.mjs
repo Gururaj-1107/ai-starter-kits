@@ -23,10 +23,10 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
   ...describe('Study planner for students. No Docker. Calendar export. CSV summary. Add printable reports.')};
 
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
-  assert.equal(catalog.templates.length,51);
+  assert.equal(catalog.templates.length,56);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,76);
-  assert.equal(presets.filter(c=>c.features.length).length,18);
+  assert.equal(presets.length,85);
+  assert.equal(presets.filter(c=>c.features.length).length,22);
   for(const {id} of presets){
     const files=prepare(id);
     for(const f of catalog.features)

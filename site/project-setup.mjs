@@ -1,6 +1,11 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  career: {"name": "Career Development Dashboard", "accounts": 1, "actions": ["Add an application and schedule an interview. Complete a portfolio milestone."], "result": "The dashboard keeps the next follow-up and completed goals after restarting.", "task": {"area": "career", "text": "Group follow-ups into a weekly review.", "checks": ["Preserve the original workflow and test the new behavior."]}},
+  assets: {"name": "Digital Asset Library", "accounts": 1, "actions": ["Record an asset and add a second version with a distinct SHA-256 checksum."], "result": "Both versions appear and duplicate content is rejected.", "task": {"area": "assets", "text": "Filter collections by missing tags.", "checks": ["Preserve the original workflow and test the new behavior."]}},
+  research: {"name": "Research Collaboration Workspace", "accounts": 2, "actions": ["Create a project, assign a contributor and review a submitted experiment."], "result": "Only the assigned contributor and lead can view the experiment.", "task": {"area": "research", "text": "Add a citation format selector.", "checks": ["Preserve the original workflow and test the new behavior."]}},
+  fleet: {"name": "Vehicle Fleet Management", "accounts": 2, "actions": ["Assign a driver, record a trip and schedule maintenance."], "result": "Distance totals and service status update after each trip.", "task": {"area": "fleet", "text": "Export utilization by vehicle.", "checks": ["Preserve the original workflow and test the new behavior."]}},
+  apartment: {"name": "Apartment Society Management", "accounts": 2, "actions": ["Register a resident and post dues. Reserve a facility and report a complaint as the resident."], "result": "A second reservation at the same facility and hour is rejected.", "task": {"area": "apartment", "text": "Add a filter for open complaints.", "checks": ["Preserve the original workflow and test the new behavior."]}},
   roadmap: {"name": "Personal Learning Roadmap", "accounts": 1, "actions": ["Add a skill and a dependent skill. Complete the prerequisite first."], "result": "The dependent milestone unlocks.", "task": {"area": "roadmap", "text": "Filter skills by next review date.", "checks": ["Demonstrate skill dependencies before and after applying the change."]}},
   submission: {"name": "Hackathon Submission Hub", "accounts": 2, "actions": ["Create a challenge, submit a team project and publish an approved revision."], "result": "Only published projects appear in the showcase.", "task": {"area": "submission", "text": "Add a showcase category filter.", "checks": ["Demonstrate team submissions before and after applying the change."]}},
   warehouse: {"name": "Warehouse Management System", "accounts": 2, "actions": ["Receive units, transfer stock and reconcile a physical count."], "result": "The movement history shows signed adjustments.", "task": {"area": "warehouse", "text": "Add a location stock threshold.", "checks": ["Demonstrate warehouse transfers before and after applying the change."]}},
@@ -223,6 +228,8 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  career: 'Use Load sample data after startup.',
+  assets: 'Use Load sample data after startup.',
   'experiment-tracker': 'Use Load sample data after startup.',
   roadmap: 'Use Load sample data after startup.',
   practice: 'Use Load sample data after startup.',

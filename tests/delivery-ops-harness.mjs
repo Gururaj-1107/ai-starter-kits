@@ -8,6 +8,53 @@ export async function verifyDeliveryOps(kind, origin, grant) {
   const get=async (route,cookie,status=200)=>(await request(origin,route,{cookie,status})).data;
   const post=async (route,cookie,body,status=200)=>(await request(origin,route,{method:'POST',cookie,body,status})).data;
   const adminId=(await get('me',admin)).id;
+  const present=async path=>(await fetch(origin+'/api/'+path,{headers:{Cookie:admin}})).status!==404;
+  async function inbox(){
+    const path='features/notifications';
+    if(!await present(path))return async()=>{};
+    const [{event}]=await get(path,admin);
+    await post(path,admin,{event:'inaccessible'},404);
+    await post(path,admin,{event});
+    assert.equal((await get(path,member))[0].read,false);
+    return async()=>assert.ok((await get(path,admin)).find(n=>n.event===event)?.read);
+  }
+  const roles={apartment:['manager','resident'],fleet:['dispatcher','driver'],research:['lead','contributor']}[kind];
+  if(roles){
+    const uid=(await get('me',member)).id;
+    await grant(roles[0],adminId);await grant(roles[1],uid);
+    await get('workspace',other,403);
+    await grant(roles[1],(await get('me',other)).id);
+    const board=(account=admin)=>get('workspace',account);
+    let verify;
+    if(kind==='apartment'){
+      const {id:unit}=await post('resident',admin,{account:uid,title:'A1'});
+      await post('dues',admin,{unit,cents:150,period:'2030-01-01'});
+      await post('visitor',admin,{unit,title:'Guest'});
+      await post('complaint',member,{title:'Lift'});
+      const slot={facility:'Court',slot:'2099-04-02T11:00'};
+      await post('book',member,slot);await post('book',member,slot,409);
+      assert.equal((await board(other)).dues.length,0);
+      verify=async()=>assert.equal((await board(member)).reservations.length,1);
+    }else if(kind==='fleet'){
+      const {id:vehicle}=await post('assign',admin,{title:'Van',driver:uid});
+      await post('service',admin,{vehicle,target:60});
+      const trip={vehicle,km:70,fuel:5};
+      await post('trip',other,trip,409);await post('trip',member,trip);
+      await post('service',member,{vehicle,target:100},403);
+      verify=async()=>assert.equal((await board(member)).vehicles[0].service_due,true);
+    }else{
+      const {id:project}=await post('project',admin,{title:'Study',contributor:uid});
+      const row={project,title:'Run',notes:'Positive',citation:'Ref 1'};
+      await post('experiment',other,row,409);
+      const {id:experiment}=await post('experiment',member,row);
+      const review={experiment,feedback:'Reproduce'};
+      await post('review',member,review,403);await post('review',admin,review);
+      await post('review',admin,review,409);
+      assert.equal((await board(other)).experiments.length,0);
+      verify=async()=>assert.equal((await board(member)).experiments[0].status,'reviewed');
+    }
+    return {cookie:admin,verify,verifyDemo:verify};
+  }
   const pair={placement:['employer','student'],freelance:['freelancer','client'],warehouse:['manager','operator'],submission:['organizer','participant']}[kind];
   if(pair){
     const client=(await get('me',member)).id;
@@ -45,7 +92,17 @@ export async function verifyDeliveryOps(kind, origin, grant) {
       await post('approve',admin,{revision});await post('publish',admin,{team});
       verify=async()=>assert.equal((await get('showcase'))[0].title,'Test');
     }
-    return {cookie:admin,verify,verifyDemo:verify};
+    const receipts=await inbox();
+    const csv='features/csv-import';
+    if(kind==='warehouse'&&await present(csv)){
+      const rows=[['Parts','Z','10']];
+      await post(csv,member,{rows},403);
+      await post(csv,admin,{rows});
+      await post(csv,admin,{rows,commit:true});
+      await post(csv,admin,{rows,commit:true},409);
+      verify=async()=>assert.equal((await board()).stock.find(s=>s.sku==='Parts').units,10);
+    }
+    return {cookie:admin,verify:async()=>{await verify();await receipts();},verifyDemo:verify};
   }
   async function comments(record,denied){
     const path='features/comments';
@@ -72,7 +129,8 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     await post('evaluate',member,score);
     await post('decision',member,{id,stage:'hired'},403);
     await post('decision',admin,{id,stage:'hired'});
-    return {cookie:admin,verify:async()=>assert.equal((await get('board',admin)).candidates[0].stage,'hired'),
+    const receipts=await inbox();
+    return {cookie:admin,verify:async()=>{await receipts();assert.equal((await get('board',admin)).candidates[0].stage,'hired');},
       verifyDemo:async()=>assert.equal((await get('board',admin)).jobs.filter(j=>j.title.startsWith('Sample')).length,1)};
   }
   if(kind==='restaurant'){

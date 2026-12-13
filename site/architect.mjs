@@ -108,6 +108,8 @@ export async function buildPlan(catalog,value,prepare){
       css+='body,body .project-brand{font-family:'+font+'}body .project-samples{padding:1rem 6%;background:'+ (plan.dark?'#182438;color:white':'white;color:#142743')+'}';
       if(!plan.studio.models)html=html.replace('<div id="root">',()=>'<details class="project-samples"><summary>'+escape(nav)+'</summary><strong>'+escape(entity)+'</strong><ul>'+samples.map(v=>'<li>'+escape(v)+'</li>').join('')+'</ul></details><div id="root">');
     }
+    css+='body :is(input,select,textarea,button){font:inherit}body :is(input,select,textarea){accent-color:'+accent+'}body :focus-visible{outline:3px solid #ed9e15;outline-offset:3px}body :is(th,legend){font-weight:700}';
+    if(plan.dark)css+='body #root :is(main,section,article,aside,form,fieldset,header,nav,table,tr,th,td),body main,body aside,body #records :is(section,table,tr,th,td,form){background:#182438;color:#f5f7fa;border-color:#52647e}body :is(#root,#records) :is(h1,h2,h3,h4,p,label,legend,small,summary,li,strong){color:#f5f7fa}body :is(#root,#records) :is(input,select,textarea){background:#101d32;color:#fff;border-color:#8293ae}body :is(#root,#records) a{color:#9cd6ff}';
     files.set('project-theme.css',css);
   }
   files.set('index.html',html);

@@ -5,6 +5,7 @@ const text=z.string().trim().min(1).max(120);
 const amount=z.coerce.number().int().min(1).max(1000000000);
 const id=z.coerce.number().int();
 serveLocal('construction',new URL('./migrations/001-init.sql',import.meta.url),(app,db)=>{
+  // feature registrations
   const report=()=>db.prepare(`SELECT p.*,coalesce(sum(cents),0) actual,coalesce(sum(cents),0)-budget variance
     FROM projects p LEFT JOIN expenses e ON e.project=p.id GROUP BY p.id ORDER BY p.id`).all();
   app.get('/api/desk',(_req,res)=>res.json({projects:report(),milestones:db.prepare('SELECT * FROM milestones ORDER BY due').all(),

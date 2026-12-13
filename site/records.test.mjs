@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import {build as viteBuild} from 'vite';
+import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {resolve,dirname} from 'node:path';
@@ -38,6 +40,7 @@ for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP p
    const path=resolve(cwd,p);
    fs.mkdirSync(dirname(path),{recursive:true});fs.writeFileSync(path,v);
  }
+ if(id==='practice')await viteBuild({root:cwd,configFile:false,logLevel:'error'});
  const port=await availablePort(),origin='http://127.0.0.1:'+port;
  const call=(path,method='GET',data)=>fetch(origin+'/api/records/'+path,{method,headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
  for(let i=0;i<2;i++){
@@ -48,6 +51,19 @@ for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP p
    const rows=await (await call('entries')).json();
    assert.equal(rows.length,1);
    assert.equal(rows[0].cost,i?8:4);
+   if(i&&id==='practice'&&process.env.PLAYWRIGHT_CHROMIUM_CHANNEL){
+    const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL});
+    try{
+     const page=await browser.newPage();page.setDefaultTimeout(5000);
+     await page.goto(origin);
+     await page.locator('#records summary').first().click();
+     await page.locator('#records td').filter({hasText:'Weekly'}).waitFor();
+     await page.getByRole('button',{name:'Edit',exact:true}).first().click();
+     assert.equal(await page.locator('#records input[type=number]').first().inputValue(),'8');
+     await page.evaluate(()=>window.dispatchEvent(new Event('session-changed')));
+     assert.equal(await page.locator('#records td').count(),0);
+    }finally{await browser.close();}
+   }
    if(i)continue;
    const data={title:'Weekly',status:'Open',cost:8};
    assert.equal((await call('entries','POST',{...data,cost:'bad'})).status,400);

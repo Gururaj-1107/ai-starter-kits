@@ -19,13 +19,14 @@ export default function StarterPage({catalog,id,prepare,navigate,matches}){
  if(!t)return <section><h1 id="starter-heading" tabIndex={-1}>Starter unavailable</h1><a href={routeHref('catalog')} onClick={navigate}>Browse starters</a></section>;
  const resolved=catalog.resolve(preset);
  const {workflow,steps}=projectSetup(resolved);
+ const screenshot=t.presentation?.screenshot??(['construction','practice','roadmap','hackathon-team','grant-tracker','assets','career'].includes(id)?'workflows/'+id+'.jpg':null);
  const traits=configurationTraits(resolved);
  const match=matches.eligible.find(r=>r.configuration.id===preset);
  return <section className="starter-page">
    <a href={routeHref('catalog')} onClick={navigate}>All starters</a>
    <h1 id="starter-heading" tabIndex={-1}>{t.name}</h1><p>{t.description}</p>
    <div className="arc-grid"><article className="arc-block">
-     {t.presentation?.screenshot&&<img style={{width:'100%'}} src={siteHref(t.presentation.screenshot)} alt={t.name+' workspace'}/>}
+     {screenshot&&<img style={{width:'100%'}} src={siteHref(screenshot)} alt={t.name+' workspace'}/>}
      <h2>First workflow</h2><ol>{workflow?.actions?.map(a=><li key={a}>{a}</li>)}</ol><p>{workflow?.result}</p>
      <label>Configuration<select value={preset} onChange={e=>choose(e.target.value)}>{t.configurations.map(c=><option key={c.id}>{c.id}</option>)}</select></label>
      <p>{traits.database} / {traits.auth} / {traits.needsDocker?'Requires Docker':'Local Node.js'}</p>

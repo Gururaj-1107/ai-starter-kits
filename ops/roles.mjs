@@ -1,4 +1,7 @@
 export const roles = {
+  apartment:['manager','resident'],
+  fleet:['dispatcher','driver'],
+  research:['lead','contributor'],
   submission:["organizer", "participant"],
   warehouse:["manager", "operator"],
   freelance:["freelancer", "client"],
