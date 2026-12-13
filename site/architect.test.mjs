@@ -166,3 +166,16 @@ test('AI Tools briefs resolve to their local app with no Docker or account requi
     assert.ok(first.capabilities.includes('local-generation'));
   }
 });
+
+test('300 additional matrix cases for scope changes, ambiguity and impossible constraints',()=>{
+ const briefs=read('tests/fit-cases.txt').trim().split(/\r?\n/).slice(0,100);
+ for(const line of briefs){
+  const [id,text]=line.split('|');
+  const {requirements,setup}=parseProjectBrief(text);
+  const match=recommendProject(catalog,requirements,setup).suggestions.find(s=>s.template.id===id);
+  assert.ok(match,text);
+  assert.notEqual(recommendProject(catalog,[...requirements,'Unspecified quantum teleporter'],setup).eligible.find(s=>s.template.id===id).requirementsCovered.at(-1).status,'included');
+  assert.equal(recommendProject(catalog,requirements,{...setup,database:'conflict'}).eligible.length,0);
+  assert.ok(recommendProject(catalog,[...requirements,'Should we include more?'],setup).eligible.some(s=>s.template.id===id));
+ }
+});

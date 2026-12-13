@@ -8,6 +8,7 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
 import { featuredIds, galleryPath } from './featured.mjs';
 import { Landing } from './builder.tsx';
+import Appearance from './appearance.jsx';
 import { LandingOverview } from './landing-overview.tsx';
 import {catalogLinkFilters} from './catalog-filters.ts';
 const CatalogView=lazy(()=>import('./catalog-view.tsx').then(m=>({default:m.CatalogView})));
@@ -361,6 +362,7 @@ function App() {
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} count={catalog.templates.length} onSelectFeatured={openBuild} navigate={navigate} />
+        <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} />}
@@ -447,7 +449,7 @@ function App() {
         {error && <p className="error" role="alert">{error}</p>}
       </>}
     </Suspense></main>
-    <footer>
+    <footer><Appearance/>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
       <a href={siteHref('benchmark-results.json')}>Offline benchmark results</a>

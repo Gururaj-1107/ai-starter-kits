@@ -6,8 +6,12 @@ import {themes} from '../catalog/blueprint.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
 
 export function Insights({rows}){
+ const scope=analyzeBrief(rows);
+ const weight=rows.filter(r=>r.priority==='required').length+scope.Roles.length+scope.Workflows.length;
  return <section className="arc-block"><h3>Detected project scope</h3>
-   {Object.entries(analyzeBrief(rows)).map(([k,list])=>list.length?<p key={k}><strong>{k}</strong> / {list.join(', ')}</p>:null)}
+ <p>{weight>10?'Large':weight>4?'Moderate':'Small'} scope estimate based on required rows, roles and workflows.</p>
+ {scope.Roles.length>1&&<p>Review sign-in and per-role access before sharing data.</p>}
+   {Object.entries(scope).map(([k,list])=>list.length?<p key={k}><strong>{k}</strong> / {list.join(', ')}</p>:null)}
    <p>Check each requirement below. Split mixed requests before matching. Questions are suggestions only.</p>
  </section>;
 }

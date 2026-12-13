@@ -1785,3 +1785,19 @@ test('guest exports an edited native action and a validated records table',{time
  assert.match(strFromU8(files['local-workspace/records.sql']),/CREATE TABLE IF NOT EXISTS custom_entries/);
  assert.equal(JSON.parse(strFromU8(files['VERIFICATION_REPORT.json'])).status,'pending');
 });
+
+for (const ext of ['txt','md','pdf']) test('Local planner imports '+ext,async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ const text='Faculty approve equipment bookings';
+ await page.setContent('<p>'+text+'</p>');
+ const buffer=ext==='pdf'?await page.pdf():Buffer.from(text);
+ await page.goto(origin+'plan/');
+ await page.getByText('Import a brief from TXT, Markdown or PDF').click();
+ await page.getByLabel('Local document').setInputFiles({name:'brief.'+ext,mimeType:ext==='pdf'?'application/pdf':'text/plain',buffer});
+ await page.getByRole('button',{name:'Use selection'}).click();
+ await page.getByRole('button',{name:'Review requirements'}).click();
+ assert.equal(await page.getByLabel('Requirement 1',{exact:true}).inputValue(),text);
+});

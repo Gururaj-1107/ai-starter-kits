@@ -7,9 +7,9 @@ export function contrast(hex){
 export function analyzeBrief(rows){
  const text=rows.map(r=>r.text).join(' ').toLowerCase();
  const find=re=>[...new Set(text.match(re))];
- return {Entities:find(/\b(?:teams?|profiles?|students?|projects?|orders?|products?|assignments?|invoices?|tasks?|records?|skills?|tickets?|clients?|events?|milestones?|applicants?|drives?)\b/g),
+ return {Entities:find(/\b(?:equipment|reservations?|bookings?|laborator(?:y|ies)|payments?|donations?|vehicles?|teams?|profiles?|students?|projects?|orders?|products?|assignments?|invoices?|tasks?|records?|skills?|tickets?|clients?|events?|milestones?|applicants?|drives?)\b/g),
   Actions:find(/\b(?:create|assign|apply|approve|export|track|share|filter|schedule|transfer|review|submit|publish|delete|register)\b/g),
-  Roles:find(/\b(?:admins?|reviewers?|students?|teachers?|owners?|managers?|organizers?|staff|judges?|guests?|members?|editors?|clients?)\b/g),
+  Roles:find(/\b(?:faculty|technicians?|administrators?|admins?|reviewers?|students?|teachers?|owners?|managers?|organizers?|staff|judges?|guests?|members?|editors?|clients?)\b/g),
   Permissions:find(/\b\w+ (?:can|may|must|cannot|must not|may not) (?:only )?\w+(?: \w+)?/g),
   Workflows:find(/\b\w+(?:\s+(?:then|to|before|after)\s+\w+)+\b/g),
   Exclusions:find(/\b(?:no|without|avoid|exclude|must not|cannot) \w+(?: \w+)?/g),

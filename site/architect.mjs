@@ -16,7 +16,7 @@ export function describe(brief){
   const matches=(re)=>[...new Set(brief.toLowerCase().match(re))].join(', ');
   return {requirements:requirements.map(text=>({...newRow(text),priority:/^(?:prefer|ideally|preferably|would like)\b/i.test(text)?'preferred':/^(optional|nice to have)\b/i.test(text)?'optional':text.endsWith('?')?'clarify':'required'})),
     setup,audience:matches(/\b(students?|hackathon teams?|developers?|small teams?|teachers?|volunteers?)\b/g),
-    roles:matches(/\b(admins?|managers?|reviewers?|servers?|kitchen|recruiters?|organizers?|judges?|customers?|staff|agents?)\b/g)};
+    roles:matches(/\b(faculty|technicians?|administrators?|students?|admins?|managers?|reviewers?|servers?|kitchen|recruiters?|organizers?|judges?|customers?|staff|agents?)\b/g)};
 }
 export function validatePlan(catalog,value){
   const plan=parseBlueprint(JSON.stringify(value));
