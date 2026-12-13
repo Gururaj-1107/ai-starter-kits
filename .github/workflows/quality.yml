@@ -21,6 +21,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci --ignore-scripts && npm ci --prefix site --ignore-scripts
+      - run: node catalog/context-check.mjs
       - run: node catalog/feature.mjs validate && node --test site/architect.test.mjs
   linux:
     name: Linux integration

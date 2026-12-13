@@ -3,9 +3,9 @@ Start here, then read [active work](docs/ACTIVE_GOAL.md). Use [engineering notes
 
 Students, hackathon teams and developers can discover an original working full-stack project, run it locally, then give an agent only unfinished work. Prioritize a verified first workflow over catalog size. Keep discovery, composition, diagnostics and handoffs free and usable without login, paid AI or uploads. Use Craft Anything for research only. Keep upstream references read-only and preserve licenses.
 
-## Project Architect
+## Project Studio
 
-See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 51 starters and 76 presets. Keep 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
+See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 51 starters and 76 presets. Keep 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
 
 ## Source of truth
 - Check git status -sb, git log -1, git fetch origin and gh pr list before resuming. Inspect outstanding diffs before changing branches. Counts come from catalog/catalog.json and its configuration lists.
