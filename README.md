@@ -26,7 +26,7 @@ Extract the ZIP and follow its README. Run `npm run doctor` before startup. Comp
 
 For help, paste only the JSON line from `node doctor.mjs --json` into **Troubleshoot startup** in the builder or reopened project. Reports contain only version, configuration, mode and failure codes. Never paste logs or environment values. Review the proposed repair prompt locally. Reproduce the [repair comparison](site/public/repair-benchmark.json) with `node site/repair-benchmark.mjs`. It measures supplied text only and excludes agent activity.
 
-Browse 42 starters with 49 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 45 starters with 52 configurations. The AI Tools shelf includes AI Resume Analyzer, Chat with PDF (RAG) and Personal Assistant. Live demos use in-memory data. Downloaded apps include local SQLite persistence and optional Ollama generation. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 

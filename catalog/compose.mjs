@@ -195,6 +195,10 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     ...(docker ? ['For Docker Compose:', '', '```sh', 'docker compose exec approvals node approvals/grant-reviewer.mjs REGISTERED_USER_ID', '```', ''] : []),
     'The reviewer can refresh their account to open the queue. Requesters see their own requests. Reviewers see other accounts’ pending requests, and decisions are final.', '',
     'For a deployment behind an HTTPS reverse proxy, set `BETTER_AUTH_URL` to the external origin and preserve its Host header when proxying requests.');
+  if (capabilities.includes('local-generation')) {
+    setup.push('', files.get(template.id+'/guide.md').trim(), '', files.get('ai-workspace/guide.md').trim());
+    if (dependencies['pdfjs-dist']) setup.push('', 'PDF text extraction uses Mozilla PDF.js (Apache-2.0). See node_modules/pdfjs-dist/LICENSE.');
+  }
   setup.unshift('## Before starting on Windows, macOS or Linux', '',
     'Extract the ZIP. Open PowerShell or Terminal in the folder containing package.json.',
     'Use Node '+pkg.engines.node+' for the optional preflight. Configure required environment variables below first.',

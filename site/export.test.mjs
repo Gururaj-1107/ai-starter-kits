@@ -68,6 +68,10 @@ async function checkRuntime(configuration, origin) {
   assert.equal(html.status, 200);
   const { template, capabilities } = catalog.resolve(configuration.id);
   assert.ok((await html.text()).includes(`<title>${template.name}</title>`));
+  if (capabilities.includes('local-generation')) {
+    assert.deepEqual((await request(origin, 'records')).data.rows, []);
+    return;
+  }
   if (['approvals', 'study-planner', 'csv-review', 'reading-library', 'budget-ledger', 'grant-tracker',
     'accessibility-remediation', 'field-inspection', 'dataset-labeling', 'experiment-tracker','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling', 'public-changelog'].includes(template.id)) return;
   if (capabilities.includes('account-sessions')) {

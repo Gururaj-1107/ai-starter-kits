@@ -19,7 +19,7 @@ const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publish
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
-  'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
+  'local-ai': 'Local AI (optional Ollama)', 'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
   postgres: 'PostgreSQL', 'better-auth-pg': 'Better Auth',
   local: 'Local Node.js', 'docker-compose': 'Docker Compose',
 };

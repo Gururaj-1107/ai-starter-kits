@@ -23,8 +23,8 @@ import './site.css';
 import { Documentation } from './documentation.tsx';
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
-const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation);
+const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat','pdf-chat','personal-assistant','resume-analyzer']);
+const featured = catalog.templates.filter(({ id, presentation }) => liveDemos.has(id) && presentation).slice(0, 4);
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
 const OpenProject = lazy(() => import('./open-project.jsx'));
@@ -75,7 +75,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [route, setRoute] = useState(initialRoute);
-  const demo = route.page === 'demo' && featured.find(({ id }) => id === route.url.searchParams.get('starter'));
+  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => liveDemos.has(id) && id === route.url.searchParams.get('starter'));
   const [visited, setVisited] = useState(() => new Set([initialRoute.page]));
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});

@@ -20,6 +20,9 @@ type Starter = {
 type Recommendation = { template: Starter; matches: string[]; score: number };
 
 const taxonomy: Record<string, [domain: string, workflow: string]> = {
+  "resume-analyzer": ["AI Tools","Career writing"],
+  "pdf-chat": ["AI Tools","Document search"],
+  "personal-assistant": ["AI Tools","Daily planning"],
   'service-sla': ['Operations', 'Service requests'],
   'hackathon-judging': ['Events & Community', 'Hackathon judging'],
   'experiment-tracker': ['Education', 'Research experiment'],
@@ -86,7 +89,7 @@ const facets = [
 ] as const;
 type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
-const genres = ['Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
+const genres = ['AI Tools', 'Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
 const audiences = ['Students', 'Hackathons', 'Independent Developers', 'Small Teams'];
 const shareableFilters = { genre: genres, audience: audiences };
 export function catalogLinkFilters(params: URLSearchParams) {
@@ -96,7 +99,7 @@ export function catalogLinkFilters(params: URLSearchParams) {
   }));
 }
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-const pageSize = 8;
+const pageSize = 12;
 
 function catalogConfiguration(starter: Starter, deployment: string) {
   const fallback = starter.defaultConfiguration;

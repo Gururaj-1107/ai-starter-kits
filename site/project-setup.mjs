@@ -1,6 +1,9 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  "resume-analyzer": {"name":"AI Resume Analyzer","actions":["Analyze the sample resume, then save the review."],"result":"The saved review can be reopened with its role and keyword coverage.","task":{"area":"resume-analyzer","text":"Filter saved reviews by target role.","checks":["Other roles stay hidden while the filter is active."]}},
+  "pdf-chat": {"name":"Chat with PDF (RAG)","actions":["Ask about the travel grant in the sample, then open the page citation."],"result":"The answer links to the grant amount on page 2.","task":{"area":"pdf-chat","text":"Search saved conversations by question.","checks":["The matches keep their document and page links."]}},
+  "personal-assistant": {"name":"Personal Assistant","actions":["Type “Call Sam tomorrow at 3pm”, review the date and save it."],"result":"The next day shows the task at 3 PM.","task":{"area":"personal-assistant","text":"Add an export for the selected week.","checks":["Exclude entries outside the displayed week."]}},
   'service-sla': {
     name: 'Service Request and SLA Management', accounts: 3,
     actions: ['Submit a request as customer, assign an agent as dispatcher and record a response.'],
@@ -214,6 +217,9 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  "resume-analyzer": "Start with the built-in sample, or supply your own document.",
+  "pdf-chat": "Start with the built-in sample, or supply your own document.",
+  "personal-assistant": "Select Load sample day in an empty workspace.",
   'experiment-tracker': 'Use Load sample data after startup.',
   'subscription-planner': 'Use Load sample data after startup.',
   'hackathon-team': 'Use Load sample data to add a team and participant.',

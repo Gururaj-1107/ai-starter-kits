@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
 import { sourcePaths } from '../catalog/compose.mjs';
+import { qualityScore } from '../community/quality.mjs';
 import { checkQualityCoverage } from '../community/quality-catalog.mjs';
 import { pages } from './routes.mjs';
 
@@ -22,7 +23,7 @@ const scopePreviewStyles = {
     const [directory, name] = relative(product, file).split(sep);
     let scope;
     if (directory === 'chat' || (directory === 'site' && name === 'chat-demo.css')) scope = ':root[data-live-demo="chat"]';
-    else if (operationsStyles.has(directory) || (directory === 'site' && name === 'demo-shell.css')) scope = ':root[data-live-demo]:not([data-live-demo="chat"])';
+    else if (operationsStyles.has(directory) || (directory === 'site' && name === 'demo-shell.css')) scope = ':root:is([data-live-demo="retail"],[data-live-demo="grocery"],[data-live-demo="employees"])';
     else if (directory === 'site' && name !== 'fonts.css') scope = ':root:not([data-live-demo])';
     if (!scope) return;
 
@@ -39,6 +40,7 @@ const scopePreviewStyles = {
 
 export default defineConfig({
   root,
+  resolve: { alias: { 'pdfjs-dist': resolve(root, 'node_modules/pdfjs-dist') } },
   base: './',
   css: { postcss: { plugins: [scopePreviewStyles] } },
   esbuild: { jsx: 'automatic' },
@@ -62,7 +64,7 @@ export default defineConfig({
     },
     generateBundle() {
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
-      licenses.push(['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
+      licenses.push(['PDF.js','site/node_modules/pdfjs-dist/LICENSE'], ['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
         ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],
         ['Bricolage Grotesque', 'site/public/fonts/bricolage-grotesque-OFL.txt'],
         ['Geist', 'site/public/fonts/geist-OFL.txt'], ['IBM Plex Mono', 'site/public/fonts/ibm-plex-mono-OFL.txt']);
@@ -77,6 +79,19 @@ export default defineConfig({
       const source = bundle['index.html'].source.replace(/\b(src|href)="\.\//g, '$1="../');
       for (const page of pages) this.emitFile({ type: 'asset', fileName: `${page}/index.html`, source });
     } },
+  }, {
+    name: 'quality-summaries',
+    resolveId(id) { if (id === 'virtual:quality-summaries') return '\0' + id; },
+    load(id) {
+      if (id !== '\0virtual:quality-summaries') return;
+      const path = resolve(product, 'catalog/quality-scorecards.json');
+      this.addWatchFile(path);
+      const cards = JSON.parse(readFileSync(path, 'utf8'));
+      const starters = Object.fromEntries(Object.entries(cards.starters).map(([key, {version, report}]) =>
+        [key, { version, testedConfiguration: report.testedConfiguration, score: qualityScore(report) }]));
+      const curated = Object.fromEntries(Object.entries(cards.curated).map(([key, {report}]) => [key, qualityScore(report)]));
+      return 'export default ' + JSON.stringify({ starters, curated });
+    },
   }, {
     name: 'starter-sources',
     resolveId(name) { if (name === sourceIndex || name.startsWith(packPrefix)) return `\0${name}`; },

@@ -2,7 +2,7 @@
   "starters": {
     "grocery": {
       "version": "0.4.1",
-      "baselineId": "cdc9f827e234e8f368985087e1af8377fb60be5052cc9569b526392abcf443ef",
+      "baselineId": "d22acd04a34514c5fc16db250d5eb10b9d22bfeae8208dd2636902b7d6c3c939",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -27,7 +27,7 @@
     },
     "retail": {
       "version": "0.2.0",
-      "baselineId": "9148d3fcc6e82ccc53a92edeac5712d5624a811ee943cb9b0fcd4e3b6c8cbe78",
+      "baselineId": "70074da19421e1feb7f3e7deb5330a8178dac88de88ee9b687c513befd42f14c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -52,7 +52,7 @@
     },
     "employees": {
       "version": "0.2.0",
-      "baselineId": "c602af275fdbf593ff47b2a9fc1756d8faec07b0799d96aa7e23734ce9a0f7be",
+      "baselineId": "28e2ab3913c8bebe231fb8ddd06d43385e3e2ca00aa5e68adbaf698b3855d139",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -77,7 +77,7 @@
     },
     "chat": {
       "version": "0.1.0",
-      "baselineId": "3f56d164d879d360c830484ef5f1396d0c8e4b413ac4800ff7522d85ebbb330e",
+      "baselineId": "78f4e296dfdd73ebee60ee35074294bdb3b27ff3a7f5b09f4a970e8464ad2526",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -102,7 +102,7 @@
     },
     "tracker": {
       "version": "0.2.0",
-      "baselineId": "3e4e8892538ffe526eaf1b60bb90f7589e8d6fec7f53f14a5b0298951bf988c5",
+      "baselineId": "ddbaf4fa1a94ed95815efe8e9042e2b314d765793335e54bb699d8aae77777fc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -127,7 +127,7 @@
     },
     "help-desk": {
       "version": "0.1.0",
-      "baselineId": "f5df74e55fd47a90d2dfced271d3486fd187bc2249ab083cde61306b5da614ec",
+      "baselineId": "49a8491a8e4cb5d36c46f77434076818d26d776ed7053f8355073ef4b0b214b8",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -152,7 +152,7 @@
     },
     "approvals": {
       "version": "0.1.0",
-      "baselineId": "be00afaf13ecf8deb001d09a2e8bfe40c51739bcd16a870bdc13d6bda2d5a4cb",
+      "baselineId": "f1676c82ca24d7a403363064e70cf5836cd64b0ad73af20b0d3aabb279c3120b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -177,7 +177,7 @@
     },
     "supplier-quotes": {
       "version": "0.1.0",
-      "baselineId": "74400fba6194960f6bfeb050eec2238b67196f8562fdc30f76c9af31b1a8a690",
+      "baselineId": "0fedbb6798a50df076e2043b35f7b4d5b1fc979067005f3fdca099f2308b2049",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -202,7 +202,7 @@
     },
     "inventory": {
       "version": "0.2.0",
-      "baselineId": "d839e22fbf1cb975082779c52448189e9848d8b2031e300610126e2cd998f1e6",
+      "baselineId": "57f47ec39d6ff7913bf81ec8e6bda9cbdf912aeb8b65206bfef371dac60f7159",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -227,7 +227,7 @@
     },
     "print-jobs": {
       "version": "0.1.0",
-      "baselineId": "64dbed226cb50551fc6c74466f718228e0f92fdce7dfc8e52742d36a5ba5d38d",
+      "baselineId": "f1623f292aa35f31bfa160c3ad9d2d24870755a92eb2b0cba85e7fd273f7f485",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -252,7 +252,7 @@
     },
     "translation-review": {
       "version": "0.1.0",
-      "baselineId": "67a5d3a476c8234eca7bc23a346b4909b7b1adf4d3800f2f923ef86208a801e3",
+      "baselineId": "56751cd88ea9082c90f9276ae8d57e216526cabc6f6f37438f75d571f4610f9d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -277,7 +277,7 @@
     },
     "plant-care": {
       "version": "0.1.0",
-      "baselineId": "3aea99952b992de62ecee54f8c2a9ed487d35f49867228d18a804aa664c68eee",
+      "baselineId": "8be0c173809c85f86c17897de8c0ff1a49a6846dcc5df0806f02499198cd80db",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -302,7 +302,7 @@
     },
     "incidents": {
       "version": "0.1.0",
-      "baselineId": "13cb0566ec0e5748b1167083f1be5e638aca09802b0cd66017841c5fd2a3dd1e",
+      "baselineId": "ff03d25c3da445d321bc872ed962330e91538c66f9ae0ff33159ed79c4ffa0ab",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -327,7 +327,7 @@
     },
     "assignments": {
       "version": "0.1.0",
-      "baselineId": "0c08e5f13ea155f73fde286b6950c440c99ee3952db5c5861b0a7c778a1d1e0c",
+      "baselineId": "cbf04cc2acc352d935361edee3f9a9505ac46085a72d085dc480d987ff49aa08",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -352,7 +352,7 @@
     },
     "events": {
       "version": "0.1.0",
-      "baselineId": "319deddc6d1be5ff18dc8001376deacd99fd80f26facb667c3a712781f36815a",
+      "baselineId": "c983cde28f5e3403856a7065938d382237d8fb69032678aa4f9c9ab81ebfc48b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -377,7 +377,7 @@
     },
     "lending": {
       "version": "0.1.0",
-      "baselineId": "26d9672569fb31f74038b1b93fe06df8ec236f034b36d0b207b72f8b199a67c1",
+      "baselineId": "a4a3839af749295ac6f947ca234ce915c82d0bb91e456a1ecd43ba5c608f5db5",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -402,7 +402,7 @@
     },
     "volunteers": {
       "version": "0.1.0",
-      "baselineId": "2b4dc60ead617aa481b20d8233a6c17fbdbf0035c12d9198ffb20e545d905fc6",
+      "baselineId": "51a0c9aa71add6c9f5b15d651da2dbbcb4c4654fb25f74dca78429d49a8b254f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -427,7 +427,7 @@
     },
     "study-planner": {
       "version": "0.1.0",
-      "baselineId": "14dfcf9c7499b6f84bd3a9f42fcfbd6760a6099bd225b8537a2a380d9de2c137",
+      "baselineId": "eeac1522cd072364decf785d9e2134b62ffdcdc9ec07e4786199c16ebb1f4d46",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -452,7 +452,7 @@
     },
     "csv-review": {
       "version": "0.1.0",
-      "baselineId": "d90f906dd2da8faf512dcd44a9cb020f3a958d55942781814767a0f557ea1f80",
+      "baselineId": "bfecfe0eedf7986d8d1a48828eee402522091922bee1bf7f70393c7b88a316bb",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -477,7 +477,7 @@
     },
     "appointments": {
       "version": "0.1.0",
-      "baselineId": "3e94f0a45b985bc7d46cd961f80b06acce344c7136f3511700cf7aec8c03af77",
+      "baselineId": "4653071f87b6e4932500822ce9fdad9d5156d2965b0c337b0a90a87553d8472a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -502,7 +502,7 @@
     },
     "reading-library": {
       "version": "0.1.0",
-      "baselineId": "bd5eb7ddba2ef71a078fe33f40083961c18c20be7d0aebba320c7fe844355eaa",
+      "baselineId": "de2f51ad081be33328c1075ba96e473224abeb95b4d78a3dc2241809433b9d33",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -527,7 +527,7 @@
     },
     "budget-ledger": {
       "version": "0.1.0",
-      "baselineId": "aa08a31b9be2d02c03e0265cf464f075f35b5ba006f3fd3a6e7e43301e854341",
+      "baselineId": "c80f064e403d0e17e37bc1049cdcdf41aaf0fe31ef7820570453e8934ac58c1e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -552,7 +552,7 @@
     },
     "grant-tracker": {
       "version": "0.1.0",
-      "baselineId": "76e8813c3227b4e08a47598ed8b798d7949dde1e5af1bfd7a2c454591271cb36",
+      "baselineId": "72083540fcef28f71d19278ed4eabb0d9a057766a19551bb930be9408c92d4bc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -577,7 +577,7 @@
     },
     "classroom-quiz": {
       "version": "0.1.0",
-      "baselineId": "41896950b38675c0a5447b198d99670767b8b4fe8fe64ce5ec650be8d1503887",
+      "baselineId": "a5ee3d145546e2cfeadf1704bea5ddde6d776fea63f9a262a84492c9dd459cc4",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -602,7 +602,7 @@
     },
     "publishing-desk": {
       "version": "0.1.0",
-      "baselineId": "9325eb31b9beda73acacf9d0644dcce287b5f3e73c96d24443cff050c4ff327c",
+      "baselineId": "6c88015615b3680402b8e72ba638dd669ee9b1a2b4930579ae77fc8ea7b1fcbb",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -627,7 +627,7 @@
     },
     "accessibility-remediation": {
       "version": "0.1.0",
-      "baselineId": "6de9b0d14593dc928ea055148512aa87dcff9dc37edca6a108f24d6de3c2e6cc",
+      "baselineId": "2374c7fa68c3bac51fb939590b2635f472e9ba574f5c3aca4d1452802e26d16c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -652,7 +652,7 @@
     },
     "field-inspection": {
       "version": "0.1.0",
-      "baselineId": "597dd7dfa46513af42bd98aa5dea034794908be5ed1fc286d3ca6f3fe7aaf7bc",
+      "baselineId": "fc4860e5322edb02e90643c30ec02413b3faee3ded500628eac9672eeddb329b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -677,7 +677,7 @@
     },
     "dataset-labeling": {
       "version": "0.1.0",
-      "baselineId": "d6b1bbf2a46b345c8fb195cdf862b96f2a901b6f7f9fa2590e5889e508ee4981",
+      "baselineId": "061d49e241b3e554a3b9f060629c40a7cb1328195e548f7504699965696c6137",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -702,7 +702,7 @@
     },
     "conference-review": {
       "version": "0.1.0",
-      "baselineId": "6c248d20da01e8a228adb79b4b4b98cb7416e0d5808599050ef33cfce9d2b6fc",
+      "baselineId": "849299915f14b777767cb74f6cb43e0f1cb66e4b03727d0945bee0af9c81bd40",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -727,7 +727,7 @@
     },
     "procedure-acknowledgment": {
       "version": "0.1.0",
-      "baselineId": "c68753bdb36a554b043cfcf73616a2090df0948cde218f2018226957b54ec666",
+      "baselineId": "e5990d7aadf185bfe7bc85b9b2f467e1d507c4a5444272a4636ebce0edea6ec6",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -752,7 +752,7 @@
     },
     "recipe-scaling": {
       "version": "0.1.0",
-      "baselineId": "16962c3104779e708ac2e2f01184f41517403a6cae31d5cd20dbfe9e88fd595a",
+      "baselineId": "81dc17868135e96a6de0ad379312b4f3a9ee5519dfdc7552d9803bcf99fdd9e9",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -777,7 +777,7 @@
     },
     "public-changelog": {
       "version": "0.1.0",
-      "baselineId": "dbd4cbce321cf0096cea21bcdeb49cb1b438fa08e006ae90f2c93757b8118326",
+      "baselineId": "e5cf88497cd22af756de12404f6714018a3dc0fa88511367cf816bf4fa5e249b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -802,7 +802,7 @@
     },
     "resource-directory": {
       "version": "0.1.0",
-      "baselineId": "57eafa92b434991b9672d3549fc4ae10f8afdb6acbf3886c5e2b7bd10c4cc9b4",
+      "baselineId": "4ed0c89e984e6f1b46a9a60c8d504c98cfde3643002e67e3b6a3589e5632b93e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -827,7 +827,7 @@
     },
     "training-matrix": {
       "version": "0.1.0",
-      "baselineId": "8cf5a360d4ed7eee202a9f69a56c199ee3d6cf133286911f74f249e1275c9201",
+      "baselineId": "9f60a023f324c1fdbddbe45371fb92fae01a2fab2f41a7dbb2a9c7cbfe55737f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -852,7 +852,7 @@
     },
     "hackathon-team": {
       "version": "0.1.0",
-      "baselineId": "868e8e83a2bf4ffe12930c50afba43fca8d3e495deffe26a18ec2cf7bece3c0b",
+      "baselineId": "06536bded45d4a230da51c336b6d6fb56a67d6c71448f4e4b35baf327cbab629",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -877,7 +877,7 @@
     },
     "incident-status": {
       "version": "0.1.0",
-      "baselineId": "e7141c413216a97939fc789001083a7972d195c2d0554fef585893bd53062e83",
+      "baselineId": "a499d16a5e40a1e4ef87933d6448a20b69c469420f2370cda2d742d269c7d0c2",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -902,7 +902,7 @@
     },
     "equipment-lending": {
       "version": "0.1.0",
-      "baselineId": "8be1097d98238041073b87d5ace22182a8f98a194752de9003faf14d2d5bc61c",
+      "baselineId": "e35eb0ebd4e41a2a24c09302bd7c57d8aa509ccf4f05bd0f1bca5ca257e6ca6a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -927,7 +927,7 @@
     },
     "feedback-roadmap": {
       "version": "0.1.0",
-      "baselineId": "05d45cec027a439f81d382d74c588402d92005cd5427f48bcd1879035067fa35",
+      "baselineId": "16ee58190935bf05cba227040e53abd25efdc1e7ecd9b6ac34a9278f2cfb7e85",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -948,6 +948,181 @@
         },
         "testedConfiguration": "feedback-roadmap-docker-auth",
         "reviewedOn": "2026-12-12"
+      }
+    },
+    "resume-analyzer": {
+      "version": "0.1.0",
+      "baselineId": "c5a06fda5545bb7be7a567c348a6f2ef3c176344d6a9dd1ecd8e81e2d3cfeed6",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Compare a PDF resume with a role, identify missing keywords and export a writing report." },
+          "ui": { "rating": 4, "note": "The split view pairs editable job and resume text with a labelled score, metrics and keyword chips." },
+          "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 113 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "Checks reject blank resumes and distinguish Java from JavaScript. The heuristic can miss synonyms." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 4, "note": "Versioned reviews combine keyword, evidence and structure cues with optional writing help." },
+          "testing": { "rating": 4, "note": "Clean export tests include API validation, stale writes and restart. The model transport uses a fixture." },
+          "documentation": { "rating": 4, "note": "The download covers setup, data limits, local AI and API usage." }
+        },
+        "testedConfiguration": "resume-analyzer-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "pdf-chat": {
+      "version": "0.1.0",
+      "baselineId": "29a164d6b0d597f4d83afddbd0d6d3a556ffc4d1cd5cc8c14468c7ab0302580a",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Ask questions about a PDF, inspect highlighted sources and export a conversation with page references." },
+          "ui": { "rating": 4, "note": "The text reader and conversation share a page with highlighted evidence and page navigation." },
+          "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 133 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "Tests verify page two, reject forged sources and handle questions with no matching terms. Scans require OCR." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 4, "note": "Extractive answers and optional local synthesis share clickable verbatim passages." },
+          "testing": { "rating": 4, "note": "Clean export tests include API validation, stale writes and restart. The model transport uses a fixture." },
+          "documentation": { "rating": 4, "note": "The download covers setup, data limits, local AI and API usage." }
+        },
+        "testedConfiguration": "pdf-chat-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "personal-assistant": {
+      "version": "0.1.0",
+      "baselineId": "c71f5380d7b1068aa98335efe408a276d5b82f3d0e816bfeced46f9f364c986d",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Capture tasks and notes in plain English, review a daily plan and resolve scheduling conflicts." },
+          "ui": { "rating": 4, "note": "A daily brief and progress summary sit alongside a dated agenda with priority and completion states." },
+          "ux": { "rating": 4, "note": "A sample and editable inputs support the first workflow. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "Typed views and workflow logic share a validated local storage adapter." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 119 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "Checks cover a year boundary, overlapping times, invalid time input and completion. The parser supports limited English formats." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 4, "note": "Reviewable natural language capture connects the dated agenda to an overlap-aware daily brief." },
+          "testing": { "rating": 4, "note": "Clean export tests include API validation, stale writes and restart. The model transport uses a fixture." },
+          "documentation": { "rating": 4, "note": "The download covers setup, data limits, local AI and API usage." }
+        },
+        "testedConfiguration": "personal-assistant-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "subscription-planner": {
+      "version": "0.1.0",
+      "baselineId": "44d6cc7d854fac93e81b1365db0ccc6cabc7f6596e69a5babcaaaced5dda91a5",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Track recurring subscriptions, compare monthly and annual costs and export a CSV." },
+          "ui": { "rating": 3, "note": "Annual projection and monthly average share a screen with active subscriptions and category totals." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 69 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "The API validates dates, ignores cancelled costs and escapes formula-like CSV cells." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Compares monthly and annual subscriptions in one unit." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "subscription-planner-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "experiment-tracker": {
+      "version": "0.1.0",
+      "baselineId": "183d9ef5954c94e75ef69ad6016bac88f7e8cdcc93557bca0a726a43a058e6d3",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Compare numeric metrics across reproducible experiment runs with parameters and notes." },
+          "ui": { "rating": 3, "note": "The experiment form and run history present numeric metrics with recorded parameters." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 59 ms. No sustained workload measurement." },
+          "security": { "rating": 3, "note": "The loopback server validates request origins and input. Records are intended for one trusted device without account isolation." },
+          "architecture": { "rating": 3, "note": "The app uses a single-process SQLite workspace with a React frontend." },
+          "reliability": { "rating": 4, "note": "Run checks include non-object parameters, saved values and persisted history." },
+          "scalability": { "rating": 1, "note": "Designed for bounded single-user data. No multi-user load tests." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Metric comparisons retain the inputs for each run." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "experiment-tracker-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "hackathon-judging": {
+      "version": "0.1.0",
+      "baselineId": "0c2f251919d8a5e3992e4b55099b91efab29e76f9f2a2ba5e45f87cd1fe0dc1c",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Assign judges to team submissions and publish weighted results." },
+          "ui": { "rating": 3, "note": "Teams, organizers and judges have distinct actions for submissions, judging and publication." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 86 ms. No sustained workload measurement." },
+          "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
+          "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
+          "reliability": { "rating": 4, "note": "Integration tests cover the judging workflow, access boundaries and saved data after restart." },
+          "scalability": { "rating": 2, "note": "Database-backed roles and transactions. No sustained traffic measurement." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Published results combine weighted scores with judge assignments." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "hackathon-judging-docker-auth",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "service-sla": {
+      "version": "0.1.0",
+      "baselineId": "83d8c72ed660f155db520622296c43588ad185b815f79e05d7d4f265a03bd00f",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Assign private service requests and monitor priority response deadlines." },
+          "ui": { "rating": 3, "note": "Customer, dispatcher and agent actions are grouped by role." },
+          "ux": { "rating": 3, "note": "The primary workflow is available with sample data. Independent usability sessions are pending." },
+          "code": { "rating": 4, "note": "The domain handler, migration, client and workflow checks are separate." },
+          "performance": { "rating": 3, "note": "Five local Chrome loads had a median of 86 ms. No sustained workload measurement." },
+          "security": { "rating": 4, "note": "Sessions and role checks exercised locally. No independent security assessment." },
+          "architecture": { "rating": 4, "note": "PostgreSQL and per-role API boundaries separate operators." },
+          "reliability": { "rating": 4, "note": "Role and persistence checks cover requests, assignment and service responses." },
+          "scalability": { "rating": 2, "note": "Database-backed roles and transactions. No sustained traffic measurement." },
+          "responsiveness": { "rating": 4, "note": "No horizontal overflow on the initial view at 390, 768 and 1440 px." },
+          "accessibility": { "rating": 3, "note": "No automated axe violations on the sampled screens. Manual screen reader testing pending." },
+          "innovation": { "rating": 3, "note": "Response tracking uses service priorities and deadlines." },
+          "testing": { "rating": 4, "note": "Clean export tests exercise the first workflow and persistence after restart." },
+          "documentation": { "rating": 3, "note": "The ZIP covers setup and local verification." }
+        },
+        "testedConfiguration": "service-sla-docker-auth",
+        "reviewedOn": "2026-12-13"
       }
     }
   },

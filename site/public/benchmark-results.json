@@ -881,6 +881,57 @@
       "remainingChecks": [
         "Only overdue requests appear with the filter enabled."
       ]
+    },
+    {
+      "id": "resume-analyzer-first-change",
+      "configuration": "resume-analyzer-local",
+      "counts": {
+        "scratch": 57,
+        "full": 10350,
+        "focused": 379
+      },
+      "contextReductionPercent": 96.3,
+      "focusedMinusScratch": 322,
+      "prebuiltChecks": [
+        "The saved review can be reopened with its role and keyword coverage."
+      ],
+      "remainingChecks": [
+        "Other roles stay hidden while the filter is active."
+      ]
+    },
+    {
+      "id": "pdf-chat-first-change",
+      "configuration": "pdf-chat-local",
+      "counts": {
+        "scratch": 54,
+        "full": 10880,
+        "focused": 371
+      },
+      "contextReductionPercent": 96.6,
+      "focusedMinusScratch": 317,
+      "prebuiltChecks": [
+        "The answer links to the grant amount on page 2."
+      ],
+      "remainingChecks": [
+        "The matches keep their document and page links."
+      ]
+    },
+    {
+      "id": "personal-assistant-first-change",
+      "configuration": "personal-assistant-local",
+      "counts": {
+        "scratch": 54,
+        "full": 11287,
+        "focused": 367
+      },
+      "contextReductionPercent": 96.7,
+      "focusedMinusScratch": 313,
+      "prebuiltChecks": [
+        "The next day shows the task at 3 PM."
+      ],
+      "remainingChecks": [
+        "Exclude entries outside the displayed week."
+      ]
     }
   ]
 }

@@ -1,4 +1,8 @@
 const capabilityNames = {
+  "resume-analyzer": "Compare a PDF resume with a role, identify missing keywords and export a writing report",
+  "pdf-chat": "Ask questions about a PDF, inspect highlighted sources and export a conversation with page references",
+  "personal-assistant": "Capture tasks and notes in plain English, review a daily plan and resolve scheduling conflicts",
+  'local-generation': 'Optional generation with a local Ollama model',
   'service-sla': 'Assign private service requests and monitor priority response deadlines',
   'hackathon-judging': 'Assign judges to team submissions and publish weighted results',
   'experiment-tracker': 'Compare numeric metrics across reproducible experiment runs with parameters and notes',

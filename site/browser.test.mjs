@@ -1412,3 +1412,68 @@ test('worker analysis recommends context, compares snapshots and stores decision
   assert.equal(JSON.parse(await readFile(await download.path(),'utf8')).schemaVersion,3);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
+
+
+test('AI Tools demos import real PDF text, cite pages and capture a dated task without uploading data', {timeout:70000}, async t=>{
+  const origin=await previewOrigin(t,'/ai-starter-kits/');
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1340,height:950}});
+  page.setDefaultTimeout(10000);
+  await page.setContent('<article style="break-after:page">Built web applications with HTML and CSS for 14 customers.</article><article>Travel reimbursement is 625 euros per researcher.</article>');
+  const file={name:'field-guide.pdf',mimeType:'application/pdf',buffer:await page.pdf()};
+  const posts=[];
+  page.on('request',req=>{if(req.method()==='POST') posts.push(req.url());});
+  const button=name=>page.getByRole('button',{name,exact:true});
+  for(const [id,name] of [['resume-analyzer','AI Resume Analyzer'],['pdf-chat','Chat with PDF (RAG)'],['personal-assistant','Personal Assistant']]){
+    await page.goto(new URL('catalog/?genre=AI+Tools',origin).href);
+    await button(name).click();
+    await page.getByRole('link',{name:'Try the '+name+' demo'}).click();
+    await page.locator('.studio h1').waitFor();
+    const directory=process.env.STARTER_PREVIEW_DIR;
+    if(directory){
+      await mkdir(directory,{recursive:true});
+      await page.screenshot({path:join(directory,id+'.png'),animations:'disabled'});
+    }
+    for(const width of [390,320,768,1340]){
+      await page.setViewportSize({width,height:950});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' overflow at '+width);
+    }
+    if(id==='resume-analyzer'){
+      await page.locator('.studio input[type=file]').setInputFiles(file);
+      await page.locator('.empty').waitFor();
+      assert.match(await page.getByLabel('Resume text').inputValue(),/14 customers/);
+      await page.getByLabel('Job description').fill('CSS and HTML');
+      await button('Analyze resume →').click();
+      await page.getByText('2 / 2',{exact:true}).waitFor();
+      await button('Save review').click();
+      await button('Saved reviews (1)').click();
+      await page.locator('.saved button').first().click();
+    }else if(id==='pdf-chat'){
+      await page.locator('.studio input[type=file]').setInputFiles(file);
+      await page.locator('.tools strong').filter({hasText:'field-guide.pdf'}).waitFor();
+      await page.getByLabel('Question',{exact:true}).fill('What is the reimbursement?');
+      await button('Send question').click();
+      await button('Page 2 ↗').click();
+      assert.match(await page.locator('mark').innerText(),/625 euros/);
+      await button('Save to library').click();
+      await page.getByLabel('Open a document').selectOption('0');
+      await page.getByLabel('Open a document').selectOption('1');
+      assert.match(await page.locator('.thread').innerText(),/625 euros/);
+    }else{
+      await page.getByLabel('Quick capture').fill('Call Sam tomorrow at 3pm !');
+      await button('Review ↗').click();
+      assert.equal(await page.getByLabel('Time',{exact:true}).inputValue(),'15:00');
+      await button('Save item').click();
+      await button('Ask Daylight').click();
+      await button('Priorities this week').click();
+      await page.locator('.responses').getByText(/Call Sam/).waitFor();
+      await page.getByLabel('Complete Call Sam').check();
+      await button('Open').click();
+      assert.equal(await page.getByLabel('Complete Call Sam').count(),0);
+    }
+    await page.getByRole('link',{name:/Use this starter/}).click();
+    assert.equal(new URL(page.url()).searchParams.get('configuration'),id+'-local');
+  }
+  assert.deepEqual(posts,[]);
+});
