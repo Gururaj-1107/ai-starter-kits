@@ -137,6 +137,9 @@ export async function buildPlan(catalog,value,prepare){
       files.set(path,source.replaceAll('`AGENTS.md`','`'+guide+'`'));
   }
   const team=await memory(files,plan,tasks,guide);
+  const contextIndex={overview:'PROJECT_MEMORY.md',architecture:'ARCHITECTURE.md',decisions:'DECISIONS.md',next:'NEXT_TASK.md',remaining:'IMPLEMENTATION_PLAN.md',verification:'VERIFICATION_REPORT.json',tasks:team.team.map(t=>({id:t.id,path:t.path,sources:t.paths}))};
+  files.set('CONTEXT_INDEX.json',JSON.stringify(contextIndex,null,2)+'\n');
+  files.set(guide,files.get(guide)+'\nUse CONTEXT_INDEX.json to locate one active task and its sources. Skip unrelated prompts.\n');
   const changed=[...new Set([...base.keys(),...files.keys()])].filter(p=>files.get(p)!==base.get(p));
   return {files:await stampProject(files,base),graph,tasks,guide,plan,changed,...team};
 }

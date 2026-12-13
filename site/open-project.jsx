@@ -1,3 +1,4 @@
+import LogReview from './log-review.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { siteHref } from './routes.mjs';
 import { inspectArchive, inspectFolder, privateProjectPath } from './project-import.mjs';
@@ -70,7 +71,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       const [current, historical, fingerprint] = baselines.map((result) => result.status === 'fulfilled' ? result.value : null);
       const reviewed = project ? await reviewProject(files, [current, historical, fingerprint].filter(Boolean)) : { project: null, baseline: null, changes: [] };
       const studioPilot=['grant-tracker-local','construction-local','recruitment-docker-auth','restaurant-docker-auth'].includes(project?.configuration);
-      const upgrades = reviewed.baseline && current && (historical&&reviewed.baseline.baselineId === historical.baselineId||studioPilot&&fingerprint?.baselineId===reviewed.baseline.baselineId&&fingerprint.revision==='7d86929')
+      const upgrades = reviewed.baseline && current && (historical&&reviewed.baseline.baselineId === historical.baselineId||fingerprint?.baselineId===reviewed.baseline.baselineId&&(fingerprint.revision==='4e58df9'||studioPilot&&fingerprint.revision==='7d86929'))
         && reviewed.baseline.baselineId !== current.baselineId
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
@@ -127,6 +128,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
+    <LogReview/>
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}

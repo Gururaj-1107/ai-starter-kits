@@ -32,7 +32,7 @@ export function Diagnostics({configuration,legacy=false}){
     {preview && (!preview.prompt?<p role="status">No failures reported. Follow README.md to start and verify.</p>:<>
       <ul>{preview.report.failures.map(code=><li key={code}>{fixes[code].help}</li>)}</ul>
       <label>Repair budget <select aria-label="Repair budget" value={budget} onChange={e=>setBudget(Number(e.target.value))}>
-        {[2000,4000,8000].map(n=><option key={n} value={n}>{n} tokens</option>)}
+        {[2000,4000,8000,16000].map(n=><option key={n} value={n}>{n} tokens</option>)}
       </select></label>
       <pre>{preview.prompt}</pre>
       <p>{preview.tokens} estimated input tokens (o200k_base)</p>
