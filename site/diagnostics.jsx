@@ -50,7 +50,7 @@ export function RunGuide({setup,resolved}){
   const {configuration,capabilities}=resolved;
   const container=capabilities.includes('container-runtime');
   const windows=os==='Windows';
-  const historical=!resolved.features.length&&!['hackathon-judging','subscription-planner','experiment-tracker','service-sla','construction','restaurant','recruitment','practice'].includes(resolved.template.id);
+  const historical=!['placement','freelance','warehouse','submission','roadmap'].includes(resolved.template.id)&&!resolved.features.length&&!['hackathon-judging','subscription-planner','experiment-tracker','service-sla','construction','restaurant','recruitment','practice'].includes(resolved.template.id);
   return <>
     <details className="repair-tools">
       <summary>Check requirements and first run</summary>

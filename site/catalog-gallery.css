@@ -291,3 +291,8 @@
 .catalog-extras select {width:auto;max-width:100%}
 .catalog-comparison>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
 .catalog-comparison article {background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+
+.kit-detail{border-top:1px solid var(--line);padding:.55rem 0;font-size:.9rem;overflow-wrap:anywhere}
+.kit-detail summary{cursor:pointer;font-weight:600}
+.kit-detail section{padding:.7rem;background:var(--accent-soft);border-radius:.7rem;margin:.5rem 0}
+.kit-detail progress{max-width:100%}

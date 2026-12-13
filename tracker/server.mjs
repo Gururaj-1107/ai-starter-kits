@@ -98,6 +98,7 @@ app.delete('/api/tasks/:id', (request, response) => {
   response.status(204).end();
 });
 
+  // feature registrations
 app.use('/api', (_request, response) => response.status(404).json({ error: 'Route not found.' }));
 app.use(express.static(fileURLToPath(new URL('../dist/', import.meta.url))));
 app.use((error, _request, response, next) => {

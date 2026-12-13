@@ -4,7 +4,10 @@ const normalize = (text) => text.normalize('NFKC').toLowerCase().match(/[\p{L}\p
 const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `);
 
 // Each phrase refers to behavior covered by its starter's exported tests.
+export const dictionaryVersion=2;
 const aliases = {
+  kanban:['kanban','kanban board','move cards'],filters:['saved filters','save searches'],comments:['discussion threads','record comments'],
+  placement:['placement portal','student recruitment'],freelance:['freelance client','freelancer invoices'],warehouse:['warehouse stock','warehouse inventory'],submission:['hackathon submissions','hackathon showcase'],roadmap:['study roadmap','learning path'],
   calendar:['calendar export','export calendar','download calendar','ics export','export ics'],
   reporting:['csv reporting','csv summary','summary csv','summary by category'],
   activity:['activity history','recent activity','activity log'],
@@ -115,11 +118,12 @@ export function recommendProject(catalog, requirements, setup) {
     const evidence = featureRows.reduce((sum, { featureMatches }) => sum + Math.max(...featureMatches.flatMap(({ matches }) =>
       matches.map((phrase) => Math.min(5, normalize(phrase).split(' ').length)))), 0);
     const preferred = setupFields.filter(({ key }) => setup[key]?.startsWith('prefer:') && matchesSetup(traits, key, setup[key])).length;
-    return { ...resolved, traits, requirementsCovered, evidence, preferred, coverage: featureRows.length };
+    const remaining=requirementsCovered.filter(r=>r.status!=='included').length;
+    return { ...resolved, remaining, traits, requirementsCovered, evidence, preferred, coverage: featureRows.length };
   }));
   const required = setupFields.filter(({ key }) => setup[key]?.startsWith('require:') || setup[key] === 'conflict');
   const eligible = rows.filter(({ traits }) => required.every(({ key }) => matchesSetup(traits, key, setup[key])))
-    .sort((a, b) => b.coverage - a.coverage || b.preferred - a.preferred || b.evidence - a.evidence
+    .sort((a, b) => b.coverage - a.coverage || a.remaining-b.remaining || b.preferred - a.preferred || b.evidence - a.evidence
       || a.features.length-b.features.length || Number(b.configuration.id === b.template.defaultConfiguration) - Number(a.configuration.id === a.template.defaultConfiguration)
       || a.configuration.id.localeCompare(b.configuration.id));
   const blockers = eligible.length ? [] : required.map(({ key, label, choices }) => {

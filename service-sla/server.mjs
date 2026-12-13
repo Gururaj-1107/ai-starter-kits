@@ -1,7 +1,8 @@
 import {z} from 'zod';
 import {Failure,input,requireRole,serve} from '../ops/server.mjs';
 
-await serve('service-sla','service-sla/migrations/001-init.sql',(app,db)=>{
+await serve('service-sla','service-sla/migrations/001-init.sql',async(app,db)=>{
+  // feature registrations
   app.get('/api/tickets',async(_req,res)=>{
     const {id,role}=res.locals.user;
     const {rows}=await db.query(`SELECT id,subject,priority,due,created,assigned,response,answered,

@@ -6,9 +6,9 @@ export const agents={
   Codex:'AGENTS.md',Claude:'CLAUDE.md',Cursor:'.cursor/rules/starter.mdc',Copilot:'.github/copilot-instructions.md'
 };
 export const themes={Ocean:'#0959a6',Forest:'#13664f',Plum:'#703d94',Ember:'#a33c20'};
-export const themed=['study-planner','grant-tracker','hackathon-team','practice','construction','recruitment','restaurant'];
+export const themed=['study-planner','grant-tracker','hackathon-team','practice','construction','recruitment','restaurant','placement','freelance','warehouse','submission','roadmap'];
 export const blueprintLimit=24*1024;
-export const blueprintSchema=z.strictObject({
+const original=z.strictObject({
   schemaVersion:z.literal(1),
   configuration:z.string().regex(/^[a-z][a-z0-9-]{0,99}$/),
   name:safe(80).min(1),slug:z.string().regex(/^[a-z][a-z0-9-]{0,59}$/).refine(v=>!['node-modules','favicon'].includes(v)),
@@ -21,6 +21,12 @@ export const blueprintSchema=z.strictObject({
     decision:z.enum(['auto','build','later']),check:safe(300),area:safe(100),afterPrevious:z.boolean()
   })).min(1).max(24)
 });
+const studio=z.strictObject({
+ font:z.enum(['system-ui','Georgia','monospace']),nav:safe(40).min(1),entity:safe(40).min(1),
+ samples:z.array(safe(100).min(1)).min(1).max(5),decisions:safe(500),
+ assignments:z.record(z.string().regex(/^step-([1-9]|1[0-9]|2[0-4])$/),safe(60))
+});
+export const blueprintSchema=z.discriminatedUnion('schemaVersion',[original,original.extend({schemaVersion:z.literal(2),studio})]);
 export function parseBlueprint(input){
   if(typeof input!=='string'||new TextEncoder().encode(input).length>blueprintLimit)throw new Error('Blueprint exceeds 24 KiB.');
   try{return blueprintSchema.parse(JSON.parse(input));}

@@ -1,4 +1,8 @@
 export const roles = {
+  submission:["organizer", "participant"],
+  warehouse:["manager", "operator"],
+  freelance:["freelancer", "client"],
+  placement:["student", "employer"],
   recruitment:['recruiter','reviewer'],
   restaurant:['manager','server','kitchen'],
   inventory: ['operator', 'manager'],

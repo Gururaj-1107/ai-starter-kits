@@ -56,6 +56,7 @@ test('the generated starter preserves its prebuilt behavior', async (t) => {
     await stop();
     await start();
     assert.deepEqual((await request(origin, 'tasks', { cookie: owner })).data, [updated]);
+    if(project.features?.length)await (await import('../features/check.mjs')).checkBoard(origin,async()=>{await stop();await start();});
     await request(origin, `tasks/${task.id}`, { method: 'DELETE', cookie: owner, status: 204 });
     assert.deepEqual((await request(origin, 'tasks', { cookie: owner })).data, []);
     return;

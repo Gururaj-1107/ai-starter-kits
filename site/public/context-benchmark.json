@@ -1,8 +1,30 @@
 {
   "scope": "Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.",
   "coverage": 100,
-  "median": 86.5,
+  "median": 88.5,
   "cases": [
+    {
+      "id": "tracker-local-kanban",
+      "task": "Add kanban lanes in the backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/kanban.mjs"
+      ],
+      "paths": [
+        "features/kanban.mjs",
+        "tracker/server.mjs",
+        "features/check.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "tracker/server.mjs",
+        "features/check.mjs"
+      ],
+      "auto": 1308,
+      "manualTokens": 453,
+      "full": 9705,
+      "reduction": 87
+    },
     {
       "id": "study-planner-local-calendar",
       "task": "Test calendar backend export",
@@ -22,8 +44,8 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 8758,
-      "reduction": 85
+      "full": 9818,
+      "reduction": 87
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -42,10 +64,32 @@
         "local-workspace/desk.tsx",
         "features/reporting.mjs"
       ],
-      "auto": 1267,
-      "manualTokens": 549,
-      "full": 9101,
-      "reduction": 86
+      "auto": 1307,
+      "manualTokens": 589,
+      "full": 10161,
+      "reduction": 87
+    },
+    {
+      "id": "reading-library-local-filters",
+      "task": "Edit frontend panel labels",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/panel.tsx"
+      ],
+      "paths": [
+        "features/panel.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1543,
+      "manualTokens": 586,
+      "full": 9955,
+      "reduction": 85
     },
     {
       "id": "grant-tracker-local-activity",
@@ -66,8 +110,30 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 9016,
-      "reduction": 93
+      "full": 10076,
+      "reduction": 94
+    },
+    {
+      "id": "grant-tracker-local-calendar-activity",
+      "task": "Review calendar backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/calendar.mjs"
+      ],
+      "paths": [
+        "features/calendar.mjs",
+        "features/activity.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "features/activity.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "auto": 1115,
+      "manualTokens": 464,
+      "full": 10469,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local",
@@ -88,8 +154,8 @@
       ],
       "auto": 1482,
       "manualTokens": 525,
-      "full": 8369,
-      "reduction": 82
+      "full": 8491,
+      "reduction": 83
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -110,8 +176,52 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 9552,
-      "reduction": 87
+      "full": 10708,
+      "reduction": 88
+    },
+    {
+      "id": "hackathon-team-local-kanban",
+      "task": "Filter kanban backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/kanban.mjs"
+      ],
+      "paths": [
+        "features/kanban.mjs",
+        "local-workspace/server.mjs",
+        "hackathon-team/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "hackathon-team/server.mjs"
+      ],
+      "auto": 1322,
+      "manualTokens": 450,
+      "full": 10751,
+      "reduction": 88
+    },
+    {
+      "id": "hackathon-team-local-reporting-kanban",
+      "task": "Change reporting backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/reporting.mjs"
+      ],
+      "paths": [
+        "features/reporting.mjs",
+        "features/kanban.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "features/kanban.mjs",
+        "local-workspace/server.mjs"
+      ],
+      "auto": 1190,
+      "manualTokens": 408,
+      "full": 11090,
+      "reduction": 89
     },
     {
       "id": "incident-status-local",
@@ -130,9 +240,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1359,
-      "manualTokens": 947,
-      "full": 8072,
+      "auto": 1360,
+      "manualTokens": 948,
+      "full": 8194,
       "reduction": 83
     },
     {
@@ -154,7 +264,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 16492,
+      "full": 17324,
       "reduction": 96
     },
     {
@@ -176,7 +286,7 @@
       ],
       "auto": 1357,
       "manualTokens": 946,
-      "full": 16232,
+      "full": 17064,
       "reduction": 92
     },
     {
@@ -198,7 +308,7 @@
       ],
       "auto": 1485,
       "manualTokens": 528,
-      "full": 8132,
+      "full": 8254,
       "reduction": 82
     },
     {
@@ -218,10 +328,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1404,
+      "auto": 1405,
       "manualTokens": 526,
-      "full": 8014,
-      "reduction": 82
+      "full": 8136,
+      "reduction": 83
     },
     {
       "id": "hackathon-judging-docker-auth",
@@ -240,9 +350,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1077,
-      "manualTokens": 914,
-      "full": 16806,
+      "auto": 1113,
+      "manualTokens": 950,
+      "full": 17638,
       "reduction": 94
     },
     {
@@ -262,10 +372,54 @@
       "extra": [
         "service-sla/demo.sql"
       ],
-      "auto": 721,
-      "manualTokens": 656,
-      "full": 16523,
+      "auto": 720,
+      "manualTokens": 655,
+      "full": 17361,
       "reduction": 96
+    },
+    {
+      "id": "service-sla-comments-docker-auth",
+      "task": "Review comments permissions",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/comments.mjs"
+      ],
+      "paths": [
+        "ops/roles.mjs",
+        "features/comments.mjs",
+        "auth/session.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "ops/roles.mjs",
+        "auth/session.mjs"
+      ],
+      "auto": 1025,
+      "manualTokens": 488,
+      "full": 19655,
+      "reduction": 95
+    },
+    {
+      "id": "practice-local",
+      "task": "Validate backend import",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "practice/server.mjs"
+      ],
+      "paths": [
+        "practice/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1416,
+      "manualTokens": 537,
+      "full": 8570,
+      "reduction": 83
     },
     {
       "id": "practice-local",
@@ -286,7 +440,51 @@
       ],
       "auto": 1455,
       "manualTokens": 498,
-      "full": 8445,
+      "full": 8572,
+      "reduction": 83
+    },
+    {
+      "id": "practice-local-filters",
+      "task": "Adjust filters backend",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/filters.mjs"
+      ],
+      "paths": [
+        "features/filters.mjs",
+        "local-workspace/server.mjs",
+        "practice/server.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "practice/server.mjs"
+      ],
+      "auto": 1293,
+      "manualTokens": 417,
+      "full": 10793,
+      "reduction": 88
+    },
+    {
+      "id": "construction-local",
+      "task": "Add supplier frontend summary",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "construction/client.tsx"
+      ],
+      "paths": [
+        "construction/client.tsx",
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/style.css"
+      ],
+      "auto": 1481,
+      "manualTokens": 524,
+      "full": 8586,
       "reduction": 83
     },
     {
@@ -306,10 +504,10 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1402,
-      "manualTokens": 990,
-      "full": 8464,
-      "reduction": 83
+      "auto": 1403,
+      "manualTokens": 991,
+      "full": 8586,
+      "reduction": 84
     },
     {
       "id": "recruitment-docker-auth",
@@ -330,7 +528,51 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 17000,
+      "full": 17838,
+      "reduction": 96
+    },
+    {
+      "id": "recruitment-comments-docker-auth",
+      "task": "Update discussion frontend panel",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "features/panel.tsx"
+      ],
+      "paths": [
+        "features/panel.tsx",
+        "local-workspace/desk.tsx",
+        "ops/client.tsx"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/desk.tsx",
+        "ops/client.tsx"
+      ],
+      "auto": 1401,
+      "manualTokens": 586,
+      "full": 20134,
+      "reduction": 93
+    },
+    {
+      "id": "restaurant-docker-auth",
+      "task": "Review order database schema",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "restaurant/migrations/001-init.sql"
+      ],
+      "paths": [
+        "restaurant/migrations/001-init.sql",
+        "ops/database.mjs",
+        "restaurant/demo.sql"
+      ],
+      "missing": [],
+      "extra": [
+        "ops/database.mjs",
+        "restaurant/demo.sql"
+      ],
+      "auto": 705,
+      "manualTokens": 275,
+      "full": 17894,
       "reduction": 96
     },
     {
@@ -350,10 +592,120 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1047,
-      "manualTokens": 884,
-      "full": 17063,
+      "auto": 1083,
+      "manualTokens": 920,
+      "full": 17895,
       "reduction": 94
+    },
+    {
+      "id": "placement-docker-auth",
+      "task": "Validate drive eligibility in workflow",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "placement/workflow.mjs"
+      ],
+      "paths": [
+        "placement/workflow.mjs",
+        "ops/studio.tsx",
+        "tests/delivery-ops-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "ops/studio.tsx",
+        "tests/delivery-ops-harness.mjs"
+      ],
+      "auto": 1274,
+      "manualTokens": 446,
+      "full": 17674,
+      "reduction": 93
+    },
+    {
+      "id": "freelance-docker-auth",
+      "task": "Review invoice workflow and permissions",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "freelance/workflow.mjs",
+        "ops/roles.mjs"
+      ],
+      "paths": [
+        "freelance/workflow.mjs",
+        "ops/roles.mjs",
+        "auth/session.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "auth/session.mjs"
+      ],
+      "auto": 1010,
+      "manualTokens": 847,
+      "full": 17723,
+      "reduction": 94
+    },
+    {
+      "id": "warehouse-docker-auth",
+      "task": "Check transfer database schema",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "warehouse/migrations/001-init.sql"
+      ],
+      "paths": [
+        "warehouse/migrations/001-init.sql",
+        "ops/studio.tsx",
+        "warehouse/demo.sql"
+      ],
+      "missing": [],
+      "extra": [
+        "ops/studio.tsx",
+        "warehouse/demo.sql"
+      ],
+      "auto": 819,
+      "manualTokens": 376,
+      "full": 17688,
+      "reduction": 95
+    },
+    {
+      "id": "submission-docker-auth",
+      "task": "Add public showcase workflow",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "submission/workflow.mjs"
+      ],
+      "paths": [
+        "submission/workflow.mjs",
+        "submission/server.mjs",
+        "ops/studio.tsx"
+      ],
+      "missing": [],
+      "extra": [
+        "submission/server.mjs",
+        "ops/studio.tsx"
+      ],
+      "auto": 1312,
+      "manualTokens": 502,
+      "full": 17792,
+      "reduction": 93
+    },
+    {
+      "id": "roadmap-local",
+      "task": "Recheck prerequisite backend rules",
+      "referencePassed": "Expected files parsed in exported project",
+      "manual": [
+        "roadmap/server.mjs"
+      ],
+      "paths": [
+        "roadmap/server.mjs",
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "missing": [],
+      "extra": [
+        "local-workspace/server.mjs",
+        "tests/delivery-local-harness.mjs"
+      ],
+      "auto": 1416,
+      "manualTokens": 537,
+      "full": 8018,
+      "reduction": 82
     }
   ]
 }

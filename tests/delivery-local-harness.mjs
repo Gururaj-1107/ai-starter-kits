@@ -4,6 +4,15 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if(kind==='roadmap'){
+    const row={title:'Arrays',resource:'Book'};
+    const {id}=await send('skills',row);
+    const next=await send('skills',{...row,title:'Sorting',requires:id});
+    await send('master',next,400);
+    await send('master',{id});await restart();await send('master',next);
+    assert.ok((await get('skills'))[1].review);
+    return;
+  }
   if(kind==='practice'){
     const row={title:'Island count',topic:'Graphs',difficulty:'medium'};
     const {id}=await send('problems',row);

@@ -20,3 +20,21 @@ Under **Compare recorded agent usage**, import a JSON array or the simple CSV fo
 ## Starter scope
 
 Practice tracks attempts without executing solutions. Construction uses whole cents for material expenses. Recruitment limits reviewers to assigned applicants. Restaurant supports one active order per table, records settlement manually and reports UTC daily totals. It has no payment provider. The two team starters run on a local Docker network. Use demo data for evaluation.
+
+## Project Studio update
+
+The planner accepts earlier JSON and now exports version 2. Twelve starters have editable header typography, accent, example records and guide labels. Use Undo, Redo or Reset style on the customization step. The example records are presentation data. The built-in sample command remains the way to add database fixtures.
+
+Assign one contributor and responsibility per build task. Export a separate task ZIP for each contributor. It contains a prompt, guide, GitHub issue text and progress form. Share the project source separately. Export progress before leaving the review page. Reopen the same plan, import progress, inspect conflicts and explicitly accept or discard the results. The file must match that exact project plan and task owner. The reports are self-reported. No GitHub issue or notification is sent.
+
+Each project contains PROJECT_MEMORY.md, DECISIONS.md, NEXT_TASK.md and CONTEXT_MANIFEST.json. On a fresh agent session follow the selected guide and check the local source before marking tasks complete. In Continue project use Verification and project health to compare environment declarations, inspect migration and dependency changes, and download a portable report. Preserve a backup before trying an upgrade.
+
+### New starters
+
+- Campus Placement Portal uses a ten-point GPA and freezes profile edits after application.
+- Freelance Client Workspace records invoice balances in cents and settlement manually.
+- Warehouse Management System logs stock deltas and records both sides of a transfer in one transaction.
+- Hackathon Submission Hub exposes only published projects through the public showcase JSON route. Approval locks further revisions.
+- Personal Learning Roadmap keeps skill dependencies and weekly review dates in local SQLite.
+
+The 120 recommendation fixtures use known vocabulary. The 32 synthetic context fixtures include 16 structural file checks. Estimate results describe supplied text only. Record failed trials separately.

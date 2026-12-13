@@ -21,6 +21,11 @@ const taxonomy: Record<string, [domain: string, workflow: string]> = {
   construction: ['Operations', 'Construction costs'],
   recruitment: ['Team Tools', 'Interview scheduling'],
   restaurant: ['Commerce', 'Restaurant orders'],
+  placement: ['Education', 'Placement drives'],
+  freelance: ['Team Tools', 'Client milestones'],
+  warehouse: ['Operations', 'Warehouse transfers'],
+  submission: ['Events & Community', 'Team submissions'],
+  roadmap: ['Education', 'Skill dependencies'],
   'service-sla': ['Operations', 'Service requests'],
   'hackathon-judging': ['Events & Community', 'Hackathon judging'],
   'experiment-tracker': ['Education', 'Research experiment'],
@@ -106,6 +111,39 @@ function catalogConfiguration(starter: Starter, deployment: string) {
   return options.find(({ id }) => id === fallback)?.id ?? options[0]?.id ?? fallback;
 }
 
+const demos:Record<string,string[]>={
+  placement:['Create student profile','Apply to eligible drive','Shortlist candidate','Record placement'],
+  freelance:['Create milestone','Send deliverable','Accept work','Issue invoice','Mark paid'],
+  warehouse:['Receive 10 units at A','Transfer to B','Count 5 at A','Record adjustment'],
+  submission:['Register team','Submit revision','Approve latest revision','Publish project'],
+  roadmap:['Add a skill','Link a prerequisite','Master the prerequisite','Schedule review']
+};
+function Detail({t}:{t:Starter}){
+ const [index,advance]=useState(0);
+ const [qty,setQty]=useState(4);
+ const labels:Record<string,string>={placement:'Student GPA (minimum 6)',warehouse:'Units to transfer (10 available)',freelance:'Fee in dollars',submission:'Team size (maximum 5)',roadmap:'Hours per skill'};
+ const progress:Record<string,string>={
+   warehouse:'Bin A '+(index>=3?5:index>=2?10-qty:index===1?10:0)+' / B '+(index>=2?qty:0)+(index>=4?' / Adjustment '+(qty-5):''),
+   freelance:'Outstanding $'+(index===4?qty:0)+' / Received $'+(index===5?qty:0),
+   placement:qty<6?'Ineligible for this drive':'Eligible for this drive',
+   submission:qty>5?'Reduce team size to register':index===4?'Published':'Private',
+   roadmap:'Study hours completed '+(index>=3?qty:0)+' of '+(2*qty)
+ };
+ const denied=(t.id==='placement'&&index===1&&qty<6)||(t.id==='submission'&&qty>5)||(t.id==='warehouse'&&qty>10);
+ const steps=demos[t.id];
+ const team=t.stack.includes('postgres');
+ return <details className="kit-detail"><summary>Workflow and setup</summary>
+   <p>{team?'Team / Docker and PostgreSQL':'Local / SQLite'} / {t.configurations.length} configurations</p>
+   <p>React interface / Express API / {team?'PostgreSQL':'SQLite'}</p>
+   <p>Included / {t.capabilities.join(', ')}</p>
+   {steps&&<section><strong>Interactive example</strong><p>Simulated with sample data in this tab.</p>
+     <label>{labels[t.id]}<input type="number" min={1} max={10000} value={qty} onChange={e=>{setQty(Math.min(10000,Math.max(1,Math.floor(Number(e.target.value)))));advance(0);}}/></label>
+     <p aria-live="polite">{progress[t.id]}</p>
+     <progress value={index} max={steps.length}/><ol>{steps.slice(0,index).map(step=><li key={step}>{step}</li>)}</ol>
+     <button className="secondary" disabled={denied} onClick={()=>advance(index===steps.length?0:index+1)}>{steps[index]??'Reset example'}</button></section>}
+   <a href={new URL('build/?configuration='+t.defaultConfiguration,siteHref('')).href}>View full setup and tests</a>
+ </details>;
+}
 export function CatalogView({ entries, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
   entries: Recommendation[];
   recommendedConfigurations: Record<string, string>;
@@ -123,6 +161,15 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
   const genre = publicFilters.genre ?? '';
   const [page, setPage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [difficulty,setDifficulty]=useState('');
+  React.useEffect(()=>{
+    const search=(e:KeyboardEvent)=>{
+      if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName))return;
+      const el=document.querySelector<HTMLInputElement>('.catalog-gallery-search input');
+      if(el?.offsetWidth){e.preventDefault();el.focus();}
+    };
+    document.addEventListener('keydown',search);return ()=>document.removeEventListener('keydown',search);
+  },[]);
   const [ability,setAbility]=useState('');
   const [shortlist,setShortlist]=useState<string[]>([]);
   const [recent,setRecent]=useState<string[]>([]);
@@ -154,14 +201,15 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
   const results = annotated.filter(({template,metadata,words})=>{
     const has=template.configurations.some(c=>ability==='accounts'?c.modules.auth&&!c.modules.auth.startsWith('no-auth'):
       c.features?.some(ref=>ref.startsWith(ability+'@')));
-    return (!ability||(ability==='favorites'?saved.includes(template.id):has))
+    const level=template.stack.includes('postgres')?'Team':template.configurations.length>1?'Intermediate':'Beginner';
+    return (!difficulty||level===difficulty)&&(!ability||(ability==='favorites'?saved.includes(template.id):has))
       && query.every((term) => words.includes(term))
       && (!genre || template.discovery?.genre === genre)
       && facets.every(({ key }) => !filters[key] || metadata[key].includes(filters[key]));
   });
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice(page * pageSize, (page + 1) * pageSize);
-  const filtered = Boolean(search.trim() || genre || ability) || Object.values(filters).some(Boolean);
+  const filtered = Boolean(search.trim() || genre || ability || difficulty) || Object.values(filters).some(Boolean);
   const top = new Set(Object.keys(recommendedConfigurations));
   const shelves = !filtered && !hasBrief
     ? genres.filter((label) => shown.some(({ template }) => template.discovery?.genre === label))
@@ -189,10 +237,13 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       {['', ...genres].map((label) => <button key={label} className="secondary" type="button" aria-pressed={genre === label}
         onClick={() => changePublicFilter('genre', label)}>{label || 'All genres'}</button>)}
     </div>
-    <div className="catalog-extras">
+    <div className="catalog-extras"><small>Press / to search</small>
+      <label>Setup difficulty<select value={difficulty} onChange={e=>{setDifficulty(e.target.value);setPage(0);}}>
+        <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Team</option>
+      </select></label>
       <label>Capability or collection <select value={ability} onChange={event=>{setAbility(event.target.value);setPage(0);}}>
         <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
-        <option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
+        <option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
         <option value="reporting">CSV reporting</option><option value="activity">Activity history</option>
       </select></label>
       {!!recent.length&&<span>Recent in this tab {recent.map(id=><button key={id} className="text-button" onClick={()=>onSelect(id)}>{id}</button>)}</span>}
@@ -227,7 +278,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       </div>)}</div>
       {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
         <button type="button" className="text-button" onClick={() => {
-          setSearch(''); setAbility(''); setLocalFilters(empty); setPage(0);
+          setSearch(''); setAbility('');setDifficulty(''); setLocalFilters(empty); setPage(0);
           onFiltersChange({});
         }}>Clear filters</button></div>}
     </div>
@@ -259,6 +310,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </span>
       </button>
+      <Detail t={template}/>
       <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
         <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}
           onClick={()=>favorite(template.id)}>{saved.includes(template.id)?'Saved on device':'Favorite'}</button>

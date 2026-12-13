@@ -1,14 +1,16 @@
+import {Insights,Customizer} from './studio.jsx';
+import {defaults} from './studio.mjs';
 import React,{useState,useMemo,useEffect,useRef} from 'react';
 import {reviewContext} from '../catalog/handoff.mjs';
 import {setupFields,recommendProject} from '../catalog/recommend-project.mjs';
-import {agents,themes,themed,blueprintLimit,parseBlueprint} from '../catalog/blueprint.mjs';
+import {agents,themed,blueprintLimit,parseBlueprint} from '../catalog/blueprint.mjs';
 import {buildPlan,describe,newRow,planWork,validatePlan} from './architect.mjs';
 import {Review} from './architect-review.jsx';
 import './plan.css';
 
 const example='Study planner for students. No Docker.\nCalendar export\nCSV summary\nAdd a printable weekly view';
 const steps=['Describe','Requirements','Foundation','Customize','Export'];
-const initial={schemaVersion:1,name:'',slug:'',audience:'',roles:'',description:'',configuration:'',theme:'Ocean',dark:false,agent:'Codex',requirements:[],setup:{}};
+const initial={schemaVersion:2,studio:defaults,name:'',slug:'',audience:'',roles:'',description:'',configuration:'',theme:'Ocean',dark:false,agent:'Codex',requirements:[],setup:{}};
 const empty=r=>!r.text.trim();
 const size={name:80,slug:60,description:240,audience:120,roles:160};
 export default function Studio({catalog,prepareProject,onSave,opened}){
@@ -26,7 +28,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
   function restore(value){
     try{
       const data=validatePlan(catalog,value);
-      set(data);write('');show(null);jump(1);
+      set({...data,schemaVersion:2,studio:data.studio??defaults});write('');show(null);jump(1);
     }catch(err){warn(err.message);}
   }
   useEffect(()=>{if(opened)restore(opened);},[opened]);
@@ -83,7 +85,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
     </div>}
     {step===1&&<>
       <div className="arc-grid">{field('audience','Audience')}{field('roles','People and roles')}</div>
-      <h2>Setup constraints</h2><div className="arc-grid">
+      <Insights rows={rows}/><h2>Setup constraints</h2><div className="arc-grid">
         {setupFields.map(({key,label,choices})=><label key={key}>{label}
           <select value={plan.setup[key]??''} onChange={e=>{
             const setup={...plan.setup};if(e.target.value)setup[key]=e.target.value;else delete setup[key];patch({setup});
@@ -98,7 +100,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <input aria-label={'Requirement '+(i+1)} maxLength="500" value={r.text} onChange={e=>edit(i,{text:e.target.value})}/>
         <select aria-label={'Priority '+(i+1)} value={r.priority} onChange={e=>edit(i,{priority:e.target.value})}>
           <option value="required">Required</option><option value="optional">Optional</option><option value="clarify">Clarify</option></select>
-        <button onClick={()=>patch({requirements:rows.filter((_,n)=>n!==i)})}>Remove</button>
+        <button onClick={()=>patch({requirements:rows.filter((_,n)=>n!==i),studio:{...plan.studio,assignments:Object.fromEntries(rows.map((_,n)=>n).filter(n=>n!==i).map((n,k)=>['step-'+(k+1),plan.studio.assignments['step-'+(n+1)]??'']))}})}>Remove</button>
       </div>)}
       <button disabled={rows.length>=24} onClick={()=>patch({requirements:[...rows,newRow('')]})}>Add requirement</button>
     </>}
@@ -107,7 +109,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <p>{ranking.suggestions.length?'Best matches for your brief. Review the evidence for each requirement below.':'No direct keyword matches. Choose a foundation manually.'}</p>
         <div className="arc-grid">{ranking.suggestions.map(s=><button className="arc-pick" key={s.template.id} aria-pressed={current?.template.id===s.template.id} onClick={()=>choose(s)}>
           <strong>{s.template.name}</strong><span>{s.template.description}</span>
-          <small>{s.coverage} keyword matches / {s.traits.database} / {s.traits.deployment}</small></button>)}</div>
+          <small>{s.remaining} remaining or unclear / {s.coverage} keyword matches / {s.traits.database} / {s.traits.deployment}</small></button>)}</div>
         <label>All compatible starters<select value={current?.template.id??''} onChange={e=>choose(choices.find(x=>x.template.id===e.target.value))}>
           <option value="" disabled>Choose a starter</option>{choices.map(x=><option key={x.template.id} value={x.template.id}>{x.template.name}</option>)}</select></label>
       </>}
@@ -116,9 +118,13 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <div className="arc-actions">{focus.map(x=><button key={x.configuration.id} aria-pressed={x.configuration.id===plan.configuration} onClick={()=>choose(x)}>
           {x.features.length?x.features.map(f=>f.label).join(' + '):x.template.configurations.some(c=>c.features.length)?'Base only':x.configuration.id}</button>)}</div>
         <p><code>{plan.configuration}</code> / {current.traits.database} / {current.traits.auth==='account'?'Sign-in':'No sign-in'}</p>
+        <details className="arc-block"><summary>Preset contents and verification</summary>
+        <p>{current.traits.needsDocker?'Requires Docker':'Runs without Docker'} / {current.configuration.id}</p>
+        {current.features.map(f=><p key={f.id}>{f.label} / {f.route} / requires {f.requires.join(', ')} / {f.migrations.join(', ')||'No separate SQL file'} / {f.files.map(x=>x.output).join(', ')} / {f.tests.join(', ')}</p>)}
+        </details>
         <h2>What remains</h2><p>Review keyword matches and override any incomplete coverage. Up to eight build tasks go into the handoff. Additional tasks stay in the backlog.</p>
         {work.decisions.map((r,i)=><div key={i} className="arc-block">
-          <strong>{r.status} / {r.text}</strong>
+          <strong>{r.status==='Build'&&r.match.featureMatches.length?'Partially covered / Build':r.status} / {r.text}</strong>
           <p>{r.match.featureMatches.map(m=>m.matches.join(', ')+' in '+(m.context?.sources[0]??m.capability)).join(' / ')||r.match.setupMatches?.join(', ')||'No match in this preset.'}</p>
           {r.priority!=='clarify'&&<div className="arc-grid">
             <label>Scope {i+1}<select value={r.decision} onChange={e=>edit(i,{decision:e.target.value})}>
@@ -127,6 +133,8 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
               {reviewContext(current).map(a=><option key={a.id} value={a.id}>{a.label}</option>)}</select></label>}
           </div>}
           {r.status==='Build'&&<>
+            <label>Contributor and responsibility {i+1}<input maxLength={60} placeholder="Sam / backend" value={plan.studio.assignments['step-'+(i+1)]??''}
+              onChange={e=>patch({studio:{...plan.studio,assignments:{...plan.studio.assignments,['step-'+(i+1)]:e.target.value}}})}/></label>
             <label>Acceptance check {i+1}<input maxLength="300" placeholder="How will you verify this?" value={r.check} onChange={e=>edit(i,{check:e.target.value})}/></label>
             {work.decisions.slice(0,i).some(d=>d.status==='Build')&&<label className="arc-line"><input type="checkbox" checked={r.afterPrevious} onChange={e=>edit(i,{afterPrevious:e.target.checked})}/>Requires the previous build task</label>}
           </>}
@@ -135,14 +143,11 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
     </>}
     {step===3&&<div className="arc-grid">
       <div className="arc-block">{field('name','Project name')}{field('slug','Package slug (lowercase letters, numbers and hyphens)')}{field('description','Short description')}
+        <label>Architecture decisions<input maxLength="500" value={plan.studio.decisions} onChange={e=>patch({studio:{...plan.studio,decisions:e.target.value}})}/></label>
         <label>Agent instructions<select value={plan.agent} onChange={e=>patch({agent:e.target.value})}>{Object.entries(agents).map(([k,path])=><option key={k} value={k}>{k} / {path}</option>)}</select></label>
       </div>
       <div className="arc-block">{themed.includes(resolved.template.id)?<>
-        <h2>Header preview</h2>
-        <div className="arc-sample" style={{background:plan.dark?'#142031':'#f4f7fb'}}><div style={{background:themes[plan.theme],color:'white',padding:'1.5rem 6%'}}><strong>{plan.name}</strong>{plan.description}</div></div>
-        <label>Accent<select value={plan.theme} onChange={e=>patch({theme:e.target.value})}>{Object.keys(themes).map(t=><option key={t}>{t}</option>)}</select></label>
-        <label className="arc-line"><input type="checkbox" checked={plan.dark} onChange={e=>patch({dark:e.target.checked})}/>Dark page background</label>
-      </>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
+        <h2>Live preview</h2><Customizer plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
     </div>}
     {step===4&&result&&<Review result={result} resolved={resolved} onSave={onSave}/>}
     {error&&<p role="alert" className="error">{error}</p>}

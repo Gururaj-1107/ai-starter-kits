@@ -19,16 +19,57 @@ function Activity(){
   return <section><h2>Recent activity</h2>{error&&<p role="alert">{error}</p>}
     <ol>{data.map(r=><li key={r.id}>{r.recorded_at} UTC / {r.action} {r.entity} #{r.record_id}</li>)}</ol></section>;
 }
+function Board(){
+  const path='features/kanban';
+  const {data,error,act,busy}=useDesk<{id:string|number;title:string;lane:string}[]>(path,[]);
+  const lanes=['Ready','Doing','Done'];
+  return <section><h2>Kanban board</h2>{error&&<p role="alert">{error}</p>}
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:16}}>
+      {lanes.map(l=><article key={l}><h3>{l}</h3>{data.filter(r=>r.lane===l).map(r=><label key={r.id}>{r.title}
+        <select disabled={busy} value={l} onChange={e=>act(path,'POST',{id:r.id,lane:e.target.value})}>{lanes.map(v=><option key={v}>{v}</option>)}</select>
+      </label>)}</article>)}
+    </div></section>;
+}
+function Filters(){
+  const [term,set]=useState(''),[sort,order]=useState('title');
+  const path='features/filters';
+  const {data,error,act}=useDesk<{rows:{id:number;title:string;topic:string;category:string}[];saved:{name:string;term:string;sort:string}[]}>(
+    path+'?'+new URLSearchParams({q:term,sort}),{rows:[],saved:[]});
+  return <section><h2>Saved filters</h2>{error&&<p role="alert">{error}</p>}
+    <label>Search<input value={term} maxLength={120} onChange={e=>set(e.target.value)}/></label>
+    <label>Sort<select value={sort} onChange={e=>order(e.target.value)}>{['title','topic','category'].map(v=><option key={v}>{v}</option>)}</select></label>
+    <form onSubmit={e=>{e.preventDefault();void act(path,'POST',{term,sort,name:new FormData(e.currentTarget).get('name')});}}>
+      <label>Filter name<input name="name" maxLength={50} required/></label><button>Save filter</button></form>
+    {data.saved.map(r=><button key={r.name} onClick={()=>{set(r.term);order(r.sort);}}>{r.name}</button>)}
+    <ul>{data.rows.map(r=><li key={r.id}>{r.title} / {r.topic} / {r.category}</li>)}</ul></section>;
+}
+function Discussion(){
+  const path='features/comments';
+  const {data,error,act,busy}=useDesk<{id:string;title:string;messages:{id:string;author:string;body:string}[]}[]>(path,[]);
+  return <section><h2>Record discussions</h2>{error&&<p role="alert">Sign in with an assigned role and refresh discussions.</p>}
+    {data.map(r=><article key={r.id}><h3>{r.title}</h3>
+      {r.messages.map(m=><p key={m.id}>{m.author} / {m.body}</p>)}
+      <form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;
+        if(await act(path,'POST',{record:r.id,body:new FormData(form).get('body')}))form.reset();}}>
+        <label>Visible to everyone with access to this record<input required name="body" maxLength={1000}/></label>
+        <button disabled={busy}>Post message</button></form></article>)}</section>;
+}
 export function mount(features:string[]){
   const container=document.createElement('aside');
   container.setAttribute('aria-label','Project features');
   document.body.append(container);
   function Panel(){
     const [version,set]=useState(0);
+    React.useEffect(()=>{
+      const refresh=()=>set(v=>v+1);
+      window.addEventListener('session-changed',refresh);
+      return ()=>window.removeEventListener('session-changed',refresh);
+    },[]);
     return <section style={{maxWidth:960,margin:'1rem auto',padding:'1rem'}}>
       {features.includes('calendar')&&<a href="/api/features/calendar">Download calendar (.ics)</a>}
       {features.some(name=>name!=='calendar')&&<button onClick={()=>set(version+1)}>Refresh project insights</button>}
-      <div key={version}>{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
+      <div key={version}>{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}
+        {features.includes('comments')&&<Discussion/>}{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
     </section>;
   }
   createRoot(container).render(<Panel/>);

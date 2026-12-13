@@ -4,3 +4,6 @@
 - Read `docs/ARCHITECTURE.md` for module boundaries and `docs/WORKER.md` for deployment. Work inside this repository and leave the upstream reference clone read-only.
 - Use the Node version in `.nvmrc`. Run `npm test`, `npm run site:build`, `npm run test:phase2`, and `npm run benchmark -- --check` for changes to the builder or starter outputs. Run `node --test worker/projects.test.mjs` for workspace changes.
 - Keep anonymous composition and briefs in the browser. Persist drafts only after an explicit save. Never copy credentials into tracked files, screenshots, or the handoff.
+
+## Resume after any context reset
+Every session, including after compaction, read PROJECT_CONTEXT.md, docs/ACTIVE_GOAL.md and docs/ENGINEERING_CONTEXT.md before editing. Check git status -sb, git log -1, fetch origin and inspect open PRs. Reconcile notes with code and test evidence. Resume the first incomplete task. Update the handoff after each phase and before stopping. Run node catalog/context-check.mjs. For completed work cycles use the protected PR procedure in PROJECT_CONTEXT.md and record merge evidence in Git. Never deploy as part of a merge.
