@@ -1,6 +1,11 @@
 import { describeBaseline } from './project-version.mjs';
 
 const pilots = {
+  'construction-local':()=>import('./baselines/construction-local.json',{with:{type:'json'}}),
+  'roadmap-local':()=>import('./baselines/roadmap-local.json',{with:{type:'json'}}),
+  'field-inspection-local':()=>import('./baselines/field-inspection-local.json',{with:{type:'json'}}),
+  'experiment-tracker-local':()=>import('./baselines/experiment-tracker-local.json',{with:{type:'json'}}),
+
   'practice-local':()=>import('./baselines/practice-local.json',{with:{type:'json'}}),
   'hackathon-team-local':()=>import('./baselines/hackathon-team-local.json',{with:{type:'json'}}),
   'study-planner-local': () => import('./baselines/study-planner-local.json', {with:{type:'json'}}),

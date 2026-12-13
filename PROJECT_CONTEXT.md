@@ -13,3 +13,5 @@ See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains
 - Merging is separate from publishing. No deployment, remote D1 changes or paid services without explicit direction. Worker production is https://starter-kits.starter-kits-worker.workers.dev/ and static mirror is https://gururaj-1107.github.io/ai-starter-kits/. Check deployment history before claiming a version is live.
 - PR #25 added routes and Community creators. PR #26 added delivery dependencies, resume checkpoints and task budgets. PR #27 added offline diagnostics. See the active handoff for the developer workspace. Earlier release and staging history is in git show be09228:PROJECT_CONTEXT.md. Use README.md, RELEASING.md and docs/WORKER.md for current procedures.
 - Six observed usability sessions remain pending. Follow docs/USER_TRIALS.md. Simulations and token estimates cannot establish actual user savings.
+
+For Studio 2.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) and check protected PR results.

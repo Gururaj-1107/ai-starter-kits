@@ -1552,3 +1552,21 @@ for(const scenario of ['requirements','theme','team','budget','memory']){
    await page.getByText('PROJECT_MEMORY.md',{exact:true}).waitFor();
  });
 }
+
+for(const id of ['practice','construction','roadmap','warehouse','recruitment','study-planner','placement','restaurant','freelance','submission','hackathon-team','grant-tracker']){
+ test('shareable starter workflow and configuration under a prefix '+id,{timeout:30000},async t=>{
+   const origin=await previewOrigin(t,'/ai-starter-kits/');
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:390,height:844}});
+   page.setDefaultTimeout(5000);
+   await page.goto(origin+'starter/?id='+id);
+   await page.getByText(/static API routes/).waitFor();
+   assert.equal(await page.locator('#starter-heading').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await page.getByRole('link',{name:'Configure starter',exact:true}).click();
+   await page.waitForURL(/build\/\?configuration=/);
+   await page.goBack();
+   await page.getByText(/static API routes/).waitFor();
+ });
+}

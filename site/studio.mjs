@@ -9,8 +9,14 @@ export function analyzeBrief(rows){
  const find=re=>[...new Set(text.match(re))];
  return {Entities:find(/\b(?:teams?|profiles?|students?|projects?|orders?|products?|assignments?|invoices?|tasks?|records?|skills?|tickets?|clients?|events?|milestones?|applicants?|drives?)\b/g),
   Actions:find(/\b(?:create|assign|apply|approve|export|track|share|filter|schedule|transfer|review|submit|publish|delete|register)\b/g),
+  Roles:find(/\b(?:admins?|reviewers?|students?|teachers?|owners?|managers?|organizers?|staff|judges?|guests?|members?|editors?|clients?)\b/g),
+  Permissions:find(/\b\w+ (?:can|may|must|cannot|must not|may not) (?:only )?\w+(?: \w+)?/g),
+  Workflows:find(/\b\w+(?:\s+(?:then|to|before|after)\s+\w+)+\b/g),
+  Exclusions:find(/\b(?:no|without|avoid|exclude|must not|cannot) \w+(?: \w+)?/g),
   Relationships:find(/\b\w+\s+(?:has|have|owns?|belongs? to|manage[sd]?|approves?|reviews?|submits?|assigns?)\s+(?:(?:many|multiple|a|their)\s+)?\w+\b/g),
-  Questions:[...(/\b(?:private|account|login|role)\b/.test(text)&&!/(?:owner|admin|reviewer|manager|staff)/.test(text)?['Who can read and update each record?']:[]),
+  Questions:[...rows.filter(r=>r.priority==='clarify').map(r=>r.text),
+    ...find(/\b\w+ can \w+/g).filter(x=>text.includes(x.replace(' can ',' cannot '))).map(x=>'Resolve conflicting permission: '+x),
+    ...(/\b(?:private|account|login|role)\b/.test(text)&&!/(?:owner|admin|reviewer|manager|staff)/.test(text)?['Who can read and update each record?']:[]),
     ...(/\b(?:payment|email|sms)\b/.test(text)?['Which external integrations are available?']:[]),
     ...(/\b(?:offline|no internet)\b/.test(text)&&/\b(?:hosted|online only)\b/.test(text)?['Resolve offline and online requirements.']:[])]};
 }

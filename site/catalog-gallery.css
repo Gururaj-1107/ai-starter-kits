@@ -296,3 +296,5 @@
 .kit-detail summary{cursor:pointer;font-weight:600}
 .kit-detail section{padding:.7rem;background:var(--accent-soft);border-radius:.7rem;margin:.5rem 0}
 .kit-detail progress{max-width:100%}
+
+.starter-detail-link{display:block;margin:.5rem 1rem;text-decoration:underline;text-underline-offset:4px;font-size:.9rem;overflow-wrap:anywhere}
