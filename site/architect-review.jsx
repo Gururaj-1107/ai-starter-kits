@@ -113,5 +113,5 @@ function TokenMeter({files,text}){
   },[files,text]);
   if(!metrics)return <p>Waiting for the local tokenizer.</p>;
   return <><meter min={0} max={metrics.full} value={metrics.selected} aria-label="Selected portion of input"/>
-    <p>{metrics.selected} selected / {metrics.full} with eligible source. {Math.round(100*(1-metrics.selected/metrics.full))}% less supplied text.</p></>;
+    <p>{metrics.full-metrics.selected} excluded / {metrics.selected} selected / {metrics.full} with eligible source. {Math.round(100*(1-metrics.selected/metrics.full))}% less supplied text.</p></>;
 }

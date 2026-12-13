@@ -8,9 +8,9 @@ Starting point e246bda (PR #31). A complete row needs reproducible evidence. Kee
 |3. Customization|Partial|site/records.test.mjs packages twelve record panels. Three SQLite exports persisted typed fields, samples and relations after restart. These extend the app in separate tables. Native domain field renaming remains open.|
 |4. Discovery|Partial|Direct starter routes include first workflow, setup, schema and API. Existing screenshots are used only when available. Full screenshot coverage pending.|
 |5. Diagnostics|Complete|site/health.mjs compares runtime declarations, resolved packages and local references. node --test site/upgrade-runtime.test.mjs passed all eight preservation checks. Dynamic references still need inspection.|
-|6. Designer|Missing|Practice, Construction and Roadmap need additive related records and API previews.|
-|7. AI context|Partial|32 authored cases in site/context-benchmark.mjs. Need 50, scope controls and reuse.|
-|8. Recovery exports|Partial|site/studio.mjs and v3 checkpoints. Need comparison, stale context and verification.|
+|6. Designer|Complete|The three SQLite pilots expose a map, parent constraints, CRUD controls, request bodies, validation, SQL and source previews. site/records.test.mjs tests all three.|
+|7. AI context|Complete|50 authored file-selection cases, 100% expected coverage and 84% median estimated input reduction. Named functions, intent, previous paths and 1K budgets are available on Continue.|
+|8. Recovery exports|Complete|Compare two v1-v3 checkpoints, flag stale selections, identify the next ready task and export pending or reported checks. Users explicitly import local evidence.|
 |9. Modules|Missing|Six features. Need CSV import and notifications for two hosts each.|
 |10. Starters|Missing|51 starters and 76 presets. Need apartment, fleet, research, asset and career workflows.|
 |11. Contributor feedback|Partial|Draft #28 external. Keep reviews separate from execution.|

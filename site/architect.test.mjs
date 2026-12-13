@@ -106,8 +106,10 @@ test('every preset and agent profile round-trips a Studio plan with memory',asyn
      requirements:[newRow('Add color picker'),{...newRow('Persist color picker'),afterPrevious:true}]};
    const {files,manifest,team}=await buildPlan(catalog,input,prepare);
    const restored=inspectArchive(archiveProject(files));
-   for(const p of ['DECISIONS.md','PROJECT_MEMORY.md','NEXT_TASK.md','CONTEXT_MANIFEST.json',guide])assert.ok(restored.has(p));
+   for(const p of ['CHANGE_SUMMARY.md','VERIFICATION_REPORT.json','DECISIONS.md','PROJECT_MEMORY.md','NEXT_TASK.md','CONTEXT_MANIFEST.json',guide])assert.ok(restored.has(p));
    assert.equal(parseBlueprint(files.get('BLUEPRINT.json')).configuration,c.id);
+   assert.equal(JSON.parse(files.get('VERIFICATION_REPORT.json')).status,'pending');
+   assert.match(files.get(guide),/CHANGE_SUMMARY.md/);
    assert.equal(team[0].owner,'Pat');
    const report={version:1,planId:manifest.planId,tasks:[{id:'step-1',owner:'Pat',result:'passed',note:'Tested'}]};
    assert.equal(ready(team[1],{},team),false);

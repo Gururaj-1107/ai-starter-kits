@@ -21,3 +21,7 @@ The v2 blueprint adds studio settings and assignments keyed by task IDs. Validat
 Historical baselines include 7d86929 for all 62 prior presets. The twelve upgrade paths include four database preservation pilots. Avoid claiming migrations for file-only upgrades. The catalog examples are interactive simulations. Run clean ZIP tests to verify the real backends. A generated guide must preserve the memory recovery instructions for every agent profile.
 
 Studio 2.0 uses optional v2 studio.models. The trusted records generator attaches behind the host middleware. SQLite pilot relationships are additive and non-cascading. No change to the hosted D1 schema. Use node --test site/records.test.mjs for exported record APIs.
+
+Continue Project uses Babel in the browser to locate named functions. Scope snippets after explicit selection. Checkpoint comparison validates both inputs against the open project. Pending verification files are placeholders until tests run. For Studio 2.0 run node site/context-benchmark.mjs for the 50-case file selection benchmark.
+
+The health panel identifies the next ready task and exports a summary only after validation of local evidence. Imported verification remains unsigned. Direct detail links use starter/?id= under the current site prefix.

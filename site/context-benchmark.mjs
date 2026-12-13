@@ -12,6 +12,24 @@ const read=p=>readFileSync(p,'utf8');
 const c=createCatalog(JSON.parse(read('catalog/catalog.json')));
 const sources=Object.fromEntries(sourcePaths(c).map(p=>[p,read(p)]));
 const scenarios=[
+  ['roadmap-local','Check skill cycle validation in backend',['server.mjs']],
+  ['roadmap-local','Show prerequisites on frontend',['client.tsx']],
+  ['construction-local','Reject duplicate costs in backend',['server.mjs']],
+  ['practice-local','Add frontend problem sorting',['client.tsx']],
+  ['study-planner-local','Enforce session bounds in backend',['server.mjs']],
+  ['study-planner-local','Render weekly workload on frontend',['client.tsx']],
+  ['grant-tracker-local','List overdue grants in backend',['server.mjs']],
+  ['grant-tracker-local','Group funding stages on frontend',['client.tsx']],
+  ['field-inspection-local','Prevent edits after sign off in backend',['server.mjs']],
+  ['field-inspection-local','Show incomplete items on frontend',['client.tsx']],
+  ['experiment-tracker-local','Compare latest metrics in frontend',['client.tsx']],
+  ['dataset-labeling-local','Normalize labels in backend',['server.mjs']],
+  ['budget-ledger-local','Add frontend expense summary',['client.tsx']],
+  ['reading-library-local','Reject empty titles in backend',['server.mjs']],
+  ['csv-review-local','Show frontend validation errors',['client.tsx']],
+  ['recipe-scaling-local','Check ingredient ratios in backend',['server.mjs']],
+  ['public-changelog-local','Render release dates on frontend',['client.tsx']],
+  ['incident-status-local','Group resolved services on frontend',['client.tsx']],
   ['placement-docker-auth','Validate drive eligibility in workflow',['workflow.mjs']],
   ['freelance-docker-auth','Review invoice workflow and permissions',['workflow.mjs','ops/roles.mjs']],
   ['warehouse-docker-auth','Check transfer database schema',['migrations/001-init.sql']],
@@ -60,7 +78,7 @@ for(const t of c.templates)for(const {id} of t.configurations){
   const tokens=selection=>inputTokens(handoffInput(createInspectionHandoff(files,task,['Run the relevant workflow tests'],selection,new Map(),true)));
   const auto=tokens(paths),full=graph.full+tokens([]);
   const missing=manual.filter(p=>!paths.includes(p));
-  const structural=scenarios.indexOf(scenario)<16;
+  const structural=scenarios.indexOf(scenario)<34;
   if(structural)for(const path of manual)assert.ok(files.has(path)&&graph.nodes.some(n=>n.path===path));
   cases.push({id,task,referencePassed:structural?'Expected files parsed in exported project':referenceCheck(t.id,task),manual,paths,missing,extra:paths.filter(p=>!manual.includes(p)),auto,manualTokens:tokens(manual),full,reduction:Math.round(100*(1-auto/full))});
 }
@@ -68,7 +86,7 @@ for(const t of c.templates)for(const {id} of t.configurations){
 const total=cases.reduce((n,r)=>n+r.manual.length,0);
 const coverage=Math.round(100*(1-cases.reduce((n,r)=>n+r.missing.length,0)/total));
 const sorted=cases.map(r=>r.reduction).sort((a,b)=>a-b);
-const median=(sorted[15]+sorted[16])/2;
+const median=(sorted[24]+sorted[25])/2;
 const result={scope:'Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.',coverage,median,cases};
 const path='site/public/context-benchmark.json';
 const search=Array.from({length:500},(_,i)=>({...c.templates[i%c.templates.length],id:'demo-'+i}));
@@ -77,4 +95,4 @@ recommend(search,'a subscription renewal tracking dashboard');
 console.log({coverage,median,slowestAnalysisMs:slowest,searchMs:performance.now()-start});
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(result,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),result);
-assert.ok(cases.length===32&&coverage>=90&&median>=80);
+assert.ok(cases.length===50&&coverage>=90&&median>=80);

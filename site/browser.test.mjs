@@ -1570,3 +1570,19 @@ for(const id of ['practice','construction','roadmap','warehouse','recruitment','
    await page.getByText(/static API routes/).waitFor();
  });
 }
+
+for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-review','reading-library','dataset-labeling','experiment-tracker']){
+ test('keyboard access to project setup '+id,{timeout:30000},async t=>{
+   const origin=await previewOrigin(t);
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:1280,height:850}});
+   page.setDefaultTimeout(5000);
+   await page.goto(origin+'starter/?id='+id);
+   await page.getByText(/static API routes/).waitFor();
+   const start=page.getByRole('link',{name:'Plan a project',exact:true});
+   await start.focus();
+   await page.keyboard.press('Enter');
+   await page.locator('#plan-heading').waitFor();
+ });
+}
