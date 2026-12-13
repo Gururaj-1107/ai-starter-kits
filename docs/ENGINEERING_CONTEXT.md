@@ -29,3 +29,5 @@ The health panel identifies the next ready task and exports a summary only after
 Cycle 3 adds assets and career to the SQLite delivery harness and apartment, research and fleet to the PostgreSQL delivery harness. Test the CSV import preview, rollback, duplicate rejection and manager access. Keep inbox queries scoped to visible rows. Rebuild the seven local previews only from trusted source with node site/capture-starters.mjs.
 
 The trials page holds six records in React state only. Do not record identifying data. Contribution review reads tracked metadata and Git history. The output is advisory. Run node community/quality-catalog.mjs --check when changing generated code. Keep direct uploads disabled. The optional AI Tools apps can connect to a local model only after setup.
+
+Homepage previews use site/featured.mjs. After changing featured screenshots, run node site/gallery-assets.mjs with Playwright Chrome, rebuild the site, then run node site/performance.mjs. The 450 KB budget applies to the seven gallery previews. Catalog screenshots retain their full resolution.
