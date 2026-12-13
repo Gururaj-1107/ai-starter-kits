@@ -12,6 +12,22 @@ const read=p=>readFileSync(p,'utf8');
 const c=createCatalog(JSON.parse(read('catalog/catalog.json')));
 const sources=Object.fromEntries(sourcePaths(c).map(p=>[p,read(p)]));
 const scenarios=[
+  ['placement-docker-auth','Validate drive eligibility in workflow',['workflow.mjs']],
+  ['freelance-docker-auth','Review invoice workflow and permissions',['workflow.mjs','ops/roles.mjs']],
+  ['warehouse-docker-auth','Check transfer database schema',['migrations/001-init.sql']],
+  ['submission-docker-auth','Add public showcase workflow',['workflow.mjs']],
+  ['roadmap-local','Recheck prerequisite backend rules',['server.mjs']],
+  ['tracker-local-kanban','Add kanban lanes in the backend',['features/kanban.mjs']],
+  ['practice-local-filters','Adjust filters backend',['features/filters.mjs']],
+  ['service-sla-comments-docker-auth','Review comments permissions',['features/comments.mjs']],
+  ['recruitment-comments-docker-auth','Update discussion frontend panel',['features/panel.tsx']],
+  ['hackathon-team-local-kanban','Filter kanban backend',['features/kanban.mjs']],
+  ['reading-library-local-filters','Edit frontend panel labels',['features/panel.tsx']],
+  ['construction-local','Add supplier frontend summary',['client.tsx']],
+  ['restaurant-docker-auth','Review order database schema',['migrations/001-init.sql']],
+  ['practice-local','Validate backend import',['server.mjs']],
+  ['hackathon-team-local-reporting-kanban','Change reporting backend',['features/reporting.mjs']],
+  ['grant-tracker-local-calendar-activity','Review calendar backend',['features/calendar.mjs']],
   ['practice-local','Show frontend revision topic filters',['client.tsx']],
   ['construction-local','Test backend budget regression',['server.mjs','tests/delivery-local-harness.mjs']],
   ['restaurant-docker-auth','Review backend permissions on sales',['server.mjs','ops/roles.mjs']],
@@ -36,8 +52,7 @@ for(const t of c.templates)for(const {id} of t.configurations){
   const start=performance.now();
   const graph=analyze(files);
   slowest=Math.max(slowest,performance.now()-start);
-  const scenario=scenarios.find(row=>row[0]===id);
-  if(!scenario)continue;
+  for(const scenario of scenarios.filter(row=>row[0]===id)){
   const [,task,required]=scenario;
   const manual=required.map(p=>/^(ops|tests|features)\//.test(p)?p:t.id+'/'+p);
   const contexts=reviewContext(c.resolve(id));
@@ -45,12 +60,15 @@ for(const t of c.templates)for(const {id} of t.configurations){
   const tokens=selection=>inputTokens(handoffInput(createInspectionHandoff(files,task,['Run the relevant workflow tests'],selection,new Map(),true)));
   const auto=tokens(paths),full=graph.full+tokens([]);
   const missing=manual.filter(p=>!paths.includes(p));
-  cases.push({id,task,referencePassed:referenceCheck(t.id,task),manual,paths,missing,extra:paths.filter(p=>!manual.includes(p)),auto,manualTokens:tokens(manual),full,reduction:Math.round(100*(1-auto/full))});
+  const structural=scenarios.indexOf(scenario)<16;
+  if(structural)for(const path of manual)assert.ok(files.has(path)&&graph.nodes.some(n=>n.path===path));
+  cases.push({id,task,referencePassed:structural?'Expected files parsed in exported project':referenceCheck(t.id,task),manual,paths,missing,extra:paths.filter(p=>!manual.includes(p)),auto,manualTokens:tokens(manual),full,reduction:Math.round(100*(1-auto/full))});
+}
 }
 const total=cases.reduce((n,r)=>n+r.manual.length,0);
 const coverage=Math.round(100*(1-cases.reduce((n,r)=>n+r.missing.length,0)/total));
 const sorted=cases.map(r=>r.reduction).sort((a,b)=>a-b);
-const median=(sorted[7]+sorted[8])/2;
+const median=(sorted[15]+sorted[16])/2;
 const result={scope:'Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.',coverage,median,cases};
 const path='site/public/context-benchmark.json';
 const search=Array.from({length:500},(_,i)=>({...c.templates[i%c.templates.length],id:'demo-'+i}));
@@ -59,4 +77,4 @@ recommend(search,'a subscription renewal tracking dashboard');
 console.log({coverage,median,slowestAnalysisMs:slowest,searchMs:performance.now()-start});
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(result,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),result);
-assert.ok(cases.length===16&&coverage>=90&&median>=75);
+assert.ok(cases.length===32&&coverage>=90&&median>=80);

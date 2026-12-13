@@ -99,3 +99,21 @@ test('contributor CLI scaffolds both foundations without replacing existing work
     assert.throws(run);
   }
 });
+
+for(const id of ['practice-local','hackathon-team-local','grant-tracker-local','construction-local','recruitment-docker-auth','restaurant-docker-auth']){
+  test('upgrade PR 30 with custom file '+id,async()=>{
+    const {catalogBaseline}=await import('./resume-review.mjs');
+    const {default:old}=await import('./baselines/catalog-7d86929.json',{with:{type:'json'}});
+    const entry=old.entries.find(e=>e.project.configuration===id);
+    const source=await catalogBaseline({schemaVersion:2,baselineId:entry.baselineId});
+    const target=await describeBaseline(composeProject(catalog,sources,id));
+    const files=new Map(target.files);
+    files.set('project.json',JSON.stringify({...entry.project,schemaVersion:2,baselineId:entry.baselineId,files:entry.hashes}));
+    files.set('notes.md','My decisions');
+    const review=await reviewProject(files,[source]);
+    const changes=compareUpgrade(review,target);
+    const result=await applyUpgrade(files,target,changes,new Map(changes.map(c=>[c.path,'upstream'])));
+    assert.equal(result.get('notes.md'),'My decisions');
+    assert.ok((await reviewProject(result,[target])).baseline);
+  });
+}

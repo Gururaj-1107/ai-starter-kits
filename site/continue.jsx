@@ -1,3 +1,5 @@
+import {projectHealth} from './health.mjs';
+import {downloadArchive as saveHealth} from './archive.mjs';
 import {recommendFiles} from './ranking.mjs';
 import React,{useEffect,useRef,useState} from 'react';
 import {remember,verifyEvidence} from './workspace-review.mjs';
@@ -21,6 +23,7 @@ export function History({configuration}){
 
 export function Evidence({opened,evidence,task}){
   const [report,setReport]=useState();
+  const health=projectHealth(opened,report);
   return <details className="repair-tools" id="local-checks">
     <summary>Verification and project health</summary>
     <p>Setup steps marked complete: {opened.checklist?.setup?.filter(s=>s.completed).length??0} of {opened.checklist?.setup?.length??0}. Configuration: {opened.project?.configuration??'unknown'}.</p>
@@ -37,6 +40,13 @@ export function Evidence({opened,evidence,task}){
       <p>Locally reported at {report.time} / {report.stale?'Stale or incomplete fingerprints':'Tracked files match'}</p>
       {Object.entries(report.checks).map(([key,value])=><p key={key}>{key}: {value}</p>)}
     </div>:<p>No local evidence imported.</p>}
+    <section><h4>{health.status}</h4>
+      <p>{health.upgradeChanges} available file changes / {health.conflicts.length} conflicts / {health.pending.length} pending tasks</p>
+      <p>Missing environment declarations / {health.missing.join(', ')||'None detected'}</p>
+      <p>Changed package or migration files / {[...health.dependencies,...health.migrations].join(', ')||'None detected'}</p>
+      <details><summary>Review repair prompt</summary><pre>{health.repair}</pre></details>
+      <button onClick={()=>saveHealth(JSON.stringify(health,null,2),'project-health.json','application/json')}>Export health report</button>
+    </section>
     <p>Current task: {task||'None selected'}. Related tests: {evidence.join(', ')||'No mapping'}. Suite results do not prove individual acceptance checks. Record those manually.</p>
   </details>;
 }

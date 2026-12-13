@@ -95,6 +95,97 @@
         "features/check.mjs"
       ],
       "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "kanban",
+      "version": "1.0.0",
+      "label": "Kanban board",
+      "provides": [
+        "kanban"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "tracker@0.2.0",
+        "hackathon-team@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/kanban.mjs",
+          "output": "features/kanban.mjs"
+        }
+      ],
+      "route": "/api/features/kanban",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "filters",
+      "version": "1.0.0",
+      "label": "Saved filters",
+      "provides": [
+        "filters"
+      ],
+      "requires": [
+        "http-api"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "reading-library@0.1.0",
+        "practice@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/filters.mjs",
+          "output": "features/filters.mjs"
+        }
+      ],
+      "route": "/api/features/filters",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "comments",
+      "version": "1.0.0",
+      "label": "Private discussions",
+      "provides": [
+        "comments"
+      ],
+      "requires": [
+        "http-api",
+        "account-sessions"
+      ],
+      "conflicts": [],
+      "compatible": [
+        "recruitment@0.1.0",
+        "service-sla@0.1.0"
+      ],
+      "files": [
+        {
+          "source": "features/comments.mjs",
+          "output": "features/comments.mjs"
+        }
+      ],
+      "route": "/api/features/comments",
+      "migrations": [],
+      "component": "features/panel.tsx",
+      "tests": [
+        "features/check.mjs"
+      ],
+      "license": "MIT"
     }
   ],
   "modules": [
@@ -640,8 +731,23 @@
       "configurations": [
         { "id": "tracker-local", "lockfile": "catalog/base-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "no-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
         { "id": "tracker-local-auth", "lockfile": "package-lock.json", "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "local@0.1.0" } },
-        { "id": "tracker-docker-auth", "lockfile": "package-lock.json", "files": [{ "source": "compose.yaml", "output": "compose.yaml" }], "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } }
-      ],
+        { "id": "tracker-docker-auth", "lockfile": "package-lock.json", "files": [{ "source": "compose.yaml", "output": "compose.yaml" }], "modules": { "frontend": "react-vite@0.1.0", "backend": "express@0.1.0", "database": "sqlite@0.1.0", "auth": "better-auth@0.1.0", "chatbot": "no-chatbot@0.1.0", "deployment": "docker-compose@0.1.0" } },
+    {
+      "id": "tracker-local-kanban",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "kanban@1.0.0"
+      ]
+    }
+  ],
       "context": {
         "task-crud": { "sources": ["tracker/client.tsx", "tracker/server.mjs", "tracker/migrations/001-tasks.sql"], "tests": ["tests/starter.test.mjs"] },
         "account-sessions": { "sources": ["tracker/client.tsx", "auth/session.mjs", "tracker/server.mjs"], "tests": ["tests/starter.test.mjs"] }
@@ -1209,8 +1315,23 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "local@0.1.0"
           }
-        }
-      ],
+        },
+    {
+      "id": "reading-library-local-filters",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "filters@1.0.0"
+      ]
+    }
+  ],
       "context": {
         "paper-reading": {
           "sources": [
@@ -2474,8 +2595,72 @@
             "reporting@1.0.0",
             "activity@1.0.0"
           ]
-        }
-      ],
+        },
+    {
+      "id": "hackathon-team-local-kanban",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "kanban@1.0.0"
+      ]
+    },
+    {
+      "id": "hackathon-team-local-reporting-kanban",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "reporting@1.0.0",
+        "kanban@1.0.0"
+      ]
+    },
+    {
+      "id": "hackathon-team-local-activity-kanban",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "activity@1.0.0",
+        "kanban@1.0.0"
+      ]
+    },
+    {
+      "id": "hackathon-team-local-reporting-activity-kanban",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "reporting@1.0.0",
+        "activity@1.0.0",
+        "kanban@1.0.0"
+      ]
+    }
+  ],
     "context": {
       "hackathon-team": {
         "sources": [
@@ -3045,8 +3230,23 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "docker-compose@0.1.0"
           }
-        }
-      ],
+        },
+    {
+      "id": "service-sla-comments-docker-auth",
+      "lockfile": "catalog/ops-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "postgres@0.1.0",
+        "auth": "better-auth-pg@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "docker-compose@0.1.0"
+      },
+      "features": [
+        "comments@1.0.0"
+      ]
+    }
+  ],
       "context": {
         "service-sla": {
           "sources": [
@@ -3134,8 +3334,23 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "local@0.1.0"
           }
-        }
-      ],
+        },
+    {
+      "id": "practice-local-filters",
+      "lockfile": "catalog/base-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "sqlite@0.1.0",
+        "auth": "no-auth@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "local@0.1.0"
+      },
+      "features": [
+        "filters@1.0.0"
+      ]
+    }
+  ],
       "context": {
         "practice": {
           "sources": [
@@ -3300,8 +3515,23 @@
             "chatbot": "no-chatbot@0.1.0",
             "deployment": "docker-compose@0.1.0"
           }
-        }
-      ],
+        },
+    {
+      "id": "recruitment-comments-docker-auth",
+      "lockfile": "catalog/ops-lock.json",
+      "modules": {
+        "frontend": "react-vite@0.1.0",
+        "backend": "express@0.1.0",
+        "database": "postgres@0.1.0",
+        "auth": "better-auth-pg@0.1.0",
+        "chatbot": "no-chatbot@0.1.0",
+        "deployment": "docker-compose@0.1.0"
+      },
+      "features": [
+        "comments@1.0.0"
+      ]
+    }
+  ],
       "context": {
         "recruitment": {
           "sources": [
@@ -3388,6 +3618,443 @@
           ],
           "tests": [
             "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "placement",
+      "version": "0.1.0",
+      "name": "Campus Placement Portal",
+      "description": "Publish drives, check student GPA eligibility, apply and shortlist candidates.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "placement"
+      ],
+      "keywords": [
+        "campus placement",
+        "placement drives",
+        "student eligibility",
+        "job shortlisting"
+      ],
+      "files": [
+        {
+          "source": "placement/client.tsx",
+          "output": "placement/client.tsx"
+        },
+        {
+          "source": "placement/server.mjs",
+          "output": "placement/server.mjs"
+        },
+        {
+          "source": "placement/migrations/001-init.sql",
+          "output": "placement/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "placement/workflow.mjs",
+          "output": "placement/workflow.mjs"
+        }
+      ],
+      "defaultConfiguration": "placement-docker-auth",
+      "configurations": [
+        {
+          "id": "placement-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "placement": {
+          "sources": [
+            "placement/client.tsx",
+            "placement/server.mjs",
+            "placement/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "placement/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "freelance",
+      "version": "0.1.0",
+      "name": "Freelance Client Workspace",
+      "description": "Approve deliverables, invoice project milestones and track outstanding balances.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "freelance"
+      ],
+      "keywords": [
+        "freelance projects",
+        "client milestones",
+        "client workspace",
+        "freelance invoicing"
+      ],
+      "files": [
+        {
+          "source": "freelance/client.tsx",
+          "output": "freelance/client.tsx"
+        },
+        {
+          "source": "freelance/server.mjs",
+          "output": "freelance/server.mjs"
+        },
+        {
+          "source": "freelance/migrations/001-init.sql",
+          "output": "freelance/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "freelance/workflow.mjs",
+          "output": "freelance/workflow.mjs"
+        }
+      ],
+      "defaultConfiguration": "freelance-docker-auth",
+      "configurations": [
+        {
+          "id": "freelance-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "freelance": {
+          "sources": [
+            "freelance/client.tsx",
+            "freelance/server.mjs",
+            "freelance/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "freelance/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "warehouse",
+      "version": "0.1.0",
+      "name": "Warehouse Management System",
+      "description": "Transfer stock between locations and reconcile counted quantities with recorded movements.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "warehouse"
+      ],
+      "keywords": [
+        "warehouse management",
+        "warehouse transfers",
+        "cycle counts",
+        "stock reconciliation"
+      ],
+      "files": [
+        {
+          "source": "warehouse/client.tsx",
+          "output": "warehouse/client.tsx"
+        },
+        {
+          "source": "warehouse/server.mjs",
+          "output": "warehouse/server.mjs"
+        },
+        {
+          "source": "warehouse/migrations/001-init.sql",
+          "output": "warehouse/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "warehouse/workflow.mjs",
+          "output": "warehouse/workflow.mjs"
+        }
+      ],
+      "defaultConfiguration": "warehouse-docker-auth",
+      "configurations": [
+        {
+          "id": "warehouse-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "warehouse": {
+          "sources": [
+            "warehouse/client.tsx",
+            "warehouse/server.mjs",
+            "warehouse/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "warehouse/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "submission",
+      "version": "0.1.0",
+      "name": "Hackathon Submission Hub",
+      "description": "Register teams, revise submissions before deadlines and publish reviewed projects.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "submission"
+      ],
+      "keywords": [
+        "hackathon submission",
+        "team submissions",
+        "project showcase",
+        "submission deadlines"
+      ],
+      "files": [
+        {
+          "source": "submission/client.tsx",
+          "output": "submission/client.tsx"
+        },
+        {
+          "source": "submission/server.mjs",
+          "output": "submission/server.mjs"
+        },
+        {
+          "source": "submission/migrations/001-init.sql",
+          "output": "submission/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "submission/workflow.mjs",
+          "output": "submission/workflow.mjs"
+        }
+      ],
+      "defaultConfiguration": "submission-docker-auth",
+      "configurations": [
+        {
+          "id": "submission-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "submission": {
+          "sources": [
+            "submission/client.tsx",
+            "submission/server.mjs",
+            "submission/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "submission/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "roadmap",
+      "version": "0.1.0",
+      "name": "Personal Learning Roadmap",
+      "description": "Link prerequisite skills, save learning resources and schedule review after mastery.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "roadmap"
+      ],
+      "keywords": [
+        "learning roadmap",
+        "skill dependencies",
+        "skill prerequisites",
+        "learning milestones"
+      ],
+      "files": [
+        {
+          "source": "roadmap/client.tsx",
+          "output": "roadmap/client.tsx"
+        },
+        {
+          "source": "roadmap/server.mjs",
+          "output": "roadmap/server.mjs"
+        },
+        {
+          "source": "roadmap/migrations/001-init.sql",
+          "output": "roadmap/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "defaultConfiguration": "roadmap-local",
+      "configurations": [
+        {
+          "id": "roadmap-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "roadmap": {
+          "sources": [
+            "roadmap/client.tsx",
+            "roadmap/server.mjs",
+            "roadmap/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
           ]
         }
       }

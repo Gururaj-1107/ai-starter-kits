@@ -69,7 +69,8 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       ]) : [];
       const [current, historical, fingerprint] = baselines.map((result) => result.status === 'fulfilled' ? result.value : null);
       const reviewed = project ? await reviewProject(files, [current, historical, fingerprint].filter(Boolean)) : { project: null, baseline: null, changes: [] };
-      const upgrades = reviewed.baseline && historical && current && reviewed.baseline.baselineId === historical.baselineId
+      const studioPilot=['grant-tracker-local','construction-local','recruitment-docker-auth','restaurant-docker-auth'].includes(project?.configuration);
+      const upgrades = reviewed.baseline && current && (historical&&reviewed.baseline.baselineId === historical.baselineId||studioPilot&&fingerprint?.baselineId===reviewed.baseline.baselineId&&fingerprint.revision==='7d86929')
         && reviewed.baseline.baselineId !== current.baselineId
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
@@ -178,7 +179,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         <h4 id="upgrade-heading">Review starter upgrade</h4>
         <p>Your original ZIP stays intact. Back up your database and follow the upgraded README before using existing data.</p>
         <ul>{opened.upgrades.map(({ path, status, blockedBy }) => <li key={path}>
-          <code>{path}</code> {!opened.current.files.has(path)?'Removal':!opened.baseline.files.has(path)?'New file':path.endsWith('.sql')?'Review migration':path.startsWith('package')?'Dependency update':'Updated'} / {status === 'apply' ? <span>Update from starter</span> :
+          <code>{path}</code> {!opened.current.files.has(path)?'Removal':!Object.hasOwn(opened.baseline.hashes,path)?'New file':path.endsWith('.sql')?'Review migration':path.startsWith('package')?'Dependency update':'Updated'} / {status === 'apply' ? <span>Update from starter</span> :
             <><label>Resolve {path} <select value={choices.get(path) ?? ''} onChange={(event) =>
               setChoices(new Map(choices).set(path, event.target.value))}>
               <option value="">Choose a version</option><option value="local">Keep my change</option>

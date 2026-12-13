@@ -4,6 +4,7 @@ import {serveLocal,InvalidInput} from '../local-workspace/server.mjs';
 const cell=z.string().trim().min(1).max(120).regex(/^[^=+@,\-"\r\n][^,"\r\n]*$/);
 const problem=z.object({title:cell,topic:cell,difficulty:z.enum(['easy','medium','hard'])});
 serveLocal('practice',new URL('./migrations/001-init.sql',import.meta.url),(app,db)=>{
+  // feature registrations
   const add=db.prepare('INSERT OR IGNORE INTO problems(title,topic,difficulty) VALUES(?,?,?)');
   app.get('/api/desk',(_req,res)=>res.json({
     problems:db.prepare(`SELECT *,coalesce(revision<=date('now'),0) due FROM problems ORDER BY due DESC,revision,title`).all(),

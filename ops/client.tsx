@@ -21,6 +21,7 @@ export function OpsShell({ title, children }: { title: string; children: (user: 
     const session = await call<{ user: unknown } | null>('auth/get-session');
     setUser(session?.user ? await call<User>('me') : null);
   }
+  useEffect(()=>{window.dispatchEvent(new Event('session-changed'));},[user]);
   function run(action: () => Promise<void>) {
     setError(''); setLoading(true);
     void action().catch((failure: Error) => setError(failure.message)).finally(() => setLoading(false));

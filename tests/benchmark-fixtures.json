@@ -834,6 +834,76 @@
       "remainingChecks": [
         "The bill uses the price recorded on the order."
       ]
+    },
+    {
+      "id": "placement-first-change",
+      "configuration": "placement-docker-auth",
+      "area": "placement",
+      "brief": "Campus Placement Portal. Filter open drives by eligibility.",
+      "scratchPrompt": "Build this starter workflow. Publish drives, check student GPA eligibility, apply and shortlist candidates. Filter open drives by eligibility.",
+      "remainingTask": "Filter open drives by eligibility.",
+      "prebuiltChecks": [
+        "Only eligible students can apply."
+      ],
+      "remainingChecks": [
+        "Demonstrate placement drives before and after applying the change."
+      ]
+    },
+    {
+      "id": "freelance-first-change",
+      "configuration": "freelance-docker-auth",
+      "area": "freelance",
+      "brief": "Freelance Client Workspace. Export outstanding balances by client.",
+      "scratchPrompt": "Build this starter workflow. Approve deliverables, invoice project milestones and track outstanding balances. Export outstanding balances by client.",
+      "remainingTask": "Export outstanding balances by client.",
+      "prebuiltChecks": [
+        "Only approved milestones can be invoiced."
+      ],
+      "remainingChecks": [
+        "Demonstrate client milestones before and after applying the change."
+      ]
+    },
+    {
+      "id": "warehouse-first-change",
+      "configuration": "warehouse-docker-auth",
+      "area": "warehouse",
+      "brief": "Warehouse Management System. Add a location stock threshold.",
+      "scratchPrompt": "Build this starter workflow. Transfer stock between locations and reconcile counted quantities with recorded movements. Add a location stock threshold.",
+      "remainingTask": "Add a location stock threshold.",
+      "prebuiltChecks": [
+        "The movement history shows signed adjustments."
+      ],
+      "remainingChecks": [
+        "Demonstrate warehouse transfers before and after applying the change."
+      ]
+    },
+    {
+      "id": "submission-first-change",
+      "configuration": "submission-docker-auth",
+      "area": "submission",
+      "brief": "Hackathon Submission Hub. Add a showcase category filter.",
+      "scratchPrompt": "Build this starter workflow. Register teams, revise submissions before deadlines and publish reviewed projects. Add a showcase category filter.",
+      "remainingTask": "Add a showcase category filter.",
+      "prebuiltChecks": [
+        "Only published projects appear in the showcase."
+      ],
+      "remainingChecks": [
+        "Demonstrate team submissions before and after applying the change."
+      ]
+    },
+    {
+      "id": "roadmap-first-change",
+      "configuration": "roadmap-local",
+      "area": "roadmap",
+      "brief": "Personal Learning Roadmap. Filter skills by next review date.",
+      "scratchPrompt": "Build this starter workflow. Link prerequisite skills, save learning resources and schedule review after mastery. Filter skills by next review date.",
+      "remainingTask": "Filter skills by next review date.",
+      "prebuiltChecks": [
+        "The dependent milestone unlocks."
+      ],
+      "remainingChecks": [
+        "Demonstrate skill dependencies before and after applying the change."
+      ]
     }
   ]
 }

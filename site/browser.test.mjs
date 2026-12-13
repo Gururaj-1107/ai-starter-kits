@@ -383,7 +383,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('A checklist and task tracker for my team', /Task Tracker/, 'tracker-local');
   await presets.getByRole('button', { name: /Docker Compose.*Better Auth/ }).press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'tracker-docker-auth');
-  await presets.getByRole('button', { name: /Local Node.js.*No sign-in/ }).press('Enter');
+  await presets.getByRole('button', { name: /Local Node.js SQLite.*No sign-in/ }).press('Enter');
   await page.getByLabel('Authentication', { exact: true }).selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
@@ -1628,3 +1628,85 @@ test('catalog favorites persist by choice and comparison stays limited to three'
   await page.getByLabel('Capability or collection').selectOption('favorites');
   assert.equal(await page.locator('.catalog-gallery-card').count(),1);
 });
+
+for(const [term,title] of [['placement drives','Campus Placement Portal'],['freelance projects','Freelance Client Workspace'],['warehouse management','Warehouse Management System'],['hackathon submission','Hackathon Submission Hub'],['learning roadmap','Personal Learning Roadmap']]){
+ test('interactive catalog sample for '+title,{timeout:35000},async t=>{
+   const origin=await previewOrigin(t);
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:390,height:820}});
+   page.setDefaultTimeout(8000);
+   await page.goto(origin+'catalog/');
+   await page.locator('.catalog-gallery-search input').waitFor();
+   await page.keyboard.press('/');
+   await page.keyboard.type(term);
+   const item=page.locator('.catalog-entry').filter({hasText:title}).first();
+   await item.locator('summary').click();
+   const sample=item.locator('.kit-detail section');
+   await sample.locator('input').fill('7');
+   if(term==='hackathon submission'){
+     assert.ok(await sample.locator('button').isDisabled());
+     await sample.locator('input').fill('3');
+   }
+   await sample.locator('button').click();
+   assert.equal(await sample.locator('li').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ });
+}
+for(const [term,expected] of [['kanban','Hackathon Team'],['comments','Recruitment Pipeline'],['filters','Coding Practice Journal']]){
+ test('capability filter '+term,{timeout:25000},async t=>{
+   const origin=await previewOrigin(t);
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage();page.setDefaultTimeout(7500);
+   await page.goto(origin+'catalog/');
+   await page.getByLabel('Capability or collection').selectOption(term);
+   assert.equal(await page.locator('.catalog-entry').count(),2);
+   await page.locator('.catalog-gallery-card').filter({hasText:expected}).click();
+   assert.ok(new URL(page.url()).searchParams.get('configuration').includes(term));
+ });
+}
+for(const scenario of ['requirements','theme','team','budget','memory']){
+ test('Studio browser workflow '+scenario,{timeout:35000},async t=>{
+   const origin=await previewOrigin(t);
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage();page.setDefaultTimeout(9000);
+   await page.goto(origin+'plan/');
+   const click=name=>page.getByRole('button',{name,exact:true}).click();
+   await click('Try a study planner example');await click('Review requirements');
+   if(scenario==='requirements'){
+     await page.getByText('Detected project scope').waitFor();
+     await click('Add requirement');
+     await click('Find starters');
+     await page.getByRole('alert').filter({hasText:'empty rows'}).waitFor();return;
+   }
+   await click('Find starters');
+   await page.getByRole('button',{name:/Study Planner.*Schedule study sessions/i}).click();
+   await page.getByLabel(/Contributor and responsibility/).first().fill('Sam');
+   await click('Customize project');
+   if(scenario==='theme'){
+     const font=page.getByLabel('Typeface');
+     await font.selectOption('Georgia');await click('Undo');assert.equal(await font.inputValue(),'system-ui');
+     await click('Redo');assert.equal(await font.inputValue(),'Georgia');return;
+   }
+   await click('Prepare export');
+   if(scenario==='budget'){
+     const field=page.getByLabel('Target input budget');
+     await field.selectOption('1000');
+     await page.locator('meter').waitFor();assert.equal(await field.inputValue(),'1000');return;
+   }
+   if(scenario==='team'){
+     await page.locator('summary').filter({hasText:'Sam'}).click();
+     await page.getByLabel('Supporting evidence').fill('Printed');
+     await page.getByLabel('Check outcome').selectOption('passed');
+     const pending=page.waitForEvent('download');
+     await click('Export progress');
+     const path=await (await pending).path();
+     await page.getByLabel('Import progress report').setInputFiles(path);
+     await click('Accept incoming results');return;
+   }
+   await page.getByText('Files changed from the preset').click();
+   await page.getByText('PROJECT_MEMORY.md',{exact:true}).waitFor();
+ });
+}

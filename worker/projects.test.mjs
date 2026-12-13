@@ -7,7 +7,7 @@ import { handleProjects } from './projects.mjs';
 test('private drafts enforce ownership, optimistic updates, retention, and deletion', async (t) => {
   const database = new DatabaseSync(':memory:');
   t.after(() => database.close());
-  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql']) database.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
+  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql','0007_studio.sql']) database.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), 'utf8'));
   const user = database.prepare("INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES (?, ?, ?, 1, '2026-12-09', '2026-12-09')");
   user.run('a', 'A', 'a@example.com'); user.run('b', 'B', 'b@example.com');
   const db = { prepare(sql) { return { bind(...args) { const statement = database.prepare(sql); return {

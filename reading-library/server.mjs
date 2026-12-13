@@ -8,6 +8,7 @@ const input = z.strictObject({ title: z.string().trim().min(1).max(180), topic: 
 const update = z.strictObject({ stage, notes: z.string().trim().max(3000) });
 
 serveLocal('reading-library', new URL('./migrations/001-reading.sql', import.meta.url), (app, db) => {
+  // feature registrations
   const list = db.prepare('SELECT * FROM papers ORDER BY topic COLLATE NOCASE, title COLLATE NOCASE, id');
   const add = db.prepare('INSERT INTO papers(title,topic,doi) VALUES (?,?,?) ON CONFLICT(doi) DO NOTHING');
   app.get('/api/papers', (_req, res) => res.json(list.all()));

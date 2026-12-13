@@ -8,6 +8,53 @@ export async function verifyDeliveryOps(kind, origin, grant) {
   const get=async (route,cookie,status=200)=>(await request(origin,route,{cookie,status})).data;
   const post=async (route,cookie,body,status=200)=>(await request(origin,route,{method:'POST',cookie,body,status})).data;
   const adminId=(await get('me',admin)).id;
+  const pair={placement:['employer','student'],freelance:['freelancer','client'],warehouse:['manager','operator'],submission:['organizer','participant']}[kind];
+  if(pair){
+    const client=(await get('me',member)).id;
+    await grant(pair[0],adminId);await grant(pair[1],client);
+    await get('workspace',other,403);
+    const board=()=>get('workspace',admin);
+    let verify;
+    if(kind==='placement'){
+      const {id:drive}=await post('drive',admin,{title:'Intern',minimum:7});
+      await post('profile',member,{name:'Test',gpa:5});
+      await post('apply',member,{drive},409);
+      await post('profile',member,{name:'Test',gpa:8});
+      const {id:application}=await post('apply',member,{drive});
+      await post('offer',admin,{application},409);
+      await post('shortlist',admin,{application});await post('offer',admin,{application});
+      verify=async()=>assert.equal((await board()).applications[0].status,'placed');
+    }else if(kind==='freelance'){
+      const {id:project}=await post('project',admin,{title:'App',client});
+      const {id:milestone}=await post('milestone',admin,{project,title:'UI',cents:505});
+      await post('invoice',admin,{milestone},409);
+      await post('submit',admin,{milestone,deliverable:'v1'});
+      await post('approve',member,{milestone});await post('invoice',admin,{milestone});
+      verify=async()=>assert.equal(Number((await board()).balances[0].outstanding_cents),505);
+    }else if(kind==='warehouse'){
+      const {id:source}=await post('receive',admin,{sku:'Box',location:'A',units:10});
+      await post('transfer',member,{source,destination:'B',units:11},409);
+      await post('transfer',member,{source,destination:'B',units:4});
+      await post('count',admin,{source,counted:5});
+      verify=async()=>assert.equal((await board()).history[0].delta,-1);
+    }else{
+      const {id:challenge}=await post('challenge',admin,{title:'Lab',deadline:new Date(Date.now()+3600000).toISOString()});
+      const {id:team}=await post('register',member,{name:'Blue',challenge});
+      const {id:revision}=await post('revise',member,{team,title:'Test',summary:'Demo'});
+      await post('publish',admin,{team},409);
+      await post('approve',admin,{revision});await post('publish',admin,{team});
+      verify=async()=>assert.equal((await get('showcase'))[0].title,'Test');
+    }
+    return {cookie:admin,verify,verifyDemo:verify};
+  }
+  async function comments(record,denied){
+    const path='features/comments';
+    if((await fetch(origin+'/api/'+path,{headers:{Cookie:admin}})).status===404)return;
+    const data={record,body:'Reviewed'};
+    await post(path,admin,data);await post(path,denied,data,404);
+    assert.deepEqual(await get(path,denied),[]);
+    assert.equal((await get(path,admin))[0].messages[0].body,'Reviewed');
+  }
   if(kind==='recruitment'){
     await grant('recruiter',adminId);
     const reviewer=(await get('me',member)).id;
@@ -15,6 +62,7 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     await grant('reviewer',(await get('me',other)).id);
     const {id:job}=await post('jobs',admin,{title:'Engineer'},201);
     const {id}=await post('candidates',admin,{job,candidate:'Test'},201);
+    await comments(id,other);
     await post('decision',admin,{id,stage:'hired'},409);
     await post('schedule',admin,{id,reviewer,interview:new Date(Date.now()+3600000).toISOString()});
     assert.deepEqual((await get('board',other)).candidates,[]);
@@ -56,6 +104,7 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     const staff=(await get('me',other)).id;
     await grant(judging?'judge':'agent',staff);
     const {id}=await post(path,member,judging?{title:'Orbit',summary:'Student tools'}:{subject:'Private issue',priority:'urgent'},201);
+    if(!judging)await comments(id,outsider);
     const route=path+'/'+id+'/';
     assert.deepEqual(await get(path,outsider),[]);
     await post(route+'assign',member,{},403);
