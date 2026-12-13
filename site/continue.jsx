@@ -44,6 +44,8 @@ export function Evidence({opened,evidence,task}){
       <p>{health.upgradeChanges} available file changes / {health.conflicts.length} conflicts / {health.pending.length} pending tasks</p>
       <p>Missing environment declarations / {health.missing.join(', ')||'None detected'}</p>
       <p>Changed package or migration files / {[...health.dependencies,...health.migrations].join(', ')||'None detected'}</p>
+      {health.revision&&<p>Recognized catalog revision {health.revision}</p>}
+      <ul>{[...health.packages,...health.problems].map((p,i)=><li key={i}>{p}</li>)}</ul>
       <details><summary>Review repair prompt</summary><pre>{health.repair}</pre></details>
       <button onClick={()=>saveHealth(JSON.stringify(health,null,2),'project-health.json','application/json')}>Export health report</button>
     </section>

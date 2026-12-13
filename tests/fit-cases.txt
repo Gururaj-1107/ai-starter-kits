@@ -118,3 +118,83 @@ equipment-lending|An equipment reservation desk for our makerspace
 construction|Budget the construction costs of our house
 restaurant|Handle restaurant service at tables
 practice|A personal coding practice journal
+tracker|Without login I want a task list for our chores
+tracker|Track chores but avoid Docker
+tracker|Optional emails after I complete tasks
+tracker|Task list or a private notebook? No PostgreSQL
+tracker|Team leaders track tasks. Prefer SQLite
+help-desk|Knowledge base for answering questions. No login
+help-desk|Find support articles without Docker
+help-desk|Support articles for teachers. Prefer sign in
+help-desk|Is a self service FAQ enough?
+help-desk|Avoid PostgreSQL. Need searchable articles
+study-planner|Plan revision sessions without calendar export
+study-planner|Prefer SQLite for study sessions
+study-planner|No Docker. Track study minutes before exams
+study-planner|Can we plan my study week without login?
+study-planner|Weekly study workload rather than a timetable
+practice|Competitive programming without Docker
+practice|Coding practice. Avoid PostgreSQL
+practice|Prefer SQLite for competitive programming
+practice|Coding practice or a list of tutorials?
+practice|A coding practice log without accounts
+construction|Construction costs for our workshop. No login
+construction|Can a construction cost planner export estimates?
+construction|Avoid Docker. Manage construction costs
+construction|Calculate construction costs in SQLite
+construction|Construction costs for a house without PostgreSQL
+roadmap|Learning roadmap without Docker
+roadmap|Which skill dependencies block my project?
+roadmap|Study roadmap. Prefer SQLite
+roadmap|Learning path with optional deadline alerts
+roadmap|Skill dependencies without sign in
+warehouse|Warehouse transfers. Avoid SQLite
+warehouse|Prefer PostgreSQL for warehouse stock
+warehouse|Is warehouse management enough for two depots?
+warehouse|Warehouse inventory with optional notifications
+warehouse|Warehouse stock. Require accounts
+placement|Students need a placement portal with sign in
+placement|Campus placement. Exclude SQLite
+placement|Placement drives using PostgreSQL
+placement|Can we automate student recruitment?
+placement|Placement portal for graduating students. Require Docker
+freelance|Freelance projects. No SQLite
+freelance|Client milestones using PostgreSQL
+freelance|Prefer Docker for freelancer invoices
+freelance|Freelance client portal or spreadsheet?
+freelance|Require login for client milestones
+submission|Hackathon submissions. Require Docker
+submission|Prefer PostgreSQL for team submissions
+submission|Hackathon showcase without SQLite
+submission|Do we need team submissions for judging?
+submission|Hackathon submission with optional certificates
+recruitment|Recruitment pipeline. Avoid SQLite
+recruitment|Prefer Docker for applicant tracking
+recruitment|Applicant tracking before hiring decisions
+recruitment|Is a recruitment pipeline right for a small business?
+recruitment|Require accounts for applicant tracking
+restaurant|Restaurant orders. No SQLite
+restaurant|Restaurant service with optional payments
+restaurant|Prefer PostgreSQL for restaurant orders
+restaurant|Can staff share restaurant orders?
+restaurant|Require Docker for restaurant service
+csv-review|Clean spreadsheet data without Docker
+csv-review|No accounts. Spot duplicate rows
+csv-review|Find missing cells or fix encoding?
+csv-review|Prefer SQLite for CSV review
+csv-review|Avoid PostgreSQL and clean a CSV
+grant-tracker|Track grant deadlines without sign in
+grant-tracker|Can our lab use a grant application tracker?
+grant-tracker|Grant application tracker. No Docker
+grant-tracker|Track grant deadlines using SQLite
+grant-tracker|Prefer no login for our grant application tracker
+hackathon-team|Skill matching. No Docker
+hackathon-team|Prefer SQLite for hackathon team formation
+hackathon-team|Is skill matching enough to pair students?
+hackathon-team|Hackathon team planning without accounts
+hackathon-team|Avoid PostgreSQL for skill matching
+events|Prefer Docker for an event standby list
+events|Event registration without SQLite
+events|Can we promote waiting attendees automatically?
+events|Require accounts for event registration
+events|Capacity limited workshop with optional reminders

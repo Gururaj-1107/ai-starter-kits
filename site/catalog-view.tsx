@@ -261,7 +261,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     </section>}
     <div className="catalog-gallery-tools">
       <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
-        <input type="search" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
+        <input type="search" accessKey="k" onKeyDown={e=>{if(e.key==='Escape'){setSearch('');setPage(0);}}} value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
       </label>
       <div className="catalog-gallery-facets">{facets.map(({ key, label }) => <div className="catalog-facet" key={key}>
         <select aria-label={`Filter by ${label.toLowerCase()}`} data-active={Boolean(filters[key])} value={filters[key]}
@@ -310,6 +310,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </span>
       </button>
+      <a className="starter-detail-link" href={siteHref('starter/?id='+template.id)}>Explore {template.name}</a>
       <Detail t={template}/>
       <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
         <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}

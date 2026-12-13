@@ -15,7 +15,7 @@
     "starter:create": "node catalog/starter.mjs create",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env tracker/server.mjs",
-    "test": "node --test site/architect.test.mjs site/intelligence.test.mjs site/doctor.test.mjs tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
+    "test": "node --test site/records.test.mjs site/architect.test.mjs site/intelligence.test.mjs site/doctor.test.mjs tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
     "site:dev": "vite --config site/vite.config.mjs",
     "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",

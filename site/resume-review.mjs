@@ -28,15 +28,16 @@ export const checkpointLimit = 128 * 1024;
 
 export async function catalogBaseline(project) {
   if (project.schemaVersion !== 2) return null;
-  const [older, newer, delivery, run, architect, studio] = await Promise.all([
+  const [older, newer, delivery, run, architect, studio2, studio] = await Promise.all([
     import('./baselines/catalog-b34652b.json', { with: { type: 'json' } }),
     import('./baselines/catalog-be09228.json', { with: { type: 'json' } }),
     import('./baselines/catalog-b87175f.json', { with: { type: 'json' } }),
     import('./baselines/catalog-09793de.json', { with: { type: 'json' } }),
     import('./baselines/catalog-444a31c.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-e246bda.json', { with: { type: 'json' } }),
     import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
   ]);
-  return [studio.default,architect.default, run.default, delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
+  return [studio.default,studio2.default,architect.default, run.default, delivery.default, newer.default, older.default].filter(({ schemaVersion }) => schemaVersion === 1)
     .flatMap(({ entries,revision }) => entries.map(e=>({...e,revision}))).find(({ baselineId }) => baselineId === project.baselineId) ?? null;
 }
 

@@ -13,14 +13,14 @@ import { ProjectMatches } from './project-matches.jsx';
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
 import { projectSetup } from './project-setup.mjs';
-import { Workspace } from './workspace.tsx';
-import { LoginPage } from './login.tsx';
+const Workspace=lazy(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
+const LoginPage=lazy(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
 import { LiveDemo } from './live-demo.tsx';
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
-import { Documentation } from './documentation.tsx';
+const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
 const liveDemos = new Set(['grocery', 'retail', 'employees', 'chat']);
@@ -31,7 +31,8 @@ const OpenProject = lazy(() => import('./open-project.jsx'));
 const Community = lazy(() => import('./community.jsx'));
 const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
 const Studio = lazy(()=>import('./plan.jsx'));
-const pageTitles = {
+const StarterPage=lazy(()=>import('./starter-page.jsx'));
+const pageTitles = {starter:'Starter details',
   plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
   saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
@@ -333,6 +334,8 @@ function App() {
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
+      <Suspense fallback={<p role="status">Loading page...</p>}>
+      {route.page==='starter'&&<StarterPage catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
         <h2 id="switch-title">Switch starters?</h2>
         <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -438,7 +441,7 @@ function App() {
           }} />
         {error && <p className="error" role="alert">{error}</p>}
       </>}
-    </main>
+    </Suspense></main>
     <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href={siteHref('benchmark-results.json')}>Offline benchmark results</a>

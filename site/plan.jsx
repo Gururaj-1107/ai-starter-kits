@@ -32,7 +32,10 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
     }catch(err){warn(err.message);}
   }
   useEffect(()=>{if(opened)restore(opened);},[opened]);
-  const ranking=useMemo(()=>step===2?recommendProject(catalog,rows.filter(r=>r.priority!=='clarify'&&r.decision!=='later').map(r=>r.text),plan.setup):null,[step,rows,plan.setup,catalog]);
+  const ranking=useMemo(()=>{
+    const active=rows.filter(r=>r.priority!=='clarify'&&r.decision!=='later');
+    return step===2?recommendProject(catalog,active.map(r=>r.text),plan.setup,active.map(r=>r.priority)):null;
+  },[step,rows,plan.setup,catalog]);
   const eligible=ranking?.eligible??[];
   const resolved=plan.configuration?catalog.resolve(plan.configuration):null;
   const current=eligible.find(item=>item.configuration.id===plan.configuration);
@@ -42,7 +45,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
   function choose(item){
     const switchTemplate=item.template.id!==resolved?.template.id;
     const areas=reviewContext(item);
-    patch({configuration:item.configuration.id,...(switchTemplate?{name:item.template.name,slug:item.template.id,description:item.template.description}:{}),
+    patch({configuration:item.configuration.id,...(switchTemplate?{studio:{...plan.studio,models:undefined},name:item.template.name,slug:item.template.id,description:item.template.description}:{}),
       requirements:rows.map(r=>r.area&&!areas.some(a=>a.id===r.area)?{...r,area:''}:r)});
   }
   function field(key,label){
@@ -99,7 +102,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
       {rows.map((r,i)=><div className="arc-row" key={i}>
         <input aria-label={'Requirement '+(i+1)} maxLength="500" value={r.text} onChange={e=>edit(i,{text:e.target.value})}/>
         <select aria-label={'Priority '+(i+1)} value={r.priority} onChange={e=>edit(i,{priority:e.target.value})}>
-          <option value="required">Required</option><option value="optional">Optional</option><option value="clarify">Clarify</option></select>
+          <option value="required">Required</option><option value="preferred">Preferred</option><option value="optional">Optional</option><option value="clarify">Clarify</option></select>
         <button onClick={()=>patch({requirements:rows.filter((_,n)=>n!==i),studio:{...plan.studio,assignments:Object.fromEntries(rows.map((_,n)=>n).filter(n=>n!==i).map((n,k)=>['step-'+(k+1),plan.studio.assignments['step-'+(n+1)]??'']))}})}>Remove</button>
       </div>)}
       <button disabled={rows.length>=24} onClick={()=>patch({requirements:[...rows,newRow('')]})}>Add requirement</button>
@@ -109,7 +112,9 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <p>{ranking.suggestions.length?'Best matches for your brief. Review the evidence for each requirement below.':'No direct keyword matches. Choose a foundation manually.'}</p>
         <div className="arc-grid">{ranking.suggestions.map(s=><button className="arc-pick" key={s.template.id} aria-pressed={current?.template.id===s.template.id} onClick={()=>choose(s)}>
           <strong>{s.template.name}</strong><span>{s.template.description}</span>
-          <small>{s.remaining} remaining or unclear / {s.coverage} keyword matches / {s.traits.database} / {s.traits.deployment}</small></button>)}</div>
+          <small>{s.remaining} remaining or unclear / {s.coverage} keyword matches / {s.traits.database} / {s.traits.deployment}</small>
+          {s.requirementsCovered.map((m,i)=><small key={i}>{m.status==='included'?'Ready':m.featureMatches.length?'Partial':'Review'} / {m.requirement}</small>)}
+          </button>)}</div>
         <label>All compatible starters<select value={current?.template.id??''} onChange={e=>choose(choices.find(x=>x.template.id===e.target.value))}>
           <option value="" disabled>Choose a starter</option>{choices.map(x=><option key={x.template.id} value={x.template.id}>{x.template.name}</option>)}</select></label>
       </>}
@@ -147,7 +152,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <label>Agent instructions<select value={plan.agent} onChange={e=>patch({agent:e.target.value})}>{Object.entries(agents).map(([k,path])=><option key={k} value={k}>{k} / {path}</option>)}</select></label>
       </div>
       <div className="arc-block">{themed.includes(resolved.template.id)?<>
-        <h2>Live preview</h2><Customizer plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
+        <h2>Live preview</h2><Customizer starter={resolved.template.id} plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
     </div>}
     {step===4&&result&&<Review result={result} resolved={resolved} onSave={onSave}/>}
     {error&&<p role="alert" className="error">{error}</p>}
