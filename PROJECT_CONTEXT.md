@@ -5,7 +5,7 @@ Students, hackathon teams and developers can discover an original working full-s
 
 ## Project Architect
 
-See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 46 starters and 62 presets. Keep 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
+See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 51 starters and 76 presets. Keep 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
 
 ## Source of truth
 - Check git status -sb, git log -1, git fetch origin and gh pr list before resuming. Inspect outstanding diffs before changing branches. Counts come from catalog/catalog.json and its configuration lists.

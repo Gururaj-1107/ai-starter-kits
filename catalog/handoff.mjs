@@ -1,4 +1,12 @@
 const capabilityNames = {
+  comments: 'Private discussions',
+  filters: 'Saved filters',
+  kanban: 'Kanban board',
+  roadmap: 'Skill dependencies',
+  submission: 'Team submissions',
+  warehouse: 'Warehouse transfers',
+  freelance: 'Client milestones',
+  placement: 'Placement drives',
   restaurant: 'Restaurant orders',
   recruitment: 'Interview scheduling',
   construction: 'Construction costs',

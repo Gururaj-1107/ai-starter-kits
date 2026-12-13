@@ -3,7 +3,8 @@ import {Failure,input,requireRole,serve} from '../ops/server.mjs';
 
 const text=z.string().trim().min(1).max(160);
 const score=z.coerce.number().int().min(1).max(5);
-await serve('recruitment','recruitment/migrations/001-init.sql',(app,db)=>{
+await serve('recruitment','recruitment/migrations/001-init.sql',async(app,db)=>{
+  // feature registrations
   app.get('/api/board',async(_req,res)=>{
     const {id,role}=res.locals.user;
     const {rows}=await db.query(`SELECT c.*,j.title FROM candidates c JOIN jobs j ON c.job=j.id

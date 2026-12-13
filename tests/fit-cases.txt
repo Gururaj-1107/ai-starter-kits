@@ -58,3 +58,63 @@ recruitment|Schedule interviews for an open job
 practice|Keep a practice journal of contest problems
 restaurant|Restaurant billing in Docker
 construction|Record material purchases for a building
+placement|Campus placement drives and GPA eligibility
+freelance|Manage freelance projects for clients
+warehouse|Warehouse stock with movement history
+submission|Hackathon submissions for teams
+roadmap|Learning path for skills
+placement|Screen student eligibility for offers
+freelance|Client workspace for designers
+warehouse|Stock reconciliation for physical bins
+submission|Review a project showcase with deadlines
+roadmap|Learning milestones with dependencies
+placement|A placement portal for graduating students
+freelance|Send freelancer invoices for approved work
+warehouse|Support cycle counts for goods
+submission|Keep team submissions private until approved
+roadmap|Build a learning roadmap using SQLite
+placement|Job shortlisting by employers
+freelance|Client milestones with sign-in
+warehouse|Warehouse transfers with PostgreSQL
+submission|Submission deadlines for teams with Docker
+roadmap|Skill prerequisites for online classes
+tracker|Use a kanban board for a checklist
+study-planner|Add calendar export to a study planner
+recruitment|Interview candidates using a recruitment pipeline with discussion threads
+practice|Saved filters for coding practice
+reading-library|Save searches for my reading library
+hackathon-team|Hackathon team collaboration with kanban
+service-sla|Record comments on service requests
+grant-tracker|Grant application tracker and calendar export
+construction|Monitor material purchases in a construction budget
+restaurant|Record restaurant orders and manage a kitchen
+study-planner|Plan revision sessions and measure time spent
+tracker|A tool to complete tasks without Docker
+tracker|Task list for my weekly shopping
+help-desk|Knowledge base for new hires
+help-desk|Searchable articles on product onboarding
+help-desk|FAQ with help articles for my club
+approvals|Employee purchase approval process
+inventory|Manage my inventory of school equipment
+events|Allow event registration for a science fair
+lending|Equipment lending for photographers
+volunteers|Volunteer scheduling for a festival
+assignments|An assignment grading app for college
+incidents|Incident response for a small team
+csv-review|I want csv data review without sign-in
+hackathon-judging|Hackathon judging with independent teams
+subscription-planner|Calculate recurring expenses for subscriptions
+experiment-tracker|Collect a research experiment log
+service-sla|Escalate service requests to dispatchers
+public-changelog|Keep a public changelog of improvements
+recipe-scaling|Recipe scaling by portions for families
+dataset-labeling|Dataset labeling for images and text
+chat|Start a real time chat with my colleagues
+grocery|Build a grocery management system for a shop
+retail|Retail e-commerce with customer accounts
+employees|Employee management system for HR
+translation-review|Translation review queue for editors
+equipment-lending|An equipment reservation desk for our makerspace
+construction|Budget the construction costs of our house
+restaurant|Handle restaurant service at tables
+practice|A personal coding practice journal

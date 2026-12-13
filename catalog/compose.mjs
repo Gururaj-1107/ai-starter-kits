@@ -10,7 +10,7 @@ const opsFiles = ['ops/database.mjs', 'ops/roles.mjs', 'ops/grant-role.mjs', 'op
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 export function featurePaths(feature) {
-  return [...feature.files.map(f=>f.source),feature.component,...feature.tests,'local-workspace/desk.tsx','local-workspace/client.ts'];
+  return [...feature.files.map(f=>f.source),feature.component,...feature.tests,'local-workspace/desk.tsx','local-workspace/client.ts','ops/style.css'];
 }
 
 export function sourcePaths(catalog, templateId, includeFeatures=true) {
@@ -84,13 +84,13 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
   if (postgres) for (const path of [...opsFiles, `${template.id}/demo.sql`]) add(path, source(path));
   if (resolved.features.length) {
-    for(const path of ['local-workspace/desk.tsx','local-workspace/client.ts','features/panel.tsx','features/check.mjs'])
+    for(const path of ['local-workspace/desk.tsx','local-workspace/client.ts','ops/style.css','features/panel.tsx','features/check.mjs'])
       if(!files.has(path)) add(path,source(path));
     const imports=[], registrations=[];
     for(const [index,feature] of resolved.features.entries()){
       for(const file of feature.files) add(file.output,source(file.source));
       imports.push("import {register as feature"+index+"} from '../features/"+feature.id+".mjs';");
-      registrations.push("  feature"+index+"(app,db,'"+template.id+"');");
+      registrations.push("  "+(postgres?"await ":"")+"feature"+index+"(app,"+(template.id==="tracker"?"database":"db")+",'"+template.id+"');");
     }
     const marker='  // feature registrations';
     if(files.get(runtime).split(marker).length!==2) throw new Error('Missing registration point.');
@@ -131,6 +131,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   if (docker) {
     if (!files.has('compose.yaml')) throw new Error(`${configurationId} needs a Compose definition.`);
     const dockerfile = source('Dockerfile').replaceAll('tracker', template.id)
+      .replace('USER node',resolved.features.length?'COPY --from=build /app/features ./features\nUSER node':'USER node')
       .replace('USER node', postgres ? 'COPY --from=build /app/ops ./ops\nUSER node' : 'USER node');
     add('Dockerfile', authenticated ? dockerfile : dockerfile.replace('COPY --from=build /app/auth ./auth\n', ''));
     add('.dockerignore', source('.dockerignore'));
@@ -222,6 +223,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     'For a local repair prompt, paste the single JSON line from `node doctor.mjs --json` into Run your project. Never paste .env or logs.', '');
   setup.push('', '## Local verification', '', 'With host dependencies installed and app stopped, run `npm run verify` in a trusted checkout. For PostgreSQL start the bundled database and configure the local URL first. This runs doctor, build and tests and replaces verification.json with check outcomes and source fingerprints. Import the report in Continue project. Never run commands from an untrusted archive.');
   for(const feature of resolved.features) setup.push('',feature.label+' is available below the workflow and via GET '+feature.route+'.');
+  setup.push('', '## Continue development', '', 'Use Continue project to review edits locally. Keep a copy of your original archive before applying upgrades.');
   add('README.md', `# ${template.name}\n\n${template.description}\n\n${setup.join('\n')}\n`);
   add('THIRD_PARTY_NOTICES.md', '# Upstream projects\n\n' + modules.map(({ id, provenance }) =>
     `- ${id} — ${provenance.source} (${provenance.license})`).join('\n') + '\n\nDependency versions are recorded in `package-lock.json`. Installed packages include their own license notices.\n');

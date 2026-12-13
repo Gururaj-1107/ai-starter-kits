@@ -1,6 +1,11 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  roadmap: {"name": "Personal Learning Roadmap", "accounts": 1, "actions": ["Add a skill and a dependent skill. Complete the prerequisite first."], "result": "The dependent milestone unlocks.", "task": {"area": "roadmap", "text": "Filter skills by next review date.", "checks": ["Demonstrate skill dependencies before and after applying the change."]}},
+  submission: {"name": "Hackathon Submission Hub", "accounts": 2, "actions": ["Create a challenge, submit a team project and publish an approved revision."], "result": "Only published projects appear in the showcase.", "task": {"area": "submission", "text": "Add a showcase category filter.", "checks": ["Demonstrate team submissions before and after applying the change."]}},
+  warehouse: {"name": "Warehouse Management System", "accounts": 2, "actions": ["Receive units, transfer stock and reconcile a physical count."], "result": "The movement history shows signed adjustments.", "task": {"area": "warehouse", "text": "Add a location stock threshold.", "checks": ["Demonstrate warehouse transfers before and after applying the change."]}},
+  freelance: {"name": "Freelance Client Workspace", "accounts": 2, "actions": ["Create a client project, submit a deliverable and approve it as the client."], "result": "Only approved milestones can be invoiced.", "task": {"area": "freelance", "text": "Export outstanding balances by client.", "checks": ["Demonstrate client milestones before and after applying the change."]}},
+  placement: {"name": "Campus Placement Portal", "accounts": 2, "actions": ["Publish a drive, create a student profile, apply and shortlist the application."], "result": "Only eligible students can apply.", "task": {"area": "placement", "text": "Filter open drives by eligibility.", "checks": ["Demonstrate placement drives before and after applying the change."]}},
   restaurant: {"name": "Restaurant Service", "accounts": 3, "actions": ["Add a dish as manager. Order as server, start cooking as kitchen, then serve and settle as server."], "result": "Only the manager sees the daily sales totals.", "task": {"area": "restaurant", "text": "Add a printable table bill.", "checks": ["The bill uses the price recorded on the order."]}},
   recruitment: {"name": "Recruitment Pipeline", "accounts": 3, "actions": ["Open a job as recruiter, add an applicant, schedule a reviewer and evaluate as that reviewer."], "result": "Other reviewers cannot see the applicant.", "task": {"area": "recruitment", "text": "Add a recruiter filter by hiring stage.", "checks": ["Reviewers cannot access recruiter reports."]}},
   construction: {"name": "Construction Cost Planner", "accounts": 1, "actions": ["Create a project and record a material expense."], "result": "The variance CSV includes the signed difference in cents.", "task": {"area": "construction", "text": "Add a cost breakdown by supplier.", "checks": ["Supplier totals match the project actual cost."]}},
@@ -219,6 +224,7 @@ const firstWorkflows = {
 
 const builtInSamples = {
   'experiment-tracker': 'Use Load sample data after startup.',
+  roadmap: 'Use Load sample data after startup.',
   practice: 'Use Load sample data after startup.',
   construction: 'Use Load sample data after startup.',
   'subscription-planner': 'Use Load sample data after startup.',

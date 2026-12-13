@@ -34,7 +34,8 @@ export function createCatalog(raw) {
       for (const ref of configuration.features) {
         const feature = registry.get(ref);
         if (!feature?.compatible.includes(template.id+'@'+template.version) ||
-            configuration.modules.database !== 'sqlite@0.1.0') throw new Error('Incompatible feature '+ref);
+            (feature.id==='comments'?configuration.modules.database!=='postgres@0.1.0':configuration.modules.database !== 'sqlite@0.1.0')
+            || (template.id==='tracker'&&configuration.modules.auth!=='no-auth@0.1.0')) throw new Error('Incompatible feature '+ref);
         if (routes.has(feature.route)) throw new Error('Duplicate feature route '+feature.route);
         routes.add(feature.route);
         if(feature.route !== '/api/features/'+feature.id) throw new Error('Invalid feature route.');
