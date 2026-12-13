@@ -25,3 +25,5 @@ Merge evidence for the first three cycles is 7bc1ad6, a3da632 and d8db277. The f
 
 ## Studio 3.0
 A. Clean base 4e58df9. Reused existing favorites, recent views, shared URLs, PDF reader and step editor. Added local document selection and a footer theme switch. 11 planner tests including 200 authored briefs and 300 derived checks, 3 local browser imports and production build passed. Remaining audit areas include contrast across legacy surfaces, provider login and hosted latency.
+
+B. 52 root tests passed including unique values, joins, invalid links and restarts on three SQLite exports. Added eight report modules with 20 approved combinations for Practice and Construction. 16 feature contracts and the 108-preset composition checks passed. Confirm extracted ZIPs in CI. Diagram previews and schema creation target new databases. Existing tables require reviewed migrations.

@@ -20,9 +20,9 @@
         "tracker/server.mjs",
         "features/check.mjs"
       ],
-      "auto": 1316,
+      "auto": 1313,
       "manualTokens": 453,
-      "full": 10579,
+      "full": 11022,
       "reduction": 88
     },
     {
@@ -88,7 +88,7 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 10696,
+      "full": 11139,
       "reduction": 88
     },
     {
@@ -108,10 +108,10 @@
         "local-workspace/desk.tsx",
         "features/reporting.mjs"
       ],
-      "auto": 1307,
-      "manualTokens": 589,
-      "full": 11039,
-      "reduction": 88
+      "auto": 1303,
+      "manualTokens": 585,
+      "full": 11482,
+      "reduction": 89
     },
     {
       "id": "csv-review-local",
@@ -174,9 +174,9 @@
         "local-workspace/desk.tsx",
         "ops/style.css"
       ],
-      "auto": 1543,
-      "manualTokens": 586,
-      "full": 10833,
+      "auto": 1539,
+      "manualTokens": 582,
+      "full": 11276,
       "reduction": 86
     },
     {
@@ -264,7 +264,7 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 10954,
+      "full": 11397,
       "reduction": 95
     },
     {
@@ -286,8 +286,8 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 11347,
-      "reduction": 90
+      "full": 11790,
+      "reduction": 91
     },
     {
       "id": "field-inspection-local",
@@ -440,8 +440,8 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 11903,
-      "reduction": 89
+      "full": 12346,
+      "reduction": 90
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -462,7 +462,7 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 11946,
+      "full": 12389,
       "reduction": 89
     },
     {
@@ -484,8 +484,8 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 12285,
-      "reduction": 90
+      "full": 12728,
+      "reduction": 91
     },
     {
       "id": "incident-status-local",
@@ -704,7 +704,7 @@
       ],
       "auto": 1047,
       "manualTokens": 488,
-      "full": 21364,
+      "full": 21807,
       "reduction": 95
     },
     {
@@ -792,8 +792,8 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 11988,
-      "reduction": 89
+      "full": 12431,
+      "reduction": 90
     },
     {
       "id": "construction-local",
@@ -900,9 +900,9 @@
         "local-workspace/desk.tsx",
         "ops/client.tsx"
       ],
-      "auto": 1401,
-      "manualTokens": 586,
-      "full": 21843,
+      "auto": 1397,
+      "manualTokens": 582,
+      "full": 22286,
       "reduction": 94
     },
     {

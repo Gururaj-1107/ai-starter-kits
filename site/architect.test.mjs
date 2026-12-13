@@ -25,8 +25,8 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
   assert.equal(catalog.templates.length,59);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,88);
-  assert.equal(presets.filter(c=>c.features.length).length,22);
+  assert.equal(presets.length,108);
+  assert.equal(presets.filter(c=>c.features.length).length,42);
   for(const {id} of presets){
     const files=prepare(id);
     for(const f of catalog.features)
@@ -37,9 +37,9 @@ test('all approved presets compose and feature graphs reject collisions and unre
     c=>c.features[0].requires.push('missing'),
     c=>c.features[0].conflicts.push('http-api'),
     c=>c.features[0].compatible.splice(0,1),
-    c=>c.features[0].requires.push('calendar'),
+    c=>c.features[0].requires.push(c.features[0].provides[0]),
     c=>c.features[0].migrations.push('absent.sql'),
-    c=>c.features[0].files.push({source:'bad',output:'study-planner/server.mjs'}),
+    c=>c.features[0].files.push({source:'bad',output:'practice/server.mjs'}),
     c=>c.features[1].route=c.features[0].route,
     c=>c.templates[0].configurations[0].features=['calendar@1.0.0']
   ]){

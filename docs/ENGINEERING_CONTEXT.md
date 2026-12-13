@@ -33,3 +33,5 @@ The trials page holds six records in React state only. Do not record identifying
 Homepage previews use site/featured.mjs. After changing featured screenshots, run node site/gallery-assets.mjs with Playwright Chrome, rebuild the site, then run node site/performance.mjs. The 450 KB budget applies to the seven gallery previews. Catalog screenshots retain their full resolution.
 
 Brief import uses ai-workspace/pdf.ts locally. Review up to 500 candidate statements and choose up to 24 within the blueprint limits. Matrix variations are synthetic.
+
+Record schema comes from site/record-schema.mjs. Joins reference two earlier entities in SQLite. Feature combinations are an allowlist. Rebuild benchmarks after edits to features/panel.tsx or features/check.mjs. The Studio 2 baseline is catalog-4e58df9.json.

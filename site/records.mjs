@@ -20,7 +20,7 @@ export function attachRecords(app,db,pg){
    const table='custom_'+model.id;
    const route='/api/records/'+model.id;
    const shape=z.strictObject({title:z.string().trim().min(1).max(100),status:z.enum(model.statuses),
-     ...Object.fromEntries(model.fields.map(f=>[f.id,validator(f)])),...(model.parent?{parent_id:z.int().positive()}:{})});
+     ...Object.fromEntries(model.fields.map(f=>[f.id,validator(f)])),...(model.peer?{peer_id:z.int().positive()}:{}),...(model.parent?{parent_id:z.int().positive()}:{})});
    const owner=res=>pg?res.locals.user.id:'local';
    app.get(route,async(_,res)=>{
      const rows=await query('SELECT id,payload FROM '+table+' WHERE owner=$1 ORDER BY id DESC',[owner(res)]);
@@ -30,13 +30,13 @@ export function attachRecords(app,db,pg){
      const parsed=shape.safeParse(req.body);
      if(!parsed.success)return res.sendStatus(400);
      const row=parsed.data;
-     const rows=await query('INSERT INTO '+table+' (owner,payload,parent_id) VALUES ($1,$2,$3) RETURNING id',[owner(res),JSON.stringify(row),row.parent_id??null]).catch(foreignKey);
-     res.status(rows.length?201:409).json(rows[0]??{error:'Choose an existing parent'});
+     const rows=await query('INSERT INTO '+table+' (owner,payload,parent_id'+(model.peer?',peer_id':'')+') VALUES ($1,$2,$3'+(model.peer?',$4':'')+') RETURNING id',[owner(res),JSON.stringify(row),row.parent_id??null,...(model.peer?[row.peer_id]:[])]).catch(foreignKey);
+     res.status(rows.length?201:409).json(rows[0]??{error:'Check linked rows and unique values'});
    });
    if(model.update)app.put(route+'/:id',async(req,res)=>{
      const parsed=shape.safeParse(req.body);
      if(!parsed.success||!/^\d{1,9}$/.test(req.params.id))return res.sendStatus(400);
-     const rows=await query('UPDATE '+table+' SET payload=$1,parent_id=$2 WHERE owner=$3 AND id=$4 RETURNING id',[JSON.stringify(parsed.data),parsed.data.parent_id??null,owner(res),Number(req.params.id)]).catch(foreignKey);
+     const rows=await query('UPDATE '+table+' SET payload=$1,parent_id=$2'+(model.peer?',peer_id=$3 WHERE owner=$4 AND id=$5':' WHERE owner=$3 AND id=$4')+' RETURNING id',[JSON.stringify(parsed.data),parsed.data.parent_id??null,...(model.peer?[parsed.data.peer_id]:[]),owner(res),Number(req.params.id)]).catch(foreignKey);
      res.sendStatus(rows.length?200:409);
    });
    if(model.remove)app.delete(route+'/:id',async(req,res)=>{
@@ -55,7 +55,7 @@ export function attachRecords(app,db,pg){
  return ready;
 }
 function foreignKey(e){
- if(e.code==='23503'||[787,1811].includes(e.errcode))return [];
+ if(['23503','23505'].includes(e.code)||[787,1811,2067].includes(e.errcode))return [];
  throw e;
 }
 `;
@@ -94,6 +94,7 @@ for(const model of models){
  async function load(){
    const ticket=++generation;
    const rows=await api(model);
+   const peers=model.peer?await api(models.find(m=>m.id===model.peer)):[];
    const parents=model.parent?await api(models.find(m=>m.id===model.parent)):[];
    if(ticket!==generation||!box.open)return;
    area.replaceChildren();
@@ -101,6 +102,7 @@ for(const model of models){
    const editor=element(area,'div');
    const columns=[{id:'title',label:model.label,type:'text',required:true},{id:'status',label:'Status',type:'enum',values:model.statuses,required:true},...model.fields];
    if(model.parent)columns.push({id:'parent_id',label:'Parent',type:'relation',required:true});
+   if(model.peer)columns.push({id:"peer_id",label:"Linked record",type:"relation",required:true});
    function edit(row={}){
      editor.replaceChildren();
      const form=element(editor,'form');
@@ -110,7 +112,7 @@ for(const model of models){
        const control=element(label,select?'select':'input');
        if(select){
          if(!f.required)element(control,'option','').value='';
-         if(f.type==='relation')for(const p of parents)element(control,'option',p.title).value=p.id;
+         if(f.type==='relation')for(const p of (f.id==="peer_id"?peers:parents))element(control,'option',p.title).value=p.id;
          else for(const v of f.values??['true','false'])element(control,'option',v).value=v;
        }else{
          control.type=['integer','decimal'].includes(f.type)?'number':f.type;
@@ -128,7 +130,7 @@ for(const model of models){
        try{
          await api(model,row.id?'/'+row.id:'',row.id?'PUT':'POST',Object.fromEntries(controls.map(c=>c())));
          await load();
-       }catch{notice.textContent='Check required fields and parent selection.';}
+       }catch{notice.textContent='Check required fields, linked rows and unique values.';}
      };
    }
    if(model.create)edit();
@@ -144,7 +146,7 @@ for(const model of models){
      for(const row of rows){
        if(!columns.some(f=>f.search!==false&&String(row[f.id]??'').toLowerCase().includes(search.value.toLowerCase())))continue;
        const tr=element(table,'tr');
-       for(const f of columns)if(f.visible!==false)element(tr,'td',f.type==='relation'?parents.find(p=>p.id===row.parent_id)?.title:String(row[f.id]??''));
+       for(const f of columns)if(f.visible!==false)element(tr,'td',f.type==='relation'?(f.id==="peer_id"?peers:parents).find(p=>p.id===row[f.id])?.title:String(row[f.id]??''));
        const actions=element(tr,'td');
        if(model.update)button(actions,'Edit',()=>edit(row));
        if(model.remove)button(actions,'Delete',async()=>{if(confirm('Delete this record?')){await api(model,'/'+row.id,'DELETE');await load();}});

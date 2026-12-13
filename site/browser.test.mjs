@@ -1801,3 +1801,33 @@ for (const ext of ['txt','md','pdf']) test('Local planner imports '+ext,async t=
  await page.getByRole('button',{name:'Review requirements'}).click();
  assert.equal(await page.getByLabel('Requirement 1',{exact:true}).inputValue(),text);
 });
+
+for(const host of ['practice','construction']){
+ const catalog=JSON.parse(await readFile('catalog/catalog.json','utf8'));
+ const starter=catalog.templates.find(t=>t.id===host);
+ for(const config of starter.configurations.filter(c=>c.features?.some(f=>['deadlines','backlog','distribution','trends','history','priority','gaps','progress'].includes(f.split('@')[0])))){
+  test('Compose report preset '+config.id,async t=>{
+   const origin=await previewOrigin(t,'/ai-starter-kits/');
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width:390,height:844}});
+   page.setDefaultTimeout(7000);
+   await page.goto(origin+'plan/');
+   await page.getByLabel('Project description').fill(starter.name);
+   const click=name=>page.getByRole('button',{name,exact:true}).click();
+   await click('Review requirements');
+   await click('Find starters');
+   await page.getByLabel('All compatible starters').selectOption(host);
+   const labels=config.features.map(ref=>catalog.features.find(f=>ref.startsWith(f.id+'@')).label);
+   await click(labels.join(' + '));
+   await page.getByText(config.id,{exact:true}).first().waitFor();
+   for(const name of labels)assert.ok(await page.getByRole('checkbox',{name:new RegExp('^'+name)}).isChecked());
+   if(labels.length===1){
+    await page.getByRole('checkbox',{name:labels[0],exact:true}).uncheck();
+    await page.getByText(starter.defaultConfiguration,{exact:true}).first().waitFor();
+   }
+   await click('Customize project');
+   await page.getByRole('button',{name:'Prepare export'}).waitFor();
+  });
+ }
+}

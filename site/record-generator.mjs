@@ -1,3 +1,4 @@
+import {recordSchema} from './record-schema.mjs';
 import {recordServer,recordClient} from './records.mjs';
 export const pilots=['practice','construction','roadmap'];
 export function addRecords(files,plan,id){
@@ -11,7 +12,9 @@ export function addRecords(files,plan,id){
  const source=files.get(entry);
  if(!source?.includes(marker))throw Error('Unsupported record host.');
  const models=s.models.map((m,i)=>({...m,...(!i?{label:s.entity,nav:s.nav,samples:s.samples}:{nav:m.label,samples:[]})}));
- const schema=models.map(m=>'CREATE TABLE IF NOT EXISTS custom_'+m.id+' (\n  id '+(pg?'SERIAL':'INTEGER')+' PRIMARY KEY, owner TEXT NOT NULL, payload TEXT NOT NULL,\n  parent_id INTEGER'+(m.parent?' REFERENCES custom_'+m.parent+'(id) ON DELETE RESTRICT':'')+', example INTEGER, UNIQUE(owner,example)\n);').join('\n');
+ if(models[0].fields.some(f=>f.unique&&f.sample!=null)&&s.samples.length>1)throw Error('Use one example row when seeding a unique field.');
+ const schema=recordSchema(models,pg);
+ files.set('RECORD_SCHEMA.md','# Custom record tables\n\nNew databases only. Back up existing data before importing changes. Compare the SQL with your current database. Existing tables are never rebuilt automatically.\n\n'+models.map(m=>'## '+m.id+'\n'+m.fields.map(f=>'- '+f.id+' / '+f.type+(f.required?' required':' optional')).join('\n')).join('\n\n')+'\n\n```sql\n'+schema+'\n```\n');
  files.set(folder+'/records.sql',schema+'\n');
  files.set(folder+'/records.json',JSON.stringify(models,null,2)+'\n');
  files.set(folder+'/records.mjs',recordServer);
