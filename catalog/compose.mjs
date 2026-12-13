@@ -95,7 +95,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     const marker='  // feature registrations';
     if(files.get(runtime).split(marker).length!==2) throw new Error('Missing registration point.');
     files.set(runtime,[...imports,files.get(runtime).replace(marker,registrations.join('\n'))].join('\n'));
-    files.set(ui,files.get(ui)+"\nimport {mount} from '../features/panel';\nmount("+JSON.stringify(resolved.features.map(f=>f.id))+");\n");
+    files.set(ui,files.get(ui)+"\nimport {mount as mountFeatures} from '../features/panel';\nmountFeatures("+JSON.stringify(resolved.features.map(f=>f.id))+");\n");
   }
   const localWorkflow = files.has('tests/local-workflow.test.mjs');
   if (!postgres && !approvals && !localWorkflow) add('tests/starter.test.mjs', source('tests/starter.test.mjs'));

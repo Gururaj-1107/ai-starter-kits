@@ -6,6 +6,7 @@ const contains = (text, phrase) => ` ${text} `.includes(` ${normalize(phrase)} `
 // Each phrase refers to behavior covered by its starter's exported tests.
 export const dictionaryVersion=3;
 const aliases = {
+  notifications:['notifications','internal notifications'],'csv-import':['csv import','import csv'],
   kanban:['kanban','kanban board','move cards'],filters:['saved filters','save searches'],comments:['discussion threads','record comments'],
   placement:['placement portal','student recruitment'],freelance:['freelance client','freelancer invoices'],warehouse:['warehouse stock','warehouse inventory'],submission:['hackathon submissions','hackathon showcase'],roadmap:['study roadmap','learning path'],
   calendar:['calendar export','export calendar','download calendar','ics export','export ics'],

@@ -84,9 +84,18 @@ for(const model of models){
  const box=element(mount,'details');
  element(box,'summary',model.nav+' / '+model.label);
  const area=element(box,'section');
+ let generation=0;
+ window.addEventListener('session-changed',()=>{
+   generation++;
+   box.open=false;
+   area.replaceChildren();
+   notice.textContent='';
+ });
  async function load(){
+   const ticket=++generation;
    const rows=await api(model);
    const parents=model.parent?await api(models.find(m=>m.id===model.parent)):[];
+   if(ticket!==generation||!box.open)return;
    area.replaceChildren();
    notice.textContent='';
    const editor=element(area,'div');
