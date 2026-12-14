@@ -2196,6 +2196,9 @@ test('Google sign-in returns to the editor session and synchronizes sign-out',as
  });
  await context.route('**/api/auth/sign-out',r=>{user=null;return r.fulfill({json:{success:true}})});
  await page.goto(origin+'saved/');
+ await page.getByText('Continue with Google').waitFor();
+ assert.equal(await page.locator('.auth-options button').first().innerText(),'Continue with Google');
+ assert.equal(await page.getByRole('region',{name:'Local test accounts'}).count(),0);
  await page.getByText('Continue with Google').click();
  await page.getByText('Save current draft',{exact:true}).waitFor();
  await page.getByLabel('Profile',{exact:true}).click();

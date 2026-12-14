@@ -569,3 +569,32 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  assert.equal(new URL(cancelled.headers.get('location')).searchParams.get('failed'),'1');
  assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
 });
+
+test('mobile login puts Google above the three isolated temporary roles', {timeout:45000},async t=>{
+ const preview=await startCommunityPreview({port:await availablePort(),repositories:true});
+ t.after(()=>preview.close());
+ const {chromium}=await import('../site/node_modules/playwright/index.mjs');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const ids=new Set();
+ for(const role of ['developer','contributor','maintainer']){
+   const page=await browser.newPage({viewport:{width:360,height:820}});
+   page.setDefaultTimeout(8000);
+   await page.goto(preview.origin+'/login/');
+   const first=page.locator('.auth-options button').first();
+   await first.waitFor();
+   assert.equal(await first.innerText(),'Continue with Google');
+   assert.ok(await first.isDisabled());
+   const roles=page.getByRole('region',{name:'Local test accounts'});
+   assert.equal(await roles.getByRole('button').count(),3);
+   assert.ok((await first.boundingBox()).y<(await roles.boundingBox()).y);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await roles.getByRole('button',{name:'Try as '+role}).click();
+   await page.getByText('My projects',{exact:true}).waitFor();
+   const session=await (await page.request.get(preview.origin+'/api/auth/get-session')).json();
+   assert.ok(session.user.id);
+   ids.add(session.user.id);
+   await page.close();
+ }
+ assert.equal(ids.size,3);
+});
