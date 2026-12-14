@@ -1,6 +1,6 @@
 import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
-import { QualityBadge } from './quality-score';
+import { ThumbnailRating } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
 import './catalog-gallery.css';
 
@@ -126,40 +126,11 @@ function catalogConfiguration(starter: Starter, deployment: string, ability: str
     options.find(c => c.id === starter.defaultConfiguration) ?? options[0];
 }
 
-const demos:Record<string,string[]>={
-  placement:['Create student profile','Apply to eligible drive','Shortlist candidate','Record placement'],
-  freelance:['Create milestone','Send deliverable','Accept work','Issue invoice','Mark paid'],
-  warehouse:['Receive 10 units at A','Transfer to B','Count 5 at A','Record adjustment'],
-  submission:['Register team','Submit revision','Approve latest revision','Publish project'],
-  roadmap:['Add a skill','Link a prerequisite','Master the prerequisite','Schedule review']
-};
-function Detail({t,preset}:{t:Starter;preset:string}){
- const [index,advance]=useState(0);
- const [qty,setQty]=useState(4);
- const labels:Record<string,string>={placement:'Student GPA (minimum 6)',warehouse:'Units to transfer (10 available)',freelance:'Fee in dollars',submission:'Team size (maximum 5)',roadmap:'Hours per skill'};
- const progress:Record<string,string>={
-   warehouse:'Bin A '+(index>=3?5:index>=2?10-qty:index===1?10:0)+' / B '+(index>=2?qty:0)+(index>=4?' / Adjustment '+(qty-5):''),
-   freelance:'Outstanding $'+(index===4?qty:0)+' / Received $'+(index===5?qty:0),
-   placement:qty<6?'Ineligible for this drive':'Eligible for this drive',
-   submission:qty>5?'Reduce team size to register':index===4?'Published':'Private',
-   roadmap:'Study hours completed '+(index>=3?qty:0)+' of '+(2*qty)
- };
- const denied=(t.id==='placement'&&index===1&&qty<6)||(t.id==='submission'&&qty>5)||(t.id==='warehouse'&&qty>10);
- const steps=demos[t.id];
- const team=t.stack.includes('postgres');
- return <details className="kit-detail"><summary>Workflow and setup</summary>
-   <p>{team?'Team / Docker and PostgreSQL':'Local / SQLite'} / {t.configurations.length} configurations</p>
-   <p>React interface / Express API / {team?'PostgreSQL':'SQLite'}</p>
-   <p>Included / {t.capabilities.join(', ')}</p>
-   {steps&&<section><strong>Quick calculation</strong><p>Simulated with sample data in this tab.</p>
-     <label>{labels[t.id]}<input type="number" min={1} max={10000} value={qty} onChange={e=>{setQty(Math.min(10000,Math.max(1,Math.floor(Number(e.target.value)))));advance(0);}}/></label>
-     <p aria-live="polite">{progress[t.id]}</p>
-     <progress value={index} max={steps.length}/><ol>{steps.slice(0,index).map(step=><li key={step}>{step}</li>)}</ol>
-     <button className="secondary" disabled={denied} onClick={()=>advance(index===steps.length?0:index+1)}>{steps[index]??'Reset example'}</button></section>}
-   <a href={routeHref('build',{configuration:preset})}>View full setup and tests</a>
- </details>;
-}
-export function CatalogView({ entries, features, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
+export function CatalogView({ saved, compared, setCompared, navigate, entries, features, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
+  saved: string[];
+  compared: {starter:Starter; preset:string}[];
+  setCompared: (items: {starter:Starter; preset:string}[]) => void;
+  navigate: React.MouseEventHandler<HTMLAnchorElement>;
   entries: Recommendation[];
   features: {id: string; label: string}[];
   recommendedConfigurations: Record<string, string>;
@@ -190,22 +161,7 @@ export function CatalogView({ entries, features, recommendedConfigurations, sele
     document.addEventListener('keydown',search);return ()=>document.removeEventListener('keydown',search);
   },[]);
   const [ability,setAbility]=useState('');
-  const [compared,setCompared]=useState<{starter:Starter;preset:string}[]>([]);
-  const shortlist=compared.map(item=>item.starter.id);
   const [recent,setRecent]=useState<string[]>([]);
-  const [notice,setNotice]=useState('');
-  const [saved,setSaved]=useState<string[]>(()=>{
-    try{
-      const value=JSON.parse(localStorage.getItem('starter-favorites')??'[]');
-      return Array.isArray(value)?value.filter(id=>entries.some(e=>e.template.id===id)):[];
-    }catch{return [];}
-  });
-  function favorite(id:string){
-    const next=saved.includes(id)?saved.filter(k=>k!==id):[...saved,id];
-    setSaved(next);setPage(0);
-    try{localStorage.setItem('starter-favorites',JSON.stringify(next));}
-    catch{setNotice('Favorites will last only until you close this page.');}
-  }
   const query = normalize(search);
   const annotated = useMemo(()=>entries.map((entry) => {
     const { template } = entry;
@@ -228,7 +184,8 @@ export function CatalogView({ entries, features, recommendedConfigurations, sele
     return preset ? [{...entry, preset}] : [];
   });
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
-  const shown = results.slice(page * pageSize, (page + 1) * pageSize);
+  const currentPage = Math.min(page, pageCount - 1);
+  const shown = results.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const filterCount = [genre, difficulty, ability, ...Object.values(filters)].filter(Boolean).length;
   const filtered = Boolean(search.trim() || filterCount);
   const top = new Set(results.filter(r => r.preset.id === recommendedConfigurations[r.template.id]).map(r => r.template.id));
@@ -334,7 +291,6 @@ export function CatalogView({ entries, features, recommendedConfigurations, sele
     {!!recent.length && <div className="catalog-recent">Recent in this tab
       {recent.map(id => <button key={id} className="text-button" onClick={() => onSelect(id)}>{id}</button>)}
     </div>}
-    {notice && <p role="status">{notice}</p>}
     {compared.length>0&&<section aria-label="Starter comparison" className="catalog-comparison">
       <h3>Compare starters ({compared.length}/3)</h3>
       <div>{compared.map(({starter:t,preset})=><article key={t.id}><strong>{t.name}</strong>
@@ -353,43 +309,39 @@ export function CatalogView({ entries, features, recommendedConfigurations, sele
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">
-      {cards.map(({ template, matches, metadata, preset }) => <div className="catalog-entry" key={template.id}><button className="catalog-gallery-card" type="button"
-        aria-pressed={template.id === selected} aria-labelledby={`title-${template.id}`}
-        aria-describedby={`summary-${template.id} details-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ` match-${template.id}` : ''}`}
-        onClick={()=>{
-          const id=preset.id;
-          setRecent([id,...recent.filter(k=>k!==id)].slice(0,3));onSelect(id);
-        }} disabled={busy}>
-        <span className="catalog-gallery-media" data-starter={template.id} aria-hidden="true">{template.presentation
-          ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
-          : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}</span>
-        <span className="catalog-gallery-content">
-          <span className="catalog-gallery-title" id={`title-${template.id}`}>{template.name}</span>
-          <span className="catalog-gallery-arrow" aria-hidden="true">→</span>
-          <span className="catalog-gallery-description" id={`summary-${template.id}`}>{template.description}</span>
-          <span className="catalog-gallery-meta" id={`details-${template.id}`}><span>{metadata.workflow[0]}</span><span>{metadata.deployment.join(' / ')}</span></span>
-          <QualityBadge score={starterQuality(template)} id={`score-${template.id}`} />
-          {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={`match-${template.id}`}>
-            {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
-            {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
-        </span>
-      </button>
-      <a className="starter-detail-link" href={routeHref('starter',preset.id===template.defaultConfiguration?{id:template.id}:{id:template.id,preset:preset.id})}>Explore {template.name}</a>
-      <Detail t={template} preset={preset.id}/>
-      <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
-        <a href={routeHref('demo',{starter:template.id})} aria-label={'Try live demo of ' + template.name}>Try live demo</a>
-        <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}
-          onClick={()=>favorite(template.id)}>{saved.includes(template.id)?'Saved on device':'Favorite'}</button>
-        <button className="text-button" aria-label="Compare" aria-describedby={`title-${template.id}`} aria-pressed={shortlist.includes(template.id)}
-          disabled={shortlist.length===3&&!shortlist.includes(template.id)}
-          onClick={()=>setCompared(shortlist.includes(template.id)?compared.filter(item=>item.starter.id!==template.id):[...compared,{starter:template,preset:preset.id}])}>
-          {shortlist.includes(template.id)?'Comparing':'Compare'}</button>
-      </div></div>)}
+      {cards.map(({ template, matches, preset }) => {
+        const score = starterQuality(template);
+        return <div className="catalog-entry" key={template.id}>
+          <span className="catalog-gallery-media" data-starter={template.id}>
+            {template.presentation
+              ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
+              : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}
+            <ThumbnailRating score={score} id={`score-${template.id}`} />
+          </span>
+          <button className="catalog-gallery-card" type="button" aria-pressed={template.id === selected}
+            title={`Configure ${template.name}${score ? ' · Quality score ' + score.total + '/100' : ''}`}
+            aria-labelledby={`title-${template.id}`} aria-describedby={`summary-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ' match-'+template.id : ''}`}
+            onClick={() => {
+              setRecent([preset.id,...recent.filter(k=>k!==preset.id)].slice(0,3));
+              onSelect(preset.id);
+            }} disabled={busy}>
+            <span className="catalog-gallery-title" id={`title-${template.id}`}>{template.name}</span>
+            <span className="sr-only" id={`summary-${template.id}`}>Configure starter. {template.description}</span>
+            {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={'match-'+template.id}>
+              {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
+              {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
+          </button>
+          <a className="starter-detail-link" aria-label={'Details for ' + template.name} onClick={navigate}
+            href={routeHref('starter',preset.id===template.defaultConfiguration?{id:template.id}:{id:template.id,preset:preset.id})}>
+            Details <span aria-hidden="true">↗</span>
+          </a>
+        </div>;
+      })}
     </div></div>)}
     {pageCount > 1 && <nav className="catalog-gallery-pages" aria-label="Catalog pages">
-      <button type="button" className="secondary" aria-disabled={page === 0} onClick={() => changePage(page - 1)}>Previous</button>
-      <span role="status">Page {page + 1} of {pageCount}</span>
-      <button type="button" className="secondary" aria-disabled={page === pageCount - 1} onClick={() => changePage(page + 1)}>Next</button>
+      <button type="button" className="secondary" aria-disabled={currentPage === 0} onClick={() => changePage(currentPage - 1)}>Previous</button>
+      <span role="status">Page {currentPage + 1} of {pageCount}</span>
+      <button type="button" className="secondary" aria-disabled={currentPage === pageCount - 1} onClick={() => changePage(currentPage + 1)}>Next</button>
     </nav>}
   </section>;
 }

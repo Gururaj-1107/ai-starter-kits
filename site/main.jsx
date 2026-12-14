@@ -72,6 +72,13 @@ async function prepareProject(configuration, tasks) {
 }
 
 function App() {
+  const [compared,setCompared]=useState([]);
+  const [saved,setSaved]=useState(()=>{
+    try {
+      const value=JSON.parse(localStorage.getItem('starter-favorites')??'[]');
+      return Array.isArray(value)?value.filter(id=>catalog.templates.some(t=>t.id===id)):[];
+    } catch {return [];}
+  });
   const [savedPlan,savePlan]=useState(null);
   const [openedPlan,openPlan]=useState(null);
   function loadPlan(data){
@@ -371,7 +378,7 @@ function App() {
     <main className="site-main">
       <Suspense fallback={<p role="status">Loading page...</p>}>
       {route.page==='trials'&&<Trials/>}
-      {route.page==='starter'&&<StarterPage catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
+      {route.page==='starter'&&<StarterPage saved={saved} setSaved={setSaved} compared={compared} setCompared={setCompared} catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
         <h2 id="switch-title">Switch starters?</h2>
         <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -406,7 +413,7 @@ function App() {
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>
-        <CatalogView key={searchRevision} entries={recommendations} features={rawCatalog.features} selected={template.id} recommendedConfigurations={recommendedConfigurations}
+        <CatalogView saved={saved} compared={compared} setCompared={setCompared} navigate={navigate} key={searchRevision} entries={recommendations} features={rawCatalog.features} selected={template.id} recommendedConfigurations={recommendedConfigurations}
           hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={openBuild}
           publicFilters={route.page === 'catalog' ? catalogLinkFilters(route.url.searchParams) : catalogFilters.current}
           onFiltersChange={(filters) => go(routeHref('catalog', filters), true)}>

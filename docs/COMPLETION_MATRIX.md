@@ -52,3 +52,7 @@ Combined integration through 88638c4. Twelve targeted browser checks passed loca
 Based on #41 (eda5bf4). Seven actions in Grocery, Retail, Employee Management and Event Registration link to 21 source excerpts. The build checks each against the default download. All 73 unit and boundary tests passed, including demo isolation across the 113 composed presets. The site build, performance budget (489420 initial JavaScript bytes) and benchmark check passed. The full install and startup suite for extracted projects was not rerun for this site-only change.
 
 Chrome passed all 64 demo challenges and five targeted homepage, routing, preset and demo tests. After the label adjustment, all four pilots passed again with an automated axe check on each inspector overview. Checks include 320–1440 px widths, rejected leave, waitlist promotion and rejoining, history clearing, and copying code with a test clipboard. No deployment or remote data changes.
+
+## Compact catalog on work/vaidy
+
+Thumbnail stars use the existing quality rubric, rounded to one decimal on a five-point scale. The detail page retains the original total out of 100. All 64 tiles were checked for rating clearance and horizontal overflow at ten widths from 320 to 1920 px. Tests passed for 26 browser scenarios, 73 unit and boundary tests, Events demo entry, build, performance and benchmark. No exported starter changed.
