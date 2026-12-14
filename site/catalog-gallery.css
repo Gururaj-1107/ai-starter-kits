@@ -240,6 +240,7 @@
 .catalog-gallery-frame {
   display: block;
   width: 100%;
+  aspect-ratio: 16 / 10;
   max-height: 100%;
   overflow: hidden;
   border: 1px solid #27264320;
@@ -248,7 +249,13 @@
   box-shadow: 0 .45rem 1.4rem #30274b2a;
 }
 
-.catalog-gallery-frame img { display: block; width: 100%; height: auto; }
+.catalog-gallery-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
 
 .catalog-gallery-symbol {
   display: grid;
@@ -326,20 +333,14 @@
 .catalog-gallery-pages button { border-radius: 2rem; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .catalog-gallery-media, .catalog-gallery-frame { transition: border-color .18s var(--ease), box-shadow .2s var(--ease), transform .24s var(--ease); }
+  .catalog-gallery-media { transition: border-color .18s var(--ease), box-shadow .2s var(--ease), transform .24s var(--ease); }
   .catalog-gallery-arrow { transition: color .18s var(--ease), transform .2s var(--ease); }
   .catalog-gallery-title { transition: color .18s var(--ease); }
   .catalog-gallery-card:is(:hover, :focus-visible):not(:disabled) .catalog-gallery-media { transform: translateY(-.16rem); box-shadow: 0 .45rem 1rem #30274b15; }
-  .catalog-gallery-card:is(:hover, :focus-visible):not(:disabled) .catalog-gallery-frame { transform: translateY(-.1rem) scale(1.025); }
   .catalog-gallery-card:is(:hover, :focus-visible):not(:disabled) .catalog-gallery-arrow { transform: translateX(.16rem); }
   .catalog-gallery-card:active:not(:disabled) .catalog-gallery-media { transform: scale(.985); }
 }
 
-@media (width > 76rem) {
-  .catalog-gallery-grid:has(> .catalog-entry:nth-child(3):last-child) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 @media (max-width: 76rem) { .catalog-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 55rem) {
   .catalog-gallery-facets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -356,7 +357,7 @@
   .catalog-filter-toggle.secondary { padding-inline: .85rem; gap: .35rem; }
   .catalog-gallery-facets { padding: .75rem; gap: .6rem; }
   .catalog-gallery-facets select { font-size: 1rem; }
-  .catalog-gallery-media { aspect-ratio: 3 / 2; padding: 7%; }
+  .catalog-gallery-media { aspect-ratio: 3 / 2; padding: 6% 7%; }
 }
 
 @media (max-width: 29rem) {

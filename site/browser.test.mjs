@@ -1613,6 +1613,34 @@ test('Project Architect exports a reviewed plan and reopens it privately on mobi
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
 });
 
+test('catalog categories share one responsive grid and uniform preview frames', { timeout: 25_000 }, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 3600 }, reducedMotion: 'reduce' });
+  await page.goto(origin + 'catalog/');
+  const grids = page.locator('.catalog-gallery-grid');
+  await grids.first().waitFor();
+  assert.ok(await grids.count() > 1);
+  await grids.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+
+  for (const [width, columns] of [[1440, 4], [1024, 3], [768, 2], [390, 1], [320, 1]]) {
+    await page.setViewportSize({ width, height: 850 });
+    const counts = await grids.evaluateAll(nodes => nodes.map(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length));
+    assert.ok(counts.every(count => count === columns), 'Inconsistent column counts at ' + width);
+    for (const selector of ['.catalog-gallery-media', '.catalog-gallery-frame']) {
+      const sizes = await grids.locator(selector).evaluateAll(nodes => nodes.map(node => {
+        const { width, height } = node.getBoundingClientRect();
+        return { width, height };
+      }));
+      const first = sizes[0];
+      assert.ok(first.width > 0 && first.height > 0);
+      assert.ok(sizes.every(size => Math.abs(size.width - first.width) < 1 && Math.abs(size.height - first.height) < 1),
+        selector + ' changed size between categories at ' + width);
+    }
+  }
+});
+
 test('catalog search works with collapsed filters and keeps selections until cleared', { timeout: 25_000 }, async t => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });

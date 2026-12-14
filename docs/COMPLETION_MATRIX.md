@@ -36,3 +36,5 @@ D. Integrated work/vaidy through 5eb2943, including 59 existing previews and cha
 Three sprint schedules passed with 1, 4 and 2 contributors. Local named version save, reload, backup, delete and restore passed. All 68 root tests and 11 import, delivery and Worker tests passed. Confirm the combined suite again on CI. The updated context benchmark covers 94% of expected file references with an 89% median estimated reduction across paired cases.
 
 Catalog toolbar on work/vaidy. Search remains visible while all eight filters share one expandable panel. The production build, 68 root tests, 103 browser tests, Events mobile demo and benchmark check passed. Chrome verified shared genre and audience links, filter reset and keyboard focus. Search stayed in place at nine widths from 320 to 1440 px. Automated axe checks covered the toolbar and brief in both themes at 390 and 1280 px.
+
+Catalog preview sizing on work/vaidy. Chrome checked all 64 previews on six pages at 11 widths from 320 to 1920 px. The build and performance check passed. The catalog grid regression test checks category columns and both outer and inner preview dimensions at five widths.
