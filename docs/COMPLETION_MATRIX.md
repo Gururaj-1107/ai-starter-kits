@@ -88,3 +88,5 @@ B. PROJECT.md and context index v2 ship on quick and planner exports. All 118 pr
 ## Starter prompt on work/vaidy
 
 After syncing #47 (28b7da6), each Build page shows one prompt and a copy action without collecting input. Optional tasks live in the delivery plan. All 118 configurations passed the prompt checks. The build, 74 root tests, eight project journey tests, 16 focused Phase 2 checks and benchmark passed. Chrome verified copying at 360 px and the prompt layout at 390 and 1330 px. Full Docker coverage is still pending.
+
+After syncing #48 (614cd8d), the Build page opens directly with the starter summary under Back to catalog. Chrome verified the shortcut row was removed at 390 and 1440 px. The site build, 75 root tests, six focused browser checks and benchmark checks passed.

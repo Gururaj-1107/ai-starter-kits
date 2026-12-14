@@ -119,9 +119,6 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
   }, []);
   return <section aria-labelledby="configure-heading" className="configure" id="configure-panel">
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
-    <nav className="project-steps" aria-label="Project steps">
-      <a href={routeHref('compare')} onClick={navigate}>Compare</a><a href="#customize-heading">Customize</a><a href="#checklist-heading">Build checklist</a><a href="#delivery-heading">Delivery plan</a>
-    </nav>
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
         <p className="stack-label">{stackLabel(template.stack)}</p>
