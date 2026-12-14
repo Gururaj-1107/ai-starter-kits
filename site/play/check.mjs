@@ -96,7 +96,9 @@ async function completeAction(page, id) {
   if (id === 'restaurant') await main.getByPlaceholder('Quantity').first().fill('2');
   const [name,fields] = actions[id];
   for (const [key,value] of Object.entries(fields || {})) {
-    const field = main.locator('[name="'+key+'"]').first();
+    // A role switch can render a temporary input until the related records load.
+    const selector = (typeof value === 'number' ? 'select' : '') + '[name="'+key+'"]';
+    const field = main.locator(selector).first();
     if (typeof value === 'number') await field.selectOption({ index:value });
     else await field.fill(value);
   }
