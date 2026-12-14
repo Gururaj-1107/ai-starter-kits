@@ -4649,6 +4649,536 @@
           ]
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "exchange",
+      "version": "0.1.0",
+      "name": "Campus Resource Exchange",
+      "description": "Loan shared equipment to students, check returns and retain a lending history. Single-operator workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "exchange"
+      ],
+      "keywords": [
+        "campus resource exchange",
+        "borrow equipment",
+        "campus loans"
+      ],
+      "files": [
+        {
+          "source": "exchange/client.tsx",
+          "output": "exchange/client.tsx"
+        },
+        {
+          "source": "exchange/server.mjs",
+          "output": "exchange/server.mjs"
+        },
+        {
+          "source": "exchange/migrations/001-init.sql",
+          "output": "exchange/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "exchange/spec.ts",
+          "output": "exchange/spec.ts"
+        },
+        {
+          "source": "local-workspace/board.tsx",
+          "output": "local-workspace/board.tsx"
+        },
+        {
+          "source": "local-workspace/board-server.mjs",
+          "output": "local-workspace/board-server.mjs"
+        },
+        {
+          "source": "local-workspace/board.css",
+          "output": "local-workspace/board.css"
+        },
+        {
+          "source": "tests/board-workflow.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "exchange-local",
+      "configurations": [
+        {
+          "id": "exchange-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "exchange": {
+          "sources": [
+            "local-workspace/board.tsx",
+            "local-workspace/board-server.mjs",
+            "exchange/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      },
+      "presentation": {
+        "screenshot": "workflows/exchange.jpg",
+        "alt": "Campus Resource Exchange sample workspace",
+        "demo": "Check out and then return."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "rescue",
+      "version": "0.1.0",
+      "name": "Food Rescue Network",
+      "description": "Allocate donated portions to partner groups before expiry and confirm pickups. Single-operator workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "rescue"
+      ],
+      "keywords": [
+        "food rescue",
+        "food donation",
+        "pickup allocation"
+      ],
+      "files": [
+        {
+          "source": "rescue/client.tsx",
+          "output": "rescue/client.tsx"
+        },
+        {
+          "source": "rescue/server.mjs",
+          "output": "rescue/server.mjs"
+        },
+        {
+          "source": "rescue/migrations/001-init.sql",
+          "output": "rescue/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "rescue/spec.ts",
+          "output": "rescue/spec.ts"
+        },
+        {
+          "source": "local-workspace/board.tsx",
+          "output": "local-workspace/board.tsx"
+        },
+        {
+          "source": "local-workspace/board-server.mjs",
+          "output": "local-workspace/board-server.mjs"
+        },
+        {
+          "source": "local-workspace/board.css",
+          "output": "local-workspace/board.css"
+        },
+        {
+          "source": "tests/board-workflow.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "rescue-local",
+      "configurations": [
+        {
+          "id": "rescue-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "rescue": {
+          "sources": [
+            "local-workspace/board.tsx",
+            "local-workspace/board-server.mjs",
+            "rescue/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      },
+      "presentation": {
+        "screenshot": "workflows/rescue.jpg",
+        "alt": "Food Rescue Network sample workspace",
+        "demo": "Reserve portion and then confirm pickup."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "dispatch",
+      "version": "0.1.0",
+      "name": "Field Service Dispatch",
+      "description": "Schedule service calls, prevent technician double booking and close work orders. Single-operator workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "dispatch"
+      ],
+      "keywords": [
+        "field service",
+        "dispatch technician",
+        "work orders"
+      ],
+      "files": [
+        {
+          "source": "dispatch/client.tsx",
+          "output": "dispatch/client.tsx"
+        },
+        {
+          "source": "dispatch/server.mjs",
+          "output": "dispatch/server.mjs"
+        },
+        {
+          "source": "dispatch/migrations/001-init.sql",
+          "output": "dispatch/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "dispatch/spec.ts",
+          "output": "dispatch/spec.ts"
+        },
+        {
+          "source": "local-workspace/board.tsx",
+          "output": "local-workspace/board.tsx"
+        },
+        {
+          "source": "local-workspace/board-server.mjs",
+          "output": "local-workspace/board-server.mjs"
+        },
+        {
+          "source": "local-workspace/board.css",
+          "output": "local-workspace/board.css"
+        },
+        {
+          "source": "tests/board-workflow.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "dispatch-local",
+      "configurations": [
+        {
+          "id": "dispatch-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "dispatch": {
+          "sources": [
+            "local-workspace/board.tsx",
+            "local-workspace/board-server.mjs",
+            "dispatch/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      },
+      "presentation": {
+        "screenshot": "workflows/dispatch.jpg",
+        "alt": "Field Service Dispatch sample workspace",
+        "demo": "Dispatch and then complete job."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "maintainer",
+      "version": "0.1.0",
+      "name": "Open Source Maintainer Dashboard",
+      "description": "Triage issues into releases, assign contributors and resolve blockers before shipping. Single-operator workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "maintainer"
+      ],
+      "keywords": [
+        "open source maintainer",
+        "release planning",
+        "issue triage"
+      ],
+      "files": [
+        {
+          "source": "maintainer/client.tsx",
+          "output": "maintainer/client.tsx"
+        },
+        {
+          "source": "maintainer/server.mjs",
+          "output": "maintainer/server.mjs"
+        },
+        {
+          "source": "maintainer/migrations/001-init.sql",
+          "output": "maintainer/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "maintainer/spec.ts",
+          "output": "maintainer/spec.ts"
+        },
+        {
+          "source": "local-workspace/board.tsx",
+          "output": "local-workspace/board.tsx"
+        },
+        {
+          "source": "local-workspace/board-server.mjs",
+          "output": "local-workspace/board-server.mjs"
+        },
+        {
+          "source": "local-workspace/board.css",
+          "output": "local-workspace/board.css"
+        },
+        {
+          "source": "tests/board-workflow.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "maintainer-local",
+      "configurations": [
+        {
+          "id": "maintainer-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "maintainer": {
+          "sources": [
+            "local-workspace/board.tsx",
+            "local-workspace/board-server.mjs",
+            "maintainer/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      },
+      "presentation": {
+        "screenshot": "workflows/maintainer.jpg",
+        "alt": "Open Source Maintainer Dashboard sample workspace",
+        "demo": "Add issue and then resolve issue."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "shiftboard",
+      "version": "0.1.0",
+      "name": "Volunteer Shift Coordinator",
+      "description": "Enroll volunteers by shift, prevent overlapping assignments and record attendance. Single-operator workspace.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Students",
+          "Hackathons",
+          "Small Teams"
+        ]
+      },
+      "capabilities": [
+        "shiftboard"
+      ],
+      "keywords": [
+        "volunteer coordination",
+        "shift capacity",
+        "event staffing"
+      ],
+      "files": [
+        {
+          "source": "shiftboard/client.tsx",
+          "output": "shiftboard/client.tsx"
+        },
+        {
+          "source": "shiftboard/server.mjs",
+          "output": "shiftboard/server.mjs"
+        },
+        {
+          "source": "shiftboard/migrations/001-init.sql",
+          "output": "shiftboard/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "shiftboard/spec.ts",
+          "output": "shiftboard/spec.ts"
+        },
+        {
+          "source": "local-workspace/board.tsx",
+          "output": "local-workspace/board.tsx"
+        },
+        {
+          "source": "local-workspace/board-server.mjs",
+          "output": "local-workspace/board-server.mjs"
+        },
+        {
+          "source": "local-workspace/board.css",
+          "output": "local-workspace/board.css"
+        },
+        {
+          "source": "tests/board-workflow.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        }
+      ],
+      "defaultConfiguration": "shiftboard-local",
+      "configurations": [
+        {
+          "id": "shiftboard-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "shiftboard": {
+          "sources": [
+            "local-workspace/board.tsx",
+            "local-workspace/board-server.mjs",
+            "shiftboard/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/local-workflow.test.mjs"
+          ]
+        }
+      },
+      "presentation": {
+        "screenshot": "workflows/shiftboard.jpg",
+        "alt": "Volunteer Shift Coordinator sample workspace",
+        "demo": "Enroll and then check in."
+      }
     }
   ]
 }

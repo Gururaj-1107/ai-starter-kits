@@ -1474,6 +1474,131 @@
         "testedConfiguration": "career-local",
         "reviewedOn": "2026-12-13"
       }
+    },
+    "exchange": {
+      "version": "0.1.0",
+      "baselineId": "6bc6e94727effe8fa470ef64f242b049bbbfb28cf2bf50c21857e71768c390e5",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Loan shared equipment to students, check returns and retain a lending history. Single-operator workspace." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 2, "note": "No starter-specific load or latency benchmark available." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "A return frees the loan slot. Borrower identity is a local label." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 2, "note": "Shared layout. A complete device review remains pending." },
+          "accessibility": { "rating": 2, "note": "Native controls and labels. Screen reader and keyboard audit pending." },
+          "innovation": { "rating": 3, "note": "A return frees the loan slot. Borrower identity is a local label." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "exchange-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "rescue": {
+      "version": "0.1.0",
+      "baselineId": "be9285f64df8608949073c007e55d941e240eb9ec1bddaea91304b3ec057c5c5",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Allocate donated portions to partner groups before expiry and confirm pickups. Single-operator workspace." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 2, "note": "No starter-specific load or latency benchmark available." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "Pickup consumes capacity, and expired donations reject new assignments. No routing service." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 2, "note": "Shared layout. A complete device review remains pending." },
+          "accessibility": { "rating": 2, "note": "Native controls and labels. Screen reader and keyboard audit pending." },
+          "innovation": { "rating": 3, "note": "Pickup consumes capacity, and expired donations reject new assignments. No routing service." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "rescue-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "dispatch": {
+      "version": "0.1.0",
+      "baselineId": "bc6febe3e750b90fa4ee0d7e04be7b9caa0411ccc6a2ec1d4ca7985d48ccfe65",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Schedule service calls, prevent technician double booking and close work orders. Single-operator workspace." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 2, "note": "No starter-specific load or latency benchmark available." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "One technician assignment per day, with no hourly routing." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 2, "note": "Shared layout. A complete device review remains pending." },
+          "accessibility": { "rating": 2, "note": "Native controls and labels. Screen reader and keyboard audit pending." },
+          "innovation": { "rating": 3, "note": "One technician assignment per day, with no hourly routing." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "dispatch-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "maintainer": {
+      "version": "0.1.0",
+      "baselineId": "47c844d8c15605c384a608e47dc7b4dfef6889671488f495cdd2ba1118fa02bc",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Triage issues into releases, assign contributors and resolve blockers before shipping. Single-operator workspace." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 2, "note": "No starter-specific load or latency benchmark available." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "Release completion requires resolved issues. Tracking is manual and offline." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 2, "note": "Shared layout. A complete device review remains pending." },
+          "accessibility": { "rating": 2, "note": "Native controls and labels. Screen reader and keyboard audit pending." },
+          "innovation": { "rating": 3, "note": "Release completion requires resolved issues. Tracking is manual and offline." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "maintainer-local",
+        "reviewedOn": "2026-12-13"
+      }
+    },
+    "shiftboard": {
+      "version": "0.1.0",
+      "baselineId": "2ba08523c0e5700409235fcc4b1935a9baab974071a4829846a2bb3af54c265c",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": { "rating": 4, "note": "Enroll volunteers by shift, prevent overlapping assignments and record attendance. Single-operator workspace." },
+          "ui": { "rating": 3, "note": "Shared form layout with a single local dashboard. Limited visual hierarchy." },
+          "ux": { "rating": 3, "note": "Sample data and visible forms support a first run. Independent trials pending." },
+          "code": { "rating": 3, "note": "Typed React forms and a small SQLite service share the local host." },
+          "performance": { "rating": 2, "note": "No starter-specific load or latency benchmark available." },
+          "security": { "rating": 2, "note": "Local host and origin checks only. No multi-user access controls." },
+          "architecture": { "rating": 3, "note": "Single-process SQLite with one startup migration." },
+          "reliability": { "rating": 3, "note": "Capacity and day-level volunteer conflicts are checked on assignment." },
+          "scalability": { "rating": 1, "note": "Single-user local data only." },
+          "responsiveness": { "rating": 2, "note": "Shared layout. A complete device review remains pending." },
+          "accessibility": { "rating": 2, "note": "Native controls and labels. Screen reader and keyboard audit pending." },
+          "innovation": { "rating": 3, "note": "Capacity and day-level volunteer conflicts are checked on assignment." },
+          "testing": { "rating": 3, "note": "Workflow harness exercises domain checks and restart persistence. Full UX coverage pending." },
+          "documentation": { "rating": 3, "note": "Export includes README setup, tests and task context." }
+        },
+        "testedConfiguration": "shiftboard-local",
+        "reviewedOn": "2026-12-13"
+      }
     }
   },
   "curated": {

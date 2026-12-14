@@ -1848,3 +1848,26 @@ for(const [log,title] of [['EADDRINUSE','Port'],['TS2345:','Build'],['ERESOLVE',
   assert.equal(await page.getByLabel('Focused repair prompt').count(),0);
  });
 }
+
+for(const [id,person,add,finish,done] of [["exchange", "Borrower", "Check out", "Return", "Returned"], ["rescue", "Partner", "Reserve portion", "Confirm pickup", "Collected"], ["dispatch", "Technician", "Dispatch", "Complete job", "Completed"], ["maintainer", "Issue and contributor", "Add issue", "Resolve issue", "Resolved"], ["shiftboard", "Volunteer", "Enroll", "Check in", "Attended"]]){
+ for(const width of [375,1280]){
+  test('Board demo '+id+' at '+width,async t=>{
+   const origin=await previewOrigin(t,'/ai-starter-kits/');
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width,height:840}});
+   page.setDefaultTimeout(6000);
+   await page.goto(origin+'demo/?starter='+id);
+   const first=page.locator('.field-board article').first();
+   await first.getByLabel(person,{exact:true}).fill('River');
+   await first.getByRole('button',{name:add,exact:true}).click();
+   await first.getByRole('button',{name:finish,exact:true}).click();
+   await first.getByText(new RegExp(done)).waitFor();
+   if(id==='maintainer')await first.getByRole('button',{name:'Ship release'}).click();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.reload();
+   await page.locator('.field-board article').first().waitFor();
+   assert.equal(await page.getByText(/River/).count(),0);
+  });
+ }
+}

@@ -9,6 +9,12 @@ function studio(load: () => Promise<{default: React.ComponentType<{demo?:boolean
 }
 
 const demos = {
+  exchange: studio(() => import('./board-demo').then(m=>({default:m.exchange})), 'exchange'),
+  rescue: studio(() => import('./board-demo').then(m=>({default:m.rescue})), 'rescue'),
+  dispatch: studio(() => import('./board-demo').then(m=>({default:m.dispatch})), 'dispatch'),
+  maintainer: studio(() => import('./board-demo').then(m=>({default:m.maintainer})), 'maintainer'),
+  shiftboard: studio(() => import('./board-demo').then(m=>({default:m.shiftboard})), 'shiftboard'),
+
   'resume-analyzer': studio(() => import('../resume-analyzer/App'), 'resume-analyzer'),
   'pdf-chat': studio(() => import('../pdf-chat/App'), 'pdf-chat'),
   'personal-assistant': studio(() => import('../personal-assistant/App'), 'personal-assistant'),

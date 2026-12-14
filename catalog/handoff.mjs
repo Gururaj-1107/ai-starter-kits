@@ -1,4 +1,9 @@
 const capabilityNames = {
+  shiftboard: "Volunteer Shift Coordinator",
+  maintainer: "Open Source Maintainer Dashboard",
+  dispatch: "Field Service Dispatch",
+  rescue: "Food Rescue Network",
+  exchange: "Campus Resource Exchange",
   'csv-import':'Validated CSV import',notifications:'Internal notifications',
   apartment:'Resident services and reservations',fleet:'Vehicle assignment and utilization',
   research:'Experiment submission and review',assets:'Asset metadata and version checksums',

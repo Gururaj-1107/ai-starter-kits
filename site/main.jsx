@@ -26,8 +26,8 @@ import './site.css';
 const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(featuredIds);
-const featured = Array.from(liveDemos, id => catalog.templates.find(t => t.id === id && t.presentation))
+const liveDemos = new Set([...featuredIds,...["exchange", "rescue", "dispatch", "maintainer", "shiftboard"]]);
+const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation))
   .filter(Boolean).map(starter => ({ ...starter, preview: galleryPath(starter.id) }));
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
