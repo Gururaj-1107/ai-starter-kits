@@ -39,6 +39,7 @@ export async function catalogBaseline(project) {
     import('./baselines/catalog-3ed0689.json', { with: { type: 'json' } }),
     import('./baselines/catalog-c00fec7.json', { with: { type: 'json' } }),
     import('./baselines/catalog-4e58df9.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-ec75754.json', { with: { type: 'json' } }),
     import('./baselines/catalog-e2c0d61.json', { with: { type: 'json' } }),
     import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
   ]);

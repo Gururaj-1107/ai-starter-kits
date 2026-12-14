@@ -82,3 +82,5 @@ B. PROJECT.md and context index v2 ship on quick and planner exports. All 118 pr
 C. Review totals, a one-task clipboard prompt and preflight steps ship in the planner. Mobile Project Architect validated Claude instructions against the exported files. All 74 root tests passed. Regenerated the five deterministic benchmark reports.
 
 D. Quick exports and the dashboard support a focused first prompt. Resume offers explicit 2K, 4K and 8K context budgets, four guide formats and separate handoff downloads. Seven browser checks and a dashboard isolation test passed.
+
+E. All five new starter demos passed Chrome challenges. PGlite exercised valid and rejected operations, then reran persistence assertions after sample seeding. All 74 root tests passed. The site build uses 497297 initial JS bytes. Docker and clean installations run in protected CI.

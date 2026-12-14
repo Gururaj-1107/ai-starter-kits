@@ -1753,7 +1753,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 22856,
+      "full": 23668,
       "reduction": 97
     },
     {
@@ -1780,7 +1780,7 @@
       ],
       "auto": 1357,
       "manualTokens": 240,
-      "full": 22860,
+      "full": 23672,
       "reduction": 94
     },
     {
@@ -1804,7 +1804,7 @@
       ],
       "auto": 651,
       "manualTokens": 242,
-      "full": 22862,
+      "full": 23674,
       "reduction": 97
     },
     {
@@ -1828,7 +1828,7 @@
       ],
       "auto": 1387,
       "manualTokens": 976,
-      "full": 22595,
+      "full": 23407,
       "reduction": 94
     },
     {
@@ -1857,7 +1857,7 @@
       ],
       "auto": 1358,
       "manualTokens": 980,
-      "full": 22599,
+      "full": 23411,
       "reduction": 94
     },
     {
@@ -1881,7 +1881,7 @@
       ],
       "auto": 1393,
       "manualTokens": 982,
-      "full": 22601,
+      "full": 23413,
       "reduction": 94
     },
     {
@@ -2119,9 +2119,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1161,
-      "manualTokens": 998,
-      "full": 23170,
+      "auto": 1167,
+      "manualTokens": 1004,
+      "full": 23982,
       "reduction": 95
     },
     {
@@ -2146,9 +2146,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1368,
-      "manualTokens": 1002,
-      "full": 23174,
+      "auto": 1374,
+      "manualTokens": 1008,
+      "full": 23986,
       "reduction": 94
     },
     {
@@ -2170,9 +2170,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1167,
-      "manualTokens": 1004,
-      "full": 23176,
+      "auto": 1173,
+      "manualTokens": 1010,
+      "full": 23988,
       "reduction": 95
     },
     {
@@ -2196,7 +2196,7 @@
       ],
       "auto": 720,
       "manualTokens": 655,
-      "full": 22890,
+      "full": 23702,
       "reduction": 97
     },
     {
@@ -2225,7 +2225,7 @@
       ],
       "auto": 1358,
       "manualTokens": 659,
-      "full": 22894,
+      "full": 23706,
       "reduction": 94
     },
     {
@@ -2249,7 +2249,7 @@
       ],
       "auto": 726,
       "manualTokens": 661,
-      "full": 22896,
+      "full": 23708,
       "reduction": 97
     },
     {
@@ -2271,9 +2271,9 @@
         "ops/roles.mjs",
         "auth/session.mjs"
       ],
-      "auto": 1073,
+      "auto": 1079,
       "manualTokens": 488,
-      "full": 26501,
+      "full": 27313,
       "reduction": 96
     },
     {
@@ -2298,9 +2298,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1365,
+      "auto": 1371,
       "manualTokens": 492,
-      "full": 26505,
+      "full": 27317,
       "reduction": 95
     },
     {
@@ -2322,9 +2322,9 @@
         "ops/roles.mjs",
         "auth/session.mjs"
       ],
-      "auto": 1079,
+      "auto": 1085,
       "manualTokens": 494,
-      "full": 26507,
+      "full": 27319,
       "reduction": 96
     },
     {
@@ -2852,7 +2852,7 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 23367,
+      "full": 24179,
       "reduction": 97
     },
     {
@@ -2879,7 +2879,7 @@
       ],
       "auto": 1357,
       "manualTokens": 271,
-      "full": 23371,
+      "full": 24183,
       "reduction": 94
     },
     {
@@ -2903,7 +2903,7 @@
       ],
       "auto": 700,
       "manualTokens": 273,
-      "full": 23373,
+      "full": 24185,
       "reduction": 97
     },
     {
@@ -2927,7 +2927,7 @@
       ],
       "auto": 1397,
       "manualTokens": 582,
-      "full": 26980,
+      "full": 27792,
       "reduction": 95
     },
     {
@@ -2951,7 +2951,7 @@
       ],
       "auto": 1424,
       "manualTokens": 586,
-      "full": 26984,
+      "full": 27796,
       "reduction": 95
     },
     {
@@ -2975,7 +2975,7 @@
       ],
       "auto": 1403,
       "manualTokens": 588,
-      "full": 26986,
+      "full": 27798,
       "reduction": 95
     },
     {
@@ -2999,7 +2999,7 @@
       ],
       "auto": 705,
       "manualTokens": 275,
-      "full": 23425,
+      "full": 24237,
       "reduction": 97
     },
     {
@@ -3021,9 +3021,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1131,
-      "manualTokens": 968,
-      "full": 23426,
+      "auto": 1137,
+      "manualTokens": 974,
+      "full": 24238,
       "reduction": 95
     },
     {
@@ -3050,7 +3050,7 @@
       ],
       "auto": 1356,
       "manualTokens": 279,
-      "full": 23429,
+      "full": 24241,
       "reduction": 94
     },
     {
@@ -3074,7 +3074,7 @@
       ],
       "auto": 711,
       "manualTokens": 281,
-      "full": 23431,
+      "full": 24243,
       "reduction": 97
     },
     {
@@ -3099,9 +3099,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1367,
-      "manualTokens": 972,
-      "full": 23430,
+      "auto": 1373,
+      "manualTokens": 978,
+      "full": 24242,
       "reduction": 94
     },
     {
@@ -3123,9 +3123,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1137,
-      "manualTokens": 974,
-      "full": 23432,
+      "auto": 1143,
+      "manualTokens": 980,
+      "full": 24244,
       "reduction": 95
     },
     {
@@ -3147,10 +3147,10 @@
         "ops/studio.tsx",
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1277,
+      "auto": 1275,
       "manualTokens": 446,
-      "full": 23212,
-      "reduction": 94
+      "full": 24024,
+      "reduction": 95
     },
     {
       "id": "placement-docker-auth",
@@ -3173,8 +3173,8 @@
       ],
       "auto": 1288,
       "manualTokens": 450,
-      "full": 23216,
-      "reduction": 94
+      "full": 24028,
+      "reduction": 95
     },
     {
       "id": "placement-docker-auth",
@@ -3195,10 +3195,10 @@
         "ops/studio.tsx",
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1283,
+      "auto": 1281,
       "manualTokens": 452,
-      "full": 23218,
-      "reduction": 94
+      "full": 24030,
+      "reduction": 95
     },
     {
       "id": "freelance-docker-auth",
@@ -3219,10 +3219,10 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1058,
-      "manualTokens": 895,
-      "full": 23269,
-      "reduction": 95
+      "auto": 1064,
+      "manualTokens": 901,
+      "full": 24081,
+      "reduction": 96
     },
     {
       "id": "freelance-docker-auth",
@@ -3243,9 +3243,9 @@
       "extra": [
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1322,
-      "manualTokens": 899,
-      "full": 23273,
+      "auto": 1326,
+      "manualTokens": 905,
+      "full": 24085,
       "reduction": 94
     },
     {
@@ -3267,10 +3267,10 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1064,
-      "manualTokens": 901,
-      "full": 23275,
-      "reduction": 95
+      "auto": 1070,
+      "manualTokens": 907,
+      "full": 24087,
+      "reduction": 96
     },
     {
       "id": "warehouse-docker-auth",
@@ -3293,8 +3293,8 @@
       ],
       "auto": 819,
       "manualTokens": 376,
-      "full": 23232,
-      "reduction": 96
+      "full": 24044,
+      "reduction": 97
     },
     {
       "id": "warehouse-docker-auth",
@@ -3320,7 +3320,7 @@
       ],
       "auto": 1356,
       "manualTokens": 380,
-      "full": 23236,
+      "full": 24048,
       "reduction": 94
     },
     {
@@ -3344,8 +3344,8 @@
       ],
       "auto": 825,
       "manualTokens": 382,
-      "full": 23238,
-      "reduction": 96
+      "full": 24050,
+      "reduction": 97
     },
     {
       "id": "submission-docker-auth",
@@ -3368,8 +3368,8 @@
       ],
       "auto": 1312,
       "manualTokens": 502,
-      "full": 23316,
-      "reduction": 94
+      "full": 24128,
+      "reduction": 95
     },
     {
       "id": "submission-docker-auth",
@@ -3392,7 +3392,7 @@
       ],
       "auto": 1344,
       "manualTokens": 506,
-      "full": 23320,
+      "full": 24132,
       "reduction": 94
     },
     {
@@ -3416,8 +3416,8 @@
       ],
       "auto": 1318,
       "manualTokens": 508,
-      "full": 23322,
-      "reduction": 94
+      "full": 24134,
+      "reduction": 95
     },
     {
       "id": "roadmap-local",

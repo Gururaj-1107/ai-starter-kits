@@ -5690,6 +5690,471 @@
           ]
         }
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "mentordesk",
+      "version": "0.1.0",
+      "name": "Hackathon Mentor Booking",
+      "description": "Offer focused mentoring sessions, book a slot and prevent overlapping team and mentor commitments.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "mentordesk"
+      ],
+      "keywords": [
+        "hackathon mentoring",
+        "mentor booking",
+        "mentor sessions",
+        "team coaching",
+        "mentor office hours"
+      ],
+      "files": [
+        {
+          "source": "mentordesk/client.tsx",
+          "output": "mentordesk/client.tsx"
+        },
+        {
+          "source": "mentordesk/server.mjs",
+          "output": "mentordesk/server.mjs"
+        },
+        {
+          "source": "mentordesk/migrations/001-init.sql",
+          "output": "mentordesk/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "mentordesk/workflow.mjs",
+          "output": "mentordesk/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/mentordesk.png",
+        "alt": "Hackathon Mentor Booking with sample records",
+        "demo": "Offer a one-hour mentoring session."
+      },
+      "defaultConfiguration": "mentordesk-docker-auth",
+      "configurations": [
+        {
+          "id": "mentordesk-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "mentordesk": {
+          "sources": [
+            "mentordesk/client.tsx",
+            "mentordesk/server.mjs",
+            "mentordesk/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "mentordesk/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "campusrepair",
+      "version": "0.1.0",
+      "name": "Campus Equipment Maintenance",
+      "description": "Report asset faults, assign technicians, record repairs and review service history before reopening equipment.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Operations",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "campusrepair"
+      ],
+      "keywords": [
+        "equipment maintenance",
+        "campus repair",
+        "asset fault",
+        "technician assignment",
+        "repair history"
+      ],
+      "files": [
+        {
+          "source": "campusrepair/client.tsx",
+          "output": "campusrepair/client.tsx"
+        },
+        {
+          "source": "campusrepair/server.mjs",
+          "output": "campusrepair/server.mjs"
+        },
+        {
+          "source": "campusrepair/migrations/001-init.sql",
+          "output": "campusrepair/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "campusrepair/workflow.mjs",
+          "output": "campusrepair/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/campusrepair.png",
+        "alt": "Campus Equipment Maintenance with sample records",
+        "demo": "Record a fault with an asset tag."
+      },
+      "defaultConfiguration": "campusrepair-docker-auth",
+      "configurations": [
+        {
+          "id": "campusrepair-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "campusrepair": {
+          "sources": [
+            "campusrepair/client.tsx",
+            "campusrepair/server.mjs",
+            "campusrepair/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "campusrepair/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "studygroup",
+      "version": "0.1.0",
+      "name": "Collaborative Study Groups",
+      "description": "Create groups, share study schedules and let members exchange resources privately.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "studygroup"
+      ],
+      "keywords": [
+        "study groups",
+        "study circles",
+        "group study",
+        "study resources",
+        "peer learning"
+      ],
+      "files": [
+        {
+          "source": "studygroup/client.tsx",
+          "output": "studygroup/client.tsx"
+        },
+        {
+          "source": "studygroup/server.mjs",
+          "output": "studygroup/server.mjs"
+        },
+        {
+          "source": "studygroup/migrations/001-init.sql",
+          "output": "studygroup/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "studygroup/workflow.mjs",
+          "output": "studygroup/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/studygroup.png",
+        "alt": "Collaborative Study Groups with sample records",
+        "demo": "Create a group for a subject."
+      },
+      "defaultConfiguration": "studygroup-docker-auth",
+      "configurations": [
+        {
+          "id": "studygroup-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "studygroup": {
+          "sources": [
+            "studygroup/client.tsx",
+            "studygroup/server.mjs",
+            "studygroup/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "studygroup/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "proposals",
+      "version": "0.1.0",
+      "name": "Freelancer Proposal Management",
+      "description": "Negotiate proposal revisions, approve a scope and submit deliverables for client acceptance.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "proposals"
+      ],
+      "keywords": [
+        "proposal revisions",
+        "freelancer proposals",
+        "client proposals",
+        "scope approval",
+        "deliverables"
+      ],
+      "files": [
+        {
+          "source": "proposals/client.tsx",
+          "output": "proposals/client.tsx"
+        },
+        {
+          "source": "proposals/server.mjs",
+          "output": "proposals/server.mjs"
+        },
+        {
+          "source": "proposals/migrations/001-init.sql",
+          "output": "proposals/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "proposals/workflow.mjs",
+          "output": "proposals/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/proposals.png",
+        "alt": "Freelancer Proposal Management with sample records",
+        "demo": "Send a new proposal to client using its account ID."
+      },
+      "defaultConfiguration": "proposals-docker-auth",
+      "configurations": [
+        {
+          "id": "proposals-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "proposals": {
+          "sources": [
+            "proposals/client.tsx",
+            "proposals/server.mjs",
+            "proposals/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "proposals/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "pledges",
+      "version": "0.1.0",
+      "name": "Community Donation Coordination",
+      "description": "Coordinate item pledges, schedule collection windows and record fulfilled pickups without processing payments.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "pledges"
+      ],
+      "keywords": [
+        "donation pickup",
+        "item donation",
+        "donor pledges",
+        "donation coordination",
+        "collection schedule"
+      ],
+      "files": [
+        {
+          "source": "pledges/client.tsx",
+          "output": "pledges/client.tsx"
+        },
+        {
+          "source": "pledges/server.mjs",
+          "output": "pledges/server.mjs"
+        },
+        {
+          "source": "pledges/migrations/001-init.sql",
+          "output": "pledges/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "pledges/workflow.mjs",
+          "output": "pledges/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/pledges.png",
+        "alt": "Community Donation Coordination with sample records",
+        "demo": "Pledge a positive number of items."
+      },
+      "defaultConfiguration": "pledges-docker-auth",
+      "configurations": [
+        {
+          "id": "pledges-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "pledges": {
+          "sources": [
+            "pledges/client.tsx",
+            "pledges/server.mjs",
+            "pledges/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "pledges/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }
