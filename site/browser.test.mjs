@@ -1599,6 +1599,8 @@ test('Project Architect exports a reviewed plan and reopens it privately on mobi
   await page.getByLabel('Project name',{exact:true}).fill('Study Club');
   await page.getByLabel('Agent instructions').selectOption('Claude');
   await click('Prepare export');
+  const launch=await page.getByLabel('First prompt for your AI agent').inputValue();
+  assert.match(launch,/PROJECT.md and CLAUDE.md/);assert.match(launch,/prompts\/task-1.md/);
   await click('Database');
   await click('Requests');
   await fits();
@@ -1608,6 +1610,8 @@ test('Project Architect exports a reviewed plan and reopens it privately on mobi
   const buffer=await readFile(await (await pending).path());
   const files=unzipSync(buffer);
   assert.ok(files['CLAUDE.md']&&!files['AGENTS.md']);
+  assert.match(strFromU8(files['PROJECT.md']),/Study Club/);
+  assert.match(strFromU8(files['prompts/task-1.md']),/PROJECT_MEMORY.md/);
   assert.ok(files['features/calendar.mjs']&&files['features/reporting.mjs']&&!files['features/activity.mjs']);
   assert.match(strFromU8(files['prompts/task-1.md']),/printable weekly view/);
   assert.ok(!files['prompts/task-2.md']);

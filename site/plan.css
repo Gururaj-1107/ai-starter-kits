@@ -53,3 +53,9 @@
 .kit-detail progress{max-width:100%}
 
 .starter-page button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+
+.scope-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.7rem;margin:1rem 0}
+.scope-totals div{background:var(--accent-soft);padding:1rem;border-radius:.9rem}
+.scope-totals strong{display:block;font-size:1.55rem}
+.first-task textarea{display:block;width:100%;min-height:8rem;line-height:1.5;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.85rem;margin:.8rem 0}
+.first-task span{margin-inline:.5rem}

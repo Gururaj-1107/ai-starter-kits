@@ -2,68 +2,68 @@
   "encoding": "o200k_base",
   "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
   "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
-  "medianReductionPercent": 97.2,
-  "continuedProjectMedianPercent": 97.1,
+  "medianReductionPercent": 96.9,
+  "continuedProjectMedianPercent": 96.8,
   "results": [
     {
       "id": "tracker-empty-filter",
       "mode": "resume",
       "configuration": "tracker-local",
       "counts": {
-        "focused": 320,
-        "full": 11295
+        "focused": 359,
+        "full": 11334
       },
-      "reductionPercent": 97.2
+      "reductionPercent": 96.8
     },
     {
       "id": "tracker-completion-count",
       "mode": "resume",
       "configuration": "tracker-local",
       "counts": {
-        "focused": 314,
-        "full": 11289
+        "focused": 353,
+        "full": 11328
       },
-      "reductionPercent": 97.2
+      "reductionPercent": 96.9
     },
     {
       "id": "tracker-upgrade-keyboard",
       "mode": "upgrade",
       "configuration": "tracker-local",
       "counts": {
-        "focused": 318,
-        "full": 10937
+        "focused": 357,
+        "full": 10976
       },
-      "reductionPercent": 97.1
+      "reductionPercent": 96.7
     },
     {
       "id": "inventory-reorder-csv",
       "mode": "resume",
       "configuration": "inventory-docker-auth",
       "counts": {
-        "focused": 359,
-        "full": 20465
+        "focused": 398,
+        "full": 20504
       },
-      "reductionPercent": 98.2
+      "reductionPercent": 98.1
     },
     {
       "id": "inventory-reorder-empty",
       "mode": "upgrade",
       "configuration": "inventory-docker-auth",
       "counts": {
-        "focused": 354,
-        "full": 20039
+        "focused": 393,
+        "full": 20078
       },
-      "reductionPercent": 98.2
+      "reductionPercent": 98
     },
     {
       "id": "inventory-reorder-summary",
       "mode": "upgrade",
       "configuration": "inventory-docker-auth",
       "counts": {
-        "focused": 354,
-        "full": 20039
+        "focused": 393,
+        "full": 20078
       },
-      "reductionPercent": 98.2
+      "reductionPercent": 98
     },
     {
       "id": "study-selected-week",
@@ -71,10 +71,10 @@
       "scenario": "ui",
       "configuration": "study-planner-local",
       "counts": {
-        "focused": 354,
-        "full": 12531
+        "focused": 393,
+        "full": 12570
       },
-      "reductionPercent": 97.2
+      "reductionPercent": 96.9
     },
     {
       "id": "csv-filter-and-export",
@@ -82,10 +82,10 @@
       "scenario": "multi-file",
       "configuration": "csv-review-local",
       "counts": {
-        "focused": 807,
-        "full": 13537
+        "focused": 846,
+        "full": 13576
       },
-      "reductionPercent": 94
+      "reductionPercent": 93.8
     },
     {
       "id": "tracker-filter-regression",
@@ -93,10 +93,10 @@
       "scenario": "regression",
       "configuration": "tracker-local",
       "counts": {
-        "focused": 335,
-        "full": 11470
+        "focused": 374,
+        "full": 11509
       },
-      "reductionPercent": 97.1
+      "reductionPercent": 96.8
     },
     {
       "id": "reading-bibliography",
@@ -104,10 +104,10 @@
       "scenario": "checkpoint",
       "configuration": "reading-library-local",
       "counts": {
-        "focused": 347,
-        "full": 12752
+        "focused": 386,
+        "full": 12791
       },
-      "reductionPercent": 97.3
+      "reductionPercent": 97
     }
   ]
 }
