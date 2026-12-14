@@ -72,3 +72,7 @@ D. Integrated the compact catalog and rating changes from 348d06f. All five new 
 E. Four focused sign-in and navigation checks passed, including popup cancellation, expiry and the last-provider control. Nine local integration checks passed for Worker, D1, browser and role boundaries. The loopback workspace smoke passed with three sessions, two accounts, revision restore and sign-out. All 108 browser checks before adding cancellation passed locally. See [the review guide](STUDIO_4.md) for the cold and warm timing comparison. Actual OAuth consent and user studies are outstanding. Public release remains separate.
 
 Protected merges for Studio 4 include #42 d81360d, #43 e4d26cb, #44 1bc9ac8 and #45 344aaff. The first D run found an outdated 113-count assertion in the delivery suite. The corrected test validates unique catalog IDs and test files. The architect suite asserts the new exact count. All three checks passed on c5a54cc. Local D1 recovery and both scratch comparisons passed. Initial JavaScript after the login changes measured 489139 bytes. The preview banner uses the stylesheet to respect the site content security policy. The final merge and checks are recorded on the preview PR in GitHub.
+
+## Studio 5
+
+A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
