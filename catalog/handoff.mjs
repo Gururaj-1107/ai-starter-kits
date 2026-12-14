@@ -136,11 +136,13 @@ export function createHandoff(resolved, filePaths, tasks = []) {
       .filter((path) => existing.has(path));
     const checks = task.checks?.map((check) => check.trim()).filter(Boolean) ?? [];
     const prompt = [
-      `# Task ${index + 1}`, '', 'Read `AGENTS.md`, then implement this reviewed change in the existing starter.', '',
-      literalBlock(task.text.trim()), '', '## Start with these files', '',
+      `# Task ${index + 1}`, '', 'Read `AGENTS.md`, and `PROJECT.md` in the extracted project. Implement only this reviewed change. Preserve existing APIs and ownership checks.', '',
+      literalBlock(task.text.trim()), '',
+      'Prerequisites: '+(task.prerequisites?.join(', ')||'none')+'. Stop if any are unfinished.',
+      '## Start with these files', '',
       ...relevant.map((path) => `- \`${path}\``), '', '## Acceptance checks', '',
       ...(checks.length ? [literalBlock(checks.join('\n'))] : ['Verify the requested behavior and cover its main edge case.']), '',
-      'Run `npm run build` and `npm test`. Keep the prebuilt behavior working.', '',
+      'Run `npm run build` and `npm test`. Keep the prebuilt behavior working. Record changes and check results in PROJECT_MEMORY.md. Leave failed checks open.', '',
     ].join('\n');
     return { path: `prompts/task-${index + 1}.md`, contents: prompt };
   });

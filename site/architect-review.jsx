@@ -1,3 +1,4 @@
+import {ProjectStart} from './first-task.jsx';
 import Sprint from './team-sprint.jsx';
 import {Team} from './studio.jsx';
 import React,{useState,useEffect} from 'react';
@@ -74,6 +75,7 @@ export function Review({result,resolved,onSave}){
       </div>
       <p>Downloads and saved plans include the reviewed requirements and project details. Remove private information before sharing. Saving online is optional.</p>
     </div>
+    <ProjectStart files={files} guide={guide} path={files.has(prompt)?prompt:null} blocked={!!tasks[selected]?.prerequisites.length}/>
     <details className="arc-block"><summary>Files changed from the preset</summary><ul>{[...new Set([...result.changed,'project.json'])].sort().map(p=><li key={p}>{p}</li>)}</ul></details>
     <Explorer graph={graph}/>
     {result.changed.filter(p=>p.includes('/records.')||p.endsWith('/client.tsx')).map(p=><details key={p} className="arc-block"><summary>Preview {p}</summary><pre style={{overflow:'auto'}}>{result.files.get(p)}</pre></details>)}
@@ -89,7 +91,7 @@ export function Review({result,resolved,onSave}){
       <details><summary>Compare task input</summary><p>Includes {guide} and {files.has(prompt)?prompt:'no prompt'}. Other prompts and source text are excluded.</p>
         <p>Excluded files / {[...files.keys()].filter(k=>!handoff.has(k)).join(', ')}</p></details>
       <details><summary>Read {guide} and selected prompt</summary><pre>{text}</pre></details>
-      <button onClick={()=>downloadArchive(archiveProject(handoff),plan.slug+'-handoff.zip')}>Download selected handoff</button>
+      <button disabled={!!tasks[selected]?.prerequisites.length||count>budget} onClick={()=>downloadArchive(archiveProject(handoff),plan.slug+'-handoff.zip')}>Download selected handoff</button>
     </div>
     <section className="arc-block"><h3>Input comparison</h3>
       <p>Compare this task with the full eligible source. Estimates exclude model output, retries and tool calls.</p>

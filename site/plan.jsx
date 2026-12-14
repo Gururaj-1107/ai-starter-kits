@@ -139,10 +139,19 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <p>{current.traits.needsDocker?'Requires Docker':'Runs without Docker'} / {current.configuration.id}</p>
         {current.features.map(f=><p key={f.id}>{f.label} / {f.route} / requires {f.requires.join(', ')} / {f.migrations.join(', ')||'No separate SQL file'} / {f.files.map(x=>x.output).join(', ')} / {f.tests.join(', ')}</p>)}
         </details>
-        <h2>What remains</h2><p>Review keyword matches and override any incomplete coverage. Up to eight build tasks go into the handoff. Additional tasks stay in the backlog.</p>
+        <h2>Review your project</h2>
+        <div className="scope-totals" aria-live="polite">
+         {Object.entries({Included:'Included matches',Build:'Remaining work',Clarify:'Needs clarification',Backlog:'Outside this handoff'}).map(([status,label])=>
+           <div key={status}><strong>{work.decisions.filter(d=>d.status===status).length}</strong> {label}</div>)}
+        </div>
+        <button type="button" onClick={()=>jump(1)}>Edit or remove requirements</button>
+        <h3>What remains</h3><p>Review keyword matches and override any incomplete coverage. Up to eight build tasks go into the handoff. Additional tasks stay in the backlog.</p>
         {work.decisions.map((r,i)=><div key={i} className="arc-block">
           <strong>{r.status==='Build'&&r.match.featureMatches.length?'Partially covered / Build':r.status} / {r.text}</strong>
           <p>{r.match.featureMatches.map(m=>m.matches.join(', ')+' in '+(m.context?.sources[0]??m.capability)).join(' / ')||r.match.setupMatches?.join(', ')||'No match in this preset.'}</p>
+          {r.status==='Included'&&<p>Suggested by a keyword match. Check the demo and choose Build this if anything is missing.</p>}
+          {r.status==='Clarify'&&<p>Resolve this question in the brief before adding it to the implementation queue.</p>}
+          {r.status==='Backlog'&&<p>Kept in the blueprint for later. Excluded from the coding prompts.</p>}
           {r.priority!=='clarify'&&<div className="arc-grid">
             <label>Scope {i+1}<select value={r.decision} onChange={e=>edit(i,{decision:e.target.value})}>
               <option value="auto">Use match</option><option value="build">Build this</option><option value="later">Defer</option></select></label>
