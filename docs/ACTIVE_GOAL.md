@@ -23,3 +23,7 @@ Publishing is separate. The last recorded release was Studio 2.0 (#35, 4e58df9).
 ## Blockers
 
 Six observed sessions and comparable real agent usage reports still require participants and measurements. Use the [trial procedure](USER_TRIALS.md). Synthetic results cannot establish actual total agent savings. Keep direct uploads disabled and preserve local guest access.
+
+
+## Studio 4.0
+Owner branch work/gururaj. Protected cycles A authentication and teammate inspector f43d132, B dashboard, C public repository review, D navigation, performance and five starters, E preview and regression checks. No production deployment. Test both OAuth providers locally with fixtures and reserve real consent for separately registered credentials.

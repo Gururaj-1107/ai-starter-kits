@@ -9,7 +9,9 @@ export const pageHeadings = {
 const navigation = [['catalog', 'Catalog'], ['plan', 'Start a project'], ['community', 'Community'], ['docs', 'Documentation']];
 const tools = [['open', 'Continue project'], ['saved', 'My workspace']];
 
+import {useIdentity,logout} from './session';
 export function SiteHeader({ page, navigate }) {
+  const {user}=useIdentity();
   const [expanded, setExpanded] = useState(false);
   const follow = (event) => {
     navigate(event);
@@ -26,7 +28,12 @@ export function SiteHeader({ page, navigate }) {
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
     <div className="site-account-actions">
       <div id="site-tools" className="site-actions">{links(tools, 'secondary')}</div>
-      <a className="primary site-login" href={routeHref('login')} aria-current={page === 'login' ? 'page' : undefined} onClick={follow}>Log in</a>
+      {user?<details className="account-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+        <summary aria-label="Profile">{user.name?.slice(0,1)||'Me'}</summary>
+        <div onClick={e=>e.currentTarget.parentElement.open=false}><strong>{user.name}</strong>
+        {links([['saved','Saved projects'],['community','Community contributions'],['login','Account settings']])}
+        <button className="secondary" onClick={()=>logout().catch(()=>alert('Sign out failed. Please retry.'))}>Sign out</button></div>
+      </details>:<a className="primary site-login"  href={routeHref('login')} aria-current={page === 'login' ? 'page' : undefined} onClick={follow}>Log in</a>}
       <button className="secondary site-menu-toggle" type="button" aria-expanded={expanded}
         aria-controls="site-navigation site-tools" onClick={() => setExpanded(!expanded)}>Menu</button>
     </div>

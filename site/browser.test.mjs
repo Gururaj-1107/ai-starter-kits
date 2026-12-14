@@ -193,7 +193,7 @@ test('Guest browsing and Log in support GitHub sign-in with a hosted fallback', 
     authRequests.push(route.request().postDataJSON());
     return route.fulfill({ json: { url: authorizeUrl } });
   });
-  await page.route(authorizeUrl, (route) => route.fulfill({ body: 'GitHub authorization fixture' }));
+  await page.context().route(authorizeUrl, (route) => route.fulfill({ body: 'GitHub authorization fixture' }));
   await page.goto(origin);
   await headerLogin.waitFor();
   assert.equal(await headerLogin.getAttribute('href'), loginUrl);
@@ -206,8 +206,12 @@ test('Guest browsing and Log in support GitHub sign-in with a hosted fallback', 
   assert.equal(page.url(), loginUrl);
   assert.equal(authRequests.length, 0);
   await page.getByRole('button', { name: 'Continue with GitHub', exact: true }).click();
-  await page.waitForURL(authorizeUrl);
-  assert.deepEqual(authRequests, [{ provider: 'github', callbackURL: new URL('saved/', origin).href }]);
+  const popup=page.context().pages().find(p=>p!==page)??await page.context().waitForEvent('page');
+  await popup.waitForURL(authorizeUrl);
+  assert.deepEqual(authRequests, [{ provider:'github',callbackURL:new URL('login/?complete=1',origin).href,
+    errorCallbackURL:new URL('login/?failed=1',origin).href,disableRedirect:true }]);
+  await popup.close();
+  await page.getByText(/Sign-in did not finish/).waitFor();
   assert.equal(page.context().pages().length, 1);
 
   await page.route('**/api/v1/status', (route) => route.fulfill({ json: { savedProjects: false } }));
@@ -2082,4 +2086,34 @@ test('failed panel download leaves navigation available',async t=>{
  await page.getByText('This section could not open').waitFor();
  await page.getByRole('link',{name:'Return to catalog'}).click();
  await page.locator('#browse-heading').waitFor();
+});
+
+
+test('Google sign-in returns to the editor session and synchronizes sign-out',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(8000);
+ const context=page.context();
+ let user=null;
+ await context.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google','github']}}));
+ await context.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(user?{user}:null)}));
+ await context.route('**/api/v1/projects',r=>r.fulfill({json:{projects:[]}}));
+ await context.route('**/api/auth/sign-in/social',r=>{
+  assert.equal(r.request().postDataJSON().provider,'google');
+  return r.fulfill({json:{url:'https://accounts.google.com/test'}});
+ });
+ await context.route('https://accounts.google.com/test',r=>{
+  user={id:'fixture',name:'Ada'};
+  return r.fulfill({status:302,headers:{location:origin+'login/?complete=1'}});
+ });
+ await context.route('**/api/auth/sign-out',r=>{user=null;return r.fulfill({json:{success:true}})});
+ await page.goto(origin+'saved/');
+ await page.getByText('Continue with Google').click();
+ await page.getByText('Save current draft',{exact:true}).waitFor();
+ await page.getByLabel('Profile',{exact:true}).click();
+ await page.locator('header').getByText('Sign out').click();
+ await page.getByText('Continue with Google').waitFor();
+ assert.equal(await page.locator('header').getByText('Log in').count(),1);
 });

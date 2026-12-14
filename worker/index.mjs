@@ -15,20 +15,28 @@ export default {
     const demoSignIn = sessionConfigured && env.COMMUNITY_LOCAL_PREVIEW === 'true'
       && url.protocol === 'http:' && url.hostname === '127.0.0.1';
     const githubSignIn = Boolean(sessionConfigured && !demoSignIn && env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
-    const signIn = { githubSignIn, demoSignIn };
-    if (url.pathname === '/api/v1/status') return json({ savedProjects: githubSignIn });
+    const googleSignIn = Boolean(sessionConfigured && !demoSignIn && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+    const providers = {
+      ...(googleSignIn && {google:{clientId:env.GOOGLE_CLIENT_ID,clientSecret:env.GOOGLE_CLIENT_SECRET}}),
+      ...(githubSignIn && {github:{clientId:env.GITHUB_CLIENT_ID,clientSecret:env.GITHUB_CLIENT_SECRET}})
+    };
+    const available = Object.keys(providers).length > 0 || demoSignIn;
+    const signIn = { githubSignIn, demoSignIn, ...(googleSignIn && {googleSignIn}) };
+    if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
-      if (community && (communityPublic(request, communityPath) || !(githubSignIn || demoSignIn))) {
+      if (community && (communityPublic(request, communityPath) || !available)) {
         return await handleCommunity(request, env, null, signIn);
       }
       const authRoute = url.pathname.startsWith('/api/auth/');
-      if (!githubSignIn && !(demoSignIn && (community || url.pathname === '/api/auth/sign-out'))) {
-        return json({ error: authRoute ? 'GitHub sign-in is unavailable here.' : 'Saved projects are unavailable.' }, 503);
+      if (!available || (demoSignIn && authRoute && !['get-session','sign-out','list-sessions','list-accounts','revoke-other-sessions'].includes(url.pathname.slice('/api/auth/'.length)))) {
+        return json({ error: authRoute ? 'Sign-in is unavailable here.' : 'Saved projects are unavailable.' }, 503);
       }
       const auth = betterAuth({
         database: env.DB, baseURL: env.BETTER_AUTH_URL, secret: env.BETTER_AUTH_SECRET,
         trustedOrigins: [env.BETTER_AUTH_URL],
-        ...(githubSignIn && { socialProviders: { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } } }),
+        socialProviders:providers,
+        account:{accountLinking:{enabled:true,disableImplicitLinking:true,allowDifferentEmails:false,allowUnlinkingAll:false}},
+        user:{deleteUser:{enabled:!demoSignIn}},
       });
       if (authRoute) {
         const response = await auth.handler(request);
