@@ -7,7 +7,6 @@ import { projectSetup } from './project-setup.mjs';
 import { SetupPanel } from './setup-panel.jsx';
 import './catalog-gallery.css';
 import { BriefReview } from './brief-review.jsx';
-import { SetupChecklist } from './setup-checklist.jsx';
 import { projectPlanPath } from './project-plan.mjs';
 import { routeHref, siteHref } from './routes.mjs';
 import { DeliveryPanel } from './delivery-panel.jsx';
@@ -134,7 +133,7 @@ function PromptOutput({ preview, overBudget, busy, download }) {
 
 export function BuildPage({ project, editor, actions, navigate, revealSection }) {
   const setup = projectSetup(project.resolved);
-  const { resolved, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
+  const { resolved, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
   const { template, configuration } = resolved;
   const configurable = template.configurations.length > 1;
   const modules = slots.map(slot => ({
@@ -145,7 +144,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough, taskBudget, taskExcerpts } = editor;
   const { select, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask,
     setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex, previewTask,
-    downloadTask, estimateTokens, toggleSetupStep, setWalkthrough, setTaskBudget, setTaskExcerpts } = actions;
+    downloadTask, estimateTokens, setWalkthrough, setTaskBudget, setTaskExcerpts } = actions;
   const [sourcePreview, setSourcePreview] = useState(null);
   const selectedTask = tasks[selectedPromptIndex];
   const vague = taskText.trim() && needsSpecificTask(taskText);
@@ -267,12 +266,6 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}
       features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
-    <section className="build-checklist" aria-labelledby="checklist-heading">
-      <h3 id="checklist-heading" tabIndex={-1}>Build checklist</h3>
-      <SetupChecklist setup={setup} completed={completedSetup} onToggle={toggleSetupStep}
-        onTask={prefillTask} taskDisabled={!canPrefillTask} />
-      <details><summary>Preview PROJECT_PLAN.md</summary><pre className="guide" aria-label="Build checklist preview">{plan}</pre></details>
-    </section>
     <div id="delivery-heading">
       <details className="handoff" ref={handoffDetails}>
         <summary>Manage delivery tasks</summary>
@@ -320,6 +313,9 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           resetTaskForm();
           setEstimate(null);
         }}>
+          {setup.workflow && !tasks.length && <div>
+            <button type="button" disabled={!canPrefillTask} onClick={() => prefillTask(setup.workflow.task)}>Use suggested first task</button>
+          </div>}
           <label>Relevant area <select value={selectedArea} onChange={(event) => setArea(event.target.value)} disabled={busy}>
             {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
           </select></label>

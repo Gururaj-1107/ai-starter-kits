@@ -104,3 +104,7 @@ The Build overview now pairs an expandable preview with the title, category, sco
 ## Download and setup on work/vaidy
 
 The Build page groups project options with the ZIP download and shows requirements before numbered startup steps. The OS selector appears only for environment files. CI links and release history are gone from setup. Chrome checked the requirements, environment variables, commands and layout of all 118 presets at 320, 900 and 1440 px. The production build, 75 root tests, nine focused Phase 2 tests, performance and benchmark checks passed. Docker Desktop was unavailable, so these checks covered Compose instructions only.
+
+## ZIP checklist on work/vaidy
+
+Build now generates PROJECT_PLAN.md at download time and omits the checklist and preview from the page. Old checklist links lead to setup. Suggested first tasks are under Manage delivery tasks. Verified plan generation and progress parsing across all 118 presets. Chrome checked a downloaded Study Planner ZIP with edited progress and reopened it through Continue project. The build, performance check, 75 root tests, nine focused Phase 2 tests and benchmark passed.

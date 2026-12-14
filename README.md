@@ -48,7 +48,7 @@ Browse 69 starters with 118 configurations. Filter by genre and audience to shar
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-Open Compare to check the required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+Open Compare to check the required tools, environment variables, and accounts. The ZIP includes a setup checklist in `PROJECT_PLAN.md`. Mark completed steps with `[x]` in that file. To review progress later, open the updated ZIP in Continue project. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 ### AI Tools
 

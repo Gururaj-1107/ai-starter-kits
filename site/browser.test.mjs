@@ -261,7 +261,7 @@ test('project links stay in the desktop header and open from the mobile menu', {
   assert.equal(page.context().pages().length, 1);
 });
 
-test('routed pages support deep links and the checklist fits desktop and phone layouts', { timeout: 40_000 }, async (t) => {
+test('routed pages support deep links and setup fits desktop and phone layouts', { timeout: 40_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -283,22 +283,18 @@ test('routed pages support deep links and the checklist fits desktop and phone l
   await page.goForward();
   await page.getByRole('heading', { name: 'Compare configurations', level: 1 }).waitFor();
 
-  await page.goto(new URL('?configuration=grocery-docker-auth', origin).href);
+  await page.goto(new URL('?configuration=grocery-docker-auth#checklist-heading', origin).href);
   await page.getByRole('heading', { name: 'Configure Grocery Management System', level: 1 }).waitFor();
   assert.equal(new URL(page.url()).pathname, new URL('build/', origin).pathname);
   assert.match(await page.locator('.configuration-summary .quality-badge').innerText(), /^Quality score \u00b7 \d+(?:\.\d)?\/100$/);
   assert.equal(await page.getByText('View breakdown', { exact: true }).count(), 0);
-  const checkbox = page.getByRole('checkbox', { name: 'Have the required tools ready' });
+  assert.equal(new URL(page.url()).hash, '#export-heading');
+  assert.equal(await page.locator('#checklist-heading, .setup-checks').count(), 0);
+  const setup = page.getByRole('region', { name: 'Download and setup' });
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    const layout = await checkbox.evaluate((input) => ({
-      checkboxWidth: input.getBoundingClientRect().width,
-      copyWidth: input.nextElementSibling.getBoundingClientRect().width,
-      pageWidth: document.documentElement.scrollWidth,
-    }));
-    assert.ok(layout.checkboxWidth > 0 && layout.checkboxWidth <= 24, `Checkbox width at ${width}px`);
-    assert.ok(layout.copyWidth >= 140, `Checklist text width at ${width}px`);
-    assert.ok(layout.pageWidth <= width, `Horizontal overflow at ${width}px`);
+    assert.ok(await setup.evaluate(panel => panel.scrollWidth <= panel.clientWidth &&
+      document.documentElement.scrollWidth <= innerWidth), 'Setup overflow at ' + width);
   }
   const screenshot = page.getByRole('button', { name: 'Open full screenshot of Grocery Management System' });
   await screenshot.click();
@@ -961,35 +957,35 @@ test('compare, customize, and resume a project checklist through the local ZIP',
     await page.getByRole('button', { name: 'Add task' }).click();
   }
   await page.getByLabel('Task to preview').selectOption('0');
-  const checklist = page.getByRole('region', { name: 'Build checklist', exact: true });
-  await checklist.getByRole('checkbox', { name: /Have the required tools ready/ }).check();
-  await page.getByText('Preview PROJECT_PLAN.md', { exact: true }).click();
-  await page.getByLabel('Build checklist preview').waitFor();
-  const plan = await page.getByLabel('Build checklist preview').textContent();
-  assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
-  assert.match(plan, /- \[x\] Have the required tools ready/);
-  assert.doesNotMatch(plan, /No Docker/);
+  assert.equal(await page.getByRole('heading', { name: 'Build checklist' }).count(), 0);
+  assert.equal(await page.getByText('Preview PROJECT_PLAN.md', { exact: true }).count(), 0);
   const [project] = await Promise.all([
     page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
   ]);
   const path = await project.path();
   const downloadedFiles = unzipSync(await readFile(path));
-  assert.equal(strFromU8(downloadedFiles['PROJECT_PLAN.md']), plan);
+  const plan = strFromU8(downloadedFiles['PROJECT_PLAN.md']);
+  assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
+  assert.match(plan, /## Setup checklist[\s\S]*- \[ \] Have the required tools ready[\s\S]*npm ci[\s\S]*npm test/);
+  assert.doesNotMatch(plan, /No Docker/);
   await followHeader(page, 'Continue project');
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
   await inspector.getByText('Recovered build checklist', { exact: true }).click();
-  await inspector.getByText(/Completed: Have the required tools ready/).waitFor();
+  await inspector.getByText(/Pending: Have the required tools ready/).waitFor();
   await inspector.getByText(/Pending: Start the extracted project/).waitFor();
   await inspector.getByRole('button', { name: 'Use next unchecked task' }).click();
   assert.equal(await inspector.getByLabel('Remaining task').inputValue(), 'Print the selected week');
   const revised = new Map(Object.entries(downloadedFiles));
-  revised.set('PROJECT_PLAN.md', plan.replace('- [ ] Print the selected week', '- [x] Print the selected week'));
+  revised.set('PROJECT_PLAN.md', plan
+    .replace('- [ ] Have the required tools ready', '- [x] Have the required tools ready')
+    .replace('- [ ] Print the selected week', '- [x] Print the selected week'));
   await inspector.getByLabel('Project ZIP').setInputFiles({ name: 'updated-checklist.zip', mimeType: 'application/zip',
     buffer: Buffer.from(archiveProject(revised)) });
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
   await inspector.getByText('Recovered build checklist', { exact: true }).click();
+  await inspector.getByText(/Completed: Have the required tools ready/).waitFor();
   await inspector.getByText('Completed: Print the selected week', { exact: true }).waitFor();
   await inspector.getByLabel('Next unchecked task').selectOption('Add a simple course filter');
   await inspector.getByRole('button', { name: 'Use next unchecked task' }).click();
@@ -1031,10 +1027,13 @@ test('a role-based first workflow shows its prerequisites and prepares a focused
   await option.getByText(/Synthetic data can be seeded/).waitFor();
   await option.getByRole('button', { name: 'Use configuration events-docker-auth', exact: true }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
-  const checklist = page.getByRole('region', { name: 'Build checklist', exact: true });
-  await checklist.getByRole('heading', { name: 'Fill an event and promote the next attendee' }).waitFor();
-  await checklist.getByRole('checkbox', { name: /Confirm the result: One attendee is confirmed/ }).waitFor();
-  await checklist.getByRole('button', { name: 'Use suggested first task' }).press('Enter');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),
+  ]);
+  const plan = strFromU8(unzipSync(await readFile(await download.path()))['PROJECT_PLAN.md']);
+  assert.match(plan, /Confirm the result: One attendee is confirmed/);
+  await page.getByText('Manage delivery tasks', { exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'Use suggested first task' }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a capacity summary to the organizer view.');
   await page.getByRole('button', { name: 'Add task' }).click();
