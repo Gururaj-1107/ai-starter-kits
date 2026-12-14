@@ -504,3 +504,5 @@ footer a { color: var(--muted); }
 .account-menu{position:relative;z-index:12}
 .account-menu summary{cursor:pointer;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);border-radius:50%;width:2.5rem;height:2.5rem;font-weight:700}
 .account-menu>div{position:absolute;max-height:calc(100dvh - 7rem);overflow:auto;right:0;top:3rem;display:grid;width:min(15rem,70vw);background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem;gap:.85rem;overflow-wrap:anywhere;box-shadow:0 15px 40px #0002}
+
+.local-preview-banner{padding:6px 10px;text-align:center;background:#241b3a;color:#fff;font:13px/1.5 system-ui}

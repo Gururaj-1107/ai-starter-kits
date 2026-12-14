@@ -148,7 +148,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false 
         }
         let body = await read(`site-dist/${path}`);
         if(repositories && path.endsWith('index.html')){
-          const badge='<aside style="padding:6px 10px;text-align:center;background:#241b3a;color:#fff;font:13px/1.5 system-ui">Local preview &middot; '+revision+' &middot; Test accounts and temporary data</aside>';
+          const badge='<aside class="local-preview-banner">Local preview &middot; '+revision+' &middot; Test accounts and temporary data</aside>';
           body=body.toString().replace(/<body[^>]*>/,tag=>tag+badge);
         }
         response.setHeader('Cache-Control',path.startsWith('assets/')?'public, max-age=31536000, immutable':'no-store');
