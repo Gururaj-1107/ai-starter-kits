@@ -43,3 +43,7 @@ Named drafts in site/local-shelf.jsx require explicit saves. IndexedDB stores at
 
 
 Studio 3 evidence lives in site/evidence.mjs and site/benchmark-dashboard.jsx under trials/#benchmarks. The 150-case benchmark uses 50 tasks at three paired intent/budget settings. Count cached tokens only once. Existing two-mode comparisons in site/usage.mjs remain supported. The browser tests cover network failure, retry, invalid imports and local-only use. The CI catalog job also exercises every demo. Keep production releases separate.
+
+## Catalog integration
+
+In site/catalog-view.tsx, genre and audience can be shared. Keep text, favorite selections and other filters out of shared catalog links. The panel has eight controls, including capabilities from the manifest. Require a single preset to match deployment and capability. Preserve its ID in comparison, setup and starter details. Validate detail page preset parameters against the selected starter. Test keyboard navigation, a 320 px viewport and partial rows. Cards use equal-width columns and 16:10 preview frames aligned at the top left.
