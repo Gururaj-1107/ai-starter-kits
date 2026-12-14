@@ -100,3 +100,7 @@ The Build page now opens with the title and shows technologies in the stack sect
 The Build overview displays a single description and groups demo and download actions. Preview instructions appear in the expanded screenshot. Chrome checked all 69 default starter overviews for one description and score, correct links and layout at 320 and 1280 px. The build, 75 root tests, eight targeted Phase 2 tests, performance and benchmark checks passed.
 
 The Build overview now pairs an expandable preview with the title, category, score and actions. On narrow screens the actions come first. Chrome checked all 69 default starters at 320 and 1280 px for overflow, a single description and score, and both links. For Resume Analyzer, Chrome also checked opening the preview, closing with Escape and jumping to download options at 390 and 1366 px. The production build, 75 root tests, eight focused Phase 2 tests, performance and benchmark checks passed.
+
+## Download and setup on work/vaidy
+
+The Build page groups project options with the ZIP download and shows requirements before numbered startup steps. The OS selector appears only for environment files. CI links and release history are gone from setup. Chrome checked the requirements, environment variables, commands and layout of all 118 presets at 320, 900 and 1440 px. The production build, 75 root tests, nine focused Phase 2 tests, performance and benchmark checks passed. Docker Desktop was unavailable, so these checks covered Compose instructions only.

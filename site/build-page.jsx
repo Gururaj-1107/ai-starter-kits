@@ -4,10 +4,9 @@ import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { projectSetup } from './project-setup.mjs';
-import { SetupPanel } from './builder';
+import { SetupPanel } from './setup-panel.jsx';
 import './catalog-gallery.css';
 import { BriefReview } from './brief-review.jsx';
-import { RunGuide } from './diagnostics.jsx';
 import { SetupChecklist } from './setup-checklist.jsx';
 import { projectPlanPath } from './project-plan.mjs';
 import { routeHref, siteHref } from './routes.mjs';
@@ -21,7 +20,7 @@ const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publish
 const labels = {
   frontend: 'Frontend', backend: 'Backend', database: 'Database', auth: 'Authentication',
   chatbot: 'Chatbot', deployment: 'Deployment', 'react-vite': 'React + Vite', express: 'Express', sqlite: 'SQLite',
-  'local-ai': 'Local AI (optional Ollama)', 'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
+  'local-ai': 'Ollama (optional)', 'no-auth': 'None', 'better-auth': 'Better Auth', 'no-chatbot': 'None', 'article-qa': 'Article Q&A',
   postgres: 'PostgreSQL', 'better-auth-pg': 'Better Auth',
   local: 'Local Node.js', 'docker-compose': 'Docker Compose',
 };
@@ -109,7 +108,7 @@ function CopyPrompt({ prompt, text, label, disabled }) {
 function StarterPrompt({ resolved }) {
   const text = useRef(null);
   const prompt = starterPrompt(resolved);
-  return <section className="build-checklist starter-prompt" aria-labelledby="prompt-heading">
+  return <section className="starter-prompt" aria-labelledby="prompt-heading">
     <h3 id="prompt-heading">Starter prompt</h3>
     <p ref={text}>{prompt}</p>
     <div className="action-row">
@@ -203,10 +202,10 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         requestAnimationFrame(() => document.getElementById('try-walkthrough')?.focus());
       }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
     </Suspense>}
-    <div className="configuration-steps">
+    <section className="configuration-steps" id="export-heading" tabIndex={-1} aria-label="Download and setup">
       <div className="configuration-controls">
         <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>{configurable ? 'Customize configuration' : 'Tech Stack'}</h3>
-          <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
+          <button type="button" className="text-button" aria-label="Copy configuration link" onClick={copyConfiguration}>Copy link</button></div>
         <StackSummary modules={modules.filter(({ values }) => values.length === 1)} />
         <label className="project-name">Project name <input value={projectName} maxLength={80} placeholder={template.name}
           onChange={(event) => setProjectName(event.target.value)} /></label>
@@ -240,19 +239,14 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </div>}
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
-      </div>
-      <div className="export-panel">
-        <div className="section-heading run-heading">
-          <h3 id="export-heading" tabIndex={-1}>Run your project</h3>
-          <a href={routeHref('docs', null, '#docs-run')} onClick={navigate}>Setup guide</a>
-        </div>
-        <RunGuide key={configuration.id} setup={setup} resolved={resolved}/>
-        <SetupPanel startup={setup.startup} environment={setup.environment} />
         <div className="action-row download-actions">
           <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
             {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}
           </button>
-          <button className="secondary" type="button" disabled={busy || needsReview} onClick={async () => {
+          <button className="text-button" type="button" disabled={busy || needsReview} onClick={async () => {
             if (fileList) return setFileList(null);
             setBusy('files');
             setError('');
@@ -267,8 +261,9 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
         {needsReview && <p className="note" role="status">Confirm or remove carried tasks under Manage delivery tasks before downloading.</p>}
       </div>
-    </div>
-    <StarterPrompt key={configuration.id} resolved={resolved} />
+      <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />
+      <StarterPrompt key={`prompt-${configuration.id}`} resolved={resolved} />
+    </section>
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}
       features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}

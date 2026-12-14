@@ -166,15 +166,6 @@
 .match-card small { display: block; }
 .project-steps { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .7rem; }
 .build-checklist { margin-block: 1rem; }
-.starter-prompt { display: grid; gap: .75rem; padding: clamp(1rem, 2vw, 1.5rem); }
-.starter-prompt p { margin: 0; max-width: 84ch; line-height: 1.55; }
-.starter-prompt .action-row { margin: 0; }
-@media (min-width: 56rem) {
-  .starter-prompt { grid-template-columns: minmax(0, 1fr) auto; }
-  .starter-prompt .action-row { grid-area: 1 / 2; }
-  .starter-prompt h3 { align-self: center; }
-  .starter-prompt p { grid-column: 1 / -1; }
-}
 .setup-checks { padding-inline-start: 1.35rem; }
 .setup-checks li { margin-block: .75rem; }
 .setup-checks label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; overflow-wrap: anywhere; }

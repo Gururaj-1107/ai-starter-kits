@@ -394,6 +394,12 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await find('A checklist and task tracker for my team', /Task Tracker/, 'tracker-local');
   await presets.getByRole('button', { name: /Docker Compose.*Better Auth/ }).press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'tracker-docker-auth');
+  const runPanel = page.getByRole('region', { name: 'Run your project' });
+  await runPanel.getByText('Docker with Compose', { exact: true }).waitFor();
+  await runPanel.getByText(/Copy-Item/).waitFor();
+  await runPanel.getByLabel('Operating system').selectOption('Linux');
+  await runPanel.getByText('cp -i .env.example .env').waitFor();
+  assert.match(await runPanel.innerText(), /BETTER_AUTH_SECRET/);
   await presets.getByRole('button', { name: /Local Node.js SQLite.*No sign-in/ }).press('Enter');
   await page.getByLabel('Authentication', { exact: true }).selectOption({ label: 'Better Auth' });
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
@@ -1467,8 +1473,15 @@ test('local-only selection and keyboard repair flow stay private on mobile',asyn
   await page.getByLabel('Filter by deployment').selectOption('No Docker required');
   await page.getByLabel('Search starters').fill('hackathon team');
   await page.getByRole('button',{name:'Hackathon Team Manager',exact:true}).click();
-  await page.getByText('Check requirements and first run',{exact:true}).press('Enter');
-  await page.getByRole('combobox',{name:'Operating system'}).selectOption('Linux');
+  const setup = page.getByRole('region', { name: 'Run your project' });
+  await setup.getByRole('heading', { name: 'Requirements' }).waitFor();
+  assert.match(await setup.innerText(), /Node.js .* with npm .* No Docker required/);
+  assert.equal(await setup.locator('a[href*="github.com"], select').count(), 0);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: {
+    writeText: async text => { window.setupCommands = text; }
+  }}));
+  await setup.getByRole('button', { name: 'Copy setup commands' }).click();
+  assert.equal(await page.evaluate(() => window.setupCommands), 'npm ci\nnpm run build\nnpm start');
   await page.getByText('Troubleshoot startup',{exact:true}).press('Enter');
   const writes=[];
   page.on('request',req=>{if(req.method()!=='GET') writes.push(req.url());});
