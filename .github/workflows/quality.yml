@@ -12,7 +12,7 @@ jobs:
   contributor:
     name: Catalog and feature contracts
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -23,6 +23,10 @@ jobs:
       - run: npm ci --ignore-scripts && npm ci --prefix site --ignore-scripts
       - run: node catalog/context-check.mjs
       - run: node catalog/feature.mjs validate && node --test site/architect.test.mjs
+      - name: Exercise every catalog demo
+        run: npm run site:build && npm run test:demos
+        env:
+          PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
   linux:
     name: Linux integration
     runs-on: ubuntu-24.04

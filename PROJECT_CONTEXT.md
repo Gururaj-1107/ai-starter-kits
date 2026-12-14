@@ -14,8 +14,8 @@ See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains
 - PR #25 added routes and Community creators. PR #26 added delivery dependencies, resume checkpoints and task budgets. PR #27 added offline diagnostics. See the active handoff for the developer workspace. Earlier release and staging history is in git show be09228:PROJECT_CONTEXT.md. Use README.md, RELEASING.md and docs/WORKER.md for current procedures.
 - Six observed usability sessions remain pending. Follow docs/USER_TRIALS.md. Simulations and token estimates cannot establish actual user savings.
 
-For Studio 2.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) and check protected PR results.
+For Studio 3.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) and check protected PR results.
 
 ## Interactive demo handoff
 
-Contributor changes remain on `work/vaidy`. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.
+The integration includes work/vaidy through 5eb2943. Check for newer commits before merging. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.
