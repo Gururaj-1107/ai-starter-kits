@@ -22,3 +22,6 @@ Protected merges after 5, 8, 10 and 12 require green Windows and Linux checks on
 Team integration adds three AI Tools presets after cycle 3, bringing the catalog to 59 starters and 88 presets with 352 agent combinations. No paid model is required. The quality rubric is an editorial assessment. Read CI results separately.
 
 Merge evidence for the first three cycles is 7bc1ad6, a3da632 and d8db277. The final integration includes 46200d9. Its 60 local browser checks passed and the seven previews total 311,400 bytes. Verify final PR and deployment status as described in [the handoff](ACTIVE_GOAL.md).
+
+## Studio 3.0
+A. Clean base 4e58df9. Reused existing favorites, recent views, shared URLs, PDF reader and step editor. Added local document selection and a footer theme switch. 11 planner tests including 200 authored briefs and 300 derived checks, 3 local browser imports and production build passed. Remaining audit areas include contrast across legacy surfaces, provider login and hosted latency.

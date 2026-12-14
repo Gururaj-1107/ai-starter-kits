@@ -31,3 +31,5 @@ Cycle 3 adds assets and career to the SQLite delivery harness and apartment, res
 The trials page holds six records in React state only. Do not record identifying data. Contribution review reads tracked metadata and Git history. The output is advisory. Run node community/quality-catalog.mjs --check when changing generated code. Keep direct uploads disabled. The optional AI Tools apps can connect to a local model only after setup.
 
 Homepage previews use site/featured.mjs. After changing featured screenshots, run node site/gallery-assets.mjs with Playwright Chrome, rebuild the site, then run node site/performance.mjs. The 450 KB budget applies to the seven gallery previews. Catalog screenshots retain their full resolution.
+
+Brief import uses ai-workspace/pdf.ts locally. Review up to 500 candidate statements and choose up to 24 within the blueprint limits. Matrix variations are synthetic.

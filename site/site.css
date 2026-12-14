@@ -482,3 +482,13 @@ footer a { color: var(--muted); }
 .intelligence details {max-height:22rem; overflow:auto;}
 .intelligence input {max-width:100%; min-width:0;}
 .intelligence summary:focus-visible {outline:2px solid currentColor;}
+
+:root[data-mode="night"]:not([data-live-demo]) {
+  color-scheme: dark;
+  --page:#121818; --surface:#182020; --panel:#1c2526; --panel-raised:#253030;
+  --text:#f1f5ef; --muted:#bfccc9; --line:#495654; --accent:#b2a2ff;
+  --accent-hover:#d3cbff; --accent-ink:#151422; --accent-soft:#352f52;
+  --notice:#9ce5b9; --danger:#ffadbd;
+}
+:root[data-mode="night"] .landing-hero { --hero-ink:#edf5f0; --hero-accent:#94e8b2; }
+:root[data-mode="night"] :is(input,textarea,select):not([type=checkbox],[type=radio]) {background:var(--panel);color:var(--text)}

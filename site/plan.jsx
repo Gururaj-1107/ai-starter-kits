@@ -1,3 +1,4 @@
+import BriefImport from './brief-import.jsx';
 import DesignMap from './design-map.jsx';
 import {Insights,Customizer} from './studio.jsx';
 import {defaults} from './studio.mjs';
@@ -73,6 +74,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
       <div className="arc-block"><h2>What should your app do?</h2>
         <p>Describe the audience, must-have behavior and setup constraints. Use a new line for each requirement.</p>
         <label>Project description<textarea rows="9" maxLength="4500" placeholder={example} value={brief} onChange={e=>write(e.target.value)}/></label>
+        <BriefImport brief={brief} write={write}/>
         <button onClick={()=>write(example)}>Try a study planner example</button>
       </div>
       <aside className="arc-block arc-info"><h2>One portable plan</h2>
@@ -113,6 +115,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <p>{ranking.suggestions.length?'Best matches for your brief. Review the evidence for each requirement below.':'No direct keyword matches. Choose a foundation manually.'}</p>
         <div className="arc-grid">{ranking.suggestions.map(s=><button className="arc-pick" key={s.template.id} aria-pressed={current?.template.id===s.template.id} onClick={()=>choose(s)}>
           <strong>{s.template.name}</strong><span>{s.template.description}</span>
+          <small>{s.coverage===0?'Weak match':s.remaining===0?'Strong keyword fit':'Partial fit'} ? Verify each feature</small>
           <small>{s.remaining} remaining or unclear / {s.coverage} keyword matches / {s.traits.database} / {s.traits.deployment}</small>
           {s.requirementsCovered.map((m,i)=><small key={i}>{m.status==='included'?'Ready':m.featureMatches.length?'Partial':'Review'} / {m.requirement}</small>)}
           </button>)}</div>
