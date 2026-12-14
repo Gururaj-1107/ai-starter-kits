@@ -124,6 +124,14 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
       </>}
       {current&&<>
         <h2>Tested configurations</h2>
+        {focus.some(x=>x.features.length>0)&&<fieldset><legend>Combine features</legend>
+        {[...new Map(focus.flatMap(x=>x.features.map(f=>[f.id,f]))).values()].map(f=>{
+          const selected=current.features.includes(f);
+          const desired=selected?current.features.filter(item=>item!==f):[...current.features,f];
+          const target=focus.find(x=>x.features.length===desired.length&&desired.every(item=>x.features.includes(item))&&x.traits.deployment===current.traits.deployment&&x.traits.auth===current.traits.auth);
+          return <label className="arc-line" key={f.id}><input type="checkbox" checked={selected} disabled={!target} onChange={()=>choose(target)}/>{f.label}{!target&&' (choose a tested preset below)'}</label>
+        })}
+        </fieldset>}
         <div className="arc-actions">{focus.map(x=><button key={x.configuration.id} aria-pressed={x.configuration.id===plan.configuration} onClick={()=>choose(x)}>
           {x.features.length?x.features.map(f=>f.label).join(' + '):x.template.configurations.some(c=>c.features.length)?'Base only':x.configuration.id}</button>)}</div>
         <p><code>{plan.configuration}</code> / {current.traits.database} / {current.traits.auth==='account'?'Sign-in':'No sign-in'}</p>

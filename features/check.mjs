@@ -16,6 +16,15 @@ export async function verifyFeatures(origin,features,restart,kind){
     return;
   }
   await request(origin,'demo',{method:'POST'});
+  for(const id of ["deadlines", "backlog", "distribution", "trends", "history", "priority", "gaps", "progress"]){
+    if(!features.includes(id+'@1.0.0'))continue;
+    const path='features/'+id;
+    const {data}=await request(origin,path);
+    assert.ok(data.title&&Array.isArray(data.rows)&&data.rows.length<=50);
+    if(['distribution','progress','history','trends'].includes(id))assert.ok(data.rows.length);
+    await request(origin,path+'?page=-1',{status:400});
+    assert.deepEqual((await request(origin,path+'?page=99999')).data.rows,[]);
+  }
   if(features.includes('filters@1.0.0')){
     await request(origin,'features/filters',{method:'POST',body:{name:'Mine',term:'',sort:'topic'}});
     await restart();

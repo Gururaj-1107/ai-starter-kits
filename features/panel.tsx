@@ -2,6 +2,20 @@ import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {useDesk} from '../local-workspace/desk';
 
+const reports=["deadlines", "backlog", "distribution", "trends", "history", "priority", "gaps", "progress"];
+function Report({name}:{name:string}){
+  const [page,go]=useState(0);
+  const {data,error}=useDesk<{title:string;rows:Record<string,string|number>[];more:boolean}>('features/'+name+'?page='+page,{title:name,rows:[],more:false});
+  const keys=Object.keys(data.rows[0]??{});
+  return <section style={{overflow:'auto'}}><h2>{data.title}</h2>
+    {error?<p role="alert">{error}</p>:data.rows.length?<table>
+      <thead><tr>{keys.map(k=><th key={k}>{k.replaceAll('_',' ')}</th>)}</tr></thead>
+      <tbody>{data.rows.map((r,i)=><tr key={i}>{keys.map(k=><td key={k}>{r[k]}</td>)}</tr>)}</tbody>
+    </table>:<p>No matching records on this page.</p>}
+    {page>0&&<button onClick={()=>go(page-1)}>Previous page</button>}
+    {data.more&&<button onClick={()=>go(page+1)}>Next page</button>}
+  </section>;
+}
 function Summary(){
   const [filter,setFilter]=useState('all');
   const path='features/reporting?state='+filter;
@@ -102,7 +116,7 @@ export function mount(features:string[]){
     return <section style={{maxWidth:960,margin:'1rem auto',padding:'1rem'}}>
       {features.includes('calendar')&&<a href="/api/features/calendar">Download calendar (.ics)</a>}
       {features.some(name=>name!=='calendar')&&<button onClick={()=>set(version+1)}>Refresh project insights</button>}
-      <div key={version}>{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}
+      <div key={version}>{features.filter(f=>reports.includes(f)).map(name=><Report key={name} name={name}/>)}{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}
         {features.includes('csv-import')&&<ImportRows/>}{features.includes('notifications')&&<Inbox/>}{features.includes('comments')&&<Discussion/>}{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
     </section>;
   }
