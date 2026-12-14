@@ -8,4 +8,6 @@
 ## Resume after any context reset
 Every session, including after compaction, read PROJECT_CONTEXT.md, docs/ACTIVE_GOAL.md and docs/ENGINEERING_CONTEXT.md before editing. Check git status -sb, git log -1, fetch origin and inspect open PRs. Reconcile notes with code and test evidence. Resume the first incomplete task. Update the handoff after each phase and before stopping. Run node catalog/context-check.mjs. For completed work cycles use the protected PR procedure in PROJECT_CONTEXT.md and record merge evidence in Git. Never deploy as part of a merge.
 
+After completing a cycle, start npm run preview:full and check http://127.0.0.1:4181/ and /login/ against the final source. Give the owner the verified local link and distinguish the branch, public releases, sample sessions and real OAuth tests. Keep the loopback process running. A preview restart resets its temporary data.
+
 Read docs/COMPLETION_MATRIX.md after each reset. Update evidence at every phase, then run node catalog/context-check.mjs.

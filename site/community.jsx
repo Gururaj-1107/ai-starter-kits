@@ -353,7 +353,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
     {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
-      : <p>Direct uploads are unavailable here. Repository-reviewed downloads are available above.</p>)}
+      : <p>Direct uploads are unavailable here. Use a public GitHub repository for maintainer review.</p>)}
     {capability && <>
       <div className="community-actions">
         {session?.signedIn ? <>

@@ -67,7 +67,16 @@ export async function authorize(provider:Provider,link=false){
    const started=Date.now();
    const poll=setInterval(()=>{
     if(w.closed||Date.now()-started>180000){
-      clearInterval(poll);void changed().then(()=>state.user?resolve():reject(Error('Sign-in did not finish. Retry or continue as guest.')));
+      clearInterval(poll);
+      if(!w.closed)w.close();
+      void changed().then(async()=>{
+        if(!state.user)throw Error('Sign-in did not finish. Retry or continue as guest.');
+        if(link){
+          const accounts=await workspaceRequest<{providerId:string}[]>('auth/list-accounts');
+          if(!accounts.some(a=>a.providerId===provider))throw Error('Connection cancelled. Your existing login still works.');
+        }
+        resolve();
+      }).catch(reject);
     }
    },600);
   });

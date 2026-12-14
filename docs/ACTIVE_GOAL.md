@@ -1,3 +1,17 @@
+# Studio 4.0
+
+## Evidence
+
+Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review is #44. Follow with the compact catalog, performance and five starters, then preview and final regression checks. Reconcile PRs with the remote before resuming. Keep the 69 starters and 118 presets in sync with the manifest.
+
+## Next
+
+Check main and work/gururaj against origin and inspect PR results. Integrated work/vaidy through 348d06f. Use npm run preview:full and provide the verified loopback link after each update. No public deployment or remote database changes in this cycle.
+
+## Blockers
+
+Real consent requires separate OAuth clients and test accounts. Six observed usability sessions and matched real agent runs are still external work. See [the trial procedure](USER_TRIALS.md). Never infer actual usage from prompt estimates.
+
 # Studio 3.0
 
 ## Evidence
@@ -14,16 +28,12 @@ All five implementation cycles passed protected checks and merged into main on D
 
 The [final Studio checks](https://github.com/Gururaj-1107/ai-starter-kits/actions/runs/49221646911) covered 113 Linux and 69 Windows clean exports and 64 interactive demos. Keep the historical export snapshots.
 
-## Next
+## Previous follow-up
 
 Catalog integration merged in #41 (eda5bf4). The work/vaidy branch adds the [Behind the Click pilot](ARCHITECTURE.md#behind-the-click) for Grocery, Retail, Employee Management and Events. The compact catalog now shows a five-star quality rating on each thumbnail. Open Details for the full score, demo, workflow, favorites and comparison. Check the [completion matrix](COMPLETION_MATRIX.md) for test evidence. Compare main, work/gururaj and origin/work/vaidy before review. Preserve shared genre and audience links, private local search, keyboard controls, a consistent grid and one compatible preset across the discovery flow. See [engineering notes](ENGINEERING_CONTEXT.md).
 
 Publishing is separate. The last recorded release was Studio 2.0 (#35, 4e58df9). Verify live revisions independently. No release or remote migration is scheduled.
 
-## Blockers
+## Earlier blockers
 
 Six observed sessions and comparable real agent usage reports still require participants and measurements. Use the [trial procedure](USER_TRIALS.md). Synthetic results cannot establish actual total agent savings. Keep direct uploads disabled and preserve local guest access.
-
-
-## Studio 4.0
-Owner branch work/gururaj. Protected cycles A authentication and teammate inspector f43d132, B dashboard, C public repository review, D navigation, performance and five starters, E preview and regression checks. No production deployment. Test both OAuth providers locally with fixtures and reserve real consent for separately registered credentials.
