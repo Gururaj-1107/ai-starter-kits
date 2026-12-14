@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -161,6 +162,12 @@ function Workspace({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Supplier Quote Comparison">
+export default function AppScreen() {
+  return <Workbench name="Procurement" tone="#245384" layout="ledger">
+    <OpsShell title="Supplier Quote Comparison">
   {(user) => <Workspace key={`${user.id}:${user.role}`} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

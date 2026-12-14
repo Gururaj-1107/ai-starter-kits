@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Freelance Client Workspace',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Freelance Client Workspace',[
   [
     "freelancer",
     "project",
@@ -53,3 +55,11 @@ mount('Freelance Client Workspace',[
     ]
   ]
 ]);
+
+export default function AppScreen() {
+  return <Workbench name="Project room" tone="#64427d" layout="studio">
+    <>{desk}</>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

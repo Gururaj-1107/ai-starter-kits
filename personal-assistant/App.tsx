@@ -11,7 +11,7 @@ const examples: Item[] = [
   { ...blank(day()), title: 'Try the ginger tea at the corner café.', kind: 'Note' },
   { ...blank(day(new Date(), 1)), title: 'Weekly budget review', time: '10:00' },
 ];
-export default function App({ demo = false, navigation }: Mode) {
+export default function App({ demo = false, navigation, onActivity }: Mode) {
   const db = useRecords<Item>(demo, examples);
   const [date, setDate] = useState(day());
   const [draft, setDraft] = useState<Item | null>(null);
@@ -68,6 +68,7 @@ export default function App({ demo = false, navigation }: Mode) {
         </div>
         <div className="actions">
           <button onClick={() => choose(day())}>Today</button>
+          <button onClick={() => choose(day(new Date(), 1))}>Tomorrow</button>
           <input
             type="date"
             aria-label="Jump to date"
@@ -159,6 +160,7 @@ export default function App({ demo = false, navigation }: Mode) {
             db.run(async () => {
               if (!draft.title.trim()) throw Error('Add a title first.');
               await db.save({ ...draft, title: draft.title.trim() }, current);
+              if (draft.time) onActivity?.('scheduled');
               choose(draft.date);
               setQuery('');
             });

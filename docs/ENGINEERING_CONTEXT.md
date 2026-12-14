@@ -18,7 +18,7 @@ Use the runtime in .nvmrc. Install locked dependencies separately at root, site 
 
 ## Studio recovery
 The v2 blueprint adds studio settings and assignments keyed by task IDs. Validate with the shared schema and accept v1 plans. Migration 0007 broadens the project triggers to accept both versions. Worker tests run against disposable local D1. Run node catalog/context-check.mjs and the quality workflow checks. A portable progress report requires a matching plan fingerprint. Keep it local and require explicit review of conflicting results.
-Historical baselines include 7d86929 for all 62 prior presets. Eight preservation tests cover seven SQLite upgrades and a PostgreSQL volume. Avoid claiming migrations for file-only upgrades. The catalog examples are interactive simulations. Run clean ZIP tests to verify the real backends. A generated guide must preserve the memory recovery instructions for every agent profile.
+Historical baselines include 7d86929 for all 62 prior presets. Eight preservation tests cover seven SQLite upgrades and a PostgreSQL volume. Avoid claiming migrations for file-only upgrades. The short catalog examples are simulations. Full-page demos use the starter screens with temporary data and one optional challenge per starter. See docs/ARCHITECTURE.md for the worker boundary. Run clean ZIP tests to verify the real backends. A generated guide must preserve the memory recovery instructions for every agent profile.
 
 Studio 2.0 uses optional v2 studio.models. The trusted records generator attaches behind the host middleware. SQLite pilot relationships are additive and non-cascading. No change to the hosted D1 schema. Use node --test site/records.test.mjs for exported record APIs.
 
@@ -37,3 +37,6 @@ Brief import uses ai-workspace/pdf.ts locally. Review up to 500 candidate statem
 Record schema comes from site/record-schema.mjs. Joins reference two earlier entities in SQLite. Feature combinations are an allowlist. Rebuild benchmarks after edits to features/panel.tsx or features/check.mjs. The Studio 2 baseline is catalog-4e58df9.json.
 
 Studio 3 uses CONTEXT_INDEX.json to point at existing memory and task files. Resume budgets are 512 to 32000 with optional intent. Generated troubleshooting prompts use only predefined text. Benchmark variations are paired with the same labeled paths.
+
+The five board starters share local-workspace/board-server.mjs with per-domain constraints. Run node site/capture-starters.mjs exchange rescue dispatch maintainer shiftboard on trusted code only. The production website uses demo adapters and lazily loaded browser database engines. Run npm run test:demos. Keep site/play code out of generated archives. Rerun benchmark, delivery-benchmark, resume-benchmark, repair-benchmark and context-benchmark after changes to exported code.
+Named drafts in site/local-shelf.jsx require explicit saves. IndexedDB stores at most 50 versions and 2 MB. Backup restore merges entries by UUID. The sprint worksheet uses the reviewed task order and is advisory.

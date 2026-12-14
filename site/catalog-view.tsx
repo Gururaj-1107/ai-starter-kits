@@ -1,5 +1,5 @@
 import React, { useRef, useState, useMemo } from 'react';
-import { siteHref } from './routes.mjs';
+import { siteHref, routeHref } from './routes.mjs';
 import { QualityBadge } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
 import './catalog-gallery.css';
@@ -134,7 +134,7 @@ function Detail({t}:{t:Starter}){
    <p>{team?'Team / Docker and PostgreSQL':'Local / SQLite'} / {t.configurations.length} configurations</p>
    <p>React interface / Express API / {team?'PostgreSQL':'SQLite'}</p>
    <p>Included / {t.capabilities.join(', ')}</p>
-   {steps&&<section><strong>Interactive example</strong><p>Simulated with sample data in this tab.</p>
+   {steps&&<section><strong>Quick calculation</strong><p>Simulated with sample data in this tab.</p>
      <label>{labels[t.id]}<input type="number" min={1} max={10000} value={qty} onChange={e=>{setQty(Math.min(10000,Math.max(1,Math.floor(Number(e.target.value)))));advance(0);}}/></label>
      <p aria-live="polite">{progress[t.id]}</p>
      <progress value={index} max={steps.length}/><ol>{steps.slice(0,index).map(step=><li key={step}>{step}</li>)}</ol>
@@ -312,6 +312,7 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
       <a className="starter-detail-link" href={siteHref('starter/?id='+template.id)}>Explore {template.name}</a>
       <Detail t={template}/>
       <div className="catalog-save" role="group" aria-labelledby={`title-${template.id}`}>
+        <a href={routeHref('demo',{starter:template.id})} aria-label={'Try live demo of ' + template.name}>Try live demo</a>
         <button className="text-button" aria-label="Favorite" aria-describedby={`title-${template.id}`} aria-pressed={saved.includes(template.id)}
           onClick={()=>favorite(template.id)}>{saved.includes(template.id)?'Saved on device':'Favorite'}</button>
         <button className="text-button" aria-label="Compare" aria-describedby={`title-${template.id}`} aria-pressed={shortlist.includes(template.id)}

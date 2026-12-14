@@ -60,3 +60,13 @@ Maintainers download and validate the archive and smoke-test the documented setu
 The single-team model keeps these exports easy to run. Each ZIP includes a real database startup path, locked dependencies, the migrations, a synthetic demo seed, and verification commands. See the [portfolio walkthrough](PORTFOLIO.md) for the flows that exercise these decisions.
 
 Print Shop Job Tickets claims queued work with a conditional PostgreSQL update. Once claimed, the assigned operator can mark the ticket ready and the dispatcher can record pickup. Translation Review Queue stores each review with its revision number in the same transaction that changes the outcome. A request for changes lets the contributor resubmit under the next revision number.
+
+## Browser demo boundary
+
+The catalog, starter details and configuration page link to the same full-page demo. The seven homepage highlights are a separate list. Each preview names the default configuration. Other presets remain selectable for download.
+
+The Vite plugin in `site/play/plugin.mjs` enumerates trusted first-party modules at build time. It loads one screen at a time, leaves the normal React mount in the ZIP and redirects only the preview’s client calls. The worker registers the starter’s request handlers against an in-memory SQLite or PostgreSQL database. A serialized queue keeps writes and transactions on one connection. Tracker, Help Desk and Approval Requests use smaller in-memory adapters. The seven featured apps retain dedicated previews. None of these paths runs uploaded projects.
+
+Sample identities let visitors explore roles without signing in. The exported applications keep their own server checks. Reset and retry discard demo state. The optional challenge observes completed actions, with no server-side progress writes. Chat synchronizes only with explicitly linked demo tabs.
+
+Run `npm run site:build` followed by `npm run test:demos` to check the complete catalog. Pass starter IDs after `--` for a subset. Set `STARTER_SCREEN_DIR` to an ignored review folder to capture synthetic workspaces for the catalog. Review screenshots before replacing files under `site/public/previews/`.

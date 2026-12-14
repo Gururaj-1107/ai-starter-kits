@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Desk,useDesk} from '../local-workspace/desk';
@@ -27,4 +28,11 @@ function Library(){
  {data.versions.filter(v=>v.asset===a.id).map(v=><p key={v.id} style={{overflowWrap:'anywhere'}}>{v.created} / {v.filename} / {v.digest}</p>)}
  <form onSubmit={submit(a.id)}><label>Updated file<input type="file" required name="file"/></label><button disabled={busy}>Add version</button></form></section>)}</Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Library/>);
+
+export default function AppScreen() {
+  return <Workbench name="Asset library" tone="#08605d" layout="board">
+    <Library />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

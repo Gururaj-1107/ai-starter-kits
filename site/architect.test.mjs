@@ -201,3 +201,9 @@ test('Studio 2 upgrades preserve local changes in ten report projects',async()=>
   assert.equal(output.get('notes.md'),'local file');
  }
 });
+
+test('catalog compression preserves every manifest field',async()=>{
+ const {packCatalog,unpackCatalog}=await import('./catalog-pack.mjs');
+ const packed=packCatalog(structuredClone(raw));
+ assert.deepEqual(unpackCatalog(JSON.parse(JSON.stringify(packed))),raw);
+});

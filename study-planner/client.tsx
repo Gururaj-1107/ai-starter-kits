@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call } from '../local-workspace/client';
@@ -45,11 +46,32 @@ function App() {
         minutes: Number(fields.get('minutes')) });
     if (saved) form.reset();
   }
+  const shiftWeek = (offset: number) => {
+    const start = new Date(week);
+    start.setUTCDate(start.getUTCDate() + offset * 7);
+    setDay(dateString(start));
+  };
   return <main>
     <h1>Study Planner</h1>
     <p>Break assignments into study sessions and track the week’s workload.</p>
     {error && <p role="alert">{error}</p>}
     <button type="button" disabled={busy} onClick={() => void act('demo', 'POST')}>Load sample plan</button>
+    <section aria-label="Weekly progress">
+      <button type="button" disabled={busy} onClick={() => shiftWeek(-1)}>Previous week</button>
+      <button type="button" disabled={busy} onClick={() => setDay(dateString(new Date()))}>This week</button>
+      <button type="button" disabled={busy} onClick={() => shiftWeek(1)}>Next week</button>
+      <p>Week of {week} · {plan?.completed ?? 0} of {plan?.planned ?? 0} minutes complete</p>
+      <progress aria-label="Minutes completed" value={plan?.completed ?? 0} max={plan?.planned || 1} />
+      <div className="study-days">{Array.from({length:7}, (_,i) => {
+        const date = new Date(week);
+        date.setUTCDate(date.getUTCDate() + i);
+        const key = dateString(date);
+        const minutes = plan?.sessions.filter(s => s.onDate === key).reduce((n,s) => n+s.minutes,0) || 0;
+        return <button key={key} type="button" disabled={busy} aria-pressed={key === day} onClick={() => setDay(key)}>
+          {date.toLocaleDateString(undefined, {weekday:'short',day:'numeric',timeZone:'UTC'})}<strong>{minutes} min</strong>
+        </button>;
+      })}</div>
+    </section>
     <section><h2>Assignments</h2>
       <form onSubmit={(event) => void add(event, true)}>
         <label>Assignment title <input name="title" maxLength={120} required /></label>
@@ -64,7 +86,7 @@ function App() {
           <option value="" disabled>Choose an assignment</option>
           {plan?.assignments.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
         </select></label>
-        <label>Session date <input name="date" type="date" required /></label>
+        <label>Session date <input key={day} defaultValue={day} name="date" type="date" required /></label>
         <label>Minutes <input name="minutes" type="number" min={5} max={480} required /></label>
         <button disabled={busy || !plan?.assignments.length}>Schedule session</button>
       </form>
@@ -80,4 +102,10 @@ function App() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+export default function AppScreen() {
+  return <Workbench name="Study week" tone="#34569c" layout="agenda">
+    <App />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

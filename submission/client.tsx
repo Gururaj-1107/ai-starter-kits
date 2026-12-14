@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Hackathon Submission Hub',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Hackathon Submission Hub',[
   [
     "organizer",
     "challenge",
@@ -45,6 +47,11 @@ mount('Hackathon Submission Hub',[
     ]
   ]
 ]);
-const link=document.createElement('a');
-link.href='/api/showcase';link.textContent='Open public showcase JSON';
-document.body.append(link);
+
+export default function AppScreen() {
+  return <Workbench name="Showcase" tone="#403c86" layout="studio">
+    <><a href="/api/showcase">Open public showcase JSON</a>{desk}</>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

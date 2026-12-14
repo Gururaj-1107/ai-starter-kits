@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Warehouse Management System',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Warehouse Management System',[
   [
     "manager",
     "receive",
@@ -30,3 +32,11 @@ mount('Warehouse Management System',[
     ]
   ]
 ]);
+
+export default function AppScreen() {
+  return <Workbench name="Depot" tone="#246158" layout="studio">
+    <>{desk}</>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

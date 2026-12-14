@@ -6,6 +6,8 @@ import { fixes } from './repairs.mjs';
 
 const common = ['catalog/verify.mjs', 'catalog/doctor.mjs', 'package.json', 'tsconfig.json', 'index.html', 'LICENSE', '.gitignore', '.nvmrc', 'Dockerfile', '.dockerignore',
   'tests/starter.test.mjs', 'tests/tracker-harness.mjs'];
+const workbench = ['ops/workbench.tsx', 'ops/workbench.css'];
+const usesWorkbench = id => !['exchange','rescue','dispatch','maintainer','shiftboard','grocery', 'retail', 'employees', 'chat', 'resume-analyzer', 'pdf-chat', 'personal-assistant'].includes(id);
 const opsFiles = ['ops/database.mjs', 'ops/roles.mjs', 'ops/grant-role.mjs', 'ops/seed-demo.mjs', 'ops/server.mjs', 'ops/client.tsx', 'ops/style.css', 'tests/ops.test.mjs', 'tests/ops-harness.mjs'];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -23,6 +25,7 @@ export function sourcePaths(catalog, templateId, includeFeatures=true) {
       for (const path of [...opsFiles, 'ops/compose-db.yml', 'ops/compose-app.yml']) paths.add(path);
       paths.add(`${template.id}/demo.sql`);
     }
+    if (usesWorkbench(template.id)) workbench.forEach(path => paths.add(path));
     addFiles(template.files);
     for (const configuration of template.configurations) {
       if (!configuration.lockfile) throw new Error(`Lockfile missing for ${configuration.id}.`);
@@ -80,6 +83,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
     for (const file of module.files) add(file.output, source(file.source));
   }
   for (const file of [...template.files, ...configuration.files]) add(file.output, source(file.source));
+  if (usesWorkbench(template.id)) for (const path of workbench) add(path, source(path));
   if (!files.has(ui) || !files.has(runtime)) throw new Error(`${configurationId} has no runnable entry points.`);
   for (const path of ['LICENSE', '.gitignore', '.nvmrc', 'tests/tracker-harness.mjs']) add(path, source(path));
   if (postgres) for (const path of [...opsFiles, `${template.id}/demo.sql`]) add(path, source(path));

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, type User } from '../ops/client';
@@ -28,4 +29,10 @@ function Training({user}: {user:User}) {
     </section>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<OpsShell title="Volunteer Training Matrix">{(user) => <Training user={user} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Training desk" tone="#3a4f79" layout="board">
+    <OpsShell title="Volunteer Training Matrix">{(user) => <Training user={user} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import { Workbench } from '../ops/workbench';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -59,4 +61,10 @@ function HelpDesk() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<HelpDesk />);
+export default function AppScreen() {
+  return <Workbench name="Campus support" tone="#235a7d" layout="journal">
+    <HelpDesk />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

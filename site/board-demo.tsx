@@ -7,7 +7,7 @@ import {spec as maintainerSpec} from '../maintainer/spec';
 import {spec as shiftboardSpec} from '../shiftboard/spec';
 
 function preview(spec:Spec){
- return function Sample({navigation}:{navigation?:React.ReactNode}){
+ return function Sample({navigation,onActivity}:{navigation?:React.ReactNode;onActivity?:(event:string)=>void}){
   const request=useMemo(()=>{
     const today=new Date().toISOString().slice(0,10);
     let key=1;
@@ -32,9 +32,10 @@ function preview(spec:Spec){
       }
       if(path==='finish')rows.flatMap(r=>r.slots).find(s=>s.id===body.id)!.closed=1;
       if(path==='ship')rows.find(r=>r.id===body.id)!.shipped=1;
+      if(path==='assign'||path==='finish')onActivity?.(path);
       return structuredClone(rows);
     };
-  },[]);
+  },[onActivity]);
   return <>{navigation}<p>Interactive sample ? Resets on reload. Download for local SQLite storage.</p><Board spec={spec} request={request}/></>;
  };
 }

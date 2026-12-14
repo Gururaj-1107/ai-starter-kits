@@ -5,9 +5,11 @@
   "type": "module",
   "dependencies": {
     "@babel/parser": "7.28.5",
+    "@electric-sql/pglite": "0.6.3",
     "fflate": "0.8.4",
     "js-tiktoken": "1.0.21",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "sql.js": "1.17.0"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

@@ -15,3 +15,7 @@ See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains
 - Six observed usability sessions remain pending. Follow docs/USER_TRIALS.md. Simulations and token estimates cannot establish actual user savings.
 
 For Studio 2.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) and check protected PR results.
+
+## Interactive demo handoff
+
+Contributor changes remain on `work/vaidy`. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.

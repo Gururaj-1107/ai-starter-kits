@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './studio.css';
 
 export type Row<T> = { id: number; revision: number; payload: T };
-export type Mode = { demo?: boolean; navigation?: React.ReactNode };
+export type Mode = { demo?: boolean; navigation?: React.ReactNode; onActivity?: (event: string) => void };
 
 async function api(path: string, method = 'GET', data?: unknown) {
   const response = await fetch('/api/' + path, {

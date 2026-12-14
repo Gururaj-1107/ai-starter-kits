@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, type User } from '../ops/client';
@@ -32,5 +33,11 @@ function Directory({user}: {user:User}) {
     </article>)}</section>
   </>;
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).get('view')==='public' ? <PublicDirectory />
-  : <OpsShell title="Community Resource Directory">{(user) => <Directory user={user} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Community library" tone="#296545" layout="journal">
+    {new URLSearchParams(location.search).get('view')==='public' ? <PublicDirectory />
+  : <OpsShell title="Community Resource Directory">{(user) => <Directory user={user} />}</OpsShell>}
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

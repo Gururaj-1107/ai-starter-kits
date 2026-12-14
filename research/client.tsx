@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Research Collaboration Workspace',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Research Collaboration Workspace',[
   [
     "lead",
     "project",
@@ -30,3 +32,11 @@ mount('Research Collaboration Workspace',[
     ]
   ]
 ]);
+
+export default function AppScreen() {
+  return <Workbench name="Research desk" tone="#365082" layout="studio">
+    {desk}
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

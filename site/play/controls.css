@@ -1,0 +1,30 @@
+.play-controls, .play-guide {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.1rem; padding: .65rem 4%;
+  background: #fff; color: #182c27; border-bottom: 1px solid #dce4e0;
+  font: 500 .88rem/1.45 system-ui, sans-serif; overflow-wrap: anywhere;
+}
+.play-guide { background: #14352d; color: white; }
+.play-guide code { color: #bcf0d8; }
+.play-progress { flex: 1 1 14rem; display: grid; }
+.play-progress:empty { flex-basis: 0; }
+.play-guide :is(code, span), .play-controls > * { min-width: 0; max-width: 100%; }
+.play-guide button, .play-controls button, .play-controls select {
+  display: inline-block; width: auto; margin: 0; color: inherit; font: inherit;
+  font-weight: 650; padding: .46rem .8rem; border-radius: .6rem; border: 1px solid #a2b9b2;
+  background: transparent; cursor: pointer;
+}
+.play-guide button:last-child { background: #def8df; color: #153e31; border-color: transparent; }
+.play-guide button:hover { text-decoration: underline; }
+.play-guide :focus-visible { outline: 3px solid #f1c84e; outline-offset: 3px; }
+.play-controls .demo-links { display: flex; gap: 1rem; flex-wrap: wrap; margin-right: auto; }
+.play-controls a { color: #174e41; }
+.play-controls details { position: relative; }
+.play-controls summary { cursor: pointer; }
+.play-controls details div { padding: .7rem 1.2rem; border: 1px solid #dce4e0; background: white; border-radius: 1rem; }
+.play-loading, .play-error { padding: 1.5rem 4%; background: white; color: #1e3831; font: 1rem/1.6 system-ui,sans-serif; }
+.play-error { color: #94203a; }
+@media (max-width: 39rem) {
+  .play-guide > span:first-child, .play-guide .play-progress:not(:empty) { flex-basis: 100%; }
+  .play-guide .play-progress:empty { display: none; }
+  .play-controls .demo-links { justify-content: space-between; width: 100%; }
+}

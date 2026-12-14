@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { Workbench } from '../ops/workbench';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
@@ -138,4 +139,10 @@ function ApprovalRequests() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<ApprovalRequests />);
+export default function AppScreen() {
+  return <Workbench name="Request center" tone="#185758" layout="queue">
+    <ApprovalRequests />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);
