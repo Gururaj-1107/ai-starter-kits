@@ -543,3 +543,20 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
+
+
+import {localCredentials} from './oauth-preview.mjs';
+test('local OAuth origin is separate from sample accounts',async t=>{
+ const callback='http://localhost:4182/api/auth/callback/google';
+ const web={client_id:'fixture.apps.googleusercontent.com',client_secret:'fixture',redirect_uris:[callback]};
+ assert.throws(()=>localCredentials({...web,redirect_uris:[]}));
+ const port=await availablePort();
+ const preview=await startCommunityPreview({port,repositories:true,oauth:localCredentials(web)});
+ t.after(()=>preview.close());
+ const post=(path,body)=>fetch(preview.origin+path,{method:'POST',headers:{origin:preview.origin,'content-type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await post('/api/v1/community-preview/session',{role:'maintainer'})).status,404);
+ const status=await (await fetch(preview.origin+'/api/v1/status')).json();
+ assert.deepEqual(status.providers,['google']);assert.equal(status.demo,false);
+ const {url}=await (await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',disableRedirect:true})).json();
+ assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
+});

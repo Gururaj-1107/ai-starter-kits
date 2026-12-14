@@ -77,22 +77,23 @@ async function requestBody(request, maxBytes) {
   return Buffer.concat(chunks, length);
 }
 
-export async function startCommunityPreview({ port = 4181, repositories = false } = {}) {
+export async function startCommunityPreview({ port = 4181, repositories = false, oauth = null } = {}) {
   let revision='local';
   if(repositories){
     try{
       revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',cwd:new URL('../',import.meta.url)}).trim();
     }catch{/* Unpacked source without Git history. */}
   }
-  const origin = `http://${host}:${port}`;
+  const hostname=oauth?"localhost":host;
+  const origin = `http://${hostname}:${port}`;
   const secret = randomBytes(32).toString('hex');
   const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
   const worker = new Miniflare(convertV4MiniflareOptions({
     modules: true, scriptPath: bundle, modulesRoot: dirname(bundle),
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'],
     d1Databases: { DB: 'community-preview' }, r2Buckets: { COMMUNITY_FILES: 'community-preview' },
-    bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret, COMMUNITY_LOCAL_PREVIEW: 'true',
-      REPOSITORIES_ENABLED:String(repositories), COMMUNITY_ENABLED: 'true', COMMUNITY_REVIEWER_IDS: reviewerId },
+    bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret, ...oauth, COMMUNITY_LOCAL_PREVIEW: String(!oauth),
+      REPOSITORIES_ENABLED:String(repositories), COMMUNITY_ENABLED: 'true', COMMUNITY_REVIEWER_IDS: oauth ? '' : reviewerId },
   }));
 
   try {
@@ -101,23 +102,24 @@ export async function startCommunityPreview({ port = 4181, repositories = false 
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
       await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT|DROP)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
-    const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
-    const { test: accounts } = await auth.$context;
+    const auth = oauth ? null : betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
+    const accounts = auth && (await auth.$context).test;
     const roles = new Map([['developer','sample-developer'],['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
-    for (const [role, id] of roles) {
+    if(accounts)for (const [role, id] of roles) {
       await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
     }
-    if(!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
+    if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
       await accounts.getAuthHeaders({ userId: reviewerId }));
 
     const server = createServer(async (request, response) => {
       try {
         const url = new URL(request.url, origin);
-        if (url.origin !== origin || request.headers.host !== `${host}:${port}`) {
+        if (url.origin !== origin || request.headers.host !== `${hostname}:${port}`) {
           return sendJson(response, 403, { error: 'Use the local preview address.' });
         }
         // Only this loopback server can issue sessions for the preview accounts.
         if (url.pathname === '/api/v1/community-preview/session') {
+          if(oauth)return sendJson(response,404,{error:'Unavailable'});
           if (request.method !== 'POST') return sendJson(response, 405, { error: 'Use POST to sign in.' }, { Allow: 'POST' });
           if (request.headers.origin !== origin) return sendJson(response, 403, { error: 'Request origin is not allowed.' });
           if (request.headers['content-type'] !== 'application/json') return sendJson(response, 415, { error: 'Use JSON to sign in.' });
@@ -148,7 +150,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false 
         }
         let body = await read(`site-dist/${path}`);
         if(repositories && path.endsWith('index.html')){
-          const badge='<aside class="local-preview-banner">Local preview &middot; '+revision+' &middot; Test accounts and temporary data</aside>';
+          const badge='<aside class="local-preview-banner">Local preview &middot; '+revision+' &middot; '+(oauth?'Real OAuth':'Test accounts')+' and temporary data</aside>';
           body=body.toString().replace(/<body[^>]*>/,tag=>tag+badge);
         }
         response.setHeader('Cache-Control',path.startsWith('assets/')?'public, max-age=31536000, immutable':'no-store');
