@@ -78,3 +78,7 @@ Protected merges for Studio 4 include #42 d81360d, #43 e4d26cb, #44 1bc9ac8 and 
 Based on Studio 4 PR #46 (ec75754). The Build page generates a reviewed prompt in the browser. All 118 presets across 69 starters passed the file reference and workflow checks. The production build, 74 root tests, 10 import and delivery tests, eight project journey tests and all five benchmark checks passed. The focused Phase 2 run passed 16 checks, including a 360 px copy and privacy test, keyboard navigation, ZIP restore, and clean builds for Resume Analyzer, Task Tracker and a customized Study Planner. The main benchmark measured a 97.4% median input reduction against full starter context. Initial JavaScript measured 493485 bytes.
 
 The full clean-install matrix remains outstanding. Docker was unavailable locally. The full preview served the homepage and login route on port 4181 using local sample sessions. Real OAuth and public deployment were outside this change.
+
+## Studio 5
+
+A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
