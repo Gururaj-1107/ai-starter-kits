@@ -1,3 +1,4 @@
+import Repositories from './repositories.jsx';
 import {SignIn} from './login';
 import {logout,changed} from './session';
 import React, { useEffect, useRef, useState } from 'react';
@@ -333,7 +334,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog'
         ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
         : { submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review', detail: detail?.submission.title }[panel]}</h1>
-      {panel === 'catalog' && !isPublicDetail && <p>Download complete projects with source code, database setup, and Docker Compose.</p>}
+      {panel === 'catalog' && !isPublicDetail && <p>Browse reviewed projects, explore their source and share your own work.</p>}
     </header>
     {error && <p role="alert" className="community-message">{error}</p>}
     {message && <p role="status" className="community-message">{message}</p>}
@@ -349,6 +350,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       </li>)}</ul>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
     </section>}
+    {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
       : <p>Direct uploads are unavailable here. Repository-reviewed downloads are available above.</p>)}

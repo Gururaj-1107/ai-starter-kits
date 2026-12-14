@@ -57,3 +57,42 @@ test('private drafts enforce ownership, optimistic updates, retention, and delet
   for (let i = 0; i < 25; i++) assert.equal((await call('', 'POST', { title: 'Draft', draft })).status, 201);
   assert.equal((await call('', 'POST', { title: 'Limit', draft })).status, 409);
 });
+
+
+import {repositories} from './repositories.mjs';
+test('repository review pins public commits, protects review decisions and counts requests',async t=>{
+ const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+ for(const file of ['0001_auth.sql','0009_repositories.sql'])db.exec(readFileSync(new URL('./migrations/'+file,import.meta.url),'utf8'));
+ for(const id of ['a','b'])db.prepare('INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,?,?,1,1,1)').run(id,id,id);
+ const env={DB:{prepare(sql){return {bind(...args){const stmt=db.prepare(sql);return {first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)})}}}}},COMMUNITY_REVIEWER_IDS:'b'};
+ const sha='a'.repeat(40),repository='https://github.com/team/project';
+ const data={title:'Portfolio',domain:'Education',description:'Example',stack:'Node',license:'MIT',features:'Tasks',install:'npm ci',check:'npm test',handoff:'See guide',screenshot:'demo.png'};
+ const get=async path=>path.includes('actions/runs/')?{head_sha:path.endsWith('2')?sha:'wrong',conclusion:'success'}:
+ path.includes('/git/trees/')?{tree:['README.md','LICENSE','AGENTS.md','demo.png'].map(path=>({path,type:'blob'}))}:
+ path.includes('/contents/')?{encoding:'base64',content:btoa(JSON.stringify(data))}:{private:false,license:{spdx_id:'MIT'}};
+ async function call(view,id,body,status=200,entry=''){
+  const r=await repositories(new Request('https://starter.test/api/v1/community/repositories?view='+view+'&id='+entry,{
+   method:body?'POST':'GET',headers:{origin:'https://starter.test','content-type':'application/json'},body:JSON.stringify(body)
+  }),env,id?{id}:null,get);
+  const result=await r.json();assert.equal(r.status,status,JSON.stringify(result));return result;
+ }
+ const form={repository,sha,rights:true};
+ await call('submit','a',{...form,repository:'https://example.org/a/b'},400);
+ const {id}=await call('submit','a',form,201);
+ await call('submit','a',form,409);
+ await call('queue','a',undefined,403);
+ assert.equal((await call('public')).entries.length,0);
+ await call('decision','b',{revision:1,note:'Add tests',action:'changes_requested'},200,id);
+ await call('submit','a',{...form,revision:2},201,id);
+ const approve={action:'published',verified:true,note:'Checked',revision:3,run:'2'};
+ await call('decision','a',approve,403,id);
+ await call('decision','b',{...approve,run:'1'},422,id);
+ await call('decision','b',approve,200,id);
+ await call('decision','b',approve,409,id);
+ assert.equal((await call('download',null,{},200,id)).url,repository+'/archive/'+sha+'.zip');
+ const row=(await call('public')).entries[0];
+ assert.equal(row.requests,1);assert.equal(row.note,undefined);assert.equal(row.owner,undefined);
+ await call('decision','b',{revision:4,note:'Suspended',action:'suspended'},200,id);
+ await call('download',null,{},404,id);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM repo_events').get().n,5);
+});

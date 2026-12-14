@@ -513,3 +513,22 @@ test('developer dashboard saves progress, exports a focused task and isolates co
  await other.getByText('No projects in this view.').waitFor();
  assert.deepEqual((await (await other.request.get(origin+'/api/v1/collections')).json()).items,{});
 });
+
+
+test('repository preview disables direct uploads and checks maintainer roles',{timeout:60000},async t=>{
+ const preview=await startCommunityPreview({port:await availablePort(),repositories:true});
+ const {chromium}=await import('../site/node_modules/playwright/index.mjs');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(async()=>{await browser.close();await preview.close()});
+ const page=await browser.newPage();
+ page.setDefaultTimeout(9000);
+ await page.goto(preview.origin+'/community/');
+ await page.getByText('Community repositories',{exact:true}).waitFor();
+ await page.getByText('Sign in to submit your work').click();
+ await page.getByText('Try as contributor').click();
+ await page.getByText('Submit repository',{exact:true}).click();
+ await page.getByLabel('GitHub URL').waitFor();
+ assert.equal(await page.locator('input[type=file]').count(),0);
+ assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
+ assert.equal((await page.request.post(preview.origin+'/api/v1/community/submissions',{data:{}})).status(),404);
+});
