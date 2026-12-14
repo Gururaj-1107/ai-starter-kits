@@ -51,3 +51,5 @@ In site/catalog-view.tsx, genre and audience can be shared. Keep text, favorite 
 Studio 4 uses site/session.ts and the existing Better Auth tables. The local preview has developer, contributor and maintainer roles. Dashboard metadata uses migration 0008 and owner-scoped revision checks. Profile deletion cascades to workspace data. Favorites merge and local upload require an explicit click. No provider tokens belong in the browser handoff.
 
 Studio 4 Community uses REPOSITORIES_ENABLED=true to disable the old archive service and use /api/v1/community/repositories. Migration 0009 adds metadata, review history and counters. Maintainer IDs are server-only. Retain isolated legacy tests without enabling uploads in public or full-preview mode.
+
+Studio 4 adds matching, lostfound and sharedcost to the PostgreSQL delivery harness and joblog and examprep to the SQLite harness. Recheck with node site/play/check.mjs matching lostfound sharedcost joblog examprep. Catalog path indices are transport-only. The manifest must survive pack/unpack unchanged. Keep e2c0d61 for the 113 prior configurations.

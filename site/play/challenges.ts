@@ -4,6 +4,11 @@ type Step = [hint:string, event:RegExp, check?:(body:Detail, result:Detail) => b
 type Challenge = [name:string, ...steps:Step[]];
 
 export const challenges:Record<string,Challenge> = {
+  matching: ['Post opening', ['Post an opening with a skill and a time slot.', /^POST vacancy$/]],
+  lostfound: ['List found item', ['List a found item and a campus location.', /^POST found$/]],
+  sharedcost: ['Split renewal', ['Split a renewal between member and friend using their account IDs.', /^POST split$/]],
+  joblog: ['Track application', ['Track an application with a follow-up date.', /^POST jobs$/]],
+  examprep: ['Plan topic', ['Add a topic and its exam date.', /^POST topics$/]],
   shiftboard: ['Enroll', ['Enter a volunteer and choose Enroll.', /^assign$/], ['Choose Check in.', /^finish$/]],
   maintainer: ['Add issue', ['Enter a issue and contributor and choose Add issue.', /^assign$/], ['Choose Resolve issue.', /^finish$/]],
   dispatch: ['Dispatch', ['Enter a technician and choose Dispatch.', /^assign$/], ['Choose Complete job.', /^finish$/]],

@@ -53,6 +53,7 @@ Based on #41 (eda5bf4). Seven actions in Grocery, Retail, Employee Management an
 
 Chrome passed all 64 demo challenges and five targeted homepage, routing, preset and demo tests. After the label adjustment, all four pilots passed again with an automated axe check on each inspector overview. Checks include 320–1440 px widths, rejected leave, waitlist promotion and rejoining, history clearing, and copying code with a test clipboard. No deployment or remote data changes.
 
+
 ## Studio 4.0
 A. Local fixtures cover Google and GitHub authorization redirects, session controls, signed-out browsing and the four contributed source inspectors. Live provider checks require separate credentials.
 
@@ -61,3 +62,9 @@ B. Google and GitHub callback URL generation passed in local D1. Three local int
 C. Local SQLite tests cover pinning, refusal of duplicate commits and invalid hosts, resubmission, matching GitHub Actions evidence, private review notes, suspension and ZIP requests. GitHub responses in automated tests are fixtures. No public uploads.
 
 All nine bundled Worker, D1 and browser integration checks passed locally, including maintainer role boundaries and disabled direct uploads.
+
+## Compact catalog on work/vaidy
+
+Thumbnail stars use the existing quality rubric, rounded to one decimal on a five-point scale. The detail page retains the original total out of 100. All 64 tiles were checked for rating clearance and horizontal overflow at ten widths from 320 to 1920 px. Tests passed for 26 browser scenarios, 73 unit and boundary tests, Events demo entry, build, performance and benchmark. No exported starter changed.
+
+D. Integrated the compact catalog and rating changes from 348d06f. All five new demo challenges passed in Chrome. Both new SQLite exports installed and booted on Windows. Three PostgreSQL workflows passed local PGlite checks including rejection of unauthorized actions. 73 root tests passed. Deduplicating catalog paths reduced the first build from 502391 to 488816 initial JS bytes. The new limit is 500000. Protected checks cover Docker and clean ZIP exports.

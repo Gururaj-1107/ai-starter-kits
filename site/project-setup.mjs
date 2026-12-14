@@ -1,6 +1,11 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  matching: {"name": "Hackathon Team Matching", "accounts": 2, "actions": ["Post an opening with a skill and a time slot.", "Apply as a builder, invite as captain and accept as the builder."], "result": "The first accepted invitation fills the opening.", "task": {"area": "matching", "text": "Filter open roles by a preferred skill.", "checks": ["Keep the original workflow and verify it after restart.", "The first accepted invitation fills the opening."]}},
+  lostfound: {"name": "Campus Lost and Found", "accounts": 2, "actions": ["List a found item and a campus location.", "Request return as claimant. As finder, check the proof before confirming the handover."], "result": "Only the finder and claimant can see the proof.", "task": {"area": "lostfound", "text": "Let finders mark a pickup window on their own listings.", "checks": ["Keep the original workflow and verify it after restart.", "Only the finder and claimant can see the proof."]}},
+  sharedcost: {"name": "Personal Subscription Sharing", "accounts": 2, "actions": ["Split a renewal between member and friend using their account IDs.", "Report a settlement as member and confirm it as organizer. No money moves."], "result": "Remainder cents go to the first IDs in sorted order.", "task": {"area": "sharedcost", "text": "Show the outstanding amount for each renewal.", "checks": ["Keep the original workflow and verify it after restart.", "Remainder cents go to the first IDs in sorted order."]}},
+  joblog: {"name": "Job Application Tracker", "accounts": 1, "actions": ["Track an application with a follow-up date.", "Schedule an interview and record an offer or rejection."], "result": "The timeline retains each change and closes finished applications.", "task": {"area": "joblog", "text": "Filter the pipeline by recruiting stage.", "checks": ["Keep the original workflow and verify it after restart.", "The timeline retains each change and closes finished applications."]}},
+  examprep: {"name": "Exam Preparation Planner", "accounts": 1, "actions": ["Add a topic and its exam date.", "Record a practice percentage and compare the next review with the exam date."], "result": "Lower scores shorten the interval. The review stays on or before the exam.", "task": {"area": "examprep", "text": "Chart progress across practice attempts.", "checks": ["Keep the original workflow and verify it after restart.", "Lower scores shorten the interval. The review stays on or before the exam."]}},
   shiftboard: {"name": "Volunteer Shift Coordinator", "accounts": 1, "actions": ["Choose Enroll on an example, then check in."], "result": "The entry is marked Attended and persists after restart.", "task": {"area": "shiftboard", "text": "Allow standby volunteers to fill canceled shifts.", "checks": ["Verify shift updates after restarting."]}},
   maintainer: {"name": "Open Source Maintainer Dashboard", "accounts": 1, "actions": ["Choose Add issue on an example, then resolve issue."], "result": "The entry is marked Resolved and persists after restart.", "task": {"area": "maintainer", "text": "Add milestone burndown charts for open blockers.", "checks": ["Verify release updates after restarting."]}},
   dispatch: {"name": "Field Service Dispatch", "accounts": 1, "actions": ["Choose Dispatch on an example, then complete job."], "result": "The entry is marked Completed and persists after restart.", "task": {"area": "dispatch", "text": "Add service notes and a technician workload report.", "checks": ["Verify work order updates after restarting."]}},
@@ -236,6 +241,8 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  joblog: 'Use Load sample data after startup.',
+  examprep: 'Use Load sample data after startup.',
   shiftboard: 'Use Load sample data after startup.',
   maintainer: 'Use Load sample data after startup.',
   dispatch: 'Use Load sample data after startup.',

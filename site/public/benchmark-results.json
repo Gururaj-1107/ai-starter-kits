@@ -14,7 +14,7 @@
       "configuration": "grocery-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 48562,
+        "full": 48596,
         "focused": 369
       },
       "contextReductionPercent": 99.2,
@@ -36,7 +36,7 @@
       "configuration": "retail-docker-auth",
       "counts": {
         "scratch": 90,
-        "full": 33920,
+        "full": 33954,
         "focused": 317
       },
       "contextReductionPercent": 99.1,
@@ -58,7 +58,7 @@
       "configuration": "employees-docker-auth",
       "counts": {
         "scratch": 88,
-        "full": 32358,
+        "full": 32392,
         "focused": 308
       },
       "contextReductionPercent": 99,
@@ -80,7 +80,7 @@
       "configuration": "chat-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 31248,
+        "full": 31282,
         "focused": 331
       },
       "contextReductionPercent": 98.9,
@@ -102,7 +102,7 @@
       "configuration": "plant-care-docker-auth",
       "counts": {
         "scratch": 134,
-        "full": 21656,
+        "full": 21690,
         "focused": 326
       },
       "contextReductionPercent": 98.5,
@@ -210,7 +210,7 @@
       "configuration": "inventory-local-auth",
       "counts": {
         "scratch": 99,
-        "full": 20300,
+        "full": 20334,
         "focused": 324
       },
       "contextReductionPercent": 98.4,
@@ -231,7 +231,7 @@
       "configuration": "incidents-local-auth",
       "counts": {
         "scratch": 96,
-        "full": 20066,
+        "full": 20100,
         "focused": 316
       },
       "contextReductionPercent": 98.4,
@@ -252,7 +252,7 @@
       "configuration": "supplier-quotes-docker-auth",
       "counts": {
         "scratch": 143,
-        "full": 23158,
+        "full": 23192,
         "focused": 345
       },
       "contextReductionPercent": 98.5,
@@ -275,7 +275,7 @@
       "configuration": "assignments-docker-auth",
       "counts": {
         "scratch": 96,
-        "full": 19260,
+        "full": 19294,
         "focused": 326
       },
       "contextReductionPercent": 98.3,
@@ -296,7 +296,7 @@
       "configuration": "events-docker-auth",
       "counts": {
         "scratch": 100,
-        "full": 19975,
+        "full": 20009,
         "focused": 331
       },
       "contextReductionPercent": 98.3,
@@ -317,7 +317,7 @@
       "configuration": "lending-docker-auth",
       "counts": {
         "scratch": 105,
-        "full": 19379,
+        "full": 19413,
         "focused": 334
       },
       "contextReductionPercent": 98.3,
@@ -338,7 +338,7 @@
       "configuration": "volunteers-docker-auth",
       "counts": {
         "scratch": 94,
-        "full": 19231,
+        "full": 19265,
         "focused": 338
       },
       "contextReductionPercent": 98.2,
@@ -359,7 +359,7 @@
       "configuration": "print-jobs-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 20605,
+        "full": 20639,
         "focused": 313
       },
       "contextReductionPercent": 98.5,
@@ -382,7 +382,7 @@
       "configuration": "translation-review-docker-auth",
       "counts": {
         "scratch": 110,
-        "full": 21363,
+        "full": 21397,
         "focused": 309
       },
       "contextReductionPercent": 98.6,
@@ -406,7 +406,7 @@
       "audience": "Students",
       "counts": {
         "scratch": 51,
-        "full": 12325,
+        "full": 12332,
         "focused": 292
       },
       "contextReductionPercent": 97.6,
@@ -424,7 +424,7 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 51,
-        "full": 12328,
+        "full": 12335,
         "focused": 295
       },
       "contextReductionPercent": 97.6,
@@ -442,7 +442,7 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 55,
-        "full": 12852,
+        "full": 12859,
         "focused": 307
       },
       "contextReductionPercent": 97.6,
@@ -460,7 +460,7 @@
       "audience": "Hackathons",
       "counts": {
         "scratch": 52,
-        "full": 12859,
+        "full": 12866,
         "focused": 314
       },
       "contextReductionPercent": 97.6,
@@ -478,7 +478,7 @@
       "audience": "Small Teams",
       "counts": {
         "scratch": 54,
-        "full": 19549,
+        "full": 19583,
         "focused": 303
       },
       "contextReductionPercent": 98.5,
@@ -496,7 +496,7 @@
       "audience": "Independent Developers",
       "counts": {
         "scratch": 57,
-        "full": 19562,
+        "full": 19596,
         "focused": 316
       },
       "contextReductionPercent": 98.4,
@@ -513,7 +513,7 @@
       "configuration": "reading-library-local",
       "counts": {
         "scratch": 44,
-        "full": 12547,
+        "full": 12554,
         "focused": 286
       },
       "contextReductionPercent": 97.7,
@@ -530,7 +530,7 @@
       "configuration": "budget-ledger-local",
       "counts": {
         "scratch": 45,
-        "full": 12834,
+        "full": 12841,
         "focused": 294
       },
       "contextReductionPercent": 97.7,
@@ -547,7 +547,7 @@
       "configuration": "grant-tracker-local",
       "counts": {
         "scratch": 40,
-        "full": 12744,
+        "full": 12751,
         "focused": 291
       },
       "contextReductionPercent": 97.7,
@@ -564,7 +564,7 @@
       "configuration": "classroom-quiz-docker-auth",
       "counts": {
         "scratch": 54,
-        "full": 20516,
+        "full": 20550,
         "focused": 325
       },
       "contextReductionPercent": 98.4,
@@ -581,7 +581,7 @@
       "configuration": "publishing-desk-docker-auth",
       "counts": {
         "scratch": 44,
-        "full": 20666,
+        "full": 20700,
         "focused": 317
       },
       "contextReductionPercent": 98.5,
@@ -598,7 +598,7 @@
       "configuration": "accessibility-remediation-local",
       "counts": {
         "scratch": 60,
-        "full": 12634,
+        "full": 12641,
         "focused": 299
       },
       "contextReductionPercent": 97.6,
@@ -615,7 +615,7 @@
       "configuration": "field-inspection-local",
       "counts": {
         "scratch": 61,
-        "full": 13175,
+        "full": 13182,
         "focused": 297
       },
       "contextReductionPercent": 97.7,
@@ -632,7 +632,7 @@
       "configuration": "dataset-labeling-local",
       "counts": {
         "scratch": 63,
-        "full": 13565,
+        "full": 13572,
         "focused": 292
       },
       "contextReductionPercent": 97.8,
@@ -649,7 +649,7 @@
       "configuration": "conference-review-docker-auth",
       "counts": {
         "scratch": 67,
-        "full": 20519,
+        "full": 20553,
         "focused": 305
       },
       "contextReductionPercent": 98.5,
@@ -666,7 +666,7 @@
       "configuration": "procedure-acknowledgment-docker-auth",
       "counts": {
         "scratch": 60,
-        "full": 20772,
+        "full": 20806,
         "focused": 334
       },
       "contextReductionPercent": 98.4,
@@ -683,10 +683,10 @@
       "configuration": "recipe-scaling-local",
       "counts": {
         "scratch": 69,
-        "full": 13723,
+        "full": 13991,
         "focused": 297
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 228,
       "prebuiltChecks": [
         "The scaled quantity is 9/8 cups and the saved quantity remains 1.5 cups."
@@ -700,7 +700,7 @@
       "configuration": "public-changelog-local",
       "counts": {
         "scratch": 61,
-        "full": 13536,
+        "full": 13804,
         "focused": 290
       },
       "contextReductionPercent": 97.9,
@@ -717,7 +717,7 @@
       "configuration": "resource-directory-docker-auth",
       "counts": {
         "scratch": 54,
-        "full": 22908,
+        "full": 23405,
         "focused": 302
       },
       "contextReductionPercent": 98.7,
@@ -734,10 +734,10 @@
       "configuration": "training-matrix-docker-auth",
       "counts": {
         "scratch": 62,
-        "full": 23004,
+        "full": 23501,
         "focused": 314
       },
-      "contextReductionPercent": 98.6,
+      "contextReductionPercent": 98.7,
       "focusedMinusScratch": 252,
       "prebuiltChecks": [
         "The assigned volunteer’s row shows a completion while other volunteers see no new assignment."
@@ -751,7 +751,7 @@
       "configuration": "hackathon-team-local",
       "counts": {
         "scratch": 51,
-        "full": 13637,
+        "full": 13905,
         "focused": 288
       },
       "contextReductionPercent": 97.9,
@@ -768,7 +768,7 @@
       "configuration": "incident-status-local",
       "counts": {
         "scratch": 51,
-        "full": 13321,
+        "full": 13589,
         "focused": 280
       },
       "contextReductionPercent": 97.9,
@@ -785,7 +785,7 @@
       "configuration": "equipment-lending-docker-auth",
       "counts": {
         "scratch": 48,
-        "full": 22816,
+        "full": 23313,
         "focused": 305
       },
       "contextReductionPercent": 98.7,
@@ -802,10 +802,10 @@
       "configuration": "feedback-roadmap-docker-auth",
       "counts": {
         "scratch": 49,
-        "full": 22555,
+        "full": 23052,
         "focused": 306
       },
-      "contextReductionPercent": 98.6,
+      "contextReductionPercent": 98.7,
       "focusedMinusScratch": 257,
       "prebuiltChecks": [
         "The roadmap shows one vote and the new stage after refresh."
@@ -819,10 +819,10 @@
       "configuration": "subscription-planner-local",
       "counts": {
         "scratch": 49,
-        "full": 13399,
+        "full": 13667,
         "focused": 289
       },
-      "contextReductionPercent": 97.8,
+      "contextReductionPercent": 97.9,
       "focusedMinusScratch": 240,
       "prebuiltChecks": [
         "The annual projection falls by twelve payments."
@@ -836,7 +836,7 @@
       "configuration": "experiment-tracker-local",
       "counts": {
         "scratch": 45,
-        "full": 13276,
+        "full": 13544,
         "focused": 284
       },
       "contextReductionPercent": 97.9,
@@ -853,10 +853,10 @@
       "configuration": "hackathon-judging-docker-auth",
       "counts": {
         "scratch": 41,
-        "full": 23162,
+        "full": 23659,
         "focused": 314
       },
-      "contextReductionPercent": 98.6,
+      "contextReductionPercent": 98.7,
       "focusedMinusScratch": 273,
       "prebuiltChecks": [
         "The published weighted score is visible to teams."
@@ -870,7 +870,7 @@
       "configuration": "service-sla-docker-auth",
       "counts": {
         "scratch": 49,
-        "full": 22851,
+        "full": 23348,
         "focused": 307
       },
       "contextReductionPercent": 98.7,
@@ -938,7 +938,7 @@
       "configuration": "practice-local",
       "counts": {
         "scratch": 51,
-        "full": 13673,
+        "full": 13941,
         "focused": 262
       },
       "contextReductionPercent": 98.1,
@@ -955,7 +955,7 @@
       "configuration": "construction-local",
       "counts": {
         "scratch": 49,
-        "full": 13694,
+        "full": 13962,
         "focused": 264
       },
       "contextReductionPercent": 98.1,
@@ -972,10 +972,10 @@
       "configuration": "recruitment-docker-auth",
       "counts": {
         "scratch": 44,
-        "full": 23302,
+        "full": 23799,
         "focused": 295
       },
-      "contextReductionPercent": 98.7,
+      "contextReductionPercent": 98.8,
       "focusedMinusScratch": 251,
       "prebuiltChecks": [
         "Other reviewers cannot see the applicant."
@@ -989,7 +989,7 @@
       "configuration": "restaurant-docker-auth",
       "counts": {
         "scratch": 54,
-        "full": 23340,
+        "full": 23837,
         "focused": 284
       },
       "contextReductionPercent": 98.8,
@@ -1006,7 +1006,7 @@
       "configuration": "placement-docker-auth",
       "counts": {
         "scratch": 46,
-        "full": 23159,
+        "full": 23656,
         "focused": 303
       },
       "contextReductionPercent": 98.7,
@@ -1023,10 +1023,10 @@
       "configuration": "freelance-docker-auth",
       "counts": {
         "scratch": 48,
-        "full": 23241,
+        "full": 23738,
         "focused": 318
       },
-      "contextReductionPercent": 98.6,
+      "contextReductionPercent": 98.7,
       "focusedMinusScratch": 270,
       "prebuiltChecks": [
         "Only approved milestones can be invoiced."
@@ -1040,7 +1040,7 @@
       "configuration": "warehouse-docker-auth",
       "counts": {
         "scratch": 46,
-        "full": 23179,
+        "full": 23676,
         "focused": 303
       },
       "contextReductionPercent": 98.7,
@@ -1057,7 +1057,7 @@
       "configuration": "submission-docker-auth",
       "counts": {
         "scratch": 47,
-        "full": 23266,
+        "full": 23763,
         "focused": 304
       },
       "contextReductionPercent": 98.7,
@@ -1074,7 +1074,7 @@
       "configuration": "roadmap-local",
       "counts": {
         "scratch": 47,
-        "full": 13136,
+        "full": 13404,
         "focused": 275
       },
       "contextReductionPercent": 97.9,
@@ -1091,7 +1091,7 @@
       "configuration": "apartment-docker-auth",
       "counts": {
         "scratch": 123,
-        "full": 23451,
+        "full": 23948,
         "focused": 311
       },
       "contextReductionPercent": 98.7,
@@ -1108,7 +1108,7 @@
       "configuration": "fleet-docker-auth",
       "counts": {
         "scratch": 109,
-        "full": 23125,
+        "full": 23622,
         "focused": 302
       },
       "contextReductionPercent": 98.7,
@@ -1125,7 +1125,7 @@
       "configuration": "research-docker-auth",
       "counts": {
         "scratch": 114,
-        "full": 23016,
+        "full": 23513,
         "focused": 303
       },
       "contextReductionPercent": 98.7,
@@ -1142,7 +1142,7 @@
       "configuration": "assets-local",
       "counts": {
         "scratch": 102,
-        "full": 13399,
+        "full": 13667,
         "focused": 269
       },
       "contextReductionPercent": 98,
@@ -1159,7 +1159,7 @@
       "configuration": "career-local",
       "counts": {
         "scratch": 107,
-        "full": 13405,
+        "full": 13673,
         "focused": 269
       },
       "contextReductionPercent": 98,
@@ -1254,6 +1254,91 @@
       ],
       "remainingChecks": [
         "Promote the oldest available standby volunteer and retain attendance history."
+      ]
+    },
+    {
+      "id": "matching-first-change",
+      "configuration": "matching-docker-auth",
+      "counts": {
+        "scratch": 79,
+        "full": 23547,
+        "focused": 316
+      },
+      "contextReductionPercent": 98.7,
+      "focusedMinusScratch": 237,
+      "prebuiltChecks": [
+        "The first accepted invitation fills the opening."
+      ],
+      "remainingChecks": [
+        "Hide filled openings and match skill case-insensitively."
+      ]
+    },
+    {
+      "id": "lostfound-first-change",
+      "configuration": "lostfound-docker-auth",
+      "counts": {
+        "scratch": 86,
+        "full": 23472,
+        "focused": 328
+      },
+      "contextReductionPercent": 98.6,
+      "focusedMinusScratch": 242,
+      "prebuiltChecks": [
+        "Only the finder and claimant can see the proof."
+      ],
+      "remainingChecks": [
+        "Reject edits from other accounts and display the pickup time."
+      ]
+    },
+    {
+      "id": "sharedcost-first-change",
+      "configuration": "sharedcost-docker-auth",
+      "counts": {
+        "scratch": 88,
+        "full": 23638,
+        "focused": 326
+      },
+      "contextReductionPercent": 98.6,
+      "focusedMinusScratch": 238,
+      "prebuiltChecks": [
+        "Remainder cents go to the first IDs in sorted order."
+      ],
+      "remainingChecks": [
+        "Subtract only confirmed shares and return zero after all are settled."
+      ]
+    },
+    {
+      "id": "joblog-first-change",
+      "configuration": "joblog-local",
+      "counts": {
+        "scratch": 76,
+        "full": 13627,
+        "focused": 286
+      },
+      "contextReductionPercent": 97.9,
+      "focusedMinusScratch": 210,
+      "prebuiltChecks": [
+        "The timeline retains each change and closes finished applications."
+      ],
+      "remainingChecks": [
+        "Show only the selected stage and preserve each timeline."
+      ]
+    },
+    {
+      "id": "examprep-first-change",
+      "configuration": "examprep-local",
+      "counts": {
+        "scratch": 81,
+        "full": 13589,
+        "focused": 292
+      },
+      "contextReductionPercent": 97.9,
+      "focusedMinusScratch": 211,
+      "prebuiltChecks": [
+        "Lower scores shorten the interval. The review stays on or before the exam."
+      ],
+      "remainingChecks": [
+        "Keep the score series in order and show an empty state."
       ]
     }
   ]

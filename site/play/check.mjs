@@ -59,6 +59,11 @@ const actions = {
   freelance: ['Create project', { title:'Spring campaign', client:'client' }],
   warehouse: ['Receive stock', { sku:'KIT', location:'B', units:'5' }],
   submission: ['Register team', { challenge:1, name:'Team Blue' }],
+  matching: ["Post opening", {"title": "Design jam", "skill": "CSS", "slot": "Saturday"}],
+  lostfound: ["List found item", {"title": "Headphones", "place": "Quad"}],
+  sharedcost: ["Split renewal", {"title": "Film group", "cents": "101", "period": "2030-03-01", "accounts": "member,friend"}],
+  joblog: ["Track application", {"company": "Lake", "title": "Engineer", "followup": "2032-02-12"}],
+  examprep: ["Plan topic", {"title": "Mechanics", "exam": "2035-01-03"}],
   apartment: ['Register unit', { account:'resident', title:'F12' }],
   fleet: ['Assign vehicle', { title:'CD-58', driver:'driver' }],
   research: ['Assign study', { title:'City ecology', contributor:'contributor' }],
@@ -242,11 +247,10 @@ async function checkEntryPoints() {
     await page.goto(base + 'catalog/');
     await page.locator('.catalog-gallery-search input').fill(t.name);
     const card = page.locator('.catalog-entry').filter({hasText:t.name}).first();
-    const demo = card.getByRole('link',{name:'Try live demo of ' + t.name});
-    await demo.waitFor();
+    await card.getByRole('link',{name:'Details for ' + t.name}).click();
+    const demo = page.locator('.starter-page').getByRole('link',{name:'Try live demo'});
     assert.equal(await demo.getAttribute('href'),new URL('demo/?starter=events',base).href);
-    await card.getByRole('link',{name:'Explore ' + t.name}).click();
-    await page.locator('.starter-page').getByRole('link',{name:'Try live demo'}).press('Enter');
+    await demo.press('Enter');
     await guide.waitFor();
     assert.equal(await guide.locator('code').innerText(), t.defaultConfiguration);
     assert.equal(await page.locator('.play-progress').innerText(), '');

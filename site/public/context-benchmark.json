@@ -2,7 +2,7 @@
   "withinBudget": 150,
   "scope": "Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.",
   "coverage": 94,
-  "median": 89,
+  "median": 90,
   "cases": [
     {
       "id": "tracker-local-kanban",
@@ -97,7 +97,7 @@
       ],
       "auto": 1425,
       "manualTokens": 554,
-      "full": 11715,
+      "full": 11722,
       "reduction": 88
     },
     {
@@ -121,7 +121,7 @@
       ],
       "auto": 1676,
       "manualTokens": 551,
-      "full": 11714,
+      "full": 11721,
       "reduction": 86
     },
     {
@@ -145,7 +145,7 @@
       ],
       "auto": 1407,
       "manualTokens": 558,
-      "full": 11719,
+      "full": 11726,
       "reduction": 88
     },
     {
@@ -169,7 +169,7 @@
       ],
       "auto": 1431,
       "manualTokens": 560,
-      "full": 11721,
+      "full": 11728,
       "reduction": 88
     },
     {
@@ -193,7 +193,7 @@
       ],
       "auto": 1404,
       "manualTokens": 555,
-      "full": 11718,
+      "full": 11725,
       "reduction": 88
     },
     {
@@ -217,7 +217,7 @@
       ],
       "auto": 1555,
       "manualTokens": 557,
-      "full": 11720,
+      "full": 11727,
       "reduction": 87
     },
     {
@@ -241,7 +241,7 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 15699,
+      "full": 15706,
       "reduction": 92
     },
     {
@@ -265,7 +265,7 @@
       ],
       "auto": 1315,
       "manualTokens": 469,
-      "full": 15703,
+      "full": 15710,
       "reduction": 92
     },
     {
@@ -289,7 +289,7 @@
       ],
       "auto": 1317,
       "manualTokens": 471,
-      "full": 15705,
+      "full": 15712,
       "reduction": 92
     },
     {
@@ -313,7 +313,7 @@
       ],
       "auto": 1557,
       "manualTokens": 585,
-      "full": 16042,
+      "full": 16049,
       "reduction": 90
     },
     {
@@ -337,7 +337,7 @@
       ],
       "auto": 1412,
       "manualTokens": 589,
-      "full": 16046,
+      "full": 16053,
       "reduction": 91
     },
     {
@@ -361,7 +361,7 @@
       ],
       "auto": 1563,
       "manualTokens": 591,
-      "full": 16048,
+      "full": 16055,
       "reduction": 90
     },
     {
@@ -385,7 +385,7 @@
       ],
       "auto": 1665,
       "manualTokens": 540,
-      "full": 12226,
+      "full": 12233,
       "reduction": 86
     },
     {
@@ -409,7 +409,7 @@
       ],
       "auto": 1393,
       "manualTokens": 544,
-      "full": 12230,
+      "full": 12237,
       "reduction": 89
     },
     {
@@ -433,7 +433,7 @@
       ],
       "auto": 1547,
       "manualTokens": 546,
-      "full": 12232,
+      "full": 12239,
       "reduction": 87
     },
     {
@@ -457,7 +457,7 @@
       ],
       "auto": 1493,
       "manualTokens": 570,
-      "full": 11932,
+      "full": 11939,
       "reduction": 87
     },
     {
@@ -481,7 +481,7 @@
       ],
       "auto": 1475,
       "manualTokens": 574,
-      "full": 11936,
+      "full": 11943,
       "reduction": 88
     },
     {
@@ -505,7 +505,7 @@
       ],
       "auto": 1499,
       "manualTokens": 576,
-      "full": 11938,
+      "full": 11945,
       "reduction": 87
     },
     {
@@ -529,7 +529,7 @@
       ],
       "auto": 1554,
       "manualTokens": 582,
-      "full": 15473,
+      "full": 15480,
       "reduction": 90
     },
     {
@@ -553,7 +553,7 @@
       ],
       "auto": 1487,
       "manualTokens": 586,
-      "full": 15477,
+      "full": 15484,
       "reduction": 90
     },
     {
@@ -577,7 +577,7 @@
       ],
       "auto": 1560,
       "manualTokens": 588,
-      "full": 15479,
+      "full": 15486,
       "reduction": 90
     },
     {
@@ -601,7 +601,7 @@
       ],
       "auto": 1514,
       "manualTokens": 542,
-      "full": 12202,
+      "full": 12209,
       "reduction": 88
     },
     {
@@ -625,7 +625,7 @@
       ],
       "auto": 1447,
       "manualTokens": 546,
-      "full": 12206,
+      "full": 12213,
       "reduction": 88
     },
     {
@@ -649,7 +649,7 @@
       ],
       "auto": 1520,
       "manualTokens": 548,
-      "full": 12208,
+      "full": 12215,
       "reduction": 88
     },
     {
@@ -673,7 +673,7 @@
       ],
       "auto": 1205,
       "manualTokens": 552,
-      "full": 12115,
+      "full": 12122,
       "reduction": 90
     },
     {
@@ -697,7 +697,7 @@
       ],
       "auto": 1498,
       "manualTokens": 526,
-      "full": 12115,
+      "full": 12122,
       "reduction": 88
     },
     {
@@ -721,7 +721,7 @@
       ],
       "auto": 1457,
       "manualTokens": 556,
-      "full": 12119,
+      "full": 12126,
       "reduction": 88
     },
     {
@@ -745,7 +745,7 @@
       ],
       "auto": 1211,
       "manualTokens": 558,
-      "full": 12121,
+      "full": 12128,
       "reduction": 90
     },
     {
@@ -769,7 +769,7 @@
       ],
       "auto": 1431,
       "manualTokens": 530,
-      "full": 12119,
+      "full": 12126,
       "reduction": 88
     },
     {
@@ -793,7 +793,7 @@
       ],
       "auto": 1504,
       "manualTokens": 532,
-      "full": 12121,
+      "full": 12128,
       "reduction": 88
     },
     {
@@ -817,7 +817,7 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 15596,
+      "full": 15603,
       "reduction": 96
     },
     {
@@ -841,7 +841,7 @@
       ],
       "auto": 1056,
       "manualTokens": 155,
-      "full": 15600,
+      "full": 15607,
       "reduction": 93
     },
     {
@@ -865,7 +865,7 @@
       ],
       "auto": 593,
       "manualTokens": 157,
-      "full": 15602,
+      "full": 15609,
       "reduction": 96
     },
     {
@@ -889,7 +889,7 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 15989,
+      "full": 15996,
       "reduction": 93
     },
     {
@@ -913,7 +913,7 @@
       ],
       "auto": 1369,
       "manualTokens": 468,
-      "full": 15993,
+      "full": 16000,
       "reduction": 91
     },
     {
@@ -937,7 +937,7 @@
       ],
       "auto": 1121,
       "manualTokens": 470,
-      "full": 15995,
+      "full": 16002,
       "reduction": 93
     },
     {
@@ -961,7 +961,7 @@
       ],
       "auto": 1387,
       "manualTokens": 535,
-      "full": 12541,
+      "full": 12548,
       "reduction": 89
     },
     {
@@ -985,7 +985,7 @@
       ],
       "auto": 1489,
       "manualTokens": 517,
-      "full": 12539,
+      "full": 12546,
       "reduction": 88
     },
     {
@@ -1009,7 +1009,7 @@
       ],
       "auto": 1369,
       "manualTokens": 539,
-      "full": 12545,
+      "full": 12552,
       "reduction": 89
     },
     {
@@ -1033,7 +1033,7 @@
       ],
       "auto": 1393,
       "manualTokens": 541,
-      "full": 12547,
+      "full": 12554,
       "reduction": 89
     },
     {
@@ -1057,7 +1057,7 @@
       ],
       "auto": 1351,
       "manualTokens": 521,
-      "full": 12543,
+      "full": 12550,
       "reduction": 89
     },
     {
@@ -1081,7 +1081,7 @@
       ],
       "auto": 1495,
       "manualTokens": 523,
-      "full": 12545,
+      "full": 12552,
       "reduction": 88
     },
     {
@@ -1105,7 +1105,7 @@
       ],
       "auto": 1399,
       "manualTokens": 547,
-      "full": 12925,
+      "full": 12932,
       "reduction": 89
     },
     {
@@ -1129,7 +1129,7 @@
       ],
       "auto": 1381,
       "manualTokens": 551,
-      "full": 12929,
+      "full": 12936,
       "reduction": 89
     },
     {
@@ -1153,7 +1153,7 @@
       ],
       "auto": 1405,
       "manualTokens": 553,
-      "full": 12931,
+      "full": 12938,
       "reduction": 89
     },
     {
@@ -1175,9 +1175,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1467,
+      "auto": 1461,
       "manualTokens": 563,
-      "full": 13087,
+      "full": 13355,
       "reduction": 89
     },
     {
@@ -1199,9 +1199,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1449,
+      "auto": 1443,
       "manualTokens": 567,
-      "full": 13091,
+      "full": 13359,
       "reduction": 89
     },
     {
@@ -1223,9 +1223,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1473,
+      "auto": 1467,
       "manualTokens": 569,
-      "full": 13093,
+      "full": 13361,
       "reduction": 89
     },
     {
@@ -1249,7 +1249,7 @@
       ],
       "auto": 1520,
       "manualTokens": 548,
-      "full": 12907,
+      "full": 13175,
       "reduction": 88
     },
     {
@@ -1271,9 +1271,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1434,
+      "auto": 1428,
       "manualTokens": 552,
-      "full": 12911,
+      "full": 13179,
       "reduction": 89
     },
     {
@@ -1297,7 +1297,7 @@
       ],
       "auto": 1526,
       "manualTokens": 554,
-      "full": 12913,
+      "full": 13181,
       "reduction": 88
     },
     {
@@ -1321,8 +1321,8 @@
       ],
       "auto": 1498,
       "manualTokens": 526,
-      "full": 13010,
-      "reduction": 88
+      "full": 13278,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local",
@@ -1343,9 +1343,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1412,
+      "auto": 1406,
       "manualTokens": 530,
-      "full": 13014,
+      "full": 13282,
       "reduction": 89
     },
     {
@@ -1369,8 +1369,8 @@
       ],
       "auto": 1504,
       "manualTokens": 532,
-      "full": 13016,
-      "reduction": 88
+      "full": 13284,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1393,7 +1393,7 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 16545,
+      "full": 16813,
       "reduction": 92
     },
     {
@@ -1415,9 +1415,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1295,
+      "auto": 1289,
       "manualTokens": 413,
-      "full": 16549,
+      "full": 16817,
       "reduction": 92
     },
     {
@@ -1441,7 +1441,7 @@
       ],
       "auto": 1285,
       "manualTokens": 415,
-      "full": 16551,
+      "full": 16819,
       "reduction": 92
     },
     {
@@ -1465,7 +1465,7 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 16588,
+      "full": 16856,
       "reduction": 92
     },
     {
@@ -1487,9 +1487,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1336,
+      "auto": 1330,
       "manualTokens": 454,
-      "full": 16592,
+      "full": 16860,
       "reduction": 92
     },
     {
@@ -1513,7 +1513,7 @@
       ],
       "auto": 1328,
       "manualTokens": 456,
-      "full": 16594,
+      "full": 16862,
       "reduction": 92
     },
     {
@@ -1537,7 +1537,7 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 16927,
+      "full": 17195,
       "reduction": 93
     },
     {
@@ -1559,10 +1559,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1294,
+      "auto": 1288,
       "manualTokens": 412,
-      "full": 16931,
-      "reduction": 92
+      "full": 17199,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -1585,7 +1585,7 @@
       ],
       "auto": 1196,
       "manualTokens": 414,
-      "full": 16933,
+      "full": 17201,
       "reduction": 93
     },
     {
@@ -1609,7 +1609,7 @@
       ],
       "auto": 1325,
       "manualTokens": 513,
-      "full": 12712,
+      "full": 12980,
       "reduction": 90
     },
     {
@@ -1631,9 +1631,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1385,
-      "manualTokens": 973,
-      "full": 12711,
+      "auto": 1379,
+      "manualTokens": 967,
+      "full": 12979,
       "reduction": 89
     },
     {
@@ -1655,9 +1655,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1399,
+      "auto": 1393,
       "manualTokens": 517,
-      "full": 12716,
+      "full": 12984,
       "reduction": 89
     },
     {
@@ -1681,7 +1681,7 @@
       ],
       "auto": 1331,
       "manualTokens": 519,
-      "full": 12718,
+      "full": 12986,
       "reduction": 90
     },
     {
@@ -1703,9 +1703,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1389,
-      "manualTokens": 977,
-      "full": 12715,
+      "auto": 1383,
+      "manualTokens": 971,
+      "full": 12983,
       "reduction": 89
     },
     {
@@ -1727,9 +1727,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1391,
-      "manualTokens": 979,
-      "full": 12717,
+      "auto": 1385,
+      "manualTokens": 973,
+      "full": 12985,
       "reduction": 89
     },
     {
@@ -1753,7 +1753,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 22359,
+      "full": 22856,
       "reduction": 97
     },
     {
@@ -1780,7 +1780,7 @@
       ],
       "auto": 1357,
       "manualTokens": 240,
-      "full": 22363,
+      "full": 22860,
       "reduction": 94
     },
     {
@@ -1804,7 +1804,7 @@
       ],
       "auto": 651,
       "manualTokens": 242,
-      "full": 22365,
+      "full": 22862,
       "reduction": 97
     },
     {
@@ -1828,7 +1828,7 @@
       ],
       "auto": 1387,
       "manualTokens": 976,
-      "full": 22098,
+      "full": 22595,
       "reduction": 94
     },
     {
@@ -1857,7 +1857,7 @@
       ],
       "auto": 1358,
       "manualTokens": 980,
-      "full": 22102,
+      "full": 22599,
       "reduction": 94
     },
     {
@@ -1881,7 +1881,7 @@
       ],
       "auto": 1393,
       "manualTokens": 982,
-      "full": 22104,
+      "full": 22601,
       "reduction": 94
     },
     {
@@ -1905,8 +1905,8 @@
       ],
       "auto": 1496,
       "manualTokens": 524,
-      "full": 12772,
-      "reduction": 88
+      "full": 13040,
+      "reduction": 89
     },
     {
       "id": "subscription-planner-local",
@@ -1927,9 +1927,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1410,
+      "auto": 1404,
       "manualTokens": 528,
-      "full": 12776,
+      "full": 13044,
       "reduction": 89
     },
     {
@@ -1953,7 +1953,7 @@
       ],
       "auto": 1502,
       "manualTokens": 530,
-      "full": 12778,
+      "full": 13046,
       "reduction": 88
     },
     {
@@ -1977,7 +1977,7 @@
       ],
       "auto": 1496,
       "manualTokens": 524,
-      "full": 12654,
+      "full": 12922,
       "reduction": 88
     },
     {
@@ -1999,9 +1999,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1430,
+      "auto": 1424,
       "manualTokens": 526,
-      "full": 12654,
+      "full": 12922,
       "reduction": 89
     },
     {
@@ -2023,9 +2023,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1410,
+      "auto": 1404,
       "manualTokens": 528,
-      "full": 12658,
+      "full": 12926,
       "reduction": 89
     },
     {
@@ -2049,7 +2049,7 @@
       ],
       "auto": 1502,
       "manualTokens": 530,
-      "full": 12660,
+      "full": 12928,
       "reduction": 88
     },
     {
@@ -2071,9 +2071,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1412,
+      "auto": 1406,
       "manualTokens": 530,
-      "full": 12658,
+      "full": 12926,
       "reduction": 89
     },
     {
@@ -2095,9 +2095,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1436,
+      "auto": 1430,
       "manualTokens": 532,
-      "full": 12660,
+      "full": 12928,
       "reduction": 89
     },
     {
@@ -2119,9 +2119,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1135,
-      "manualTokens": 972,
-      "full": 22673,
+      "auto": 1161,
+      "manualTokens": 998,
+      "full": 23170,
       "reduction": 95
     },
     {
@@ -2146,9 +2146,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1342,
-      "manualTokens": 976,
-      "full": 22677,
+      "auto": 1368,
+      "manualTokens": 1002,
+      "full": 23174,
       "reduction": 94
     },
     {
@@ -2170,9 +2170,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1141,
-      "manualTokens": 978,
-      "full": 22679,
+      "auto": 1167,
+      "manualTokens": 1004,
+      "full": 23176,
       "reduction": 95
     },
     {
@@ -2196,7 +2196,7 @@
       ],
       "auto": 720,
       "manualTokens": 655,
-      "full": 22393,
+      "full": 22890,
       "reduction": 97
     },
     {
@@ -2225,7 +2225,7 @@
       ],
       "auto": 1358,
       "manualTokens": 659,
-      "full": 22397,
+      "full": 22894,
       "reduction": 94
     },
     {
@@ -2249,7 +2249,7 @@
       ],
       "auto": 726,
       "manualTokens": 661,
-      "full": 22399,
+      "full": 22896,
       "reduction": 97
     },
     {
@@ -2271,9 +2271,9 @@
         "ops/roles.mjs",
         "auth/session.mjs"
       ],
-      "auto": 1047,
+      "auto": 1073,
       "manualTokens": 488,
-      "full": 26004,
+      "full": 26501,
       "reduction": 96
     },
     {
@@ -2298,9 +2298,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1339,
+      "auto": 1365,
       "manualTokens": 492,
-      "full": 26008,
+      "full": 26505,
       "reduction": 95
     },
     {
@@ -2322,9 +2322,9 @@
         "ops/roles.mjs",
         "auth/session.mjs"
       ],
-      "auto": 1053,
+      "auto": 1079,
       "manualTokens": 494,
-      "full": 26010,
+      "full": 26507,
       "reduction": 96
     },
     {
@@ -2348,7 +2348,7 @@
       ],
       "auto": 1471,
       "manualTokens": 499,
-      "full": 13090,
+      "full": 13358,
       "reduction": 89
     },
     {
@@ -2370,9 +2370,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1441,
+      "auto": 1435,
       "manualTokens": 537,
-      "full": 13089,
+      "full": 13357,
       "reduction": 89
     },
     {
@@ -2396,7 +2396,7 @@
       ],
       "auto": 1472,
       "manualTokens": 500,
-      "full": 13091,
+      "full": 13359,
       "reduction": 89
     },
     {
@@ -2418,10 +2418,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1385,
+      "auto": 1379,
       "manualTokens": 503,
-      "full": 13094,
-      "reduction": 89
+      "full": 13362,
+      "reduction": 90
     },
     {
       "id": "practice-local",
@@ -2444,7 +2444,7 @@
       ],
       "auto": 1477,
       "manualTokens": 505,
-      "full": 13096,
+      "full": 13364,
       "reduction": 89
     },
     {
@@ -2466,9 +2466,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1423,
+      "auto": 1417,
       "manualTokens": 541,
-      "full": 13093,
+      "full": 13361,
       "reduction": 89
     },
     {
@@ -2490,9 +2490,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1447,
+      "auto": 1441,
       "manualTokens": 543,
-      "full": 13095,
+      "full": 13363,
       "reduction": 89
     },
     {
@@ -2514,10 +2514,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1386,
+      "auto": 1380,
       "manualTokens": 504,
-      "full": 13095,
-      "reduction": 89
+      "full": 13363,
+      "reduction": 90
     },
     {
       "id": "practice-local",
@@ -2540,7 +2540,7 @@
       ],
       "auto": 1478,
       "manualTokens": 506,
-      "full": 13097,
+      "full": 13365,
       "reduction": 89
     },
     {
@@ -2564,7 +2564,7 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 16630,
+      "full": 16898,
       "reduction": 92
     },
     {
@@ -2586,9 +2586,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1303,
+      "auto": 1297,
       "manualTokens": 421,
-      "full": 16634,
+      "full": 16902,
       "reduction": 92
     },
     {
@@ -2612,7 +2612,7 @@
       ],
       "auto": 1299,
       "manualTokens": 423,
-      "full": 16636,
+      "full": 16904,
       "reduction": 92
     },
     {
@@ -2634,9 +2634,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1448,
+      "auto": 1442,
       "manualTokens": 544,
-      "full": 13110,
+      "full": 13378,
       "reduction": 89
     },
     {
@@ -2660,7 +2660,7 @@
       ],
       "auto": 1493,
       "manualTokens": 521,
-      "full": 13109,
+      "full": 13377,
       "reduction": 89
     },
     {
@@ -2682,9 +2682,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1425,
-      "manualTokens": 1013,
-      "full": 13109,
+      "auto": 1419,
+      "manualTokens": 1007,
+      "full": 13377,
       "reduction": 89
     },
     {
@@ -2706,9 +2706,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1430,
+      "auto": 1424,
       "manualTokens": 548,
-      "full": 13114,
+      "full": 13382,
       "reduction": 89
     },
     {
@@ -2730,9 +2730,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1454,
+      "auto": 1448,
       "manualTokens": 550,
-      "full": 13116,
+      "full": 13384,
       "reduction": 89
     },
     {
@@ -2754,10 +2754,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1407,
+      "auto": 1401,
       "manualTokens": 525,
-      "full": 13113,
-      "reduction": 89
+      "full": 13381,
+      "reduction": 90
     },
     {
       "id": "construction-local",
@@ -2780,7 +2780,7 @@
       ],
       "auto": 1499,
       "manualTokens": 527,
-      "full": 13115,
+      "full": 13383,
       "reduction": 89
     },
     {
@@ -2802,9 +2802,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1429,
-      "manualTokens": 1017,
-      "full": 13113,
+      "auto": 1423,
+      "manualTokens": 1011,
+      "full": 13381,
       "reduction": 89
     },
     {
@@ -2826,9 +2826,9 @@
       "extra": [
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1431,
-      "manualTokens": 1019,
-      "full": 13115,
+      "auto": 1425,
+      "manualTokens": 1013,
+      "full": 13383,
       "reduction": 89
     },
     {
@@ -2852,7 +2852,7 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 22870,
+      "full": 23367,
       "reduction": 97
     },
     {
@@ -2879,7 +2879,7 @@
       ],
       "auto": 1357,
       "manualTokens": 271,
-      "full": 22874,
+      "full": 23371,
       "reduction": 94
     },
     {
@@ -2903,7 +2903,7 @@
       ],
       "auto": 700,
       "manualTokens": 273,
-      "full": 22876,
+      "full": 23373,
       "reduction": 97
     },
     {
@@ -2927,7 +2927,7 @@
       ],
       "auto": 1397,
       "manualTokens": 582,
-      "full": 26483,
+      "full": 26980,
       "reduction": 95
     },
     {
@@ -2951,7 +2951,7 @@
       ],
       "auto": 1424,
       "manualTokens": 586,
-      "full": 26487,
+      "full": 26984,
       "reduction": 95
     },
     {
@@ -2975,7 +2975,7 @@
       ],
       "auto": 1403,
       "manualTokens": 588,
-      "full": 26489,
+      "full": 26986,
       "reduction": 95
     },
     {
@@ -2999,7 +2999,7 @@
       ],
       "auto": 705,
       "manualTokens": 275,
-      "full": 22928,
+      "full": 23425,
       "reduction": 97
     },
     {
@@ -3021,9 +3021,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1105,
-      "manualTokens": 942,
-      "full": 22929,
+      "auto": 1131,
+      "manualTokens": 968,
+      "full": 23426,
       "reduction": 95
     },
     {
@@ -3050,7 +3050,7 @@
       ],
       "auto": 1356,
       "manualTokens": 279,
-      "full": 22932,
+      "full": 23429,
       "reduction": 94
     },
     {
@@ -3074,7 +3074,7 @@
       ],
       "auto": 711,
       "manualTokens": 281,
-      "full": 22934,
+      "full": 23431,
       "reduction": 97
     },
     {
@@ -3099,9 +3099,9 @@
         "tests/delivery-ops-harness.mjs",
         "tests/ops-harness.mjs"
       ],
-      "auto": 1341,
-      "manualTokens": 946,
-      "full": 22933,
+      "auto": 1367,
+      "manualTokens": 972,
+      "full": 23430,
       "reduction": 94
     },
     {
@@ -3123,9 +3123,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1111,
-      "manualTokens": 948,
-      "full": 22935,
+      "auto": 1137,
+      "manualTokens": 974,
+      "full": 23432,
       "reduction": 95
     },
     {
@@ -3147,9 +3147,9 @@
         "ops/studio.tsx",
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1280,
+      "auto": 1277,
       "manualTokens": 446,
-      "full": 22715,
+      "full": 23212,
       "reduction": 94
     },
     {
@@ -3173,7 +3173,7 @@
       ],
       "auto": 1288,
       "manualTokens": 450,
-      "full": 22719,
+      "full": 23216,
       "reduction": 94
     },
     {
@@ -3195,9 +3195,9 @@
         "ops/studio.tsx",
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1286,
+      "auto": 1283,
       "manualTokens": 452,
-      "full": 22721,
+      "full": 23218,
       "reduction": 94
     },
     {
@@ -3219,9 +3219,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1032,
-      "manualTokens": 869,
-      "full": 22772,
+      "auto": 1058,
+      "manualTokens": 895,
+      "full": 23269,
       "reduction": 95
     },
     {
@@ -3243,9 +3243,9 @@
       "extra": [
         "tests/delivery-ops-harness.mjs"
       ],
-      "auto": 1299,
-      "manualTokens": 873,
-      "full": 22776,
+      "auto": 1322,
+      "manualTokens": 899,
+      "full": 23273,
       "reduction": 94
     },
     {
@@ -3267,9 +3267,9 @@
       "extra": [
         "auth/session.mjs"
       ],
-      "auto": 1038,
-      "manualTokens": 875,
-      "full": 22778,
+      "auto": 1064,
+      "manualTokens": 901,
+      "full": 23275,
       "reduction": 95
     },
     {
@@ -3293,7 +3293,7 @@
       ],
       "auto": 819,
       "manualTokens": 376,
-      "full": 22735,
+      "full": 23232,
       "reduction": 96
     },
     {
@@ -3320,7 +3320,7 @@
       ],
       "auto": 1356,
       "manualTokens": 380,
-      "full": 22739,
+      "full": 23236,
       "reduction": 94
     },
     {
@@ -3344,7 +3344,7 @@
       ],
       "auto": 825,
       "manualTokens": 382,
-      "full": 22741,
+      "full": 23238,
       "reduction": 96
     },
     {
@@ -3368,7 +3368,7 @@
       ],
       "auto": 1312,
       "manualTokens": 502,
-      "full": 22819,
+      "full": 23316,
       "reduction": 94
     },
     {
@@ -3392,7 +3392,7 @@
       ],
       "auto": 1344,
       "manualTokens": 506,
-      "full": 22823,
+      "full": 23320,
       "reduction": 94
     },
     {
@@ -3416,7 +3416,7 @@
       ],
       "auto": 1318,
       "manualTokens": 508,
-      "full": 22825,
+      "full": 23322,
       "reduction": 94
     },
     {
@@ -3438,10 +3438,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1442,
+      "auto": 1436,
       "manualTokens": 538,
-      "full": 12537,
-      "reduction": 88
+      "full": 12805,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3464,7 +3464,7 @@
       ],
       "auto": 1506,
       "manualTokens": 534,
-      "full": 12535,
+      "full": 12803,
       "reduction": 88
     },
     {
@@ -3486,9 +3486,9 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1441,
+      "auto": 1435,
       "manualTokens": 537,
-      "full": 12536,
+      "full": 12804,
       "reduction": 89
     },
     {
@@ -3510,9 +3510,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1424,
+      "auto": 1418,
       "manualTokens": 542,
-      "full": 12541,
+      "full": 12809,
       "reduction": 89
     },
     {
@@ -3534,10 +3534,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1448,
+      "auto": 1442,
       "manualTokens": 544,
-      "full": 12543,
-      "reduction": 88
+      "full": 12811,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3558,9 +3558,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1420,
+      "auto": 1414,
       "manualTokens": 538,
-      "full": 12539,
+      "full": 12807,
       "reduction": 89
     },
     {
@@ -3584,7 +3584,7 @@
       ],
       "auto": 1512,
       "manualTokens": 540,
-      "full": 12541,
+      "full": 12809,
       "reduction": 88
     },
     {
@@ -3606,9 +3606,9 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1423,
+      "auto": 1417,
       "manualTokens": 541,
-      "full": 12540,
+      "full": 12808,
       "reduction": 89
     },
     {
@@ -3630,10 +3630,10 @@
         "local-workspace/server.mjs",
         "tests/delivery-local-harness.mjs"
       ],
-      "auto": 1447,
+      "auto": 1441,
       "manualTokens": 543,
-      "full": 12542,
-      "reduction": 88
+      "full": 12810,
+      "reduction": 89
     }
   ]
 }

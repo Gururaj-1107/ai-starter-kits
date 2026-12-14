@@ -1,4 +1,9 @@
 const capabilityNames = {
+  matching: "Post skill openings, compare availability and accept team invitations across accounts.",
+  lostfound: "List recovered items, review private proof of ownership and confirm campus handovers.",
+  sharedcost: "Split subscription renewals across group members, report settlements and reconcile cents without processing payments.",
+  joblog: "Log recruiting stages, plan interviews and prioritize due follow-ups with a dated application timeline.",
+  examprep: "Record practice scores, highlight weak topics and space reviews ahead of the exam date.",
   shiftboard: "Volunteer Shift Coordinator",
   maintainer: "Open Source Maintainer Dashboard",
   dispatch: "Field Service Dispatch",

@@ -7,3 +7,5 @@ To verify provenance, check out the tag and compose `tracker-local` and `invento
 The construction, roadmap, field-inspection and experiment-tracker maps and catalog-e246bda.json preserve the pre-Studio 2.0 export from e246bda. Recompose the corresponding local presets at that revision to verify them.
 
 The catalog-3ed0689.json fingerprint inventory is the 85-preset tree before integrating work/vaidy. Recompose the defaults and feature presets at 3ed0689 to verify the file hashes.
+
+The e2c0d61 inventory preserves all 113 configurations before Studio 4 extended the shared role and workflow test files.

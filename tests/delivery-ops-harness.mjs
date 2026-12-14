@@ -18,7 +18,7 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     assert.equal((await get(path,member))[0].read,false);
     return async()=>assert.ok((await get(path,admin)).find(n=>n.event===event)?.read);
   }
-  const roles={apartment:['manager','resident'],fleet:['dispatcher','driver'],research:['lead','contributor']}[kind];
+  const roles={matching:["captain","builder"],lostfound:["finder","claimant"],sharedcost:["organizer","member"],apartment:['manager','resident'],fleet:['dispatcher','driver'],research:['lead','contributor']}[kind];
   if(roles){
     const uid=(await get('me',member)).id;
     await grant(roles[0],adminId);await grant(roles[1],uid);
@@ -26,7 +26,35 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     await grant(roles[1],(await get('me',other)).id);
     const board=(account=admin)=>get('workspace',account);
     let verify;
-    if(kind==='apartment'){
+    if(kind==='matching'){
+      const {id:opening}=await post('vacancy',admin,{title:'Translate',skill:'UI',slot:'Friday'});
+      const {id:offer}=await post('apply',member,{opening,pitch:'Designer'});
+      await post('accept',member,{offer},409);
+      await post('invite',admin,{offer});
+      assert.equal((await board(other)).offers.length,0);
+      await post('accept',other,{offer},409);
+      await post('accept',member,{offer});
+      await post('apply',other,{opening,pitch:'Late'},409);
+      verify=async()=>assert.equal((await board(member)).offers[0].status,'matched');
+    }else if(kind==='lostfound'){
+      const {id:item}=await post('found',admin,{title:'Bag',place:'Gym'});
+      const {id:claim}=await post('claim',member,{item,proof:'Blue tag'});
+      assert.equal((await board(other)).claims.length,0);
+      await post('resolve',member,{claim},403);
+      await post('resolve',admin,{claim});
+      await post('claim',other,{item,proof:'Late'},409);
+      verify=async()=>assert.equal((await board(member)).claims[0].status,'verified and returned');
+    }else if(kind==='sharedcost'){
+      const otherId=(await get('me',other)).id;
+      await post('split',admin,{title:'Cloud',cents:101,period:'2030-04-01',accounts:[uid,otherId].join(',')});
+      const {shares}=await board(admin);
+      assert.equal(shares.reduce((a,b)=>a+b.cents,0),101);
+      const {id:share}=(await board(member)).shares[0];
+      await post('report',other,{share},409);
+      await post('confirm',admin,{share},409);
+      await post('report',member,{share});await post('confirm',admin,{share});
+      verify=async()=>assert.equal((await board(member)).shares[0].status,'settled');
+    }else if(kind==='apartment'){
       const {id:unit}=await post('resident',admin,{account:uid,title:'A1'});
       await post('dues',admin,{unit,cents:150,period:'2030-01-01'});
       await post('visitor',admin,{unit,title:'Guest'});

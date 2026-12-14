@@ -22,4 +22,4 @@ for(const t of c.templates)for(const config of t.configurations){
   maxZipMs=Math.max(maxZipMs,performance.now()-start);
 }
 console.log({platform:platform(),arch:arch(),cpu:cpus()[0].model,runtime:process.version,initialBytes,galleryBytes,maxZipMs});
-assert.ok(initialBytes<=469290*1.1,'Initial JS exceeds the b34652b baseline by more than 10%');
+assert.ok(initialBytes<=500_000,'Initial JS exceeds 500 KB');
