@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { ProjectDraft } from './builder';
-import { signInWithGitHub, workspaceMode, workspaceRequest as api } from './workspace-auth';
+import {useIdentity,logout,workspaceRequest as api} from './session';
+import {SignIn} from './login';
 
 type Summary = { id: string; title: string; version: number; updatedAt: number };
 type Saved = Summary & { draft: ProjectDraft };
@@ -13,6 +14,7 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
   onLocalExport: () => Promise<void>;
   onOpen: (draft: ProjectDraft) => void;
 }) {
+  const identity=useIdentity();
   const [mode, setMode] = useState<'checking' | 'unavailable' | 'anonymous' | 'ready'>('checking');
   const [items, setItems] = useState<Summary[]>([]);
   const [selected, setSelected] = useState<Saved | null>(null);
@@ -30,7 +32,7 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
     let active = true;
     async function initialize() {
       try {
-        const next = await workspaceMode();
+        const next = identity.mode;
         if (!active) return;
         if (next !== 'ready') { setMode(next); return; }
         const result = await api<{ projects: Summary[] }>('v1/projects');
@@ -63,12 +65,12 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
     {mode === 'unavailable' && <p>Saved projects are unavailable here. You can build and download projects in this browser.</p>}
     {mode === 'anonymous' && <>
       <p>Sign in to save drafts and open them on another device.</p>
-      <button className="primary" disabled={busy} onClick={() => perform(signInWithGitHub)}>Sign in with GitHub</button>
+      <SignIn/>
     </>}
     {mode === 'ready' && <>
       <p>Saving uploads the current brief and reviewed tasks to your private workspace.</p>
       <button className="secondary" disabled={busy} onClick={() => perform(async () => {
-        await api('auth/sign-out', 'POST', {});
+        await logout();
         setItems([]); setSelected(null); setRevisions([]); setTitle(''); setMode('anonymous');
       })}>Sign out</button>
       <form onSubmit={(event) => {

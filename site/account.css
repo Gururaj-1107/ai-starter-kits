@@ -1,0 +1,5 @@
+.auth-options{display:grid;gap:.7rem;width:100%}
+.auth-options button.secondary{width:100%;justify-content:center;padding:1rem;font-weight:650}
+.account-eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;color:var(--accent)}
+.login-panel{overflow-wrap:anywhere;box-shadow:0 18px 55px #271f4810}
+.login-panel :is(button,a){max-width:100%}

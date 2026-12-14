@@ -1,3 +1,5 @@
+import {SignIn} from './login';
+import {logout,changed} from './session';
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
@@ -268,6 +270,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
   function signInToPreview(role) {
     perform(async () => {
       await api('/api/v1/community-preview/session', { method: 'POST', data: { role } });
+      await changed();
       setSession(await api('/session'));
     });
   }
@@ -356,23 +359,17 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('mine'))}>My submissions</button>
           {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Maintainer queue</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(async () => {
-            await api('/api/auth/sign-out', { method: 'POST', data: {} });
+            await logout();
             setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog');
           })}>Sign out</button>
-        </> : session?.githubSignIn && <button className="primary" type="button" disabled={busy} onClick={() => perform(async () => {
-          const callbackURL = routeHref('community');
-          const result = await api('/api/auth/sign-in/social', { method: 'POST', data: { provider: 'github', callbackURL } });
-          const destination = new URL(result.url);
-          if (destination.origin !== 'https://github.com') throw new Error('Invalid GitHub sign-in URL.');
-          location.assign(destination.href);
-        })}>Sign in with GitHub to contribute</button>}
+        </> : (session?.githubSignIn||session?.googleSignIn) && <SignIn/>}
         {demoSignIn && !session.signedIn && <>
           <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('contributor')}>Continue as demo contributor</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => signInToPreview('maintainer')}>Continue as demo maintainer</button>
         </>}
       </div>
       {demoSignIn && <p>Local preview uses sample accounts. Submissions reset when the preview restarts.</p>}
-      {session && !session.signedIn && !session.githubSignIn && !demoSignIn && <p>GitHub sign-in is unavailable on this instance.</p>}
+      {session && !session.signedIn && !session.githubSignIn && !session.googleSignIn && !demoSignIn && <p>GitHub sign-in is unavailable on this instance.</p>}
       {panel === 'catalog' && <>
         {!isPublicDetail && <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, offset: 0 }); }}>
           <label>Search templates<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>

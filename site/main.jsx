@@ -71,6 +71,7 @@ async function prepareProject(configuration, tasks) {
   return composeProject(catalog, sources, configuration, { tasks });
 }
 
+import {useIdentity} from './session';
 function App() {
   const [savedPlan,savePlan]=useState(null);
   const [openedPlan,openPlan]=useState(null);
@@ -350,6 +351,7 @@ function App() {
     } finally { setBusy(null); }
   }
 
+  const identity=useIdentity(route.page);
   const workspaceDraft=savedPlan?{schemaVersion:1,configuration:savedPlan.configuration,blueprint:savedPlan,brief:'',tasks:[]}:{ schemaVersion: 1, configuration: selection, brief, tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) };
   const openDraft=(draft) => {
             if (!configurationIds.has(draft.configuration)) { setError('This saved configuration is no longer available.'); return; }
@@ -395,14 +397,14 @@ function App() {
         <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}
-      {route.page === 'login' && <LoginPage navigate={navigate} />}
+      {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('saved'))} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
         <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
       </section>}
       {route.page === 'docs' && <Documentation onBrowse={navigate} />}
       {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
-        <Community listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
+        <Community key={identity.user?.id} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>
@@ -457,7 +459,7 @@ function App() {
       </div>}
       {route.page === 'saved' && <>
         {savedPlan&&<p>Saving the reviewed blueprint for {savedPlan.name}. <button onClick={()=>go(routeHref('plan'))}>Return to plan</button></p>}
-        <Workspace readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
+        <Workspace key={identity.user?.id||identity.mode} readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
           const {downloadArchive}=await import('./archive.mjs');
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}

@@ -46,3 +46,11 @@ Catalog toolbar on work/vaidy. Search remains visible while all eight filters sh
 Catalog preview sizing on work/vaidy. Chrome checked all 64 previews on six pages at 11 widths from 320 to 1920 px. The build and performance check passed. The catalog grid regression test checks category columns and both outer and inner preview dimensions at five widths.
 
 Combined integration through 88638c4. Twelve targeted browser checks passed locally, including the mobile preset regression after fixing its control lookup. The final build passed the size budget at 489420 bytes of initial JavaScript. The catalog now reads all 16 feature labels from the manifest. Account sign-in and deployment must resolve together, and an invalid detail preset falls back to the chosen starter's default. Look up the protected catalog PR for full CI evidence.
+
+## Behind the Click pilot on work/vaidy
+
+Based on #41 (eda5bf4). Seven actions in Grocery, Retail, Employee Management and Event Registration link to 21 source excerpts. The build checks each against the default download. All 73 unit and boundary tests passed, including demo isolation across the 113 composed presets. The site build, performance budget (489420 initial JavaScript bytes) and benchmark check passed. The full install and startup suite for extracted projects was not rerun for this site-only change.
+
+Chrome passed all 64 demo challenges and five targeted homepage, routing, preset and demo tests. After the label adjustment, all four pilots passed again with an automated axe check on each inspector overview. Checks include 320–1440 px widths, rejected leave, waitlist promotion and rejoining, history clearing, and copying code with a test clipboard. No deployment or remote data changes.
+
+## Studio 4.0\nA. Verify Google and GitHub authorization redirects, session controls, signed-out browsing and the four contributed source inspectors. Live provider checks require separate credentials.

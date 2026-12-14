@@ -17,7 +17,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'], cf: false,
     d1Databases: { DB: 'worker-integration' },
     bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
-      GITHUB_CLIENT_ID: 'local-fixture', GITHUB_CLIENT_SECRET: 'local-fixture' },
+      GOOGLE_CLIENT_ID:'fixture',GOOGLE_CLIENT_SECRET:'fixture',GITHUB_CLIENT_ID: 'local-fixture', GITHUB_CLIENT_SECRET: 'local-fixture' },
   }));
   t.after(() => worker.dispose());
   const db = await worker.getD1Database('DB');
@@ -50,6 +50,13 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
     return output;
   }
 
+  assert.deepEqual((await call('/api/v1/status')).providers,['google','github']);
+  for(const provider of ['google','github']){
+    const result=await call('/api/auth/sign-in/social',{method:'POST',body:{provider,disableRedirect:true,callbackURL:origin+'/login/'}});
+    const authURL=new URL(result.url);
+    assert.equal(authURL.hostname,provider==='google'?'accounts.google.com':'github.com');
+    assert.equal(authURL.searchParams.get('redirect_uri'),origin+'/api/auth/callback/'+provider);
+  }
   const projects = '/api/v1/projects';
   assert.equal((await call('/api/auth/get-session', { session: first })).user.id, owner.id);
   await call(projects, { status: 401 });

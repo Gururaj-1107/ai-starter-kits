@@ -1,43 +1,62 @@
-import React, { useEffect, useState } from 'react';
-import { routeHref } from './routes.mjs';
-import { signInWithGitHub, workspaceMode } from './workspace-auth';
+import React,{useEffect,useState} from 'react';
+import {routeHref} from './routes.mjs';
+import {authorize,changed,useIdentity,workspaceRequest as api,logout} from './session';
+import './account.css';
 
-const hostedWorkspace = new URL('https://starter-kits.starter-kits-worker.workers.dev/?view=saved#saved-heading');
-
-export function LoginPage({ navigate }: { navigate: React.MouseEventHandler<HTMLAnchorElement> }) {
-  const [mode, setMode] = useState<'checking' | Awaited<ReturnType<typeof workspaceMode>>>('checking');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const canUseHostedWorkspace = location.origin !== hostedWorkspace.origin;
-
-  useEffect(() => {
-    let active = true;
-    void workspaceMode().then((next) => {
-      if (active) setMode(next);
-    }).catch(() => {
-      if (active) setMode('unavailable');
-    });
-    return () => { active = false; };
-  }, []);
-
-  return <section className="login-panel" aria-labelledby="login-heading">
-    <h1 id="login-heading" tabIndex={-1}>Log in to Starter Kits</h1>
-    <p>Use GitHub to save drafts to your workspace and pick up where you left off.</p>
-    {mode === 'checking' && <p role="status">Checking sign-in availability…</p>}
-    {mode === 'anonymous' && <button type="button" className="primary" disabled={busy} onClick={() => {
-      setError('');
-      setBusy(true);
-      void signInWithGitHub().catch((failure: Error) => {
-        setError(failure.message);
-        setBusy(false);
-      });
-    }}>{busy ? 'Opening GitHub…' : 'Continue with GitHub'}</button>}
-    {mode === 'ready' && <a className="primary" href={routeHref('saved')} onClick={navigate}>Open saved projects</a>}
-    {mode === 'unavailable' && (canUseHostedWorkspace ? <>
-      <p>GitHub sign-in is available on the hosted workspace.</p>
-      <a className="primary" href={hostedWorkspace.href}>Log in on hosted Starter Kits</a>
-    </> : <p role="status">GitHub sign-in is currently unavailable.</p>)}
-    {error && <p className="error" role="alert">{error}</p>}
-    <a className="login-guest-link" href={routeHref('catalog')} onClick={navigate}>Browse as a guest</a>
-  </section>;
+export function SignIn({done}:{done?:()=>void}){
+ const {providers,demo,mode}=useIdentity();
+ const [busy,set]=useState(false),[error,warn]=useState('');
+ async function run(action:()=>Promise<void>){
+  set(true);warn('');
+  try{await action();done?.()}catch(e){warn((e as Error).message)}finally{set(false)}
+ }
+ return <div className="auth-options">
+ {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
+ {providers.map(p=><button disabled={busy} className="secondary" key={p} onClick={()=>run(()=>authorize(p))}>Continue with {p==='github'?'GitHub':'Google'}</button>)}
+ {demo&&<><strong>Local test accounts</strong>{['developer','contributor','maintainer'].map(role=><button key={role} disabled={busy} className="secondary" onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>Try as {role}</button>)}</>}
+ {busy&&<p role="status">Complete sign-in in the new window.</p>}
+ {mode==='unavailable'&&<><p>Cloud accounts are unavailable on this copy.</p>
+ {location.hostname.endsWith('.github.io')||location.hostname==='127.0.0.1'||location.hostname==='localhost'?<a href="https://starter-kits.starter-kits-worker.workers.dev/login/">Log in on hosted Starter Kits</a>:null}</>}
+ {error&&<p role="alert">{error}</p>}
+ </div>
+}
+function Settings(){
+ const {user,providers,demo}=useIdentity();
+ const [accounts,set]=useState<string[]>([]),[message,say]=useState(''),[sessions,count]=useState(0);
+ async function load(){
+  const rows=await api<{providerId:string}[]>('auth/list-accounts');
+  set(rows.map(a=>a.providerId));
+  count((await api<unknown[]>('auth/list-sessions')).length);
+ }
+ async function run(fn:()=>Promise<unknown>){
+  try{say('');await fn();await load();say('Account updated.')}catch(e){say((e as Error).message)}
+ }
+ useEffect(()=>{void load().catch(()=>say('Settings are temporarily unavailable.'))},[user?.id]);
+ return <><strong>{user?.name} / {user?.email}</strong>
+ <p>{sessions} active sessions</p>
+ <button className="secondary" onClick={()=>run(()=>api('auth/revoke-other-sessions','POST',{}))}>Sign out other devices</button>
+ {!demo&&providers.map(p=><button className="secondary" key={p} disabled={accounts.includes(p)&&accounts.length<=1} onClick={()=>run(()=>accounts.includes(p)?api('auth/unlink-account','POST',{providerId:p}):authorize(p,true))}>{accounts.includes(p)?'Disconnect':'Connect'} {p==='google'?'Google':'GitHub'}</button>)}
+ <button className="secondary" onClick={()=>logout().catch(()=>say('Sign out failed. Please retry.'))}>Sign out</button>
+ {!demo&&<button className="text-button" onClick={async()=>{
+  if(prompt('Permanently delete your account and saved projects? Type DELETE to confirm.')!=='DELETE')return;
+  try{await api('auth/delete-user','POST',{});await changed()}catch{say('Deletion failed. Sign in again and retry.')}
+ }}>Delete account</button>}
+ <p role="status">{message}</p></>
+}
+export function LoginPage({navigate,onSuccess}:{navigate:React.MouseEventHandler<HTMLAnchorElement>;onSuccess:()=>void}){
+ const {user}=useIdentity();
+ const query=new URLSearchParams(location.search);
+ const complete=query.has('complete');
+ useEffect(()=>{if(complete)void changed().then(()=>window.close())},[complete]);
+ return <section className="login-panel" aria-labelledby="login-heading">
+ <span className="account-eyebrow">STARTER KITS / ACCOUNT</span>
+ <h1 id="login-heading" tabIndex={-1}>{user?'Account settings':'Log in to Starter Kits'}</h1>
+ {complete&&<p>Return to your original tab to continue.</p>}
+ {(query.has('failed')||query.has('error'))&&<p role="alert">Sign-in was cancelled or could not finish. If you already have an account, use the original provider and connect another from settings.</p>}
+ {user?<><a className="primary" href={routeHref('saved')} onClick={navigate}>Open saved projects</a><Settings/></>:<>
+ <p>Save drafts across devices. Your first sign-in creates your account. You decide which projects to save.</p>
+ <SignIn done={onSuccess}/>
+ <a className="login-guest-link" href={routeHref('catalog')} onClick={navigate}>Browse as a guest</a>
+ <p>Explore demos and download projects without an account.</p></>}
+ </section>
 }

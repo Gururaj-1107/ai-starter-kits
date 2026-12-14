@@ -3,7 +3,8 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { createCatalog } from '../catalog/engine.mjs';
-import { sourcePaths, featurePaths } from '../catalog/compose.mjs';
+import { workflows, excerpt } from './play/workflows.ts';
+import { composeProject, sourcePaths, featurePaths } from '../catalog/compose.mjs';
 import { qualityScore } from '../community/quality.mjs';
 import { checkQualityCoverage } from '../community/quality-catalog.mjs';
 import {packCatalog,unpackCatalog} from './catalog-pack.mjs';
@@ -132,6 +133,19 @@ export default defineConfig({
         this.addWatchFile(filename);
         return [path, readFileSync(filename, 'utf8')];
       }));
+      const lessons = Object.values(workflows).filter(w => w.starter === templateId);
+      if (lessons.length) {
+        const configuration = catalog.templates.find(t => t.id === templateId).defaultConfiguration;
+        const files = Object.fromEntries(composeProject(catalog, sources, configuration));
+        for (const lesson of lessons) {
+          for (const {source} of [lesson.frontend, lesson.backend, lesson.database]) {
+            const fromZip = excerpt(files, source);
+            const preview = excerpt(sources, source);
+            if (fromZip.code !== preview.code || fromZip.start !== preview.start)
+              throw new Error('Inspector differs from ' + configuration + ' in ' + source.file);
+          }
+        }
+      }
       return `export default ${JSON.stringify(sources)};`;
     },
   }],

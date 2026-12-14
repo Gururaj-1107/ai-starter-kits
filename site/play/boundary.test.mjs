@@ -4,6 +4,7 @@ import test from 'node:test';
 import { createCatalog } from '../../catalog/engine.mjs';
 import { composeProject, sourcePaths } from '../../catalog/compose.mjs';
 import { advance, challenges } from './challenges.ts';
+import { excerpt, observe, remember, workflows } from './workflows.ts';
 import { standalone } from './standalone.mjs';
 import { registerRoutes } from './router.mjs';
 
@@ -25,6 +26,43 @@ test('every demo has a reviewed preview and the downloaded apps have no demo run
       }
     }
   }
+});
+
+test('all inspector excerpts and routes match the files shipped by the default preset', () => {
+  const packs = new Map();
+  for (const workflow of Object.values(workflows)) {
+    const { starter, route } = workflow;
+    if (!packs.has(starter)) {
+      const source = Object.fromEntries(sourcePaths(catalog,starter,false).map(path => [path,read(path)]));
+      const config = catalog.templates.find(t => t.id === starter).defaultConfiguration;
+      packs.set(starter, {source, files:Object.fromEntries(composeProject(catalog,source,config))});
+    }
+    const {source, files} = packs.get(starter);
+    for (const part of ['frontend','backend','database']) {
+      const ref = workflow[part].source;
+      assert.deepEqual(excerpt(files,ref), excerpt(source,ref));
+    }
+    const [method,path] = route.split(' ');
+    assert.ok(excerpt(files,workflow.backend.source).code.includes(`app.${method.toLowerCase()}('${path}'`),route);
+  }
+  assert.throws(() => excerpt({},workflows.order.frontend.source), /Invalid inspector excerpt/);
+});
+
+test('inspector remembers ten successful actions without payloads or identifiers', () => {
+  const privateBody = {decision:'approved',note:'private-note'};
+  const entry = observe('employees','POST leave/private-id/decide',privateBody,{email:'private-email'});
+  assert.equal(entry.action,'approval');
+  assert.equal(remember(null,entry),null);
+  assert.equal(observe('employees','POST leave/1/decide',{decision:'declined'}),undefined);
+  assert.equal(observe('retail','POST orders/1/transition',{status:'cancelled'}),undefined);
+  assert.equal(observe('events','GET events'),undefined);
+  const first = observe('employees','POST leave',privateBody);
+  let history = [first];
+  for (let n=0; n<10; n++) history = remember(history,entry);
+  assert.equal(history.length,10);
+  assert.ok(!history.includes(first));
+  assert.doesNotMatch(JSON.stringify(history),/private/);
+  assert.equal(remember(history,'promoted'),history);
 });
 
 test('progress requires the right action in order and stops at completion', () => {
