@@ -2,9 +2,11 @@
 
 ## Evidence
 
-Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite complete this sequence. Check the final protected merge in Git and confirm that the preview is running. Reconcile PRs with the remote before resuming. Keep the 69 starters and 118 presets in sync with the manifest.
+Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite merged in #46 (ec75754). Reconcile PRs with the remote before resuming. Keep the 69 starters and 118 presets in sync with the manifest.
 
 ## Next
+
+Review browser-generated coding prompts on work/vaidy, based on #46. Open Build, select Create a coding prompt, enter one concrete change and check the copied prompt against the project ZIP. Generation runs locally without a model or provider credentials. Preserve the existing anonymous export and explicit save boundaries.
 
 Check main and work/gururaj against origin and inspect PR results. Integrated work/vaidy through 348d06f. Use npm run preview:full and provide the verified loopback link after each update. No public deployment or remote database changes in this cycle.
 

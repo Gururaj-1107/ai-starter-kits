@@ -1,3 +1,5 @@
+import { needsSpecificTask, regressionCheck, suggestedChecks } from './prompt-guidance.mjs';
+
 const capabilityNames = {
   matching: "Post skill openings, compare availability and accept team invitations across accounts.",
   lostfound: "List recovered items, review private proof of ownership and confirm campus handovers.",
@@ -135,12 +137,22 @@ export function createHandoff(resolved, filePaths, tasks = []) {
     const relevant = [...new Set([...(context?.sources ?? [server, client]), ...(context?.tests ?? ['tests/starter.test.mjs'])])]
       .filter((path) => existing.has(path));
     const checks = task.checks?.map((check) => check.trim()).filter(Boolean) ?? [];
+    const baseline = regressionCheck(template.id);
     const prompt = [
-      `# Task ${index + 1}`, '', 'Read `AGENTS.md`, then implement this reviewed change in the existing starter.', '',
-      literalBlock(task.text.trim()), '', '## Start with these files', '',
-      ...relevant.map((path) => `- \`${path}\``), '', '## Acceptance checks', '',
-      ...(checks.length ? [literalBlock(checks.join('\n'))] : ['Verify the requested behavior and cover its main edge case.']), '',
-      'Run `npm run build` and `npm test`. Keep the prebuilt behavior working.', '',
+      `# Task ${index + 1} — ${template.name}`, '',
+      `Work in the existing \`${configuration.id}\` project (React/Vite, Express, ${capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite'}). Read \`AGENTS.md\` first.`,
+      ...(context ? [`Focus on the ${context.id.replaceAll('-', ' ')} workflow.`] : []),
+      '', '## Requested change', '', literalBlock(task.text.trim()), '',
+      ...(needsSpecificTask(task.text) ? ['Ask the author what should change and what outcome they expect before editing.', ''] : []),
+      '## Implementation', '',
+      'Trace the current behavior before editing. Reuse existing components and APIs and limit changes to this request.',
+      ...(capabilities.includes('account-sessions') ? ['Preserve server-side ownership and permission checks. Test with a second account that lacks access.'] : []),
+      ...(relevant.length ? ['', ...relevant.map(path => `- \`${path}\``)] : []),
+      '', '## Acceptance checks', '',
+      ...(checks.length ? [literalBlock(checks.join('\n')), ''] : []),
+      ...suggestedChecks(task.text,template.id).map(check => '- ' + check),
+      ...(baseline ? ['', '## Existing behavior to verify', '', baseline] : []),
+      '', 'Add or update focused tests. Run \`npm run build\` and \`npm test\`. Summarize changed files, report actual results and flag any checks you could not run.', '',
     ].join('\n');
     return { path: `prompts/task-${index + 1}.md`, contents: prompt };
   });

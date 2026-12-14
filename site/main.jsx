@@ -145,8 +145,10 @@ function App() {
   const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
   const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex, completedSetup, verified);
   const canPrefillTask = !busy && !taskText.trim() && !taskChecks.trim() && editingTask === null && tasks.length < 8;
-  const handoffKey = JSON.stringify([configuration.id, tasks.map(({ text, area, checks, review }) => [text, area, checks, review]),
-    selectedPromptIndex, taskBudget, taskExcerpts]);
+  function promptKey(list, index, excerpts) {
+    return JSON.stringify([configuration.id, list.map(({ text, area, checks, review }) => [text, area, checks, review]), index, excerpts]);
+  }
+  const handoffKey = promptKey(tasks, selectedPromptIndex, taskExcerpts);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
   const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
   const feedback = new URL('https://github.com/Gururaj-1107/ai-starter-kits/issues/new');
@@ -335,18 +337,19 @@ function App() {
     }
   }
 
-  async function previewTask() {
+  async function previewTask(list = tasks, index = selectedPromptIndex, excerpts = taskExcerpts) {
+    if (list.some(task => task.review === false) || deliveryStatus(list).get(list[index]?.id) === 'blocked') return;
     setBusy('estimate');
     setError('');
     try {
       const [files, { inputTokens, handoffInput }] = await Promise.all([
-        prepareProject(configuration.id, tasks), import('./tokenizer.mjs'),
+        prepareProject(configuration.id, list), import('./tokenizer.mjs'),
       ]);
-      const path = `prompts/task-${selectedPromptIndex + 1}.md`;
+      const path = `prompts/task-${index + 1}.md`;
       const agents = files.get('AGENTS.md');
       const { createResumeHandoff } = await import('./resume-handoff.mjs');
-      const selected = createResumeHandoff(files, { agents, prompts: [{ path, contents: files.get(path) }] }, taskExcerpts);
-      setPromptPreview({ key: handoffKey, agents, path, prompt: selected.get(path), tokens: inputTokens(handoffInput(selected)) });
+      const selected = createResumeHandoff(files, { agents, prompts: [{ path, contents: files.get(path) }] }, excerpts);
+      setPromptPreview({ key: promptKey(list, index, excerpts), agents, path, prompt: selected.get(path), tokens: inputTokens(handoffInput(selected)) });
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to preview the handoff.'); }
     finally { setBusy(null); }
   }

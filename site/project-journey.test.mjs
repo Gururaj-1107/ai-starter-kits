@@ -217,3 +217,25 @@ test('an unverified archive can export a reviewed handoff without implicitly inc
   assert.doesNotMatch(result.get('prompts/task-1.md'), /PRIVATE UNSHARED CONTENT/);
   assert.throws(() => createInspectionHandoff(files, 'Try', [], ['missing.mjs']), /eligible/);
 });
+
+test('coding prompts use the selected preset, real paths and an observable regression for every starter', () => {
+  const sources = Object.fromEntries(sourcePaths(catalog).map(path => [path, readFileSync(new URL('../'+path,import.meta.url),'utf8')]));
+  for (const template of catalog.templates) {
+    for (const {id} of template.configurations) {
+      const files = composeProject(catalog,sources,id,{tasks:[
+        {text:'Filter entries by title',checks:['Show matches only.']},
+        {text:'Export only these results'}
+      ]});
+      const prompt = files.get('prompts/task-1.md');
+      assert.ok(prompt.includes(template.name) && prompt.includes(id),id);
+      assert.match(prompt,/Show matches only\./);
+      assert.match(prompt,/Clear the query/);
+      assert.doesNotMatch(prompt,/Export only these results/);
+      assert.match(prompt,/## Existing behavior to verify\n\n\S/,id);
+      assert.match(prompt,/npm run build.*npm test/);
+      const paths = [...prompt.matchAll(/^- `([^`]+)`$/gm)].map(match=>match[1]);
+      assert.ok(paths.length && paths.every(path=>files.has(path)),id);
+      assert.match(files.get('prompts/task-2.md'),/special characters/);
+    }
+  }
+});

@@ -140,6 +140,12 @@
 .catalog-shelf + .catalog-shelf { margin-top: 1.25rem; }
 .catalog-shelf h3 { margin: .85rem 0 .55rem; }
 .brief-review, .task-preview { border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; margin-block: 1rem; }
+.handoff .task-preview { min-width: 0; background: var(--panel); }
+.handoff .task-preview select { width: 100%; margin-block: .3rem; }
+.handoff .task-preview .guide { white-space: pre-wrap; overflow-wrap: anywhere; }
+.handoff .prompt-options { margin-block: .8rem; }
+.handoff .prompt-options summary { margin-bottom: .5rem; }
+.handoff .task-preview .action-row { align-items: center; }
 .brief-review ol { padding-left: 1.35rem; }
 .brief-review li { margin-block: .75rem; overflow-wrap: anywhere; }
 .brief-review li p { margin-bottom: .35rem; }
