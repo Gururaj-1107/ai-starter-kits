@@ -9,7 +9,7 @@ const entry=z.strictObject({id:z.string().uuid(),saved:z.string().datetime(),tit
  draft:z.strictObject({schemaVersion:z.literal(1),configuration:z.string().regex(/^[a-z][a-z0-9-]{0,100}$/),brief:z.string().max(10000),blueprint:blueprintSchema.optional(),
  tasks:z.array(z.strictObject({area:z.string().max(100).optional(),text:z.string().trim().min(1).max(700),checks:z.array(z.string().trim().min(1).max(300)).max(8)})).max(24)})});
 const backup=z.array(entry).max(50);
-function transaction(change){
+export function transaction(change){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open('starter-kits-shelf',1);
   request.onupgradeneeded=()=>request.result.createObjectStore('versions');

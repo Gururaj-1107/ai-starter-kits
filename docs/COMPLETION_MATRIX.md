@@ -54,3 +54,5 @@ Based on #41 (eda5bf4). Seven actions in Grocery, Retail, Employee Management an
 Chrome passed all 64 demo challenges and five targeted homepage, routing, preset and demo tests. After the label adjustment, all four pilots passed again with an automated axe check on each inspector overview. Checks include 320–1440 px widths, rejected leave, waitlist promotion and rejoining, history clearing, and copying code with a test clipboard. No deployment or remote data changes.
 
 ## Studio 4.0\nA. Verify Google and GitHub authorization redirects, session controls, signed-out browsing and the four contributed source inspectors. Live provider checks require separate credentials.
+
+B. Google and GitHub callback URL generation passed in local D1. Three local integration checks passed for preview roles, private projects, favorites concurrency, progress, archive and mobile dashboard handoffs. Completion is self-reported and resets on draft edits. Usage totals stay in the local comparison worksheet.

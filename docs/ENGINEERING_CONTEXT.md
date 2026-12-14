@@ -47,3 +47,5 @@ Studio 3 evidence lives in site/evidence.mjs and site/benchmark-dashboard.jsx un
 ## Catalog integration
 
 In site/catalog-view.tsx, genre and audience can be shared. Keep text, favorite selections and other filters out of shared catalog links. The panel has eight controls, including capabilities from the manifest. Require a single preset to match deployment and capability. Preserve its ID in comparison, setup and starter details. Validate detail page preset parameters against the selected starter. Test keyboard navigation, a 320 px viewport and partial rows. Cards use equal-width columns and 16:10 preview frames aligned at the top left.
+
+Studio 4 uses site/session.ts and the existing Better Auth tables. The local preview has developer, contributor and maintainer roles. Dashboard metadata uses migration 0008 and owner-scoped revision checks. Profile deletion cascades to workspace data. Favorites merge and local upload require an explicit click. No provider tokens belong in the browser handoff.
