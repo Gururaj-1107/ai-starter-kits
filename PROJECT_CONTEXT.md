@@ -9,7 +9,7 @@ Local full-stack preview instructions and evidence live in [the review guide](do
 
 ## Project Studio
 
-See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 69 starters and 118 presets. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
+See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 74 starters and 123 presets. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
 
 ## Source of truth
 - Check git status -sb, git log -1, git fetch origin and gh pr list before resuming. Inspect outstanding diffs before changing branches. Counts come from catalog/catalog.json and its configuration lists.

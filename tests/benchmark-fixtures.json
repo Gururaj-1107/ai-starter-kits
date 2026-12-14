@@ -1114,6 +1114,76 @@
       "remainingChecks": [
         "Keep the score series in order and show an empty state."
       ]
+    },
+    {
+      "id": "mentordesk-first-change",
+      "configuration": "mentordesk-docker-auth",
+      "area": "mentordesk",
+      "brief": "Hackathon Mentor Booking. Filter unreserved sessions by mentoring topic.",
+      "remainingTask": "Filter unreserved sessions by mentoring topic.",
+      "scratchPrompt": "Build a React and Express Hackathon Mentor Booking from scratch with PostgreSQL and role-based authentication. Offer focused mentoring sessions, book a slot and prevent overlapping team and mentor commitments. Include validation, sample data, setup instructions and persistence tests. Filter unreserved sessions by mentoring topic.",
+      "prebuiltChecks": [
+        "A team cannot book two overlapping sessions."
+      ],
+      "remainingChecks": [
+        "Closed slots stay hidden in the filtered list."
+      ]
+    },
+    {
+      "id": "campusrepair-first-change",
+      "configuration": "campusrepair-docker-auth",
+      "area": "campusrepair",
+      "brief": "Campus Equipment Maintenance. Show repeat faults grouped by asset tag.",
+      "remainingTask": "Show repeat faults grouped by asset tag.",
+      "scratchPrompt": "Build a React and Express Campus Equipment Maintenance from scratch with PostgreSQL and role-based authentication. Report asset faults, assign technicians, record repairs and review service history before reopening equipment. Include validation, sample data, setup instructions and persistence tests. Show repeat faults grouped by asset tag.",
+      "prebuiltChecks": [
+        "Only the assigned technician can document the repair."
+      ],
+      "remainingChecks": [
+        "Separate results by tag and restrict them to the coordinator."
+      ]
+    },
+    {
+      "id": "studygroup-first-change",
+      "configuration": "studygroup-docker-auth",
+      "area": "studygroup",
+      "brief": "Collaborative Study Groups. Search the signed-in group resources by topic.",
+      "remainingTask": "Search the signed-in group resources by topic.",
+      "scratchPrompt": "Build a React and Express Collaborative Study Groups from scratch with PostgreSQL and role-based authentication. Create groups, share study schedules and let members exchange resources privately. Include validation, sample data, setup instructions and persistence tests. Search the signed-in group resources by topic.",
+      "prebuiltChecks": [
+        "Non-members cannot read the shared resources."
+      ],
+      "remainingChecks": [
+        "Exclude non-member resources from search."
+      ]
+    },
+    {
+      "id": "proposals-first-change",
+      "configuration": "proposals-docker-auth",
+      "area": "proposals",
+      "brief": "Freelancer Proposal Management. Show pending approvals with revision counts.",
+      "remainingTask": "Show pending approvals with revision counts.",
+      "scratchPrompt": "Build a React and Express Freelancer Proposal Management from scratch with PostgreSQL and role-based authentication. Negotiate proposal revisions, approve a scope and submit deliverables for client acceptance. Include validation, sample data, setup instructions and persistence tests. Show pending approvals with revision counts.",
+      "prebuiltChecks": [
+        "Approval locks the latest scope before delivery."
+      ],
+      "remainingChecks": [
+        "Count only proposals awaiting the signed-in client."
+      ]
+    },
+    {
+      "id": "pledges-first-change",
+      "configuration": "pledges-docker-auth",
+      "area": "pledges",
+      "brief": "Community Donation Coordination. Summarize uncollected items by pickup date.",
+      "remainingTask": "Summarize uncollected items by pickup date.",
+      "scratchPrompt": "Build a React and Express Community Donation Coordination from scratch with PostgreSQL and role-based authentication. Coordinate item pledges, schedule collection windows and record fulfilled pickups without processing payments. Include validation, sample data, setup instructions and persistence tests. Summarize uncollected items by pickup date.",
+      "prebuiltChecks": [
+        "Partial collections leave a balance and excessive quantities are refused."
+      ],
+      "remainingChecks": [
+        "Deduct partial collections and omit completed pledges."
+      ]
     }
   ]
 }

@@ -18,7 +18,7 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     assert.equal((await get(path,member))[0].read,false);
     return async()=>assert.ok((await get(path,admin)).find(n=>n.event===event)?.read);
   }
-  const roles={matching:["captain","builder"],lostfound:["finder","claimant"],sharedcost:["organizer","member"],apartment:['manager','resident'],fleet:['dispatcher','driver'],research:['lead','contributor']}[kind];
+  const roles={mentordesk:["mentor","team"],campusrepair:["coordinator","technician"],studygroup:["tutor","student"],proposals:["freelancer","client"],pledges:["donor","coordinator"],matching:["captain","builder"],lostfound:["finder","claimant"],sharedcost:["organizer","member"],apartment:['manager','resident'],fleet:['dispatcher','driver'],research:['lead','contributor']}[kind];
   if(roles){
     const uid=(await get('me',member)).id;
     await grant(roles[0],adminId);await grant(roles[1],uid);
@@ -26,7 +26,53 @@ export async function verifyDeliveryOps(kind, origin, grant) {
     await grant(roles[1],(await get('me',other)).id);
     const board=(account=admin)=>get('workspace',account);
     let verify;
-    if(kind==='matching'){
+    if(kind==='mentordesk'){
+      const details={title:'Design',slot:'2035-06-02T10:00'};
+      const {id:session}=await post('offer',admin,details);
+      await post('offer',admin,details,409);
+      await post('reserve',member,{session});
+      await post('reserve',other,{session},409);
+      await post('feedback',member,{session,advice:'No'},403);
+      await post('feedback',admin,{session,advice:'Demo'});
+      verify=async()=>assert.ok((await board(member)).sessions.some(s=>s.advice==='Demo'));
+    }else if(kind==='campusrepair'){
+      const form={title:'Light',asset:'A9'};
+      const {id:ticket}=await post('fault',admin,form);
+      await post('verify',admin,{ticket},409);
+      await post('assign',admin,{ticket,technician:uid});
+      await post('repair',other,{ticket,repair:'Unauthorized'},409);
+      await post('repair',member,{ticket,repair:'Replaced'});
+      await post('verify',admin,{ticket});
+      await post('fault',admin,form);
+      verify=async()=>assert.equal((await board(member)).tickets[0].status,'verified');
+    }else if(kind==='studygroup'){
+      const {id:circle}=await post('circle',admin,{title:'Chemistry'});
+      const resource={circle,title:'Notes',reference:'Chapter 4'};
+      await post('share',member,resource,409);
+      await post('join',member,{circle});
+      await post('schedule',admin,{circle,title:'Review',slot:'2031-01-01T09:00'});
+      await post('share',member,resource);
+      assert.equal((await board(other)).resources.length,0);
+      verify=async()=>assert.equal((await board(member)).meetings.length,1);
+    }else if(kind==='proposals'){
+      const {id:proposal}=await post('propose',admin,{title:'Site',client:uid,scope:'Home'});
+      await post('changes',member,{proposal,feedback:'Add About'});
+      await post('revise',admin,{proposal,scope:'Two pages'});
+      await post('approve',member,{proposal,revision:1},409);
+      await post('approve',other,{proposal,revision:2},409);
+      await post('approve',member,{proposal,revision:2});
+      await post('deliver',admin,{proposal,delivery:'Release'});
+      await post('accept',member,{proposal});
+      verify=async()=>assert.equal((await board(member)).history[0].scope,'Home');
+    }else if(kind==='pledges'){
+      const {id:pledge}=await post('pledge',admin,{title:'Kits',quantity:4});
+      await post('schedule',member,{pledge,slot:'2034-06-02T09:00'});
+      await post('collect',other,{pledge,quantity:1},409);
+      await post('collect',member,{pledge,quantity:2});
+      await post('collect',member,{pledge,quantity:3},409);
+      await post('collect',member,{pledge,quantity:2});
+      verify=async()=>assert.equal((await board(admin)).pledges[0].status,'fulfilled');
+    }else if(kind==='matching'){
       const {id:opening}=await post('vacancy',admin,{title:'Translate',skill:'UI',slot:'Friday'});
       const {id:offer}=await post('apply',member,{opening,pitch:'Designer'});
       await post('accept',member,{offer},409);

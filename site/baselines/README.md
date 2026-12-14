@@ -9,3 +9,5 @@ The construction, roadmap, field-inspection and experiment-tracker maps and cata
 The catalog-3ed0689.json fingerprint inventory is the 85-preset tree before integrating work/vaidy. Recompose the defaults and feature presets at 3ed0689 to verify the file hashes.
 
 The e2c0d61 inventory preserves all 113 configurations before Studio 4 extended the shared role and workflow test files.
+
+The ec75754 inventory preserves 118 configurations from Studio 4 before the role and harness additions in Studio 5.

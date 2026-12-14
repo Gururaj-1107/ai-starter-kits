@@ -1,4 +1,9 @@
 export const roles = {
+  mentordesk:["mentor","team"],
+  campusrepair:["coordinator","technician"],
+  studygroup:["tutor","student"],
+  proposals:["freelancer","client"],
+  pledges:["donor","coordinator"],
   matching:["captain","builder"],
   lostfound:["finder","claimant"],
   sharedcost:["organizer","member"],
