@@ -370,7 +370,13 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     assert.match(await card.innerText(), /Recommended/);
     await card.click();
     await waitForConfigurationFocus();
-    if (incompatible === null) await page.locator('.options').getByText('Docker Compose', { exact: true }).waitFor();
+    if (incompatible === null) {
+      const panel = page.locator('.configuration-controls');
+      await panel.getByRole('heading', { name: 'Tech Stack' }).waitFor();
+      await panel.locator('.tech-stack').getByText('Docker Compose', { exact: true }).waitFor();
+      assert.equal(await panel.locator('select, .fixed').count(), 0);
+      assert.ok(await panel.getByLabel('Project name').isEditable());
+    }
     else assert.equal(await page.locator('.options').getByRole('option', { name: incompatible ? 'Docker Compose (incompatible)' : 'Docker Compose', exact: true }).isDisabled(), incompatible);
     const [download] = await Promise.all([
       page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click(),

@@ -27,6 +27,45 @@ const labels = {
 };
 const moduleName = (reference) => labels[reference.split('@')[0]] ?? reference;
 
+const stackIcons = {
+  frontend: <>
+    <circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none" />
+    {[0, 60, 120].map(angle =>
+      <ellipse key={angle} cx="12" cy="12" rx="11" ry="4.2" transform={`rotate(${angle} 12 12)`} />
+    )}
+  </>,
+  backend: <path d="M2 12h9a4.5 5 0 1 0-1 3.2M13 7l9 10m0-10-9 10" />,
+  database: <>
+    <ellipse cx="12" cy="5.5" rx="8.5" ry="3.5" />
+    <path d="M3.5 5.5v13c0 4.6 17 4.6 17 0v-13M3.5 12c0 4.6 17 4.6 17 0" />
+  </>,
+  auth: <path d="M12 2 3.5 5v6c0 5 4.6 9 8.5 11 3.9-2 8.5-6 8.5-11V5L12 2ZM8 12l3 3 5-6" />,
+  chatbot: <path d="M4 17a8 8 0 0 1-1-4V9a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6H9l-5 3v-5ZM8 11h.1m3.9 0h.1m3.9 0h.1" />,
+  local: <path d="M12 1 2.5 6.5v11L12 23l9.5-5.5v-11L12 1ZM8.5 15V9l7 6V9" />,
+  'docker-compose': <path d="M2 13h16c3 0 3-2 4-2-1 6-5 9-11 9-5 0-8-2-9-7ZM4 13V9h12v4M8 9V5h4v8M8 9v4" />,
+};
+
+function StackIcon({ slot, technology }) {
+  return <svg aria-hidden="true" className={`stack-icon stack-${technology}`} viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    {stackIcons[technology] ?? stackIcons[slot]}
+  </svg>;
+}
+
+function StackSummary({ modules }) {
+  return <dl className="tech-stack" aria-label="Tech Stack">
+    {modules.map(({ slot, values }) => {
+      const reference = values[0];
+      const technology = reference.split('@')[0];
+      if (technology === 'no-chatbot' || technology === 'no-auth') return null;
+      return <div key={slot}>
+        <dt><StackIcon slot={slot} technology={technology} />{labels[slot]}</dt>
+        <dd>{moduleName(reference)}</dd>
+      </div>;
+    })}
+  </dl>;
+}
+
 function ScreenshotPreview({ name, presentation }) {
   const dialog = useRef(null);
   const image = siteHref(presentation.screenshot);
@@ -94,6 +133,11 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
   const setup = projectSetup(project.resolved);
   const { resolved, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
   const { template, configuration } = resolved;
+  const configurable = template.configurations.length > 1;
+  const modules = slots.map(slot => ({
+    slot, values: [...new Set(template.configurations.map(preset => preset.modules[slot]))],
+  }));
+  const choices = modules.filter(({ values }) => values.length > 1);
   const { tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask,
     handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough, taskBudget, taskExcerpts } = editor;
   const { select, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask,
@@ -152,14 +196,15 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     </Suspense>}
     <div className="configuration-steps">
       <div className="configuration-controls">
-        <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>Customize configuration</h3>
+        <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>{configurable ? 'Customize configuration' : 'Tech Stack'}</h3>
           <button type="button" className="text-button" onClick={copyConfiguration}>Copy configuration link</button></div>
-        <label>Project name <input value={projectName} maxLength={80} placeholder={template.name}
+        <StackSummary modules={modules.filter(({ values }) => values.length === 1)} />
+        <label className="project-name">Project name <input value={projectName} maxLength={80} placeholder={template.name}
           onChange={(event) => setProjectName(event.target.value)} /></label>
         {!eligible &&
           <p className="note">This preset does not meet the required setup in Compare.</p>}
         {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
-        {template.configurations.length > 1 && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+        {configurable && <div className="configuration-presets" role="group" aria-label="Tested configurations">
           {template.configurations.map((preset) => {
             const { deployment, database, auth, chatbot } = preset.modules;
             const extras = [...(preset.features??[]).map(ref=>ref.split('@')[0]), moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
@@ -169,22 +214,21 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             </button>;
           })}
         </div>}
-        <div className="options">
-          {slots.map((slot) => {
-            const options = [...new Set(template.configurations.map((item) => item.modules[slot]))];
-            return <label key={slot}>{labels[slot]}
-              {options.length === 1 ? <span className="fixed">{moduleName(options[0])}</span>
-                : <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
-                  const next = compatible(slot, event.target.value);
-                  if (next) select(next.id);
-                }}>
-                  {options.map((option) => <option key={option} value={option} disabled={!compatible(slot, option)}>
-                    {moduleName(option)}{!compatible(slot, option) ? ' (incompatible)' : ''}
-                  </option>)}
-                </select>}
-            </label>;
-          })}
-        </div>
+        {choices.length > 0 && <div className="options">
+          {choices.map(({ slot, values }) => <label key={slot}>{labels[slot]}
+            <select aria-label={labels[slot]} value={configuration.modules[slot]} disabled={busy} onChange={(event) => {
+              const next = compatible(slot, event.target.value);
+              if (next) select(next.id);
+            }}>
+              {values.map(value => {
+                const enabled = compatible(slot, value);
+                return <option key={value} value={value} disabled={!enabled}>
+                  {moduleName(value)}{!enabled && ' (incompatible)'}
+                </option>;
+              })}
+            </select>
+          </label>)}
+        </div>}
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
       </div>

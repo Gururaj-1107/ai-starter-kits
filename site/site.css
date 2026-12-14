@@ -183,7 +183,7 @@ button:disabled, button[aria-disabled='true'] { cursor: not-allowed; opacity: .5
 .local-recovery { margin-block-start: .75rem; }
 
 label { font-weight: 580; }
-input, select, textarea, .fixed {
+input, select, textarea {
   width: 100%;
   min-width: 0;
   padding: .61rem .72rem;
@@ -321,10 +321,47 @@ input::placeholder, textarea::placeholder { color: #686674; }
 .configuration-presets button[aria-pressed='true'] { background: var(--accent-soft); border-color: #a997e0; }
 .configuration-presets button:hover:not(:disabled) { border-color: var(--accent); }
 .configuration-presets button span { font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
-.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .67rem; margin-top: .76rem; }
+.configuration-controls { container-type: inline-size; }
+.tech-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr));
+  gap: 1rem .85rem;
+  margin: 1.15rem 0;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.tech-stack > div { position: relative; padding-left: 2.65rem; }
+.tech-stack dt { font-size: .76rem; color: var(--muted); }
+.tech-stack dd { margin: .08rem 0 0; font-size: .91rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.stack-icon {
+  position: absolute;
+  left: 0;
+  top: .1rem;
+  width: 2.12rem;
+  height: 2.12rem;
+  padding: .36rem;
+  border-radius: .56rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--text);
+}
+.stack-react-vite { color: #0785a5; }
+.stack-sqlite, .stack-postgres { color: #3565a0; }
+.stack-better-auth, .stack-better-auth-pg { color: #8d5b19; }
+.stack-local { color: #348147; }
+.stack-docker-compose { color: #156be1; }
+.stack-local-ai { color: #a44b39; }
+:root[data-mode="night"] .stack-icon { filter: brightness(1.55); }
+@container (min-width: 16rem) and (max-width: 22rem) {
+  .tech-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .5rem; }
+  .tech-stack > div { padding-left: 2rem; }
+  .tech-stack dt { font-size: .71rem; }
+  .tech-stack dd { font-size: .82rem; }
+  .stack-icon { width: 1.65rem; height: 1.65rem; padding: .24rem; }
+}
+.project-name { display: grid; gap: .3rem; font-size: .88rem; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .67rem; margin-top: .76rem; }
 .options label { color: var(--muted); font-size: .82rem; }
-.options select, .options .fixed { display: block; margin-top: .23rem; font-size: .88rem; font-weight: 550; overflow-wrap: anywhere; }
-.options .fixed { background: var(--panel); }
+.options select { display: block; margin-top: .23rem; font-size: .88rem; font-weight: 550; overflow-wrap: anywhere; }
 .note, .notice, .error { margin-top: .65rem; font-size: .9rem; overflow-wrap: anywhere; }
 .note { color: var(--muted); }
 .notice { color: var(--notice); }
