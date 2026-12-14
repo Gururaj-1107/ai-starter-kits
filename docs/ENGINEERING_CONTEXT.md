@@ -1,7 +1,7 @@
 # Engineering map
 Use the runtime in .nvmrc. Install locked dependencies separately at root, site and worker. Keep local test output in ignored .verify.
 
-- Discovery starts at site/main.jsx and site/routes.mjs. Preserve browser history, subpath hosting, draft restoration and anonymous use. Use site/project-setup.mjs for configuration-specific commands and first workflow.
+- Discovery starts at site/main.jsx and site/routes.mjs. Preserve browser history, subpath hosting, draft restoration and anonymous use. Use site/project-setup.mjs for configuration-specific commands. Setup and catalog/prompt-guidance.mjs share catalog/first-workflows.mjs. Keep prompt checks deterministic and restrict file references in catalog/handoff.mjs to composed paths.
 - Validate catalog/catalog.json via catalog/schema.mjs and engine.mjs. Only declared configurations may ship. catalog/compose.mjs selects safe text sources, pinned locks, environment placeholders and handoffs. site/vite.config.mjs loads packs on demand. Test extracted archives independently.
 - SQLite single-user apps use local-workspace. Multi-user PostgreSQL apps use ops, Better Auth and server-enforced roles. Include migrations, repeatable synthetic demos, context/test mappings and restart tests. See CONTRIBUTING.md.
 - site/project-import.mjs and project-version.mjs handle older exports. Preserve historical baselines when changing generated code. Never execute imported code or send briefs, reports, secrets or source off-device. Explicit saves only.
@@ -57,3 +57,8 @@ Studio 4 adds matching, lostfound and sharedcost to the PostgreSQL delivery harn
 Run npm run preview:full with the pinned Node runtime. Local developer, contributor and maintainer identities are supplied exclusively by worker/community-preview.mjs. Never configure production to impersonate sample users. The staging script also accepts the exact loopback homepage for automated sign-in and isolation tests. See [Studio 4](STUDIO_4.md).
 
 Studio 5 adds mentordesk, campusrepair, studygroup, proposals and pledges to the PostgreSQL delivery harness. Verify their browser workflows with node site/play/check.mjs mentordesk campusrepair studygroup proposals pledges. The previous 118 configurations use the ec75754 fingerprint inventory.
+
+
+Studio 5 uses site/setup-panel.jsx for setup and keeps PROJECT_PLAN.md inside the export. The no-input starter prompt runs the original workflow. Review project and first prompt targets the current ready task. The setup panel and starter prompt need distinct React keys when a preset changes.
+
+catalog/project-docs.mjs creates PROJECT.md and CONTEXT_INDEX.json v2 for quick exports. Planner exports supply the chosen guide and keep detailed architecture and memory. Project documents are separate from source hashes. The older implementation checklist, blueprint and delivery formats still apply. Validate the full set using node --test site/architect.test.mjs and npm run benchmark -- --check. See [local Google testing](STUDIO_5.md).

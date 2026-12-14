@@ -20,10 +20,10 @@ export function DeliveryPanel({ configuration, tasks, selected, setTasks, onSele
     downloadArchive(JSON.stringify(createDelivery(configuration, tasks, selected), null, 2),
       `${configuration}-delivery.json`, 'application/json');
   }
-  return <section className="build-checklist delivery-panel" aria-label="Delivery plan">
+  return <section className="delivery-panel" aria-label="Delivery plan">
     <h3>Delivery plan</h3>
     {error && <p role="alert">{error}</p>}
-    {!tasks.length ? <p>Add a reviewed task in the AI handoff to start the plan.</p> :
+    {!tasks.length ? <p>Open Manage delivery tasks to add your first task.</p> :
       <>
         {next ? <p><button className="text-button" type="button" disabled={disabled}
           onClick={() => onSelect(next.id)}>Next unblocked task · {next.text}</button></p>

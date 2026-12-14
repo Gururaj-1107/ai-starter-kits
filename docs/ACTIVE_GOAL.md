@@ -1,10 +1,28 @@
+# Studio 5
+
+## Evidence
+
+[Customer flow and Google setup](STUDIO_5.md). Read the [completion matrix](COMPLETION_MATRIX.md) and check protected merge records before resuming. The catalog includes 74 starters and 123 configurations. The sequence is A local OAuth, B project documentation, C scope and prompt review, D continuation, E workflow expansion, F evidence and regression.
+
+Studio 5 integrates the workflow-specific prompt guidance from work/vaidy at 7add77e and the simplified Build page through b263470. The short launch prompt points to the same reviewed task shown in the ZIP. Check the guide, the acceptance checks and prerequisites together.
+
+## Next
+
+Protected reviews passed for local OAuth (#47, 28b7da6), project guides (#48, 614cd8d), scope review (#49, 94c920d), continuation (#50, e6f11ff) and five workflows (#51, 0ae9f19). For the final review check git history for the merge containing 1ed6b24 and work/vaidy b263470. Fetch origin and check open PRs before starting new work. Verify the local full-stack link after merges. Keep publishing and database migrations separate. No paid services.
+
+## Blockers
+
+Google consent requires a separate localhost client and a user completing the provider flow. Do not treat a fixture as verified external login. Six [observed sessions](USER_TRIALS.md) and comparable agent runs remain external.
+
 # Studio 4.0
 
 ## Evidence
 
-Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite complete this sequence. Check the final protected merge in Git and confirm that the preview is running. Reconcile PRs with the remote before resuming. Keep the 69 starters and 118 presets in sync with the manifest.
+Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite merged in #46 (ec75754). Reconcile PRs with the remote before resuming.
 
 ## Next
+
+On work/vaidy after #47, the Build page shows a ready-to-copy starter prompt below the download controls for each preset. No form, model or account is required. Keep optional delivery tasks separate. Verify the selected runtime, database and sample workflow when adding presets.
 
 Check main and work/gururaj against origin and inspect PR results. Integrated work/vaidy through 348d06f. Use npm run preview:full and provide the verified loopback link after each update. No public deployment or remote database changes in this cycle.
 

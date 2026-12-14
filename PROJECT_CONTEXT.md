@@ -3,6 +3,10 @@ Start here, then read [active work](docs/ACTIVE_GOAL.md). Use [engineering notes
 
 Students, hackathon teams and developers can discover an original working full-stack project, run it locally, then give an agent only unfinished work. Prioritize a verified first workflow over catalog size. Keep discovery, composition, diagnostics and handoffs free and usable without login, paid AI or uploads. Use Craft Anything for research only. Keep upstream references read-only and preserve licenses.
 
+## Studio 5 handoff
+
+See [the review guide](docs/STUDIO_5.md) and the completion matrix. Use the sample preview on 4181 for normal review. The separate localhost OAuth preview requires a dedicated web client. Never send secrets in chat. Preserve fingerprints through ec75754.
+
 ## Studio 4 review
 
 Local full-stack preview instructions and evidence live in [the review guide](docs/STUDIO_4.md). Use a fresh loopback preview for the latest code. Never identify the public deployments by the local version. Community submissions use public GitHub commits with maintainer review in this preview. No direct uploads.

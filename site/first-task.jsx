@@ -8,7 +8,7 @@ export function FirstTask({guide,path,blocked=false,ready=true}){
  if(!path)return <p>No implementation task is ready. Run the setup and verification checklist first.</p>;
  if(blocked)return <p>Finish the prerequisites before starting this task.</p>;
  return <div className="first-task">
-   <p>Open the extracted project in your editor, then paste this into your coding agent.</p>
+   <p>After reviewing the task, open the extracted project in your editor. Copy this short prompt into your coding agent.</p>
    <textarea aria-label="First prompt for your AI agent" readOnly value={message} rows={4} onFocus={e=>e.currentTarget.select()}/>
    <button type="button" disabled={!ready} onClick={async()=>{
      try{await navigator.clipboard.writeText(message);update('Prompt copied.')}
@@ -25,6 +25,10 @@ export function ProjectStart({files,guide,path,blocked}){
   <li>Follow README.md to configure, install and start the app. Test the sample workflow.</li>
   <li>Review one task and give your agent only the changes you need.</li></ol>
   <details><summary>Preview PROJECT.md</summary><pre className="guide">{files.get('PROJECT.md')}</pre></details>
+  {path&&!blocked&&<details>
+    <summary>Review the change and acceptance checks</summary>
+    <pre className="guide" aria-label="Task in project ZIP">{files.get(path)}</pre>
+  </details>}
   <FirstTask key={path} guide={guide} path={path} blocked={blocked}/>
  </section>;
 }

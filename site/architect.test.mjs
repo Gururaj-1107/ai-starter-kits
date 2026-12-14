@@ -254,3 +254,27 @@ test('every preset has a self-contained first run guide and a real file map',asy
    for(const task of index.tasks)for(const path of [task.path,...task.sources])assert.ok(files.has(path));
  }
 });
+
+
+test('every configuration produces a focused task with working evidence and setup instructions',async()=>{
+ const {reviewContext}=await import('../catalog/handoff.mjs');
+ for(const template of catalog.templates){
+  assert.ok(template.presentation?.demo,template.id);
+  for(const {id} of template.configurations){
+   const resolved=catalog.resolve(id);
+   const [area]=reviewContext(resolved);
+   const files=prepare(id,[{id:'one',text:'Add a simple customer filter.',area:area.id,checks:['Clear the filter.']}]);
+   const index=JSON.parse(files.get('CONTEXT_INDEX.json'));
+   const [entry]=index.tasks;
+   assert.equal(entry.status,'ready',id);
+   assert.ok(entry.sources.some(p=>p.startsWith('tests/')),id);
+   assert.ok(entry.sources.some(p=>!p.startsWith('tests/')),id);
+   for(const p of entry.sources){
+    assert.ok(files.has(p),id+' '+p);
+    assert.ok(files.get(entry.path).includes(p),id+' '+p);
+   }
+   for(const cmd of ['build','test','verify'])assert.ok(JSON.parse(files.get('package.json')).scripts[cmd],id+' '+cmd);
+   assert.ok(files.get('README.md').includes('npm ci'),id);
+  }
+ }
+});

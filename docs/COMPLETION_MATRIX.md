@@ -79,8 +79,47 @@ A. Local OAuth uses a separate localhost listener with no sample sessions. See [
 
 B. PROJECT.md and context index v2 ship on quick and planner exports. All 118 presets and four guide formats passed the local map checks, along with 74 root tests and ten import and delivery tests. The new docs change full-input fixture counts.
 
+
 C. Review totals, a one-task clipboard prompt and preflight steps ship in the planner. Mobile Project Architect validated Claude instructions against the exported files. All 74 root tests passed. Regenerated the five deterministic benchmark reports.
 
 D. Quick exports and the dashboard support a focused first prompt. Resume offers explicit 2K, 4K and 8K context budgets, four guide formats and separate handoff downloads. Seven browser checks and a dashboard isolation test passed.
 
 E. All five new starter demos passed Chrome challenges. PGlite exercised valid and rejected operations, then reran persistence assertions after sample seeding. All 74 root tests passed. The site build uses 497297 initial JS bytes. Docker and clean installations run in protected CI.
+
+F. The configuration audit verifies every source and test listed for the first task, the setup guide and build, test and verification scripts across 123 presets. Reproducible benchmark comparisons measured 97.5% median estimated input reduction against full starter context and 95.1% across the delivery cases. These figures exclude total agent usage. Verify the final protected checks in GitHub. External consent and field measurements remain separate.
+
+Before integrating 7add77e the local browser run passed 109 checks, including project review, agent choice, mobile ZIP reopening, dashboard navigation and cancellation. Run npm run test:phase2 for combined browser and installation checks.
+
+Integration with work/vaidy at 7add77e passed 76 root tests, 110 browser checks, 10 import and delivery checks, 10 Worker and D1 checks and two workspace tests. The final three focused browser reruns compare the displayed PROJECT.md and reviewed prompt against the ZIP, exercise mobile Claude export and check private prompt copying. All five benchmark checks passed. The catalog transport round-trip passed and initial JavaScript measured 494759 bytes against a 500000 byte limit.
+
+The combined review through b263470 passed all 110 browser tests after fixing duplicate setup panels on preset switches. Starter instructions remain available after edits. The mobile test compares updated task text against the ZIP preview. All 76 root tests, 10 Worker tests, 10 import and delivery tests and five benchmark checks passed. Initial JS measured 494412 bytes. The five new workflows and submission selectors passed the focused demo run. See GitHub PRs #47, #48 and #49 for the OAuth preview, guide and task review merges.
+
+## Historical local coding prompts on work/vaidy
+
+Based on Studio 4 PR #46 (ec75754). The Build page generates a reviewed prompt in the browser. All 118 presets across 69 starters passed the file reference and workflow checks. The production build, 74 root tests, 10 import and delivery tests, eight project journey tests and all five benchmark checks passed. The focused Phase 2 run passed 16 checks, including a 360 px copy and privacy test, keyboard navigation, ZIP restore, and clean builds for Resume Analyzer, Task Tracker and a customized Study Planner. The main benchmark measured a 97.4% median input reduction against full starter context. Initial JavaScript measured 493485 bytes.
+
+The full clean-install matrix remains outstanding. Docker was unavailable locally. The full preview served the homepage and login route on port 4181 using local sample sessions. Real OAuth and public deployment were outside this change.
+
+## Starter prompt on work/vaidy
+
+After syncing #47 (28b7da6), each Build page shows one prompt and a copy action without collecting input. Optional tasks live in the delivery plan. All 118 configurations passed the prompt checks. The build, 74 root tests, eight project journey tests, 16 focused Phase 2 checks and benchmark passed. Chrome verified copying at 360 px and the prompt layout at 390 and 1330 px. Full Docker coverage is still pending.
+
+After syncing #48 (614cd8d), the Build page opens directly with the starter summary under Back to catalog. Chrome verified the shortcut row was removed at 390 and 1440 px. The site build, 75 root tests, six focused browser checks and benchmark checks passed.
+
+## Build page tech stack on work/vaidy
+
+Chrome checked all 69 starter panels at 390 px. The 54 single-preset starters show the tech stack directly. The other 15 retain preset choices and show selectors for variable modules. Project naming and copying configuration links passed at five widths from 320 to 1440 px. The production build, 75 root tests, eight focused Phase 2 tests, performance and benchmark checks passed.
+
+The Build page now opens with the title and shows technologies in the stack section. Direct visits load the checklist styles explicitly. Chrome verified this at 390, 768 and 1440 px. The production build, 75 root tests, targeted Phase 2 checks and benchmark passed.
+
+The Build overview displays a single description and groups demo and download actions. Preview instructions appear in the expanded screenshot. Chrome checked all 69 default starter overviews for one description and score, correct links and layout at 320 and 1280 px. The build, 75 root tests, eight targeted Phase 2 tests, performance and benchmark checks passed.
+
+The Build overview now pairs an expandable preview with the title, category, score and actions. On narrow screens the actions come first. Chrome checked all 69 default starters at 320 and 1280 px for overflow, a single description and score, and both links. For Resume Analyzer, Chrome also checked opening the preview, closing with Escape and jumping to download options at 390 and 1366 px. The production build, 75 root tests, eight focused Phase 2 tests, performance and benchmark checks passed.
+
+## Download and setup on work/vaidy
+
+The Build page groups project options with the ZIP download and shows requirements before numbered startup steps. The OS selector appears only for environment files. CI links and release history are gone from setup. Chrome checked the requirements, environment variables, commands and layout of all 118 presets at 320, 900 and 1440 px. The production build, 75 root tests, nine focused Phase 2 tests, performance and benchmark checks passed. Docker Desktop was unavailable, so these checks covered Compose instructions only.
+
+## ZIP checklist on work/vaidy
+
+Build now generates PROJECT_PLAN.md at download time and omits the checklist and preview from the page. Old checklist links lead to setup. Suggested first tasks are under Manage delivery tasks. Verified plan generation and progress parsing across all 118 presets. Chrome checked a downloaded Study Planner ZIP with edited progress and reopened it through Continue project. The build, performance check, 75 root tests, nine focused Phase 2 tests and benchmark passed.
