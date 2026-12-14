@@ -7,6 +7,7 @@ import { configurationTraits, matchesSetup, parseProjectBrief, recommendProject 
 import { createProjectPlan, projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { describeBaseline, generatedPath, stampProject } from './project-version.mjs';
 import { createInspectionHandoff } from './resume-handoff.mjs';
+import { starterPrompt, regressionCheck } from '../catalog/prompt-guidance.mjs';
 import { projectSetup } from './project-setup.mjs';
 
 const catalog = createCatalog(JSON.parse(readFileSync(new URL('../catalog/catalog.json', import.meta.url))));
@@ -216,4 +217,32 @@ test('an unverified archive can export a reviewed handoff without implicitly inc
   assert.match(result.get('prompts/task-1.md'), /Selected local source/);
   assert.doesNotMatch(result.get('prompts/task-1.md'), /PRIVATE UNSHARED CONTENT/);
   assert.throws(() => createInspectionHandoff(files, 'Try', [], ['missing.mjs']), /eligible/);
+});
+
+test('coding prompts use the selected preset, real paths and an observable regression for every starter', () => {
+  const sources = Object.fromEntries(sourcePaths(catalog).map(path => [path, readFileSync(new URL('../'+path,import.meta.url),'utf8')]));
+  for (const template of catalog.templates) {
+    for (const {id} of template.configurations) {
+      const resolved = catalog.resolve(id);
+      const ready = starterPrompt(resolved);
+      assert.ok(ready.includes(template.name) && ready.includes(regressionCheck(template.id)), id);
+      assert.ok(ready.includes(resolved.capabilities.includes('container-runtime') ? 'Docker Compose' : 'Node.js'), id);
+      assert.ok(ready.includes(resolved.capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite'), id);
+      assert.doesNotMatch(ready, /undefined|\[object Object\]/);
+      const files = composeProject(catalog,sources,id,{tasks:[
+        {text:'Filter entries by title',checks:['Show matches only.']},
+        {text:'Export only these results'}
+      ]});
+      const prompt = files.get('prompts/task-1.md');
+      assert.ok(prompt.includes(template.name) && prompt.includes(id),id);
+      assert.match(prompt,/Show matches only\./);
+      assert.match(prompt,/Clear the query/);
+      assert.doesNotMatch(prompt,/Export only these results/);
+      assert.match(prompt,/## Existing behavior to verify\n\n\S/,id);
+      assert.match(prompt,/npm run build.*npm test/);
+      const paths = [...prompt.matchAll(/^- `([^`]+)`$/gm)].map(match=>match[1]);
+      assert.ok(paths.length && paths.every(path=>files.has(path)),id);
+      assert.match(files.get('prompts/task-2.md'),/special characters/);
+    }
+  }
 });

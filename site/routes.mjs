@@ -35,5 +35,6 @@ export function readRoute(href) {
       : url.searchParams.has('genre') || url.searchParams.has('audience') ? 'catalog' : 'home');
   url.pathname = page === 'home' ? base.pathname : `${base.pathname}${page}/`;
   url.searchParams.delete('view');
+  if (page === 'build' && url.hash === '#checklist-heading') url.hash = '#export-heading';
   return { page, url };
 }

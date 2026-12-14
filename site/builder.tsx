@@ -80,16 +80,3 @@ function StarterGallery({ featured, onSelectFeatured, navigate }: Omit<LandingPr
       title={featured[next].name} onClick={() => setIndex(next)}><span aria-hidden="true">→</span></button>
   </div>;
 }
-
-export function SetupPanel({ startup, environment }: { startup: string[]; environment: string[] }) {
-  const [copied, setCopied] = React.useState(false);
-  const commands = startup.join('\n');
-  return <div className="run-commands">
-    <p>Extract the ZIP. {environment.length ? 'Set the required environment variables using the README, then run' : 'Run'} these commands.</p>
-    <pre>{commands}</pre>
-    <button type="button" className="secondary" onClick={() => {
-      void navigator.clipboard?.writeText(commands).then(() => setCopied(true)).catch(() => setCopied(false));
-    }}>{copied ? 'Commands copied' : 'Copy setup commands'}</button>
-    <p>Open <code>http://127.0.0.1:3000</code>.</p>
-  </div>;
-}

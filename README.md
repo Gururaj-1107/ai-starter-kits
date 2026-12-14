@@ -4,6 +4,8 @@ Starter Kits is a browser-first catalog for working full-stack projects. Browse 
 
 Run `npm run preview:full` after installing the locked root, site and worker dependencies. Open [the local preview](http://127.0.0.1:4181/) for temporary developer, contributor and maintainer accounts. See [Studio 4](docs/STUDIO_4.md) for the walkthrough and provider limits.
 
+[Studio 5 guide](docs/STUDIO_5.md) covers local Google testing, PROJECT.md, one-task prompts and resuming from a ZIP.
+
 [Public static builder](https://gururaj-1107.github.io/ai-starter-kits/) · [Releases](https://github.com/Gururaj-1107/ai-starter-kits/releases) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Try a starter
@@ -34,7 +36,7 @@ cd ..
 npm run site:dev
 ```
 
-Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
+Open **Documentation** in the catalog for the quickstart, setup commands, coding prompts, and saved projects guide.
 
 ### First run and local diagnostics
 
@@ -48,7 +50,7 @@ Browse 74 starters with 123 configurations. Filter by genre and audience to shar
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-Open Compare to check the required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+Open Compare to check the required tools, environment variables, and accounts. The ZIP includes a setup checklist in `PROJECT_PLAN.md`. Mark completed steps with `[x]` in that file. To review progress later, open the updated ZIP in Continue project. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 ### AI Tools
 
@@ -96,7 +98,11 @@ The demos run in your browser. Leaving the demo clears your entries. Download a 
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. If a save fails, download the configured project and reviewed tasks directly from the browser. [Worker setup](docs/WORKER.md)
 
-## AI handoff and benchmark
+## Coding prompts and benchmark
+
+On the Build page, find **Starter prompt** below the download controls. Select **Copy prompt** and paste it into your coding tool with the extracted project open. The prompt covers local setup and one workflow for the chosen starter. It appears automatically without any input, account, upload or model call.
+
+Optional delivery planning is separate. Open **Manage delivery tasks** to add changes, review checks or export task instructions.
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 

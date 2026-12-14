@@ -98,7 +98,6 @@ function App() {
   const [requirements, setRequirements] = useState([]);
   const [matchSetup, setMatchSetup] = useState({});
   const [projectName, setProjectName] = useState('');
-  const [setupProgress, setSetupProgress] = useState({});
   const [searchRevision, setSearchRevision] = useState(0);
   const [selection, setSelection] = useState(() => {
     const configuration = initialRoute.url.searchParams.get('configuration');
@@ -141,12 +140,11 @@ function App() {
   }, [matchResult, activeRequirements]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
-  const completedSetup = setupProgress[configuration.id] ?? new Set();
-  const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
-  const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex, completedSetup, verified);
   const canPrefillTask = !busy && !taskText.trim() && !taskChecks.trim() && editingTask === null && tasks.length < 8;
-  const handoffKey = JSON.stringify([configuration.id, tasks.map(({ text, area, checks, review }) => [text, area, checks, review]),
-    selectedPromptIndex, taskBudget, taskExcerpts]);
+  function promptKey(list, index, excerpts) {
+    return JSON.stringify([configuration.id, list.map(({ text, area, checks, review }) => [text, area, checks, review]), index, excerpts]);
+  }
+  const handoffKey = promptKey(tasks, selectedPromptIndex, taskExcerpts);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
   const checksInvalid = checks.length > 8 || checks.some((line) => line.length > 300);
   const feedback = new URL('https://github.com/Gururaj-1107/ai-starter-kits/issues/new');
@@ -267,15 +265,6 @@ function App() {
     requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
   }
 
-  function toggleSetupStep(step) {
-    setSetupProgress((current) => {
-      const next = new Set(current[configuration.id]);
-      if (next.has(step)) next.delete(step);
-      else next.add(step);
-      return { ...current, [configuration.id]: next };
-    });
-  }
-
   function submitBrief(value) {
     const parsed = parseProjectBrief(value);
     setRequirements(parsed.requirements);
@@ -309,6 +298,8 @@ function App() {
         prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
       ]);
       const {projectDocs}=await import('../catalog/project-docs.mjs');
+      const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
+      const plan = createProjectPlan(resolved, projectName, tasks.filter(task => task.review !== false), selectedPromptIndex, new Set(), verified);
       projectDocs(files,resolved,tasks,{active:selectedPromptIndex,verified,name:projectName});
       files.set(projectPlanPath, plan);
       if (tasks.length) files.set(deliveryPath, JSON.stringify(createDelivery(configuration.id, tasks, tasks[selectedPromptIndex]?.id), null, 2));
@@ -337,18 +328,19 @@ function App() {
     }
   }
 
-  async function previewTask() {
+  async function previewTask(list = tasks, index = selectedPromptIndex, excerpts = taskExcerpts) {
+    if (list.some(task => task.review === false) || deliveryStatus(list).get(list[index]?.id) === 'blocked') return;
     setBusy('estimate');
     setError('');
     try {
       const [files, { inputTokens, handoffInput }] = await Promise.all([
-        prepareProject(configuration.id, tasks), import('./tokenizer.mjs'),
+        prepareProject(configuration.id, list), import('./tokenizer.mjs'),
       ]);
-      const path = `prompts/task-${selectedPromptIndex + 1}.md`;
+      const path = `prompts/task-${index + 1}.md`;
       const agents = files.get('AGENTS.md');
       const { createResumeHandoff } = await import('./resume-handoff.mjs');
-      const selected = createResumeHandoff(files, { agents, prompts: [{ path, contents: files.get(path) }] }, taskExcerpts);
-      setPromptPreview({ key: handoffKey, agents, path, prompt: selected.get(path), tokens: inputTokens(handoffInput(selected)) });
+      const selected = createResumeHandoff(files, { agents, prompts: [{ path, contents: files.get(path) }] }, excerpts);
+      setPromptPreview({ key: promptKey(list, index, excerpts), agents, path, prompt: selected.get(path), tokens: inputTokens(handoffInput(selected)) });
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to preview the handoff.'); }
     finally { setBusy(null); }
   }
@@ -373,7 +365,6 @@ function App() {
             if(draft.blueprint){loadPlan(draft.blueprint);return;}
             openBuild(draft.configuration, 'discard');
             setProjectName('');
-            setSetupProgress({});
             setBrief(draft.brief);
             submitBrief(draft.brief);
             setTasks(draft.tasks.map((task) => newDeliveryTask(task)));
@@ -454,13 +445,13 @@ function App() {
       {visited.has('build') && <div hidden={route.page !== 'build'}>
         <Suspense fallback={<p role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
-            project={{ resolved, plan, completedSetup, activeRequirements, eligible: matchResult.eligible,
+            project={{ resolved, activeRequirements, eligible: matchResult.eligible,
               liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough }}
             actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject,
               prefillTask, setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex,
-              previewTask, downloadTask, estimateTokens, toggleSetupStep, setWalkthrough, setTaskBudget, setTaskExcerpts }} />
+              previewTask, downloadTask, estimateTokens, setWalkthrough, setTaskBudget, setTaskExcerpts }} />
         </Suspense>
       </div>}
       {visited.has('open') && <div hidden={route.page !== 'open'}>

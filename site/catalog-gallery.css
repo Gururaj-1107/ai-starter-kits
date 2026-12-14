@@ -140,6 +140,12 @@
 .catalog-shelf + .catalog-shelf { margin-top: 1.25rem; }
 .catalog-shelf h3 { margin: .85rem 0 .55rem; }
 .brief-review, .task-preview { border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; margin-block: 1rem; }
+.handoff .task-preview { min-width: 0; background: var(--panel); }
+.handoff .task-preview select { width: 100%; margin-block: .3rem; }
+.handoff .task-preview .guide { white-space: pre-wrap; overflow-wrap: anywhere; }
+.handoff .prompt-options { margin-block: .8rem; }
+.handoff .prompt-options summary { margin-bottom: .5rem; }
+.handoff .task-preview .action-row { align-items: center; }
 .brief-review ol { padding-left: 1.35rem; }
 .brief-review li { margin-block: .75rem; overflow-wrap: anywhere; }
 .brief-review li p { margin-bottom: .35rem; }
@@ -152,19 +158,13 @@
 }
 .project-matches form { align-items: end; }
 .project-matches input, .project-matches select { min-width: 0; max-width: 100%; }
-.match-card, .build-checklist { min-width: 0; border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; }
+.match-card, .delivery-panel { min-width: 0; border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; }
 .match-card :is(pre, code, dd, small, li) { white-space: pre-wrap; overflow-wrap: anywhere; }
 .match-card dl { display: grid; gap: .28rem; }
 .match-card dl div { display: grid; grid-template-columns: minmax(5.2rem, .6fr) 1fr; }
 .match-card dd { margin: 0; }
 .match-card small { display: block; }
 .project-steps { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: .7rem; }
-.build-checklist { margin-block: 1rem; }
-.setup-checks { padding-inline-start: 1.35rem; }
-.setup-checks li { margin-block: .75rem; }
-.setup-checks label { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; overflow-wrap: anywhere; }
-.setup-checks input[type="checkbox"] { inline-size: 1rem; block-size: 1rem; margin: .25em 0 0; }
-.setup-checks pre, .first-workflow pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 42rem) {
   .match-grid { grid-template-columns: minmax(0, 1fr); }
