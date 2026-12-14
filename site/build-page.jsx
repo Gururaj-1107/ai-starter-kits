@@ -1,5 +1,6 @@
 import {QuickReview} from './first-task.jsx';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { needsSpecificTask } from '../catalog/prompt-guidance.mjs';
 import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
@@ -42,6 +43,36 @@ function ScreenshotPreview({ name, presentation }) {
   </>;
 }
 
+function PromptOutput({ preview, overBudget, busy, download }) {
+  const [message, setMessage] = useState('');
+  const text = useRef(null);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(preview.prompt);
+      setMessage('Prompt copied.');
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(text.current);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      setMessage('Prompt selected. Use your device’s copy command.');
+    }
+  }
+  return <>
+    <div className="action-row">
+      <button className="primary" type="button" onClick={copy} disabled={busy || overBudget}>Copy prompt</button>
+      <button type="button" disabled={busy || overBudget} onClick={download}>Download selected handoff</button>
+      <span role="status">{message}</span>
+    </div>
+    <p>This is the full task. If your agent can read the extracted project, use the short prompt under Run your project instead. Choose one prompt to avoid repeating context.</p>
+    <pre ref={text} className="guide" tabIndex={0} aria-label="Selected task prompt">{preview.prompt}</pre>
+    <p role="status">{preview.tokens.toLocaleString()} estimated input tokens for this guide and task (o200k_base).</p>
+    {overBudget && <p>Remove excerpts or raise the budget under Advanced options to export this prompt.</p>}
+    <details><summary>AGENTS.md for this task</summary><pre className="guide" aria-label="Selected task agent guide">{preview.agents}</pre></details>
+  </>;
+}
+
 export function BuildPage({ project, editor, actions, navigate, revealSection }) {
   const setup = projectSetup(project.resolved);
   const { resolved, plan, completedSetup, activeRequirements, eligible, liveDemo, projectName, busy, status, error, linkStatus, fileList } = project;
@@ -53,6 +84,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     downloadTask, estimateTokens, toggleSetupStep, setWalkthrough, setTaskBudget, setTaskExcerpts } = actions;
   const [sourcePreview, setSourcePreview] = useState(null);
   const selectedTask = tasks[selectedPromptIndex];
+  const vague = taskText.trim() && needsSpecificTask(taskText);
+  const example = setup.workflow?.task?.text || 'Add a printable summary of the selected records.';
   const states = deliveryStatus(tasks);
   const blocked = selectedTask && ['blocked','review'].includes(states.get(selectedTask.id));
   const context = contexts.find(({ id }) => id === selectedTask?.area) ?? contexts[0];
@@ -168,15 +201,15 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
         </div>
         {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
-        {needsReview && <p className="note" role="status">Confirm or remove carried tasks in the AI handoff before downloading.</p>}
+        {needsReview && <p className="note" role="status">Confirm or remove carried tasks in Create a coding prompt before downloading.</p>}
       </div>
     </div>
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}
       features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
     <details className="handoff" ref={handoffDetails}>
-      <summary>Review AI handoff</summary>
-      <p>The ZIP includes an <code>AGENTS.md</code> guide. Add only the tasks you still need to implement.</p>
+      <summary>Create a coding prompt</summary>
+      <p>Describe one change to {template.name}. Your browser adds the relevant file paths and test suggestions. No model or API key is needed.</p>
       <button type="button" disabled={busy} onClick={() => setGuide(guide ? '' : createHandoff(resolved, []).agents)}>{guide ? 'Hide guide' : 'Preview AGENTS.md'}</button>
       {guide && <pre className="guide" aria-label="AGENTS.md preview">{guide}</pre>}
       {tasks.length > 0 && <ol className="reviewed" aria-label="Reviewed tasks">
@@ -210,9 +243,13 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       </ol>}
       {(tasks.length < 8 || editingTask !== null) && <form className="task-form" onSubmit={(event) => {
         event.preventDefault();
-        if (!taskText.trim() || checksInvalid) return;
+        if (!taskText.trim() || vague || checksInvalid) return;
         const reviewed = { area: selectedArea, text: taskText.trim(), checks, review: true };
-        setTasks(editingTask === null ? [...tasks, newDeliveryTask(reviewed)] : editDeliveryTask(tasks, tasks[editingTask].id, reviewed));
+        const next = editingTask === null ? [...tasks, newDeliveryTask(reviewed)] : editDeliveryTask(tasks, tasks[editingTask].id, reviewed);
+        const index = editingTask ?? tasks.length;
+        setTasks(next);
+        setPromptIndex(index);
+        previewTask(next, index, []);
         setTaskExcerpts([]);
         resetTaskForm();
         setEstimate(null);
@@ -220,54 +257,56 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         <label>Relevant area <select value={selectedArea} onChange={(event) => setArea(event.target.value)} disabled={busy}>
           {contexts.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select></label>
-        <label>Remaining task <textarea id="remaining-task" rows={3} maxLength={700} required disabled={busy} value={taskText}
-          onChange={(event) => setTaskText(event.target.value)} /></label>
+        <div><label htmlFor="remaining-task">Remaining task</label>
+        <textarea id="remaining-task" placeholder={example} aria-invalid={Boolean(vague)} aria-describedby={vague ? 'specific-task' : undefined} rows={3} maxLength={700} required disabled={busy} value={taskText}
+          onChange={(event) => setTaskText(event.target.value)} /></div>
+        {vague && <p id="specific-task" role="status">Name the feature and what it should do. For example, “{example}”</p>}
         <label>Acceptance checks (optional, one per line) <textarea rows={3} maxLength={2407} disabled={busy} value={taskChecks}
           aria-invalid={checksInvalid} aria-describedby={checksInvalid ? 'invalid-checks' : undefined}
           onChange={(event) => setTaskChecks(event.target.value)} /></label>
         {checksInvalid && <p id="invalid-checks" className="error" role="alert">Enter up to eight checks with at most 300 characters per line.</p>}
         <div className="action-row">
-          <button type="submit" className="primary" disabled={busy || !taskText.trim() || checksInvalid}>
-            {editingTask === null ? 'Add reviewed task' : 'Save reviewed task'}
+          <button type="submit" className="primary" disabled={busy || !taskText.trim() || Boolean(vague) || checksInvalid}>
+            {editingTask === null ? 'Generate prompt' : 'Update prompt'}
           </button>
           {editingTask !== null && <button type="button" className="secondary" onClick={resetTaskForm}>Cancel edit</button>}
         </div>
       </form>}
       {tasks.length > 0 && <div className="task-preview">
-        <label>Task to preview <select value={selectedPromptIndex} onChange={(event) => chooseTask(tasks[Number(event.target.value)].id)}>
+        <label>Task to preview <select disabled={Boolean(busy)} value={selectedPromptIndex} onChange={(event) => chooseTask(tasks[Number(event.target.value)].id)}>
           {tasks.map(({ text }, index) => <option key={index} value={index}>Task {index + 1} · {text.slice(0, 55)}</option>)}
         </select></label>
-        <label>Handoff input budget <select value={taskBudget} onChange={(event) => setTaskBudget(Number(event.target.value))}>
-          {[2000,4000,8000,16000].map((budget) => <option key={budget} value={budget}>{budget.toLocaleString('en-US')} estimated tokens</option>)}
-        </select></label>
+        <details className="prompt-options"><summary>Advanced options</summary>
+          <label>Handoff input budget <select value={taskBudget} onChange={(event) => setTaskBudget(Number(event.target.value))}>
+            {[2000,4000,8000,16000].map((budget) => <option key={budget} value={budget}>{budget.toLocaleString('en-US')} estimated tokens</option>)}
+          </select></label>
+          <button type="button" className="secondary" disabled={busy || blocked || needsReview} onClick={async () => {
+            setBusy('files');
+            setError('');
+            try {
+              const { excerptPaths } = await import('./resume-handoff.mjs');
+              const files = await prepareProject(configuration.id, []);
+              setSourcePreview({ configuration: configuration.id, files: new Map(excerptPaths(files).map((path) => [path, files.get(path)])) });
+            } catch { setError('Unable to load starter excerpts.'); }
+            finally { setBusy(null); }
+          }}>Choose source excerpts</button>
+          {sources && <fieldset><legend>Optional starter excerpts</legend>
+            {[...new Set([...(context?.sources ?? []), ...evidence])].filter((path) => sources.has(path)).map((path) =>
+              <details key={path}><summary>{path}</summary><pre className="guide">{sources.get(path).slice(0,1600)}</pre>
+                <label><input type="checkbox" checked={taskExcerpts.includes(path)}
+                  disabled={Boolean(busy) || (!taskExcerpts.includes(path) && taskExcerpts.length === 3)}
+                  onChange={(event) => setTaskExcerpts(event.target.checked ? [...taskExcerpts, path] : taskExcerpts.filter((entry) => entry !== path))} />
+                  Include {path}</label>
+              </details>)}
+          </fieldset>}
+        </details>
         {blocked && <p>Check the delivery plan for prerequisites before exporting this task.</p>}
-        <button type="button" className="secondary" disabled={busy || blocked || needsReview} onClick={async () => {
-          setBusy('files');
-          setError('');
-          try {
-            const { excerptPaths } = await import('./resume-handoff.mjs');
-            const files = await prepareProject(configuration.id, []);
-            setSourcePreview({ configuration: configuration.id, files: new Map(excerptPaths(files).map((path) => [path, files.get(path)])) });
-          } catch { setError('Unable to load starter excerpts.'); }
-          finally { setBusy(null); }
-        }}>Choose source excerpts</button>
-        {sources && <fieldset><legend>Optional starter excerpts</legend>
-          {[...new Set([...(context?.sources ?? []), ...evidence])].filter((path) => sources.has(path)).map((path) =>
-            <details key={path}><summary>{path}</summary><pre className="guide">{sources.get(path).slice(0,1600)}</pre>
-              <label><input type="checkbox" checked={taskExcerpts.includes(path)}
-                disabled={Boolean(busy) || (!taskExcerpts.includes(path) && taskExcerpts.length === 3)}
-                onChange={(event) => setTaskExcerpts(event.target.checked ? [...taskExcerpts, path] : taskExcerpts.filter((entry) => entry !== path))} />
-                Include {path}</label>
-            </details>)}
-        </fieldset>}
-        <button type="button" disabled={busy || needsReview || blocked} onClick={previewTask}>Preview selected task and tokens</button>
-        {promptPreview?.key === handoffKey && <>
-          <p role="status">{promptPreview.tokens.toLocaleString()} estimated input tokens for this guide and task (o200k_base).</p>
-          <details><summary>AGENTS.md for this task</summary><pre className="guide" aria-label="Selected task agent guide">{promptPreview.agents}</pre></details>
-          <pre className="guide" aria-label="Selected task prompt">{promptPreview.prompt}</pre>
-          {promptPreview.tokens > taskBudget && <p>Remove excerpts or raise the budget to export this handoff.</p>}
-          <button type="button" disabled={Boolean(busy) || blocked || promptPreview.tokens > taskBudget} onClick={downloadTask}>Download selected handoff</button>
-        </>}
+        {busy === 'estimate' && <p role="status">Preparing prompt and counting tokens…</p>}
+        {editingTask !== null ? <p>Update the task to see the revised prompt.</p> :
+          !blocked && !needsReview && promptPreview?.key === handoffKey
+            ? <PromptOutput key={handoffKey} preview={promptPreview} overBudget={promptPreview.tokens > taskBudget}
+                busy={Boolean(busy)} download={downloadTask} />
+            : <button type="button" disabled={Boolean(busy) || needsReview || blocked} onClick={() => previewTask()}>Preview prompt</button>}
       </div>}
       <button type="button" onClick={estimateTokens} disabled={busy || needsReview}>{busy === 'estimate' ? 'Estimating…' : 'Estimate input tokens'}</button>
       {estimate !== null && <p role="status">{estimate.toLocaleString()} handoff input tokens (o200k_base estimate).</p>}

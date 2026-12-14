@@ -397,26 +397,27 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Docker Compose' });
   assert.equal(await page.getByRole('option', { name: 'None (incompatible)' }).isDisabled(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  const review = page.getByText('Review AI handoff', { exact: true });
+  const review = page.getByText('Create a coding prompt', { exact: true });
   await review.focus();
   await page.keyboard.press('Enter');
   await page.getByLabel('Relevant area').selectOption('article-answers');
   await page.getByLabel('Remaining task').fill('Add article links to matched answers.');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
+  await page.getByRole('button', { name: 'Copy prompt', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Edit task 1' }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add article links to matched answers.');
   const checkInput = page.getByLabel('Acceptance checks (optional, one per line)');
   await checkInput.fill('a'.repeat(300));
-  assert.equal(await page.getByRole('button', { name: 'Save reviewed task' }).isEnabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'Update prompt' }).isEnabled(), true);
   await checkInput.press('End');
   await checkInput.press('a');
   assert.equal((await checkInput.inputValue()).length, 301);
   await page.getByRole('alert').filter({ hasText: /at most 300 characters/ }).waitFor();
-  assert.ok(await page.getByRole('button', { name: 'Save reviewed task' }).isDisabled());
+  assert.ok(await page.getByRole('button', { name: 'Update prompt' }).isDisabled());
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Matches link to the source article.\nNo match keeps the existing fallback.');
-  await page.getByRole('button', { name: 'Save reviewed task' }).click();
+  await page.getByRole('button', { name: 'Update prompt' }).click();
   await page.getByRole('button', { name: 'Preview AGENTS.md' }).click();
   await page.getByLabel('AGENTS.md preview').waitFor();
   await page.getByLabel('Deployment', { exact: true }).selectOption({ label: 'Local Node.js' });
@@ -608,10 +609,10 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   const api = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) api.push(request.url()); });
   await page.goto(`${origin}?configuration=tracker-local`);
-  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByText('Create a coding prompt', { exact: true }).click();
   await page.getByLabel('Remaining task').fill('Filter overdue tasks by owner');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('Show only the selected owner’s tasks.');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
   const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download project ZIP' }).click()]);
   const files = unzipSync(await readFile(await zip.path()));
   const root = await mkdtemp(join(tmpdir(), 'starter-resume-folder-'));
@@ -718,13 +719,13 @@ test('delivery plans preserve the next task and invalidate dependent checks afte
   const requests = [];
   page.on('request',(request) => { if (new URL(request.url()).pathname.startsWith('/api/')) requests.push(request.url()); });
   await page.goto(new URL('build/?configuration=tracker-local',origin).href);
-  await page.getByText('Review AI handoff',{exact:true}).click();
+  await page.getByText('Create a coding prompt',{exact:true}).click();
   const initial = 'Show the status filter before the list';
   const followup = 'Remember the current filter on reload';
   for (const [task,check] of [[initial,'Keyboard focus reaches the filter first.'],[followup,'Reload retains the selected filter.']]) {
     await page.getByLabel('Remaining task',{exact:true}).fill(task);
     await page.getByLabel('Acceptance checks (optional, one per line)').fill(check);
-    await page.getByRole('button',{name:'Add reviewed task'}).click();
+    await page.getByRole('button',{name:'Generate prompt'}).click();
   }
   const plan = page.getByRole('region',{name:'Delivery plan'});
   const choose = async (text) => plan.getByLabel('Delivery task').selectOption(await plan.getByRole('option',{name:new RegExp(text)}).getAttribute('value'));
@@ -732,7 +733,7 @@ test('delivery plans preserve the next task and invalidate dependent checks afte
   await choose(followup);
   await prerequisites.getByRole('checkbox',{name:initial}).check();
   await plan.getByText('Task status · Blocked',{exact:true}).waitFor();
-  const previewButton = page.getByRole('button',{name:'Preview selected task and tokens'});
+  const previewButton = page.getByRole('button',{name:'Preview prompt'});
   assert.ok(await previewButton.isDisabled());
   await choose(initial);
   await prerequisites.getByRole('checkbox',{name:followup}).click();
@@ -744,6 +745,7 @@ test('delivery plans preserve the next task and invalidate dependent checks afte
   await plan.getByText('Task status · Verified by you',{exact:true}).waitFor();
   await choose(followup);
   await plan.getByText('Task status · Ready',{exact:true}).waitFor();
+  await page.locator('.task-preview summary').filter({hasText:'Advanced options'}).click();
   await page.getByRole('button',{name:'Choose source excerpts'}).click();
   const excerpts = page.getByRole('group',{name:'Optional starter excerpts'});
   await excerpts.getByText('tracker/client.tsx',{exact:true}).click();
@@ -802,7 +804,7 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   const docsUrl = new URL('docs/', origin).href;
   const quickstartUrl = new URL('#docs-quickstart', docsUrl).href;
   const brief = page.getByRole('textbox', { name: 'Project brief', exact: true });
-  const handoff = page.getByText('Review AI handoff', { exact: true });
+  const handoff = page.getByText('Create a coding prompt', { exact: true });
   const task = page.getByRole('textbox', { name: 'Remaining task', exact: true });
   const docs = page.getByRole('heading', { name: 'Documentation', level: 1, exact: true });
   const quickstart = page.getByRole('heading', { name: 'Quickstart', level: 2, exact: true });
@@ -891,12 +893,16 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await review.getByRole('button', { name: 'Use requirement 2 as a task' }).click();
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a printable weekly view');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
+  const prompt = await page.getByLabel('Selected task prompt').textContent();
   await page.getByRole('button', {name:'Review project and first prompt'}).click();
   await page.getByText('Preview PROJECT.md',{exact:true}).click();
-  assert.match(await page.getByLabel('First prompt for your AI agent').inputValue(),/AGENTS.md/);
-  await page.getByRole('button', { name: 'Preview selected task and tokens' }).click();
-  const prompt = await page.getByLabel('Selected task prompt').textContent();
+  await page.getByText('Review the change and acceptance checks',{exact:true}).click();
+  assert.equal(await page.getByLabel('Task in project ZIP').textContent(),prompt);
+  const launch = await page.getByLabel('First prompt for your AI agent').inputValue();
+  assert.match(launch,/PROJECT.md and AGENTS.md/);
+  assert.ok(launch.includes('prompts/task-1.md') && launch.length < prompt.length);
+  const overview = await page.getByText('Preview PROJECT.md',{exact:true}).locator('..').locator('pre').textContent();
   await page.getByRole('status').filter({ hasText: /estimated input tokens for this guide and task/ }).waitFor();
   const [taskDownload] = await Promise.all([
     page.waitForEvent('download'), page.getByRole('button', { name: 'Download selected handoff' }).click(),
@@ -909,6 +915,7 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   ]);
   const files = unzipSync(await readFile(await download.path()));
   assert.equal(strFromU8(files['prompts/task-1.md']), prompt);
+  assert.equal(strFromU8(files['PROJECT.md']),overview);
   assert.doesNotMatch(prompt, /PRIVATE UNCLASSIFIED NOTE|assignment deadlines/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await followHeader(page, 'Community');
@@ -942,14 +949,15 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   assert.equal(new URL(page.url()).search, '?configuration=study-planner-local');
   await page.getByLabel('Project name', { exact: true }).fill('Saturday study project');
-  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByText('Create a coding prompt', { exact: true }).click();
   await page.getByLabel('Remaining task').fill('Print the selected week');
   await page.getByLabel('Acceptance checks (optional, one per line)').fill('The next week is excluded.');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
   for (const text of ['Show weekly totals', 'Add a simple course filter']) {
     await page.getByLabel('Remaining task').fill(text);
-    await page.getByRole('button', { name: 'Add reviewed task' }).click();
+    await page.getByRole('button', { name: 'Generate prompt' }).click();
   }
+  await page.getByLabel('Task to preview').selectOption('0');
   const checklist = page.getByRole('region', { name: 'Build checklist', exact: true });
   await checklist.getByRole('checkbox', { name: /Have the required tools ready/ }).check();
   await page.getByText('Preview PROJECT_PLAN.md', { exact: true }).click();
@@ -1026,8 +1034,7 @@ test('a role-based first workflow shows its prerequisites and prepares a focused
   await checklist.getByRole('button', { name: 'Use suggested first task' }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a capacity summary to the organizer view.');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
-  await page.getByRole('button', { name: 'Preview selected task and tokens' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
   const prompt = await page.getByLabel('Selected task prompt').textContent();
   assert.match(prompt, /events\/client\.tsx[\s\S]*Refresh the counts after a cancellation/);
   assert.doesNotMatch(prompt, /OPERATOR_ID|BETTER_AUTH_SECRET|POSTGRES_PASSWORD|Confirm the result/);
@@ -1075,7 +1082,7 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   const report = page.getByRole('region', { name: 'Starter fit report' });
   assert.equal(await report.getByLabel('Requirement 1').inputValue(), 'Already included');
   await report.getByRole('button', { name: 'Use requirement 3 as a task' }).click();
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
   await page.getByRole('button', { name: 'Try sample walkthrough' }).click();
   const quiz = page.getByRole('dialog', { name: 'Classroom Quiz walkthrough' });
   await quiz.getByRole('radio', { name: 'basalt' }).check();
@@ -1123,9 +1130,9 @@ test('a rejected workspace save can still download the current configuration and
   await page.getByLabel('Project brief').fill('PRIVATE BRIEF');
   await page.getByRole('searchbox', { name: 'Search starters' }).fill('Research Reading Library');
   await page.getByRole('button', { name: 'Research Reading Library', exact: true }).click();
-  await page.getByText('Review AI handoff', { exact: true }).click();
+  await page.getByText('Create a coding prompt', { exact: true }).click();
   await page.getByLabel('Remaining task').fill('Add a bibliography export.');
-  await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', { name: 'Generate prompt' }).click();
   await followHeader(page, 'My workspace');
   const saved = page.getByRole('region', { name: 'Saved projects' });
   await saved.getByLabel('Project name').fill('Local reading library');
@@ -2192,4 +2199,50 @@ test('Cancelled provider linking preserves the current login, then expiry clears
  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await page.getByText('Continue with Google').waitFor();
  assert.equal(await page.getByLabel('Profile',{exact:true}).count(),0);
+});
+
+test('coding prompt uses local rules, copies the reviewed text and keeps drafts private', {timeout:30000}, async t=>{
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined});
+  t.after(()=>browser.close());
+  const page = await browser.newPage({viewport:{width:360,height:820},reducedMotion:'reduce'});
+  page.setDefaultTimeout(9000);
+  await page.goto(origin+'build/?configuration=resume-analyzer-local');
+  await page.getByText('Create a coding prompt',{exact:true}).click();
+  const requests=[];
+  page.on('request',r=>{
+    const url = new URL(r.url());
+    if (url.origin!==new URL(origin).origin || url.pathname.startsWith('/api/') || r.method()!=='GET') requests.push(r.url());
+  });
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{
+    writeText:async text=>{window.copiedPrompt=text;}
+  }}));
+  const input = page.getByLabel('Remaining task',{exact:true});
+  const generate = page.getByRole('button',{name:'Generate prompt',exact:true});
+  for(const vague of ['create it','fcgvhbjnkm']){
+    await input.fill(vague);
+    assert.ok(await generate.isDisabled());
+    await page.getByText(/Name the feature/).waitFor();
+  }
+  await input.fill('Show a resume score for each role');
+  await page.getByLabel('Acceptance checks (optional, one per line)').fill('Round to a whole number.');
+  await generate.click();
+  const output = page.getByLabel('Selected task prompt');
+  const prompt = await output.textContent();
+  assert.match(prompt,/resume-analyzer-local/);
+  assert.match(prompt,/Round to a whole number/);
+  assert.match(prompt,/repeated keywords/);
+  assert.match(prompt,/resume-analyzer\/analysis\.ts/);
+  assert.doesNotMatch(prompt,/fcgvhbjnkm/);
+  const copy = page.getByRole('button',{name:'Copy prompt',exact:true});
+  await copy.click();
+  assert.equal(await page.evaluate(()=>window.copiedPrompt),prompt);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.getByRole('button',{name:'Edit task 1'}).click();
+  assert.equal(await copy.count(),0);
+  await input.fill('Filter saved reviews by target role');
+  await page.getByRole('button',{name:'Update prompt'}).click();
+  await output.filter({hasText:'Clear the query'}).waitFor();
+  assert.doesNotMatch(await output.textContent(),/repeated keywords/);
+  assert.deepEqual(requests,[]);
 });

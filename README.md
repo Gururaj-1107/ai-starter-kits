@@ -36,7 +36,7 @@ cd ..
 npm run site:dev
 ```
 
-Open **Documentation** in the catalog for the quickstart, setup commands, AI handoff, and saved projects guide.
+Open **Documentation** in the catalog for the quickstart, setup commands, coding prompts, and saved projects guide.
 
 ### First run and local diagnostics
 
@@ -98,7 +98,11 @@ The demos run in your browser. Leaving the demo clears your entries. Download a 
 
 The catalog lists the supported configurations for each starter. Each ZIP contains setup instructions, a dependency lockfile, an environment sample, and a project manifest. Run `npm run site:build` to create the static catalog in `site-dist/`. The optional hosted workspace uses GitHub sign-in to save drafts and revision history across sessions. If a save fails, download the configured project and reviewed tasks directly from the browser. [Worker setup](docs/WORKER.md)
 
-## AI handoff and benchmark
+## Coding prompts and benchmark
+
+On the Build page, open **Create a coding prompt**. Describe one change and the outcome you expect, such as “Show which role keywords contributed to the resume score.” Add your own acceptance checks if needed. Select **Generate prompt**, review the result and choose **Copy prompt**. Use **Download selected handoff** to include the project guide and any source excerpts you selected.
+
+The browser assembles each prompt from your request, the configured project files and a starter-specific workflow. Built-in rules suggest checks for common changes. Generation requires no AI model, API key, account or upload.
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 

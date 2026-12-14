@@ -1,7 +1,7 @@
 # Engineering map
 Use the runtime in .nvmrc. Install locked dependencies separately at root, site and worker. Keep local test output in ignored .verify.
 
-- Discovery starts at site/main.jsx and site/routes.mjs. Preserve browser history, subpath hosting, draft restoration and anonymous use. Use site/project-setup.mjs for configuration-specific commands and first workflow.
+- Discovery starts at site/main.jsx and site/routes.mjs. Preserve browser history, subpath hosting, draft restoration and anonymous use. Use site/project-setup.mjs for configuration-specific commands. Setup and catalog/prompt-guidance.mjs share catalog/first-workflows.mjs. Keep prompt checks deterministic and restrict file references in catalog/handoff.mjs to composed paths.
 - Validate catalog/catalog.json via catalog/schema.mjs and engine.mjs. Only declared configurations may ship. catalog/compose.mjs selects safe text sources, pinned locks, environment placeholders and handoffs. site/vite.config.mjs loads packs on demand. Test extracted archives independently.
 - SQLite single-user apps use local-workspace. Multi-user PostgreSQL apps use ops, Better Auth and server-enforced roles. Include migrations, repeatable synthetic demos, context/test mappings and restart tests. See CONTRIBUTING.md.
 - site/project-import.mjs and project-version.mjs handle older exports. Preserve historical baselines when changing generated code. Never execute imported code or send briefs, reports, secrets or source off-device. Explicit saves only.

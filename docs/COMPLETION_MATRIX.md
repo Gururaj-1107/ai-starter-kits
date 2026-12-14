@@ -73,6 +73,7 @@ E. Four focused sign-in and navigation checks passed, including popup cancellati
 
 Protected merges for Studio 4 include #42 d81360d, #43 e4d26cb, #44 1bc9ac8 and #45 344aaff. The first D run found an outdated 113-count assertion in the delivery suite. The corrected test validates unique catalog IDs and test files. The architect suite asserts the new exact count. All three checks passed on c5a54cc. Local D1 recovery and both scratch comparisons passed. Initial JavaScript after the login changes measured 489139 bytes. The preview banner uses the stylesheet to respect the site content security policy. The final merge and checks are recorded on the preview PR in GitHub.
 
+
 ## Studio 5
 
 A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
@@ -85,6 +86,14 @@ D. Quick exports and the dashboard support a focused first prompt. Resume offers
 
 E. All five new starter demos passed Chrome challenges. PGlite exercised valid and rejected operations, then reran persistence assertions after sample seeding. All 74 root tests passed. The site build uses 497297 initial JS bytes. Docker and clean installations run in protected CI.
 
-F. The configuration audit verifies every source and test listed for the first task, the setup guide and build, test and verification scripts across 123 presets. Reproducible benchmark comparisons measured 98.2% median estimated input reduction against full starter context and 95.8% across the delivery cases. These figures exclude total agent usage. Verify the final protected checks in GitHub. External consent and field measurements remain separate.
+F. The configuration audit verifies every source and test listed for the first task, the setup guide and build, test and verification scripts across 123 presets. Reproducible benchmark comparisons measured 97.5% median estimated input reduction against full starter context and 95.1% across the delivery cases. These figures exclude total agent usage. Verify the final protected checks in GitHub. External consent and field measurements remain separate.
 
-The completed local browser run passed 109 checks, including project review, agent choice, mobile ZIP reopening, dashboard navigation and cancellation. Run npm run test:phase2 for combined browser and installation checks.
+Before integrating 7add77e the local browser run passed 109 checks, including project review, agent choice, mobile ZIP reopening, dashboard navigation and cancellation. Run npm run test:phase2 for combined browser and installation checks.
+
+Integration with work/vaidy at 7add77e passed 76 root tests, 110 browser checks, 10 import and delivery checks, 10 Worker and D1 checks and two workspace tests. The final three focused browser reruns compare the displayed PROJECT.md and reviewed prompt against the ZIP, exercise mobile Claude export and check private prompt copying. All five benchmark checks passed. The catalog transport round-trip passed and initial JavaScript measured 494759 bytes against a 500000 byte limit.
+
+## Historical local coding prompts on work/vaidy
+
+Based on Studio 4 PR #46 (ec75754). The Build page generates a reviewed prompt in the browser. All 118 presets across 69 starters passed the file reference and workflow checks. The production build, 74 root tests, 10 import and delivery tests, eight project journey tests and all five benchmark checks passed. The focused Phase 2 run passed 16 checks, including a 360 px copy and privacy test, keyboard navigation, ZIP restore, and clean builds for Resume Analyzer, Task Tracker and a customized Study Planner. The main benchmark measured a 97.4% median input reduction against full starter context. Initial JavaScript measured 493485 bytes.
+
+The full clean-install matrix remains outstanding. Docker was unavailable locally. The full preview served the homepage and login route on port 4181 using local sample sessions. Real OAuth and public deployment were outside this change.
