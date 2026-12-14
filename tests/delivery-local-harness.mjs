@@ -4,6 +4,25 @@ import { request } from './tracker-harness.mjs';
 export async function verifyDeliveryLocal(kind, origin, restart) {
   const get = async (route) => (await request(origin, route)).data;
   const send = async (route, body, status = 200, method = 'POST') => (await request(origin, route, { method, body, status })).data;
+  if(kind==='joblog'){
+    const {id}=await send('jobs',{title:'Engineer',company:'Lake',followup:'2031-01-01'});
+    const event={id,stage:'Interview',day:'2031-03-01',followup:'2031-03-02'};
+    await send('events',{...event,followup:'2031-02-01'},400);
+    await send('events',event);await send('events',{...event,stage:'Offer'});
+    await send('events',event,400);
+    await restart();
+    const data=await get(kind);
+    assert.equal(data.events.length,3);assert.equal(data.jobs[0].closed,1);return;
+  }
+  if(kind==='examprep'){
+    const now=new Date().toISOString().slice(0,10);
+    const {id}=await send('topics',{title:'Logic',exam:now});
+    await send('attempts',{id,score:101},400);
+    await send('attempts',{id,score:51});
+    await restart();
+    const data=await get(kind);
+    assert.equal(data.topics[0].score,51);assert.equal(data.topics[0].review,now);return;
+  }
   if(kind==='assets'){
     const row={title:'Hero',collection:'Art',tags:'logo',filename:'a.svg',digest:'a'.repeat(64)};
     const {id:asset}=await send('assets',row);

@@ -1,4 +1,7 @@
 export const roles = {
+  matching:["captain","builder"],
+  lostfound:["finder","claimant"],
+  sharedcost:["organizer","member"],
   apartment:['manager','resident'],
   fleet:['dispatcher','driver'],
   research:['lead','contributor'],

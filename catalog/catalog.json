@@ -5221,6 +5221,475 @@
         "alt": "Volunteer Shift Coordinator sample workspace",
         "demo": "Enroll and then check in."
       }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "matching",
+      "version": "0.1.0",
+      "name": "Hackathon Team Matching",
+      "description": "Post skill openings, compare availability and accept team invitations across accounts.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "matching"
+      ],
+      "keywords": [
+        "hackathon matching",
+        "team recruitment",
+        "builder invitations",
+        "skill openings",
+        "find teammates"
+      ],
+      "files": [
+        {
+          "source": "matching/client.tsx",
+          "output": "matching/client.tsx"
+        },
+        {
+          "source": "matching/server.mjs",
+          "output": "matching/server.mjs"
+        },
+        {
+          "source": "matching/migrations/001-init.sql",
+          "output": "matching/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "matching/workflow.mjs",
+          "output": "matching/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/matching.png",
+        "alt": "Hackathon Team Matching workflow with sample data",
+        "demo": "Post an opening with a skill and a time slot."
+      },
+      "defaultConfiguration": "matching-docker-auth",
+      "configurations": [
+        {
+          "id": "matching-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "matching": {
+          "sources": [
+            "matching/client.tsx",
+            "matching/server.mjs",
+            "matching/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "matching/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "lostfound",
+      "version": "0.1.0",
+      "name": "Campus Lost and Found",
+      "description": "List recovered items, review private proof of ownership and confirm campus handovers.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Events & Community",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "lostfound"
+      ],
+      "keywords": [
+        "lost and found",
+        "found items",
+        "campus property",
+        "lost property",
+        "claim verification"
+      ],
+      "files": [
+        {
+          "source": "lostfound/client.tsx",
+          "output": "lostfound/client.tsx"
+        },
+        {
+          "source": "lostfound/server.mjs",
+          "output": "lostfound/server.mjs"
+        },
+        {
+          "source": "lostfound/migrations/001-init.sql",
+          "output": "lostfound/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "lostfound/workflow.mjs",
+          "output": "lostfound/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/lostfound.png",
+        "alt": "Campus Lost and Found workflow with sample data",
+        "demo": "List a found item and a campus location."
+      },
+      "defaultConfiguration": "lostfound-docker-auth",
+      "configurations": [
+        {
+          "id": "lostfound-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "lostfound": {
+          "sources": [
+            "lostfound/client.tsx",
+            "lostfound/server.mjs",
+            "lostfound/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "lostfound/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "sharedcost",
+      "version": "0.1.0",
+      "name": "Personal Subscription Sharing",
+      "description": "Split subscription renewals across group members, report settlements and reconcile cents without processing payments.",
+      "stack": "react-express-postgres",
+      "discovery": {
+        "genre": "Team Tools",
+        "audiences": [
+          "Small Teams",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "sharedcost"
+      ],
+      "keywords": [
+        "subscription sharing",
+        "shared subscriptions",
+        "split renewals",
+        "split bills",
+        "group settlements"
+      ],
+      "files": [
+        {
+          "source": "sharedcost/client.tsx",
+          "output": "sharedcost/client.tsx"
+        },
+        {
+          "source": "sharedcost/server.mjs",
+          "output": "sharedcost/server.mjs"
+        },
+        {
+          "source": "sharedcost/migrations/001-init.sql",
+          "output": "sharedcost/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "tests/delivery-ops-harness.mjs",
+          "output": "tests/delivery-ops-harness.mjs"
+        },
+        {
+          "source": "ops/studio.tsx",
+          "output": "ops/studio.tsx"
+        },
+        {
+          "source": "sharedcost/workflow.mjs",
+          "output": "sharedcost/workflow.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/sharedcost.png",
+        "alt": "Personal Subscription Sharing workflow with sample data",
+        "demo": "Split a renewal between member and friend using their account IDs."
+      },
+      "defaultConfiguration": "sharedcost-docker-auth",
+      "configurations": [
+        {
+          "id": "sharedcost-docker-auth",
+          "lockfile": "catalog/ops-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "postgres@0.1.0",
+            "auth": "better-auth-pg@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "docker-compose@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "sharedcost": {
+          "sources": [
+            "sharedcost/client.tsx",
+            "sharedcost/server.mjs",
+            "sharedcost/migrations/001-init.sql",
+            "ops/studio.tsx",
+            "sharedcost/workflow.mjs"
+          ],
+          "tests": [
+            "tests/delivery-ops-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "joblog",
+      "version": "0.1.0",
+      "name": "Job Application Tracker",
+      "description": "Log recruiting stages, plan interviews and prioritize due follow-ups with a dated application timeline.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "joblog"
+      ],
+      "keywords": [
+        "job application tracker",
+        "interview pipeline",
+        "job search",
+        "hiring stages",
+        "offer history"
+      ],
+      "files": [
+        {
+          "source": "joblog/client.tsx",
+          "output": "joblog/client.tsx"
+        },
+        {
+          "source": "joblog/server.mjs",
+          "output": "joblog/server.mjs"
+        },
+        {
+          "source": "joblog/migrations/001-init.sql",
+          "output": "joblog/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/joblog.png",
+        "alt": "Job Application Tracker workflow with sample data",
+        "demo": "Track an application with a follow-up date."
+      },
+      "defaultConfiguration": "joblog-local",
+      "configurations": [
+        {
+          "id": "joblog-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "joblog": {
+          "sources": [
+            "joblog/client.tsx",
+            "joblog/server.mjs",
+            "joblog/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "examprep",
+      "version": "0.1.0",
+      "name": "Exam Preparation Planner",
+      "description": "Record practice scores, highlight weak topics and space reviews ahead of the exam date.",
+      "stack": "react-express-sqlite",
+      "discovery": {
+        "genre": "Education",
+        "audiences": [
+          "Students",
+          "Independent Developers"
+        ]
+      },
+      "capabilities": [
+        "examprep"
+      ],
+      "keywords": [
+        "exam preparation",
+        "spaced revision",
+        "exam planner",
+        "mock scores",
+        "weak subjects"
+      ],
+      "files": [
+        {
+          "source": "examprep/client.tsx",
+          "output": "examprep/client.tsx"
+        },
+        {
+          "source": "examprep/server.mjs",
+          "output": "examprep/server.mjs"
+        },
+        {
+          "source": "examprep/migrations/001-init.sql",
+          "output": "examprep/migrations/001-init.sql"
+        },
+        {
+          "source": "local-workspace/client.ts",
+          "output": "local-workspace/client.ts"
+        },
+        {
+          "source": "local-workspace/desk.tsx",
+          "output": "local-workspace/desk.tsx"
+        },
+        {
+          "source": "local-workspace/server.mjs",
+          "output": "local-workspace/server.mjs"
+        },
+        {
+          "source": "ops/style.css",
+          "output": "ops/style.css"
+        },
+        {
+          "source": "tests/local-workflow.test.mjs",
+          "output": "tests/local-workflow.test.mjs"
+        },
+        {
+          "source": "tests/delivery-local-harness.mjs",
+          "output": "tests/delivery-local-harness.mjs"
+        }
+      ],
+      "presentation": {
+        "screenshot": "previews/examprep.png",
+        "alt": "Exam Preparation Planner workflow with sample data",
+        "demo": "Add a topic and its exam date."
+      },
+      "defaultConfiguration": "examprep-local",
+      "configurations": [
+        {
+          "id": "examprep-local",
+          "lockfile": "catalog/base-lock.json",
+          "modules": {
+            "frontend": "react-vite@0.1.0",
+            "backend": "express@0.1.0",
+            "database": "sqlite@0.1.0",
+            "auth": "no-auth@0.1.0",
+            "chatbot": "no-chatbot@0.1.0",
+            "deployment": "local@0.1.0"
+          }
+        }
+      ],
+      "context": {
+        "examprep": {
+          "sources": [
+            "examprep/client.tsx",
+            "examprep/server.mjs",
+            "examprep/migrations/001-init.sql"
+          ],
+          "tests": [
+            "tests/delivery-local-harness.mjs"
+          ]
+        }
+      }
     }
   ]
 }

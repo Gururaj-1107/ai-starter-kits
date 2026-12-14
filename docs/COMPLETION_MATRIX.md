@@ -66,3 +66,5 @@ All nine bundled Worker, D1 and browser integration checks passed locally, inclu
 ## Compact catalog on work/vaidy
 
 Thumbnail stars use the existing quality rubric, rounded to one decimal on a five-point scale. The detail page retains the original total out of 100. All 64 tiles were checked for rating clearance and horizontal overflow at ten widths from 320 to 1920 px. Tests passed for 26 browser scenarios, 73 unit and boundary tests, Events demo entry, build, performance and benchmark. No exported starter changed.
+
+D. Integrated the compact catalog and rating changes from 348d06f. All five new demo challenges passed in Chrome. Both new SQLite exports installed and booted on Windows. Three PostgreSQL workflows passed local PGlite checks including rejection of unauthorized actions. 73 root tests passed. Deduplicating catalog paths reduced the first build from 502391 to 488816 initial JS bytes. The new limit is 500000. Protected checks cover Docker and clean ZIP exports.

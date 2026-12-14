@@ -9,36 +9,36 @@
       "configuration": "recipe-scaling-local",
       "estimate": {
         "focused": 725,
-        "full": 14029
+        "full": 14297
       },
-      "reductionPercent": 94.8
+      "reductionPercent": 94.9
     },
     {
       "scenario": "workflow",
       "configuration": "public-changelog-local",
       "estimate": {
         "focused": 759,
-        "full": 13884
+        "full": 14152
       },
-      "reductionPercent": 94.5
+      "reductionPercent": 94.6
     },
     {
       "scenario": "permissions",
       "configuration": "resource-directory-docker-auth",
       "estimate": {
         "focused": 765,
-        "full": 23189
+        "full": 23686
       },
-      "reductionPercent": 96.7
+      "reductionPercent": 96.8
     },
     {
       "scenario": "resume",
       "configuration": "training-matrix-docker-auth",
       "estimate": {
         "focused": 757,
-        "full": 23265
+        "full": 23762
       },
-      "reductionPercent": 96.7
+      "reductionPercent": 96.8
     }
   ]
 }

@@ -1044,6 +1044,76 @@
       "remainingChecks": [
         "Promote the oldest available standby volunteer and retain attendance history."
       ]
+    },
+    {
+      "id": "matching-first-change",
+      "configuration": "matching-docker-auth",
+      "area": "matching",
+      "brief": "Hackathon Team Matching. Filter open roles by a preferred skill.",
+      "remainingTask": "Filter open roles by a preferred skill.",
+      "scratchPrompt": "Build a standalone React and Express Hackathon Team Matching from scratch with PostgreSQL and role-based sign-in. Post skill openings, compare availability and accept team invitations across accounts. Include validation, sample data, setup instructions and restart tests. Filter open roles by a preferred skill.",
+      "prebuiltChecks": [
+        "The first accepted invitation fills the opening."
+      ],
+      "remainingChecks": [
+        "Hide filled openings and match skill case-insensitively."
+      ]
+    },
+    {
+      "id": "lostfound-first-change",
+      "configuration": "lostfound-docker-auth",
+      "area": "lostfound",
+      "brief": "Campus Lost and Found. Let finders mark a pickup window on their own listings.",
+      "remainingTask": "Let finders mark a pickup window on their own listings.",
+      "scratchPrompt": "Build a standalone React and Express Campus Lost and Found from scratch with PostgreSQL and role-based sign-in. List recovered items, review private proof of ownership and confirm campus handovers. Include validation, sample data, setup instructions and restart tests. Let finders mark a pickup window on their own listings.",
+      "prebuiltChecks": [
+        "Only the finder and claimant can see the proof."
+      ],
+      "remainingChecks": [
+        "Reject edits from other accounts and display the pickup time."
+      ]
+    },
+    {
+      "id": "sharedcost-first-change",
+      "configuration": "sharedcost-docker-auth",
+      "area": "sharedcost",
+      "brief": "Personal Subscription Sharing. Show the outstanding amount for each renewal.",
+      "remainingTask": "Show the outstanding amount for each renewal.",
+      "scratchPrompt": "Build a standalone React and Express Personal Subscription Sharing from scratch with PostgreSQL and role-based sign-in. Split subscription renewals across group members, report settlements and reconcile cents without processing payments. Include validation, sample data, setup instructions and restart tests. Show the outstanding amount for each renewal.",
+      "prebuiltChecks": [
+        "Remainder cents go to the first IDs in sorted order."
+      ],
+      "remainingChecks": [
+        "Subtract only confirmed shares and return zero after all are settled."
+      ]
+    },
+    {
+      "id": "joblog-first-change",
+      "configuration": "joblog-local",
+      "area": "joblog",
+      "brief": "Job Application Tracker. Filter the pipeline by recruiting stage.",
+      "remainingTask": "Filter the pipeline by recruiting stage.",
+      "scratchPrompt": "Build a standalone React and Express Job Application Tracker from scratch with local SQLite. Log recruiting stages, plan interviews and prioritize due follow-ups with a dated application timeline. Include validation, sample data, setup instructions and restart tests. Filter the pipeline by recruiting stage.",
+      "prebuiltChecks": [
+        "The timeline retains each change and closes finished applications."
+      ],
+      "remainingChecks": [
+        "Show only the selected stage and preserve each timeline."
+      ]
+    },
+    {
+      "id": "examprep-first-change",
+      "configuration": "examprep-local",
+      "area": "examprep",
+      "brief": "Exam Preparation Planner. Chart progress across practice attempts.",
+      "remainingTask": "Chart progress across practice attempts.",
+      "scratchPrompt": "Build a standalone React and Express Exam Preparation Planner from scratch with local SQLite. Record practice scores, highlight weak topics and space reviews ahead of the exam date. Include validation, sample data, setup instructions and restart tests. Chart progress across practice attempts.",
+      "prebuiltChecks": [
+        "Lower scores shorten the interval. The review stays on or before the exam."
+      ],
+      "remainingChecks": [
+        "Keep the score series in order and show an empty state."
+      ]
     }
   ]
 }

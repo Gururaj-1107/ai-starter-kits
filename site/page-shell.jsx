@@ -27,8 +27,10 @@ export function SiteHeader({ page, navigate }) {
     </a>
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
     <div className="site-account-actions">
-      <div id="site-tools" className="site-actions">{links(tools, 'secondary')}</div>
-      {user?<details className="account-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
+      <div id="site-tools" className="site-actions">{links(user?[tools[0],['dashboard','Dashboard']]:tools, 'secondary')}</div>
+      {user?<details className="account-menu" onKeyDown={e=>{
+        if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus()}
+      }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
         <summary aria-label="Profile">{user.name?.slice(0,1)||'Me'}</summary>
         <div onClick={e=>e.currentTarget.parentElement.open=false}><strong>{user.name}</strong>
         {links([['dashboard','Dashboard'],['saved','Saved projects']])}<a href={routeHref('dashboard',null,'#favorites')} onClick={follow}>Favorites</a>{links([['login','Account settings']])}
