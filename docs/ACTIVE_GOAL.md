@@ -1,8 +1,22 @@
+# Studio 5
+
+## Evidence
+
+[Customer flow and Google setup](STUDIO_5.md). Read the [completion matrix](COMPLETION_MATRIX.md) and check protected merge records before resuming. The catalog includes 74 starters and 123 configurations. The sequence is A local OAuth, B project documentation, C scope and prompt review, D continuation, E workflow expansion, F evidence and regression.
+
+## Next
+
+Reconcile main, work/gururaj, teammate changes and open reviews. After green merges verify the local full-stack link and share it. Keep publishing and database migrations separate. No paid services.
+
+## Blockers
+
+Google consent requires a separate localhost client and a user completing the provider flow. Do not treat a fixture as verified external login. Six [observed sessions](USER_TRIALS.md) and comparable agent runs remain external.
+
 # Studio 4.0
 
 ## Evidence
 
-Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite complete this sequence. Check the final protected merge in Git and confirm that the preview is running. Reconcile PRs with the remote before resuming. Keep the 69 starters and 118 presets in sync with the manifest.
+Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUDIO_4.md). Studio 4 uses protected PRs in order. Authentication and source inspectors merged in #42 d81360d. Dashboard and continuation merged in #43 e4d26cb. Repository review merged in #44 1bc9ac8. Compact discovery and five starters passed the protected rerun and merged in #45 344aaff. The full-stack preview and regression suite complete this sequence. Check the final protected merge in Git and confirm that the preview is running. Reconcile PRs with the remote before resuming.
 
 ## Next
 

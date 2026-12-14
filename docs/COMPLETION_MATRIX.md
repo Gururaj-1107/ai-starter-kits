@@ -84,3 +84,7 @@ C. Review totals, a one-task clipboard prompt and preflight steps ship in the pl
 D. Quick exports and the dashboard support a focused first prompt. Resume offers explicit 2K, 4K and 8K context budgets, four guide formats and separate handoff downloads. Seven browser checks and a dashboard isolation test passed.
 
 E. All five new starter demos passed Chrome challenges. PGlite exercised valid and rejected operations, then reran persistence assertions after sample seeding. All 74 root tests passed. The site build uses 497297 initial JS bytes. Docker and clean installations run in protected CI.
+
+F. The configuration audit verifies every source and test listed for the first task, the setup guide and build, test and verification scripts across 123 presets. Reproducible benchmark comparisons measured 98.2% median estimated input reduction against full starter context and 95.8% across the delivery cases. These figures exclude total agent usage. Verify the final protected checks in GitHub. External consent and field measurements remain separate.
+
+The completed local browser run passed 109 checks, including project review, agent choice, mobile ZIP reopening, dashboard navigation and cancellation. Run npm run test:phase2 for combined browser and installation checks.

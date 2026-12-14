@@ -57,3 +57,6 @@ Studio 4 adds matching, lostfound and sharedcost to the PostgreSQL delivery harn
 Run npm run preview:full with the pinned Node runtime. Local developer, contributor and maintainer identities are supplied exclusively by worker/community-preview.mjs. Never configure production to impersonate sample users. The staging script also accepts the exact loopback homepage for automated sign-in and isolation tests. See [Studio 4](STUDIO_4.md).
 
 Studio 5 adds mentordesk, campusrepair, studygroup, proposals and pledges to the PostgreSQL delivery harness. Verify their browser workflows with node site/play/check.mjs mentordesk campusrepair studygroup proposals pledges. The previous 118 configurations use the ec75754 fingerprint inventory.
+
+
+Studio 5. catalog/project-docs.mjs creates PROJECT.md and CONTEXT_INDEX.json v2 for quick exports. Planner exports supply the chosen guide and keep detailed architecture and memory. Project documents are separate from source hashes. The older implementation checklist, blueprint and delivery formats still apply. Validate the full set using node --test site/architect.test.mjs and npm run benchmark -- --check. See [local Google testing](STUDIO_5.md).

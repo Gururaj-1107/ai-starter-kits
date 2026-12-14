@@ -4,6 +4,8 @@ Starter Kits is a browser-first catalog for working full-stack projects. Browse 
 
 Run `npm run preview:full` after installing the locked root, site and worker dependencies. Open [the local preview](http://127.0.0.1:4181/) for temporary developer, contributor and maintainer accounts. See [Studio 4](docs/STUDIO_4.md) for the walkthrough and provider limits.
 
+[Studio 5 guide](docs/STUDIO_5.md) covers local Google testing, PROJECT.md, one-task prompts and resuming from a ZIP.
+
 [Public static builder](https://gururaj-1107.github.io/ai-starter-kits/) · [Releases](https://github.com/Gururaj-1107/ai-starter-kits/releases) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Architecture](docs/ARCHITECTURE.md)
 
 ## Try a starter
