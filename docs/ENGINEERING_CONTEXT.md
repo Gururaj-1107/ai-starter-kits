@@ -53,3 +53,5 @@ Studio 4 uses site/session.ts and the existing Better Auth tables. The local pre
 Studio 4 Community uses REPOSITORIES_ENABLED=true to disable the old archive service and use /api/v1/community/repositories. Migration 0009 adds metadata, review history and counters. Maintainer IDs are server-only. Retain isolated legacy tests without enabling uploads in public or full-preview mode.
 
 Studio 4 adds matching, lostfound and sharedcost to the PostgreSQL delivery harness and joblog and examprep to the SQLite harness. Recheck with node site/play/check.mjs matching lostfound sharedcost joblog examprep. Catalog path indices are transport-only. The manifest must survive pack/unpack unchanged. Keep e2c0d61 for the 113 prior configurations.
+
+Run npm run preview:full with the pinned Node runtime. Local developer, contributor and maintainer identities are supplied exclusively by worker/community-preview.mjs. Never configure production to impersonate sample users. The staging script also accepts the exact loopback homepage for automated sign-in and isolation tests. See [Studio 4](STUDIO_4.md).

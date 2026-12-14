@@ -62,3 +62,5 @@ If GitHub or its identity provider blocks sign-in inside the test browser, use r
 
 ## Studio 4 providers
 Configure independent pairs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in each environment's secret store. Register the exact public origin plus /api/auth/callback/google or /api/auth/callback/github. Set BETTER_AUTH_URL to the same origin. Use distinct OAuth clients, secrets and D1 databases per environment. Never copy provider secrets into Vite. Use sign-in in a separate window, then connect another identity with the same verified email from account settings. Automatic linking is disabled. Verify cancellation, existing accounts, linking, session revocation and sign-out separately on staging before release. The static mirror has no private API.
+
+For the Studio 4 repository workflow set REPOSITORIES_ENABLED=true and apply migrations through 0009. Configure COMMUNITY_REVIEWER_IDS separately from contributor accounts. This disables the legacy upload routes. The direct upload smoke steps above only apply to legacy instances. Follow [Studio 4](STUDIO_4.md) for the preview and future OAuth verification.

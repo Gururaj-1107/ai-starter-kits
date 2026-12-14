@@ -2153,3 +2153,36 @@ test('Google sign-in returns to the editor session and synchronizes sign-out',as
  await page.getByText('Continue with Google').waitFor();
  assert.equal(await page.locator('header').getByText('Log in').count(),1);
 });
+
+
+test('Cancelled provider linking preserves the current login, then expiry clears private controls',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(10000);
+ const context=page.context();
+ let session={user:{id:'fixture',name:'Ada',email:'sample@example.test'}};
+ await context.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google','github']}}));
+ await context.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(session)}));
+ await context.route('**/api/auth/list-accounts',r=>r.fulfill({json:[{providerId:'github'}]}));
+ await context.route('**/api/auth/list-sessions',r=>r.fulfill({json:[{}]}));
+ await context.route('**/api/auth/link-social',r=>r.fulfill({json:{url:'https://accounts.google.com/mock-cancel'}}));
+ await context.route('https://accounts.google.com/mock-cancel',r=>r.fulfill({status:302,headers:{location:origin+'login/?failed=1'}}));
+ await page.goto(origin+'login/');
+ await page.getByText('Disconnect GitHub').waitFor();
+ assert.ok(await page.getByText('Disconnect GitHub').isDisabled());
+ const popup=context.waitForEvent('page');
+ await page.getByText('Connect Google',{exact:true}).click();
+ const cancelled=await popup;
+ await cancelled.getByText(/Sign-in was cancelled/).waitFor();
+ await cancelled.close();
+ await page.getByText(/Connection cancelled/).waitFor();
+ await page.getByLabel('Profile',{exact:true}).click();
+ await page.keyboard.press('Escape');
+ assert.ok(!await page.locator('details.account-menu').evaluate(e=>e.open));
+ session=null;
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+ await page.getByText('Continue with Google').waitFor();
+ assert.equal(await page.getByLabel('Profile',{exact:true}).count(),0);
+});

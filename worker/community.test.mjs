@@ -523,6 +523,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  const page=await browser.newPage();
  page.setDefaultTimeout(9000);
  await page.goto(preview.origin+'/community/');
+ await page.getByText(/Local preview .* Test accounts and temporary data/).waitFor();
  await page.getByText('Community repositories',{exact:true}).waitFor();
  await page.getByText('Sign in to submit your work').click();
  await page.getByText('Try as contributor').click();
@@ -531,4 +532,14 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  assert.equal(await page.locator('input[type=file]').count(),0);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.equal((await page.request.post(preview.origin+'/api/v1/community/submissions',{data:{}})).status(),404);
+ const reviewer=await browser.newPage({viewport:{width:390,height:844}});
+ reviewer.setDefaultTimeout(10000);
+ await reviewer.goto(preview.origin+'/community/');
+ await reviewer.getByText('Sign in to submit your work').click();
+ await reviewer.getByText('Try as maintainer').click();
+ await reviewer.getByText('Review repositories').click();
+ await reviewer.getByText('No submissions in this view yet.').waitFor();
+ assert.equal((await reviewer.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),200);
+ assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
+ assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });

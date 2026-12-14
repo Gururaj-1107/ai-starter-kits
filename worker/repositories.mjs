@@ -35,7 +35,7 @@ export async function inspectRepository(repo,sha,get=github){
  const info=await get(repo);
  if(info.private!==false||info.archived||info.license?.spdx_id!=='MIT')throw Error('Public MIT repository required');
  const tree=await get(repo+'/git/trees/'+sha+'?recursive=1');
- if(tree.truncated||tree.tree.some(f=>f.mode==='120000'||/(^|\/)(\.env(?!\.example$)|id_rsa$)|\.(pem|key)$/i.test(f.path)))throw Error('Review private files and links');
+ if(tree.truncated||tree.tree.some(f=>f.type==='commit'||f.mode==='120000'||/(^|\/)(\.env(?!\.example$)|id_rsa$)|\.(pem|key)$/i.test(f.path)))throw Error('Review private files and links');
  const files=tree.tree.filter(f=>f.type==='blob').map(f=>f.path);
  const raw=await get(repo+'/contents/starter-kit.json?ref='+sha);
  if(raw.size>10000||raw.encoding!=='base64')throw Error('Missing metadata');
@@ -63,7 +63,12 @@ export async function repositories(request,env,user,get=github){
  const now=Date.now(),minute=Math.floor(now/60000);
  const limit=async(bucket,n)=>db('INSERT INTO repo_limits VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET n=CASE WHEN minute=excluded.minute THEN n+1 ELSE 1 END,minute=excluded.minute WHERE minute<>excluded.minute OR n<? RETURNING n',bucket,minute,n).first();
  if(view==='download'){
-   if(!id||!await limit('downloads',100))return bad('Try again later',429);
+   if(!id)return bad('Choose a listing.');
+   // Bound the number of window buckets and never store a visitor address.
+   const client=request.headers.get('CF-Connecting-IP')||'loopback';
+   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(minute+':'+client));
+   const bucket=new DataView(hash).getUint16(0)%4096;
+   if(!await limit('download:'+bucket,30))return bad('Try again later',429);
    const row=await db("UPDATE repo_entries SET requests=requests+1 WHERE id=? AND status='published' RETURNING repo,sha",id).first();
    return row?json({url:'https://github.com/'+row.repo+'/archive/'+row.sha+'.zip'}):bad('Unavailable',404);
  }
@@ -95,9 +100,11 @@ export async function repositories(request,env,user,get=github){
  if(input.action==='published'){
   if(!input.verified||!input.run)return bad('Review and CI evidence required');
   try{
+   const current=await inspectRepository(row.repo,row.sha,get);
+   if(JSON.stringify(current)!==row.data)throw Error();
    const run=await get(row.repo+'/actions/runs/'+input.run);
    if(run.head_sha!==row.sha||run.conclusion!=='success')throw Error();
-  }catch{return bad('Provide a successful public Actions run at this exact commit.',422)}
+  }catch{return bad('Check public repository access, metadata and a successful Actions run at this exact commit.',422)}
  }
  const saved=await db('UPDATE repo_entries SET status=?,note=?,reviewer=?,featured=?,revision=revision+1,updated=? WHERE id=? AND revision=? RETURNING id',input.action,input.note+(input.action==='published'?' / Run '+input.run:''),actor,Number(input.action==='published'&&!!input.featured),now,id,input.revision).first();
  return saved?json(saved):conflict();
