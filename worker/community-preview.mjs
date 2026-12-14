@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -77,6 +78,12 @@ async function requestBody(request, maxBytes) {
 }
 
 export async function startCommunityPreview({ port = 4181, repositories = false } = {}) {
+  let revision='local';
+  if(repositories){
+    try{
+      revision=execFileSync('git',['rev-parse','--short','HEAD'],{encoding:'utf8',cwd:new URL('../',import.meta.url)}).trim();
+    }catch{/* Unpacked source without Git history. */}
+  }
   const origin = `http://${host}:${port}`;
   const secret = randomBytes(32).toString('hex');
   const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
@@ -133,12 +140,18 @@ export async function startCommunityPreview({ port = 4181, repositories = false 
           response.writeHead(result.status, headers).end(bytes);
           return;
         }
+        if(!['GET','HEAD'].includes(request.method))return sendJson(response,405,{error:'Read-only preview assets.'});
         const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
         if (!/^(?:[a-z0-9_-]+\.html|[a-z0-9-]+\/index\.html|(?:third-party-notices\.txt|[a-z-]+\.json)|(?:assets|previews|fonts|community|showcase|workflows)\/[a-z0-9_.-]+)$/i.test(path)) {
           response.writeHead(404).end();
           return;
         }
-        const body = await read(`site-dist/${path}`);
+        let body = await read(`site-dist/${path}`);
+        if(repositories && path.endsWith('index.html')){
+          const badge='<aside class="local-preview-banner">Local preview &middot; '+revision+' &middot; Test accounts and temporary data</aside>';
+          body=body.toString().replace(/<body[^>]*>/,tag=>tag+badge);
+        }
+        response.setHeader('Cache-Control',path.startsWith('assets/')?'public, max-age=31536000, immutable':'no-store');
         response.writeHead(200, { 'Content-Type': contentTypes[path.split('.').at(-1)] ?? 'application/octet-stream' });
         response.end(body);
       } catch (error) {
@@ -159,6 +172,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false 
 
 if (import.meta.main) {
   const preview = await startCommunityPreview({repositories:process.argv.includes('--full')});
+  if(process.argv.includes('--full'))console.log('Local full-stack preview at '+preview.origin+'/');
   console.log(`Local Community catalog: ${preview.origin}/community/`);
   await new Promise((complete) => process.once('SIGINT', complete));
   await preview.close();

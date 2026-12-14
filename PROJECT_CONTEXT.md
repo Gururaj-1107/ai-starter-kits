@@ -3,6 +3,10 @@ Start here, then read [active work](docs/ACTIVE_GOAL.md). Use [engineering notes
 
 Students, hackathon teams and developers can discover an original working full-stack project, run it locally, then give an agent only unfinished work. Prioritize a verified first workflow over catalog size. Keep discovery, composition, diagnostics and handoffs free and usable without login, paid AI or uploads. Use Craft Anything for research only. Keep upstream references read-only and preserve licenses.
 
+## Studio 4 review
+
+Local full-stack preview instructions and evidence live in [the review guide](docs/STUDIO_4.md). Use a fresh loopback preview for the latest code. Never identify the public deployments by the local version. Community submissions use public GitHub commits with maintainer review in this preview. No direct uploads.
+
 ## Project Studio
 
 See [the user guide](docs/PROJECT_ARCHITECT.md). The source catalog now contains 69 starters and 118 presets. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
@@ -18,4 +22,4 @@ For Studio 3.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) an
 
 ## Interactive demo handoff
 
-The integration includes demos through 5eb2943 and catalog changes through 88638c4 from work/vaidy. Check for newer commits before merging. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.
+The integration includes demos through f43d132 and catalog changes through 348d06f from work/vaidy. Check for newer commits before merging. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.

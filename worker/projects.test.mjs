@@ -67,9 +67,10 @@ test('repository review pins public commits, protects review decisions and count
  const env={DB:{prepare(sql){return {bind(...args){const stmt=db.prepare(sql);return {first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)})}}}}},COMMUNITY_REVIEWER_IDS:'b'};
  const sha='a'.repeat(40),repository='https://github.com/team/project';
  const data={title:'Portfolio',domain:'Education',description:'Example',stack:'Node',license:'MIT',features:'Tasks',install:'npm ci',check:'npm test',handoff:'See guide',screenshot:'demo.png'};
+ let archived=false;
  const get=async path=>path.includes('actions/runs/')?{head_sha:path.endsWith('2')?sha:'wrong',conclusion:'success'}:
  path.includes('/git/trees/')?{tree:['README.md','LICENSE','AGENTS.md','demo.png'].map(path=>({path,type:'blob'}))}:
- path.includes('/contents/')?{encoding:'base64',content:btoa(JSON.stringify(data))}:{private:false,license:{spdx_id:'MIT'}};
+ path.includes('/contents/')?{encoding:'base64',content:btoa(JSON.stringify(data))}:{private:false,archived,license:{spdx_id:'MIT'}};
  async function call(view,id,body,status=200,entry=''){
   const r=await repositories(new Request('https://starter.test/api/v1/community/repositories?view='+view+'&id='+entry,{
    method:body?'POST':'GET',headers:{origin:'https://starter.test','content-type':'application/json'},body:JSON.stringify(body)
@@ -87,6 +88,9 @@ test('repository review pins public commits, protects review decisions and count
  const approve={action:'published',verified:true,note:'Checked',revision:3,run:'2'};
  await call('decision','a',approve,403,id);
  await call('decision','b',{...approve,run:'1'},422,id);
+ archived=true;
+ await call('decision','b',approve,422,id);
+ archived=false;
  await call('decision','b',approve,200,id);
  await call('decision','b',approve,409,id);
  assert.equal((await call('download',null,{},200,id)).url,repository+'/archive/'+sha+'.zip');
