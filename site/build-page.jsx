@@ -77,6 +77,7 @@ function ScreenshotPreview({ name, presentation }) {
     <dialog ref={dialog} className="screenshot-dialog" aria-label={`Screenshot of ${name}`}>
       <form method="dialog"><button type="submit" className="secondary">Close screenshot</button></form>
       <img src={image} alt={presentation.alt} loading="lazy" />
+      <p>{presentation.demo}</p>
     </dialog>
   </>;
 }
@@ -165,26 +166,26 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
-        <h1 id="configure-heading" tabIndex={-1}>Configure {template.name}</h1>
-        <p className="template-summary">{template.description}</p>
         <QualityBadge score={starterQuality(template)} />
+        <h1 id="configure-heading" tabIndex={-1}><span className="sr-only">Configure </span>{template.name}</h1>
+        <p className="template-summary">{template.description}</p>
         <div className="detail-actions">
-          {liveDemo && <a className="secondary demo-link"
+          {liveDemo && <a className="primary"
             href={routeHref('demo', { starter: template.id })} aria-label={`Try the ${template.name} demo`} onClick={navigate}>
-            Try live demo <span aria-hidden="true">↗</span>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+              <path d="M3 2.7a1 1 0 0 1 1.5-.87l9 5.3a1 1 0 0 1 0 1.74l-9 5.3A1 1 0 0 1 3 13.3Z" />
+            </svg>
+            Try live demo
           </a>}
-          {walkthroughStarters.has(template.id) && <button type="button" className="secondary" id="try-walkthrough"
+          <a className={liveDemo ? 'secondary' : 'primary'} href="#export-heading">
+            Go to download <span aria-hidden="true">↓</span>
+          </a>
+          {walkthroughStarters.has(template.id) && <button type="button" className="text-button" id="try-walkthrough"
             aria-expanded={walkthrough === template.id} onClick={() => setWalkthrough(template.id)}>Try sample walkthrough</button>}
-          <a href="#export-heading">Go to download <span aria-hidden="true">↓</span></a>
-        </div>
-        <div className="feature-summary">
-          <h3>What’s included</h3>
-          <ul>{workingFeatures(resolved).map((feature) => <li key={feature}>{feature}</li>)}</ul>
         </div>
       </div>
       {template.presentation && <figure className="template-preview">
         <ScreenshotPreview name={template.name} presentation={template.presentation} />
-        <figcaption>{template.presentation.demo}</figcaption>
       </figure>}
     </div>
     {walkthrough === template.id && <Suspense fallback={<p role="status">Opening walkthrough…</p>}>
