@@ -18,4 +18,4 @@ For Studio 3.0 resume from the [completion matrix](docs/COMPLETION_MATRIX.md) an
 
 ## Interactive demo handoff
 
-The integration includes work/vaidy through 5eb2943. Check for newer commits before merging. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.
+The integration includes demos through 5eb2943 and catalog changes through 88638c4 from work/vaidy. Check for newer commits before merging. See [active work](docs/ACTIVE_GOAL.md) and [the browser demo boundary](docs/ARCHITECTURE.md#browser-demo-boundary). Check `npm run test:demos` after the production build, in addition to the normal export and benchmark checks.

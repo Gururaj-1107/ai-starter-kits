@@ -5,10 +5,10 @@ import {projectSetup} from './project-setup.mjs';
 import {configurationTraits} from '../catalog/recommend-project.mjs';
 import './plan.css';
 
-export default function StarterPage({catalog,id,prepare,navigate,matches}){
+export default function StarterPage({catalog,id,initialPreset,prepare,navigate,matches}){
  const [graph,set]=useState();
  const t=catalog.templates.find(x=>x.id===id);
- const [preset,choose]=useState(t?.defaultConfiguration);
+ const [preset,choose]=useState(t?.configurations.find(c=>c.id===initialPreset)?.id??t?.defaultConfiguration);
  useEffect(()=>{
    if(!preset)return;
    let live=true;
