@@ -3,6 +3,7 @@ import catalog from '../catalog/catalog.json';
 import { handleProjects, json } from './projects.mjs';
 import { cleanCommunity, communityPublic, handleCommunity } from './community.mjs';
 
+import {repositories} from './repositories.mjs';
 import {library} from './library.mjs';
 const ids=new Set(catalog.templates.map(t=>t.id));
 const supported = new Set(catalog.templates.flatMap((starter) => starter.configurations.map(({ id }) => id)));
@@ -26,7 +27,9 @@ export default {
     const signIn = { githubSignIn, demoSignIn, ...(googleSignIn && {googleSignIn}) };
     if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
-      if (community && (communityPublic(request, communityPath) || !available)) {
+      const review=env.REPOSITORIES_ENABLED==='true'&&communityPath==='/repositories'&&community;
+      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review)return json({enabled:false},communityPath==='/status'?200:404);
+      if (!review && community && (communityPublic(request, communityPath) || !available)) {
         return await handleCommunity(request, env, null, signIn);
       }
       const authRoute = url.pathname.startsWith('/api/auth/');
@@ -47,6 +50,7 @@ export default {
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
+      if(review)return await repositories(request,env,session?.user);
       const kind=/^\/api\/v1\/(favorites|collections|me)$/.exec(url.pathname)?.[1];
       if(kind)return await library(request,env.DB,session?.user,kind,ids);
       if (community) return await handleCommunity(request, env, session?.user, signIn);

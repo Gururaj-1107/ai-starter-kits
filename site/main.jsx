@@ -406,7 +406,7 @@ function App() {
       </section>}
       {route.page === 'docs' && <Documentation onBrowse={navigate} />}
       {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
-        <Community key={identity.user?.id} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
+        <Community key={(identity.user?.id||'guest')+route.url.search} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>

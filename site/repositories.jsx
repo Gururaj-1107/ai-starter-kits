@@ -1,0 +1,99 @@
+import React,{useEffect,useState} from 'react';
+import {workspaceRequest as api,useIdentity} from './session';
+import {routeHref} from './routes.mjs';
+import {SignIn} from './login';
+import './plan.css';
+
+const endpoint='v1/community/repositories?';
+const sample={title:'Campus calendar',domain:'Education',stack:'React, SQLite',license:'MIT',description:'Plan campus events',features:'Shared calendar',screenshot:'docs/preview.png',install:'npm ci',check:'npm test',handoff:'Start with AGENTS.md'};
+const statuses={pending:'In review',published:'Published',withdrawn:'Withdrawn',rejected:'Rejected',changes_requested:'Changes requested',suspended:'Suspended'};
+export default function Repositories(){
+ const {user,mode}=useIdentity();
+ const params=new URLSearchParams(location.search);
+ const author=params.get('author');
+ const [view,select]=useState(user&&params.has('mine')?'mine':'public');
+ const [offset,page]=useState(0),[data,set]=useState(),[msg,say]=useState(''),[edit,revise]=useState(null),[busy,lock]=useState(false);
+ const [revision,reload]=useState(0);
+ useEffect(()=>{
+   let live=true;
+   set(null);
+   api(endpoint+new URLSearchParams({view,offset,...(author&&view==='public'?{author}:{})})).then(r=>{if(live)set(r)}).catch(()=>{if(live)set(false)});
+   return ()=>{live=false};
+ },[view,offset,revision,author]);
+ function change(next){revise(null);page(0);select(next);say('')}
+ async function post(action,body,id){
+  lock(true);say('');
+  try{
+   const result=await api(endpoint+new URLSearchParams({view:action,...(id?{id}:{})}),'POST',body);
+   if(result.url){location.assign(result.url);return}
+   if(action==='submit')change('mine');
+   say(action==='submit'?'Sent for review.':'Decision recorded.');reload(n=>n+1);
+  }catch(e){say(e.message)}finally{lock(false)}
+ }
+ if(data===false)return <p>Public repository submissions are unavailable on this copy.</p>;
+ if(!data)return <p role="status">Checking repository listings...</p>;
+ const published=data.entries.filter(r=>r.status==='published');
+ return <section className="architect">
+ <h2>{author&&view==='public'?'Creator portfolio':'Community repositories'}</h2>
+ <p>Share a tested project, earn a reviewed listing and link directly to your source. Published work gets a shareable portfolio. ZIP request counts measure clicks, not installations.</p>
+ <div className="arc-actions">
+ {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
+ {user&&<><button onClick={()=>change('mine')}>My contributions</button>
+ <button onClick={()=>{change('mine');revise({})}}>Submit repository</button></>}
+ {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
+ </div>
+ {!user&&mode!=='checking'&&<details><summary>Sign in to submit your work</summary><SignIn/></details>}
+ {edit&&<form className="arc-block" onSubmit={e=>{
+   e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));
+   post('submit',{...fields,rights:true,revision:edit.revision},edit.id);
+ }}>
+ <h3>Submit a public GitHub commit</h3>
+ <p>Include README.md, AGENTS.md, an MIT license, a screenshot and starter-kit.json. Run your tests in GitHub Actions for the submitted commit. Remove credentials before publishing.</p>
+ <details><summary>Example starter-kit.json</summary><pre>{JSON.stringify(sample,null,2)}</pre><p>Optionally include an HTTPS demo URL in the demo field.</p></details>
+ <label>GitHub URL<input type="url" name="repository" required defaultValue={edit.repo?'https://github.com/'+edit.repo:''} readOnly={!!edit.repo}/></label>
+ <label>Full commit SHA<input name="sha" pattern="[a-f0-9]{40}" required/></label>
+ <label className="arc-line"><input type="checkbox" required/>I have rights to submit this code and publish the listed information.</label>
+ <button disabled={busy}>Submit for review</button>
+ </form>}
+ {msg&&<p role="status">{msg}</p>}
+ {view==='public'&&<p>{published.length} published on this page / {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
+ {!data.entries.length&&<p>No submissions in this view yet.</p>}
+ {data.entries.map(row=>{
+  const git='https://github.com/'+row.repo;
+  const decide=(action,more={})=>{
+    const note=prompt('Decision note for the contributor');
+    if(note?.trim())post('decision',{action,revision:row.revision,note,...more},row.id);
+  };
+  return <article className="arc-block" key={row.id}>
+    <div className="arc-kicker">{row.featured?'Featured / ':''}{statuses[row.status]} / {row.data.domain} / {row.requests} ZIP requests</div>
+    <h3>{row.data.title}</h3><p>{row.data.description}</p>
+    <p>{row.data.stack} / MIT / {row.data.features}</p>
+    <div className="arc-actions">
+    <a href={git+'/tree/'+row.sha} rel="noreferrer">{row.repo} @ {row.sha.slice(0,8)}</a>
+    <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Screenshot</a>
+    <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
+    {row.status==='published'&&<button disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>}
+    </div>
+    <details><summary>Setup and handoff</summary><p>Review external code before running commands.</p><pre>{[row.data.install,row.data.check,row.data.handoff].join('\n')}</pre>
+    {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}</details>
+    {row.note&&<p>Reviewer notes / {row.note}</p>}
+    {view==='mine'&&<div className="arc-actions">
+      {row.status==='changes_requested'&&<button onClick={()=>revise(row)}>Submit revision</button>}
+      {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>Withdraw</button>}
+    </div>}
+    {view==='queue'&&(row.status==='published'?<button disabled={busy} onClick={()=>decide('suspended')}>Suspend</button>:<form onSubmit={e=>{
+      e.preventDefault();const fields=new FormData(e.currentTarget);
+      decide('published',{verified:true,featured:fields.has('featured'),run:fields.get('run')})
+    }}>
+      <label>Successful Actions run ID<input name="run" required pattern="[0-9]+"/></label>
+      <label className="arc-line"><input type="checkbox" required/>I reviewed ownership, duplicate listings, licensing, secret checks, dependency locks, the isolated build, startup tests and AI guide for this commit.</label>
+      <label className="arc-line"><input type="checkbox" name="featured"/>Feature this project</label>
+      <button disabled={busy}>Approve and publish</button>
+      <button disabled={busy} type="button" onClick={()=>decide('changes_requested')}>Request changes</button>
+      <button disabled={busy} type="button" onClick={()=>decide('rejected')}>Reject</button>
+    </form>)}
+  </article>
+ })}
+ <div className="arc-actions">{offset>0&&<button onClick={()=>page(offset-20)}>Previous page</button>}{data.more&&<button onClick={()=>page(offset+20)}>Next page</button>}</div>
+ </section>
+}
