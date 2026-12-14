@@ -30,7 +30,7 @@
         "password"
       ],
       "focused": 90,
-      "full": 24916
+      "full": 25728
     },
     {
       "configuration": "feedback-roadmap-docker-auth",
@@ -40,7 +40,7 @@
         "database"
       ],
       "focused": 102,
-      "full": 24673
+      "full": 25485
     }
   ]
 }
