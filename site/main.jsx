@@ -138,11 +138,12 @@ function App() {
     const expectedOrder = (id) => order.includes(id) ? order.indexOf(id) : order.length;
     return recommend(catalog.templates, activeRequirements.join(' ')).sort((a, b) => expectedOrder(a.template.id) - expectedOrder(b.template.id));
   }, [matchResult, activeRequirements]);
+  useEffect(()=>{setFileList(null)},[selection,tasks]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
   const canPrefillTask = !busy && !taskText.trim() && !taskChecks.trim() && editingTask === null && tasks.length < 8;
   function promptKey(list, index, excerpts) {
-    return JSON.stringify([configuration.id, list.map(({ text, area, checks, review }) => [text, area, checks, review]), index, excerpts]);
+    return JSON.stringify([configuration.id, list.map(({ text, area, checks, review, prerequisites }) => [text, area, checks, review, prerequisites]), index, excerpts]);
   }
   const handoffKey = promptKey(tasks, selectedPromptIndex, taskExcerpts);
   const checks = taskChecks.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -231,6 +232,8 @@ function App() {
       setTasks(reviewForConfiguration(tasks, switching ? new Set() : nextAreas));
     }
     if (switching) {
+      setProjectName('');
+      setPromptIndex(0);
       setArea('');
       setWalkthrough(null);
     }
@@ -284,6 +287,7 @@ function App() {
   }
 
   function compatible(slot, value) {
+    if(configuration.modules[slot]===value)return configuration;
     return template.configurations.find((candidate) => slots.every((key) =>
       candidate.modules[key] === (key === slot ? value : configuration.modules[key]),
     ));
@@ -299,10 +303,10 @@ function App() {
       ]);
       const {projectDocs}=await import('../catalog/project-docs.mjs');
       const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
-      const plan = createProjectPlan(resolved, projectName, tasks.filter(task => task.review !== false), selectedPromptIndex, new Set(), verified);
-      projectDocs(files,resolved,tasks,{active:selectedPromptIndex,verified,name:projectName});
-      files.set(projectPlanPath, plan);
-      if (tasks.length) files.set(deliveryPath, JSON.stringify(createDelivery(configuration.id, tasks, tasks[selectedPromptIndex]?.id), null, 2));
+      const ready = projectDocs(files,resolved,tasks,{active:selectedPromptIndex,verified,name:projectName});
+      const next = tasks.findIndex(task=>task.id===ready?.id);
+      files.set(projectPlanPath,createProjectPlan(resolved,projectName,tasks,next,new Set(),verified));
+      if (tasks.length) files.set(deliveryPath,JSON.stringify(createDelivery(configuration.id,tasks,ready?.id),null,2));
       downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
       setStatus('Download started. Open PROJECT.md in the ZIP, then follow README.md for startup checks.');
     } catch (error) {
@@ -445,7 +449,7 @@ function App() {
       {visited.has('build') && <div hidden={route.page !== 'build'}>
         <Suspense fallback={<p role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
-            project={{ resolved, activeRequirements, eligible: matchResult.eligible,
+            project={{ resolved, activeRequirements, eligible: matchResult.eligible.some(row=>row.configuration.id===selection), features:catalog.features,
               liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough }}

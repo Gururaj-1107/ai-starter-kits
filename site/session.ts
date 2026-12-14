@@ -53,15 +53,20 @@ export function useIdentity(page?:string){
  },[page]);
  return view;
 }
-export async function authorize(provider:Provider,link=false){
- const w=window.open('about:blank','_blank','popup,width=540,height=720');
- if(!w)throw Error('Allow a sign-in window, then try again.');
- w.opener=null;
+export class PopupBlocked extends Error {}
+export async function authorize(provider:Provider,link=false,sameTab=false){
+ const w=sameTab?null:window.open('about:blank','_blank','popup,width=540,height=720');
+ if(!sameTab&&!w)throw new PopupBlocked(link?'Allow pop-ups to connect this account. Your existing login still works.':'Your browser blocked the sign-in window. Allow pop-ups or use this tab.');
+ if(w)w.opener=null;
  try{
   const result=await workspaceRequest<{url:string}>(link?'auth/link-social':'auth/sign-in/social','POST',{
-    provider,callbackURL:routeHref('login',{complete:'1'}),errorCallbackURL:routeHref('login',{failed:'1'}),disableRedirect:true});
+    provider,callbackURL:sameTab?routeHref('login'):routeHref('login',{complete:'1'}),errorCallbackURL:routeHref('login',{failed:'1'}),disableRedirect:true});
   const dest=new URL(result.url);
   if(dest.origin!==(provider==='github'?'https://github.com':'https://accounts.google.com'))throw Error('Unexpected sign-in destination.');
+  if(!w){
+    location.assign(dest.href);
+    return;
+  }
   w.location.href=dest.href;
   await new Promise<void>((resolve,reject)=>{
    const started=Date.now();
@@ -80,5 +85,5 @@ export async function authorize(provider:Provider,link=false){
     }
    },600);
   });
- }catch(e){w.close();throw e}
+ }catch(e){w?.close();throw e}
 }

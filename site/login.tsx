@@ -1,29 +1,64 @@
 import React,{useEffect,useState} from 'react';
 import {routeHref} from './routes.mjs';
-import {authorize,changed,useIdentity,workspaceRequest as api,logout} from './session';
+import {authorize,PopupBlocked,type Provider,changed,useIdentity,workspaceRequest as api,logout} from './session';
 import './account.css';
+
+function GoogleMark(){
+ return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+  <path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.1h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2.1-1.9 3.3-4.7 3.3-8z"/>
+  <path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8a6.6 6.6 0 0 1-10-3.4H2v2.8A11 11 0 0 0 12 23z"/>
+  <path fill="#fbbc05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7H2a11 11 0 0 0 0 9.9z"/>
+  <path fill="#ea4335" d="M12 5.3c1.7 0 3.2.6 4.4 1.7l3.2-3.1A11 11 0 0 0 2 7l3.7 2.9A6.6 6.6 0 0 1 12 5.3z"/>
+ </svg>
+}
 
 export function SignIn({done}:{done?:()=>void}){
  const {providers,demo,mode}=useIdentity();
+ const localGoogle=demo&&location.origin==='http://127.0.0.1:4181'&&document.querySelector('[data-oauth-preview]');
  const [busy,set]=useState(false),[error,warn]=useState('');
+ const [blocked,offer]=useState<Provider|null>(null);
+ async function login(provider:Provider,here=false){
+  offer(null);set(true);warn('');
+  try{await authorize(provider,false,here);if(!here)done?.()}
+  catch(e){if(e instanceof PopupBlocked)offer(provider);warn((e as Error).message)}
+  finally{set(false)}
+ }
  async function run(action:()=>Promise<void>){
   set(true);warn('');
   try{await action();done?.()}catch(e){warn((e as Error).message)}finally{set(false)}
  }
  return <div className="auth-options">
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
- {providers.map(p=><button disabled={busy} className="secondary" key={p} onClick={()=>run(()=>authorize(p))}>Continue with {p==='github'?'GitHub':'Google'}</button>)}
- {demo&&<><strong>Local test accounts</strong>
- <p>Try the dashboard, submit a repository or review contributions. Sample data resets when this preview stops.</p>{['developer','contributor','maintainer'].map(role=><button key={role} disabled={busy} className="secondary" onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>Try as {role}</button>)}
- <details className="provider-preview"><summary>Preview hosted sign-in</summary>
- <p>Example only. Real sign-in requires configured providers.</p>
- <button type="button" disabled className="secondary">Continue with Google</button>
- <button type="button" disabled className="secondary">Continue with GitHub</button>
- </details></>}
- {busy&&<p role="status">Complete sign-in in the new window.</p>}
+ {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener">
+   <GoogleMark/>Open Google sign-in</a>:
+   (providers.includes('google')||demo)&&<button type="button" className="google-login" disabled={busy||demo}
+   onClick={()=>login('google')}><GoogleMark/>Continue with Google</button>}
+ {providers.includes('github')&&<button type="button" className="secondary" disabled={busy}
+   onClick={()=>login('github')}>Continue with GitHub</button>}
+ {error&&<p role="alert">{error}</p>}
+ {blocked&&providers.includes(blocked)&&<>
+  <p>Continuing here leaves this page. Download any unsaved work first.</p>
+  <button type="button" className="secondary" disabled={busy} onClick={()=>login(blocked,true)}>
+    Continue with {blocked==='google'?'Google':'GitHub'} in this tab
+  </button>
+ </>}
+ {demo&&<>
+   {localGoogle?<p className="local-google-note">Google opens a separate local workspace in a new tab.</p>:
+   <details className="local-google-note"><summary>Google setup required for this preview</summary>
+     <p>Use a dedicated Google web client on localhost. Save its JSON in worker/.dev.vars.google.json and restart the full preview. See docs/STUDIO_5.md.</p>
+   </details>}
+   <section className="sample-logins" aria-label="Local test accounts">
+    <strong>Try a sample account</strong>
+    <div>{['developer','contributor','maintainer'].map(role=>
+     <button key={role} type="button" aria-label={'Try as '+role} disabled={busy}
+      onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>
+      {'Try as '+role}</button>)}</div>
+    <p>Sample data resets when the preview stops.</p>
+   </section>
+ </>}
+ {busy&&<p role="status">Waiting for sign-in...</p>}
  {mode==='unavailable'&&<><p>Cloud accounts are unavailable on this copy.</p>
  {location.hostname.endsWith('.github.io')||location.hostname==='127.0.0.1'||location.hostname==='localhost'?<a href="https://starter-kits.starter-kits-worker.workers.dev/login/">Log in on hosted Starter Kits</a>:null}</>}
- {error&&<p role="alert">{error}</p>}
  </div>
 }
 function Settings(){
@@ -53,7 +88,7 @@ function Settings(){
  <p role="status">{message}</p></>
 }
 export function LoginPage({navigate,onSuccess}:{navigate:React.MouseEventHandler<HTMLAnchorElement>;onSuccess:()=>void}){
- const {user,mode}=useIdentity();
+ const {user,mode,demo}=useIdentity();
  const query=new URLSearchParams(location.search);
  const complete=query.has('complete');
  useEffect(()=>{if(complete)void changed().then(()=>window.close())},[complete]);
@@ -63,7 +98,7 @@ export function LoginPage({navigate,onSuccess}:{navigate:React.MouseEventHandler
  {complete&&<p>Return to your original tab to continue.</p>}
  {(query.has('failed')||query.has('error'))&&<p role="alert">Sign-in was cancelled or could not finish. If you already have an account, use the original provider and connect another from settings.</p>}
  {mode==='checking'?<p role="status">Checking your session...</p>:user?<><a className="primary" href={routeHref('saved')} onClick={navigate}>Open saved projects</a><Settings key={user.id}/></>:<>
- <p>Save drafts across devices. Your first sign-in creates your account. You decide which projects to save.</p>
+ <p>{demo?'Sign in with Google or explore a temporary workspace with a sample account.':'Save drafts across devices. Your first sign-in creates your account. You decide which projects to save.'}</p>
  <SignIn done={onSuccess}/>
  <a className="login-guest-link" href={routeHref('catalog')} onClick={navigate}>Browse as a guest</a>
  <p>Explore demos and download projects without an account.</p></>}

@@ -77,7 +77,7 @@ async function requestBody(request, maxBytes) {
   return Buffer.concat(chunks, length);
 }
 
-export async function startCommunityPreview({ port = 4181, repositories = false, oauth = null } = {}) {
+export async function startCommunityPreview({ port = 4181, repositories = false, oauth = null, googleAvailable = false } = {}) {
   let revision='local';
   if(repositories){
     try{
@@ -134,6 +134,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
           const body = await requestBody(request, archiveBytes);
           if (!body) return sendJson(response, 413, { error: 'The upload exceeds 16 MiB.' });
           const result = await worker.dispatchFetch(url.href, { method: request.method, headers: request.headers,
+            redirect: 'manual',
             body: body.length ? body : undefined });
           const headers = Object.fromEntries(result.headers);
           const cookies = result.headers.getSetCookie();
@@ -150,7 +151,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
         }
         let body = await read(`site-dist/${path}`);
         if(repositories && path.endsWith('index.html')){
-          const badge='<aside class="local-preview-banner">Local preview &middot; '+revision+' &middot; '+(oauth?'Real OAuth':'Test accounts')+' and temporary data</aside>';
+          const badge='<aside class="local-preview-banner"'+(googleAvailable&&!oauth?' data-oauth-preview':'')+'>Local preview &middot; '+revision+' &middot; '+(oauth?'Real OAuth':'Test accounts')+' and temporary data</aside>';
           body=body.toString().replace(/<body[^>]*>/,tag=>tag+badge);
         }
         response.setHeader('Cache-Control',path.startsWith('assets/')?'public, max-age=31536000, immutable':'no-store');

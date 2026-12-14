@@ -99,3 +99,29 @@
   .command-block button { min-height: 2.25rem; }
   .command-block .copy-label { display: none; }
 }
+
+.preset-heading {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:.35rem; margin-top:1rem; font-size:.9rem;
+}
+.preset-heading button:disabled { opacity:.5; }
+.configuration-presets.feature-presets { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.configuration-presets.feature-presets button {
+  display:flex; gap:.55rem; align-items:center; padding:.65rem; line-height:1.35; font-size:.86rem;
+}
+.feature-presets strong { overflow-wrap:anywhere; font-weight:540; }
+.feature-presets button::before {
+  content:''; flex:none; width:.82rem; height:.82rem; border:1px solid var(--muted);
+  border-radius:50%; background:var(--panel);
+}
+.feature-presets button[aria-pressed=true]::before {
+  border-color:var(--accent); background:var(--accent); box-shadow:inset 0 0 0 3px var(--panel);
+}
+.export-summary {
+  display:grid; gap:.3rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line);
+  font-size:.87rem; overflow-wrap:anywhere;
+}
+.export-summary span { color:var(--muted); }
+@container (max-width: 21rem) {
+  .configuration-presets.feature-presets { grid-template-columns:minmax(0,1fr); }
+}

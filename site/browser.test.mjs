@@ -744,6 +744,15 @@ test('delivery plans preserve the next task and invalidate dependent checks afte
   await plan.getByText('Task status · Blocked',{exact:true}).waitFor();
   const previewButton = page.getByRole('button',{name:'Preview prompt'});
   assert.ok(await previewButton.isDisabled());
+  // The selected follow-up is blocked. All exported entry points must agree on the first task.
+  const blockedDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download project ZIP'}).click();
+  const blockedFiles=unzipSync(await readFile(await (await blockedDownload).path()));
+  for(const file of ['NEXT_TASK.md','PROJECT.md','PROJECT_PLAN.md']){
+    assert.ok(strFromU8(blockedFiles[file]).includes('prompts/task-1.md'),file);
+  }
+  const blockedPlan=JSON.parse(strFromU8(blockedFiles['DELIVERY_PLAN.json']));
+  assert.equal(blockedPlan.selected,blockedPlan.tasks[0].id);
   await choose(initial);
   await prerequisites.getByRole('checkbox',{name:followup}).click();
   await plan.getByRole('alert').filter({hasText:'form a cycle'}).waitFor();
@@ -950,7 +959,15 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   await compare.getByRole('status').filter({ hasText: /conflicting requirements/ }).waitFor();
   await compare.getByLabel('Match runtime').selectOption('require:no-docker');
   await compare.getByLabel('Match authentication').selectOption('require:anonymous');
-  await compare.getByRole('button', { name: 'Use configuration tracker-local', exact: true }).waitFor();
+  const pickTracker=compare.getByRole('button', { name: 'Use configuration tracker-local', exact: true });
+  await pickTracker.click();
+  await page.getByRole('group',{name:'Tested configurations'}).getByRole('button',{name:/Docker Compose.*Better Auth/}).click();
+  const warning=page.getByText(/This preset does not meet/);
+  await warning.waitFor();
+  await page.getByRole('button',{name:'Reset to default'}).click();
+  await warning.waitFor({state:'hidden'});
+  await page.goBack();
+  await pickTracker.waitFor();
   await compare.getByLabel('Add to comparison').selectOption('study-planner-local');
   await compare.getByRole('button', { name: 'Add configuration', exact: true }).press('Enter');
   assert.equal(await compare.getByRole('article').count(), 2);
@@ -2179,6 +2196,9 @@ test('Google sign-in returns to the editor session and synchronizes sign-out',as
  });
  await context.route('**/api/auth/sign-out',r=>{user=null;return r.fulfill({json:{success:true}})});
  await page.goto(origin+'saved/');
+ await page.getByText('Continue with Google').waitFor();
+ assert.equal(await page.locator('.auth-options button').first().innerText(),'Continue with Google');
+ assert.equal(await page.getByRole('region',{name:'Local test accounts'}).count(),0);
  await page.getByText('Continue with Google').click();
  await page.getByText('Save current draft',{exact:true}).waitFor();
  await page.getByLabel('Profile',{exact:true}).click();
@@ -2279,4 +2299,120 @@ test('coding prompt is ready without input and optional delivery tasks stay priv
   assert.equal(await page.getByLabel('Task in project ZIP').textContent(),await output.textContent());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(requests,[]);
+});
+
+test('blocked Google pop-up offers an explicit same-tab login without copying draft data',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(8000);
+ await page.addInitScript(()=>{window.open=()=>null;});
+ let user=null,attempts=0;
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google']}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(user?{user}:null)}));
+ await page.route('**/api/auth/list-*',r=>r.fulfill({json:[]}));
+ await page.route('**/api/auth/sign-in/social',r=>{
+  attempts++;
+  assert.deepEqual(r.request().postDataJSON(),{provider:'google',disableRedirect:true,callbackURL:origin+'login/',errorCallbackURL:origin+'login/?failed=1'});
+  return r.fulfill({json:{url:'https://accounts.google.com/test'}});
+ });
+ await page.route('https://accounts.google.com/test',r=>{
+  user={id:'local',name:'Local'};
+  return r.fulfill({status:302,headers:{location:origin+'login/'}});
+ });
+ await page.goto(origin+'login/');
+ await page.getByRole('button',{name:'Continue with Google',exact:true}).click();
+ await page.getByText(/browser blocked/).waitFor();
+ assert.equal(attempts,0);
+ await page.getByRole('button',{name:'Continue with Google in this tab'}).click();
+ await page.getByRole('heading',{name:'Account settings'}).waitFor();
+ assert.equal(attempts,1);
+});
+
+test('every starter selects the exact ZIP, setup and prompt on a phone', {timeout:120000},async t=>{
+  const catalog=JSON.parse(await readFile(new URL('../catalog/catalog.json',import.meta.url),'utf8'));
+  const features=new Map(catalog.features.map(f=>[f.id,f.label]));
+  const origin=await previewOrigin(t,'/ai-starter-kits/');
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:360,height:810},reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(origin+'build/?configuration=tracker-local');
+  const panel=page.locator('#export-heading');
+  await panel.waitFor();
+  for(const template of catalog.templates){
+    await page.evaluate(id=>{
+      history.pushState(null,'','?configuration='+id);
+      dispatchEvent(new PopStateEvent('popstate'));
+    },template.defaultConfiguration);
+    const zip=panel.locator('.export-summary');
+    await zip.getByText(template.defaultConfiguration+'.zip',{exact:true}).waitFor();
+    const buttons=panel.locator('.configuration-presets button');
+    const multi=template.configurations.length>1;
+    assert.equal(await buttons.count(),multi?template.configurations.length:0,template.id);
+    if(multi)assert.equal(new Set(await buttons.allInnerTexts()).size,template.configurations.length,template.id);
+    for(const [i,config] of template.configurations.entries()){
+      if(multi)await buttons.nth(i).press('Enter');
+      await zip.getByText(config.id+'.zip',{exact:true}).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get('configuration'),config.id);
+      assert.equal(await panel.locator('.export-panel').count(),1,config.id);
+      const commands=await panel.locator('.command-block pre').innerText();
+      assert.ok(commands.includes(config.modules.deployment.startsWith('docker-compose@')?'docker compose up':'npm start'),config.id);
+      const summary=await zip.innerText(),prompt=await panel.locator('.starter-prompt p').innerText();
+      assert.ok(prompt.includes(template.name)&&prompt.includes('PROJECT.md'),config.id);
+      for(const ref of config.features??[]){
+        const label=features.get(ref.split('@')[0]);
+        assert.ok(summary.includes(label)&&prompt.includes(label),config.id);
+      }
+      assert.ok(await panel.getByRole('button',{name:'Download project ZIP'}).isEnabled(),config.id);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),config.id);
+    }
+    if(multi){
+      const reset=panel.getByRole('button',{name:'Reset to default'});
+      if(await reset.isEnabled())await reset.click();
+      await zip.getByText(template.defaultConfiguration+'.zip',{exact:true}).waitFor();
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
+
+test('configuration previews, shared links and exports agree after changing a feature set', async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({acceptDownloads:true});
+  page.setDefaultTimeout(8000);
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}}));
+  await page.goto(origin+'build/?configuration=practice-local');
+  const panel=page.locator('#export-heading');
+  const click=name=>panel.getByRole('button',{name,exact:true}).click();
+  await panel.getByLabel('Project name').fill('Private project title');
+  await click('Preview file tree');
+  await panel.getByLabel('Archive file tree').waitFor();
+  await click('Progress dashboard + Upcoming deadlines');
+  assert.equal(await panel.getByLabel('Archive file tree').count(),0);
+  await click('Copy configuration link');
+  const shared=await page.evaluate(()=>window.copied);
+  assert.equal(shared,origin+'build/?configuration=practice-local-progress-deadlines');
+  await click('Copy setup commands');
+  assert.equal(await page.evaluate(()=>window.copied),await panel.locator('.command-block pre').innerText());
+  await panel.getByText('Check your first workflow').click();
+  await panel.getByText(/Use PROJECT_PLAN.md/).waitFor();
+  await click('Preview file tree');
+  const paths=(await panel.getByLabel('Archive file tree').innerText()).trim().split('\n');
+  const [download]=await Promise.all([page.waitForEvent('download'),click('Download project ZIP')]);
+  const files=unzipSync(await readFile(await download.path()));
+  assert.deepEqual(paths.sort(),Object.keys(files).sort());
+  for(const file of ['PROJECT.md','AGENTS.md','PROJECT_PLAN.md']){
+    const text=strFromU8(files[file]);
+    assert.match(text,/Progress dashboard/);
+    assert.match(text,/Upcoming deadlines/);
+  }
+  assert.match(strFromU8(files['PROJECT.md']),/Private project title/);
+  await page.goto(shared);
+  assert.equal(await panel.getByLabel('Project name').inputValue(),'');
+  assert.equal(await panel.getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
 });

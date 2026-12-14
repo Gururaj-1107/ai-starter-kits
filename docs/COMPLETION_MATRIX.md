@@ -123,3 +123,11 @@ The Build page groups project options with the ZIP download and shows requiremen
 ## ZIP checklist on work/vaidy
 
 Build now generates PROJECT_PLAN.md at download time and omits the checklist and preview from the page. Old checklist links lead to setup. Suggested first tasks are under Manage delivery tasks. Verified plan generation and progress parsing across all 118 presets. Chrome checked a downloaded Study Planner ZIP with edited progress and reopened it through Continue project. The build, performance check, 75 root tests, nine focused Phase 2 tests and benchmark passed.
+
+## Template configuration and sign-in follow-up
+
+- Studio 5 merged in #52 at 9fdd014, including work/vaidy through b263470. No outstanding teammate commits at the start of this follow-up.
+- Local browser checks covered all 74 starter panels and 123 presets at 360px, a feature ZIP and shared URL, comparison warnings, blocking and task handoff consistency. Root tests passed 76/76, import and delivery tests 10/10, and all five deterministic benchmark checks passed. Initial JavaScript measured 494904 bytes.
+- Worker tests passed 10/10, workspace tests 2/2 and four focused sign-in browser tests passed. Fixture-only Google exchange exercised cancellation, sign-in, sign-out and repeat identity. Local Google web client and external consent remain pending. Check protected CI for the complete platform matrix.
+
+The complete browser run passed 113 checks before the Google-first layout change. Four focused sign-in cases and all 11 bundled Worker checks passed after it, including separate developer, contributor and maintainer sessions at 360px. Google remains disabled in a sample-only preview until a dedicated local client is available. Real consent has not been observed.

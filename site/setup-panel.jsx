@@ -77,6 +77,16 @@ export function SetupPanel({ setup, resolved, navigate }) {
         <li>Open <code>http://127.0.0.1:3000</code> in your browser.</li>
       </ol>
     </div>
+    <details className="repair-tools">
+      <summary>Check your first workflow</summary>
+      <div className="run-commands">
+        <p>{setup.sample}</p>
+        {setup.steps.filter(step=>step.id==='accounts'||step.id.startsWith('workflow-')||step.id==='result').map(step=>
+          <p key={step.id}>{step.label}</p>)}
+        {!setup.workflow && <p>{resolved.template.presentation?.demo||resolved.template.description}</p>}
+        <p>Use PROJECT_PLAN.md for the checklist and README.md for verification commands.</p>
+      </div>
+    </details>
     <Diagnostics configuration={resolved.configuration.id} docker={docker} />
   </section>;
 }

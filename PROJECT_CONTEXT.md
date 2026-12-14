@@ -3,6 +3,10 @@ Start here, then read [active work](docs/ACTIVE_GOAL.md). Use [engineering notes
 
 Students, hackathon teams and developers can discover an original working full-stack project, run it locally, then give an agent only unfinished work. Prioritize a verified first workflow over catalog size. Keep discovery, composition, diagnostics and handoffs free and usable without login, paid AI or uploads. Use Craft Anything for research only. Keep upstream references read-only and preserve licenses.
 
+## Configuration and login review
+
+Read the latest completion matrix entry and docs/ACTIVE_GOAL.md before resuming. Keep real Google consent separate from local sample sessions. See the dedicated web client instructions in docs/STUDIO_5.md.
+
 ## Studio 5 handoff
 
 See [the review guide](docs/STUDIO_5.md) and the completion matrix. Use the sample preview on 4181 for normal review. The separate localhost OAuth preview requires a dedicated web client. Never send secrets in chat. Preserve fingerprints through ec75754.

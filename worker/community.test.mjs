@@ -550,6 +550,9 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  const callback='http://localhost:4182/api/auth/callback/google';
  const web={client_id:'fixture.apps.googleusercontent.com',client_secret:'fixture',redirect_uris:[callback]};
  assert.throws(()=>localCredentials({...web,redirect_uris:[]}));
+ assert.throws(()=>localCredentials({...web,redirect_uris:[callback,'https://example.org/login']}));
+ assert.throws(()=>localCredentials({...web,client_secret:' '}));
+ assert.throws(()=>localCredentials(web,{LOCAL_GITHUB_CLIENT_ID:'incomplete'}));
  const port=await availablePort();
  const preview=await startCommunityPreview({port,repositories:true,oauth:localCredentials(web)});
  t.after(()=>preview.close());
@@ -557,6 +560,41 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  assert.equal((await post('/api/v1/community-preview/session',{role:'maintainer'})).status,404);
  const status=await (await fetch(preview.origin+'/api/v1/status')).json();
  assert.deepEqual(status.providers,['google']);assert.equal(status.demo,false);
- const {url}=await (await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',disableRedirect:true})).json();
+ const start=await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',errorCallbackURL:preview.origin+'/login/?failed=1',disableRedirect:true});
+ const {url}=await start.json();
+ const state=new URL(url).searchParams.get('state');
+ const cookie=start.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+ const cancelled=await fetch(preview.origin+'/api/auth/callback/google?'+new URLSearchParams({state,error:'access_denied'}),{headers:{cookie},redirect:'manual'});
+ assert.equal(cancelled.status,302);
+ assert.equal(new URL(cancelled.headers.get('location')).searchParams.get('failed'),'1');
  assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
+});
+
+test('mobile login puts Google above the three isolated temporary roles', {timeout:45000},async t=>{
+ const preview=await startCommunityPreview({port:await availablePort(),repositories:true});
+ t.after(()=>preview.close());
+ const {chromium}=await import('../site/node_modules/playwright/index.mjs');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const ids=new Set();
+ for(const role of ['developer','contributor','maintainer']){
+   const page=await browser.newPage({viewport:{width:360,height:820}});
+   page.setDefaultTimeout(8000);
+   await page.goto(preview.origin+'/login/');
+   const first=page.locator('.auth-options button').first();
+   await first.waitFor();
+   assert.equal(await first.innerText(),'Continue with Google');
+   assert.ok(await first.isDisabled());
+   const roles=page.getByRole('region',{name:'Local test accounts'});
+   assert.equal(await roles.getByRole('button').count(),3);
+   assert.ok((await first.boundingBox()).y<(await roles.boundingBox()).y);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await roles.getByRole('button',{name:'Try as '+role}).click();
+   await page.getByText('My projects',{exact:true}).waitFor();
+   const session=await (await page.request.get(preview.origin+'/api/auth/get-session')).json();
+   assert.ok(session.user.id);
+   ids.add(session.user.id);
+   await page.close();
+ }
+ assert.equal(ids.size,3);
 });
