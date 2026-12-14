@@ -34,7 +34,7 @@ test('all themed hosts package record routes and reject unsafe or circular model
  for(const model of [{...m,parent:m.id},{...m,id:'x;drop'},{...m,fields:[...m.fields,...m.fields]}])await assert.rejects(build('practice',[model]));
 });
 for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP preserves records and parent constraints',async t=>{
- const {files}=await build(id,[m,{...m,id:'notes',parent:'entries',remove:false}]);
+ const {files}=await build(id,[{...m,fields:[{...m.fields[0],unique:true}]},{...m,id:'notes',parent:'entries',remove:false},{...m,id:'links',parent:'entries',peer:'notes'}]);
  const cwd=fs.mkdtempSync(resolve('.verify-record-'));
  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true,maxRetries:4}));
  for(const [p,v] of inspectArchive(archiveProject(files))){
@@ -70,6 +70,11 @@ for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP p
    assert.equal((await call('entries','POST',{...data,cost:'bad'})).status,400);
    assert.equal((await call('entries/1','PUT',data)).status,200);
    assert.equal((await call('notes','POST',{...data,parent_id:1})).status,201);
+   assert.equal((await call('entries','POST',data)).status,409);
+   const link={...data,parent_id:1,peer_id:1};
+   assert.equal((await call('links','POST',link)).status,201);
+   assert.equal((await call('links','POST',link)).status,409);
+   assert.equal((await call('links/1','PUT',{...link,peer_id:999})).status,409);
    assert.equal((await call('entries/1','DELETE')).status,409);
    assert.equal((await call('notes/1','DELETE')).status,404);
   }finally{if(child.exitCode===null){const stopped=once(child,'exit');child.kill();await stopped;}}

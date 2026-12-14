@@ -36,6 +36,7 @@ export async function catalogBaseline(project) {
     import('./baselines/catalog-444a31c.json', { with: { type: 'json' } }),
     import('./baselines/catalog-e246bda.json', { with: { type: 'json' } }),
     import('./baselines/catalog-3ed0689.json', { with: { type: 'json' } }),
+    import('./baselines/catalog-4e58df9.json', { with: { type: 'json' } }),
     import('./baselines/catalog-7d86929.json', { with: { type: 'json' } }),
   ]);
   return snapshots.map(item=>item.default).reverse().filter(({ schemaVersion }) => schemaVersion === 1)
