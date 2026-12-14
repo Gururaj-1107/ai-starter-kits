@@ -66,13 +66,16 @@ function StackSummary({ modules }) {
   </dl>;
 }
 
-function ScreenshotPreview({ name, presentation }) {
+function ScreenshotPreview({ template: { id, name, presentation } }) {
   const dialog = useRef(null);
   const image = siteHref(presentation.screenshot);
   return <>
-    <button type="button" aria-haspopup="dialog" aria-label={`Open full screenshot of ${name}`}
+    <button type="button" className="catalog-gallery-media" data-starter={id} aria-haspopup="dialog" aria-label={`Open full screenshot of ${name}`}
       onClick={() => dialog.current.showModal()}>
-      <img src={image} alt={presentation.alt} loading="lazy" />
+      <img src={image} alt={presentation.alt} />
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" />
+      </svg>
     </button>
     <dialog ref={dialog} className="screenshot-dialog" aria-label={`Screenshot of ${name}`}>
       <form method="dialog"><button type="submit" className="secondary">Close screenshot</button></form>
@@ -166,8 +169,11 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
-        <QualityBadge score={starterQuality(template)} />
         <h1 id="configure-heading" tabIndex={-1}><span className="sr-only">Configure </span>{template.name}</h1>
+        <div className="template-meta">
+          {template.discovery?.genre && <span>{template.discovery.genre}</span>}
+          <QualityBadge score={starterQuality(template)} />
+        </div>
         <p className="template-summary">{template.description}</p>
         <div className="detail-actions">
           {liveDemo && <a className="primary"
@@ -178,14 +184,17 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             Try live demo
           </a>}
           <a className={liveDemo ? 'secondary' : 'primary'} href="#export-heading">
-            Go to download <span aria-hidden="true">↓</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
+            Download options
           </a>
           {walkthroughStarters.has(template.id) && <button type="button" className="text-button" id="try-walkthrough"
             aria-expanded={walkthrough === template.id} onClick={() => setWalkthrough(template.id)}>Try sample walkthrough</button>}
         </div>
       </div>
       {template.presentation && <figure className="template-preview">
-        <ScreenshotPreview name={template.name} presentation={template.presentation} />
+        <ScreenshotPreview template={template} />
       </figure>}
     </div>
     {walkthrough === template.id && <Suspense fallback={<p role="status">Opening walkthrough…</p>}>
