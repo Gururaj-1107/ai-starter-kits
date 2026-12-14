@@ -66,7 +66,7 @@ test('local workflow validates input and preserves reviewed data after restart',
     const restart = async () => { await stop(); await start(); };
     if (['accessibility-remediation', 'field-inspection', 'dataset-labeling'].includes(kind)) {
       await (await import('./resume-local-harness.mjs')).verifyResumeLocal(kind, origin, restart);
-    } else if (['assets','career','experiment-tracker','roadmap','practice','construction','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling','public-changelog'].includes(kind)) {
+    } else if (['joblog','examprep','assets','career','experiment-tracker','roadmap','practice','construction','subscription-planner','hackathon-team', 'incident-status', 'recipe-scaling','public-changelog'].includes(kind)) {
       await (await import('./delivery-local-harness.mjs')).verifyDeliveryLocal(kind, origin, restart);
     } else await (await import('./discovery-local-harness.mjs')).discoveryLocal[kind](origin, restart);
   }

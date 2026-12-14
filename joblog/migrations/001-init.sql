@@ -1,0 +1,8 @@
+BEGIN;
+CREATE TABLE jobs(id INTEGER PRIMARY KEY,company TEXT NOT NULL,title TEXT NOT NULL,followup TEXT NOT NULL,stage TEXT NOT NULL DEFAULT 'Applied');
+CREATE TABLE events(id INTEGER PRIMARY KEY,job INTEGER NOT NULL REFERENCES jobs,stage TEXT NOT NULL,day TEXT NOT NULL);
+CREATE TRIGGER first_event AFTER INSERT ON jobs BEGIN
+ INSERT INTO events(job,stage,day) VALUES(new.id,new.stage,date('now'));
+END;
+PRAGMA user_version=1;
+COMMIT;

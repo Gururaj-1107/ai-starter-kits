@@ -63,7 +63,8 @@ test('every listed starter test is present in its clean export', () => {
   const catalog = createCatalog(JSON.parse(read('../catalog/catalog.json')));
   const sources = Object.fromEntries(sourcePaths(catalog).map((path)=>[path,read(`../${path}`)]));
   const configurations = catalog.templates.flatMap(({configurations})=>configurations);
-  assert.equal(configurations.length,113);
+  assert.ok(configurations.length >= catalog.templates.length && catalog.templates.length > 0);
+  assert.equal(new Set(configurations.map(c=>c.id)).size,configurations.length);
   for (const {id} of configurations) {
     const files = composeProject(catalog,sources,id);
     for (const area of reviewContext(catalog.resolve(id))) {

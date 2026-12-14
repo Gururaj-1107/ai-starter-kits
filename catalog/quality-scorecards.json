@@ -1,8 +1,343 @@
 {
   "starters": {
+    "matching": {
+      "version": "0.1.0",
+      "baselineId": "246c45dc3fdd7b5088b1a5e36a9cd6573c9cc89fab511e5085ef95de15ea8907",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": {
+            "rating": 3,
+            "note": "Post skill openings, compare availability and accept team invitations across accounts."
+          },
+          "ui": {
+            "rating": 3,
+            "note": "Shared responsive workbench with domain-specific forms. Limited visual customization."
+          },
+          "ux": {
+            "rating": 3,
+            "note": "Post an opening with a skill and a time slot. Guided challenge available. Independent trials pending."
+          },
+          "code": {
+            "rating": 3,
+            "note": "Typed React entry and parameterized database statements."
+          },
+          "performance": {
+            "rating": 2,
+            "note": "Small sample dataset only. No sustained load measurements."
+          },
+          "security": {
+            "rating": 3,
+            "note": "Role checks and account-scoped writes. External review pending."
+          },
+          "architecture": {
+            "rating": 3,
+            "note": "PostgreSQL constraints with role-based API and separate workflow queries."
+          },
+          "reliability": {
+            "rating": 3,
+            "note": "The first accepted invitation fills the opening."
+          },
+          "scalability": {
+            "rating": 2,
+            "note": "Single application instance with unpaginated lists."
+          },
+          "responsiveness": {
+            "rating": 2,
+            "note": "Shared responsive shell. Independent device testing pending."
+          },
+          "accessibility": {
+            "rating": 2,
+            "note": "Labelled form controls. Assistive technology review pending."
+          },
+          "innovation": {
+            "rating": 3,
+            "note": "Apply as a builder, invite as captain and accept as the builder."
+          },
+          "testing": {
+            "rating": 3,
+            "note": "Exported workflow checks include validation and persisted state on restart."
+          },
+          "documentation": {
+            "rating": 3,
+            "note": "Setup guide, task context and test command included."
+          }
+        },
+        "testedConfiguration": "matching-docker-auth",
+        "reviewedOn": "2026-12-14"
+      }
+    },
+    "lostfound": {
+      "version": "0.1.0",
+      "baselineId": "352be2dd2fe558e8c2aeae59d36f93989cf01f27285122449954918740da2e11",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": {
+            "rating": 3,
+            "note": "List recovered items, review private proof of ownership and confirm campus handovers."
+          },
+          "ui": {
+            "rating": 3,
+            "note": "Shared responsive workbench with domain-specific forms. Limited visual customization."
+          },
+          "ux": {
+            "rating": 3,
+            "note": "List a found item and a campus location. Guided challenge available. Independent trials pending."
+          },
+          "code": {
+            "rating": 3,
+            "note": "Typed React entry and parameterized database statements."
+          },
+          "performance": {
+            "rating": 2,
+            "note": "Small sample dataset only. No sustained load measurements."
+          },
+          "security": {
+            "rating": 3,
+            "note": "Role checks and account-scoped writes. External review pending."
+          },
+          "architecture": {
+            "rating": 3,
+            "note": "PostgreSQL constraints with role-based API and separate workflow queries."
+          },
+          "reliability": {
+            "rating": 3,
+            "note": "Only the finder and claimant can see the proof."
+          },
+          "scalability": {
+            "rating": 2,
+            "note": "Single application instance with unpaginated lists."
+          },
+          "responsiveness": {
+            "rating": 2,
+            "note": "Shared responsive shell. Independent device testing pending."
+          },
+          "accessibility": {
+            "rating": 2,
+            "note": "Labelled form controls. Assistive technology review pending."
+          },
+          "innovation": {
+            "rating": 3,
+            "note": "Request return as claimant. As finder, check the proof before confirming the handover."
+          },
+          "testing": {
+            "rating": 3,
+            "note": "Exported workflow checks include validation and persisted state on restart."
+          },
+          "documentation": {
+            "rating": 3,
+            "note": "Setup guide, task context and test command included."
+          }
+        },
+        "testedConfiguration": "lostfound-docker-auth",
+        "reviewedOn": "2026-12-14"
+      }
+    },
+    "sharedcost": {
+      "version": "0.1.0",
+      "baselineId": "84435bd33e8105876e24fa35dd77c8b9b3d86754542819a110500df9717e5857",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": {
+            "rating": 3,
+            "note": "Split subscription renewals across group members, report settlements and reconcile cents without processing payments."
+          },
+          "ui": {
+            "rating": 3,
+            "note": "Shared responsive workbench with domain-specific forms. Limited visual customization."
+          },
+          "ux": {
+            "rating": 3,
+            "note": "Split a renewal between member and friend using their account IDs. Guided challenge available. Independent trials pending."
+          },
+          "code": {
+            "rating": 3,
+            "note": "Typed React entry and parameterized database statements."
+          },
+          "performance": {
+            "rating": 2,
+            "note": "Small sample dataset only. No sustained load measurements."
+          },
+          "security": {
+            "rating": 3,
+            "note": "Role checks and account-scoped writes. External review pending."
+          },
+          "architecture": {
+            "rating": 3,
+            "note": "PostgreSQL constraints with role-based API and separate workflow queries."
+          },
+          "reliability": {
+            "rating": 3,
+            "note": "Remainder cents go to the first IDs in sorted order."
+          },
+          "scalability": {
+            "rating": 2,
+            "note": "Single application instance with unpaginated lists."
+          },
+          "responsiveness": {
+            "rating": 2,
+            "note": "Shared responsive shell. Independent device testing pending."
+          },
+          "accessibility": {
+            "rating": 2,
+            "note": "Labelled form controls. Assistive technology review pending."
+          },
+          "innovation": {
+            "rating": 3,
+            "note": "Report a settlement as member and confirm it as organizer. No money moves."
+          },
+          "testing": {
+            "rating": 3,
+            "note": "Exported workflow checks include validation and persisted state on restart."
+          },
+          "documentation": {
+            "rating": 3,
+            "note": "Setup guide, task context and test command included."
+          }
+        },
+        "testedConfiguration": "sharedcost-docker-auth",
+        "reviewedOn": "2026-12-14"
+      }
+    },
+    "joblog": {
+      "version": "0.1.0",
+      "baselineId": "479de98bffc44a56f27de8f479784cdec71b6fc19d9fc023f97772cfc8049c76",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": {
+            "rating": 3,
+            "note": "Log recruiting stages, plan interviews and prioritize due follow-ups with a dated application timeline."
+          },
+          "ui": {
+            "rating": 3,
+            "note": "Shared responsive workbench with domain-specific forms. Limited visual customization."
+          },
+          "ux": {
+            "rating": 3,
+            "note": "Track an application with a follow-up date. Guided challenge available. Independent trials pending."
+          },
+          "code": {
+            "rating": 3,
+            "note": "Typed React entry and parameterized database statements."
+          },
+          "performance": {
+            "rating": 2,
+            "note": "Small sample dataset only. No sustained load measurements."
+          },
+          "security": {
+            "rating": 2,
+            "note": "Loopback host and request origin checks. Single user only."
+          },
+          "architecture": {
+            "rating": 3,
+            "note": "Single-process SQLite service with a startup migration."
+          },
+          "reliability": {
+            "rating": 3,
+            "note": "The timeline retains each change and closes finished applications."
+          },
+          "scalability": {
+            "rating": 1,
+            "note": "Single application instance with unpaginated lists."
+          },
+          "responsiveness": {
+            "rating": 2,
+            "note": "Shared responsive shell. Independent device testing pending."
+          },
+          "accessibility": {
+            "rating": 2,
+            "note": "Labelled form controls. Assistive technology review pending."
+          },
+          "innovation": {
+            "rating": 3,
+            "note": "Schedule an interview and record an offer or rejection."
+          },
+          "testing": {
+            "rating": 3,
+            "note": "Exported workflow checks include validation and persisted state on restart."
+          },
+          "documentation": {
+            "rating": 3,
+            "note": "Setup guide, task context and test command included."
+          }
+        },
+        "testedConfiguration": "joblog-local",
+        "reviewedOn": "2026-12-14"
+      }
+    },
+    "examprep": {
+      "version": "0.1.0",
+      "baselineId": "99507ffc3caaca8ae35c996b4839503185fbb5e49674fe037221f7ce6537afc3",
+      "report": {
+        "rubricVersion": 1,
+        "factors": {
+          "functionality": {
+            "rating": 3,
+            "note": "Record practice scores, highlight weak topics and space reviews ahead of the exam date."
+          },
+          "ui": {
+            "rating": 3,
+            "note": "Shared responsive workbench with domain-specific forms. Limited visual customization."
+          },
+          "ux": {
+            "rating": 3,
+            "note": "Add a topic and its exam date. Guided challenge available. Independent trials pending."
+          },
+          "code": {
+            "rating": 3,
+            "note": "Typed React entry and parameterized database statements."
+          },
+          "performance": {
+            "rating": 2,
+            "note": "Small sample dataset only. No sustained load measurements."
+          },
+          "security": {
+            "rating": 2,
+            "note": "Loopback host and request origin checks. Single user only."
+          },
+          "architecture": {
+            "rating": 3,
+            "note": "Single-process SQLite service with a startup migration."
+          },
+          "reliability": {
+            "rating": 3,
+            "note": "Lower scores shorten the interval. The review stays on or before the exam."
+          },
+          "scalability": {
+            "rating": 1,
+            "note": "Single application instance with unpaginated lists."
+          },
+          "responsiveness": {
+            "rating": 2,
+            "note": "Shared responsive shell. Independent device testing pending."
+          },
+          "accessibility": {
+            "rating": 2,
+            "note": "Labelled form controls. Assistive technology review pending."
+          },
+          "innovation": {
+            "rating": 3,
+            "note": "Record a practice percentage and compare the next review with the exam date."
+          },
+          "testing": {
+            "rating": 3,
+            "note": "Exported workflow checks include validation and persisted state on restart."
+          },
+          "documentation": {
+            "rating": 3,
+            "note": "Setup guide, task context and test command included."
+          }
+        },
+        "testedConfiguration": "examprep-local",
+        "reviewedOn": "2026-12-14"
+      }
+    },
     "grocery": {
       "version": "0.4.1",
-      "baselineId": "c1a9c37582ac5bebb549ee9ee4fd1c1a241d884e8eccc4a7a7122b0093caa907",
+      "baselineId": "b98b786bd8d5dbeafc937a12a2f8a8b252191dad42d876441c2e862b20549642",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -27,7 +362,7 @@
     },
     "retail": {
       "version": "0.2.0",
-      "baselineId": "c1e2cff5dad46da0f6ee3bf4adb06bf37627e193957eb24a773098e4cf12ad3f",
+      "baselineId": "044c909039556d5fbff2dcae7d1e8765e9aadf8bad0c333e129b22b296fd0d6e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -52,7 +387,7 @@
     },
     "employees": {
       "version": "0.2.0",
-      "baselineId": "1dce020a7d88797f295b46ecc1f43a067e3f483a9496503b40072fbaa4e65f73",
+      "baselineId": "37bf195b77dfe9eb5ac75e97316e47033c807298d6063ff9553fc887f149a343",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -77,7 +412,7 @@
     },
     "chat": {
       "version": "0.1.0",
-      "baselineId": "e59f4f94595a142f7c7372b1bfab1333e72689806d17aa1de49311790077e05b",
+      "baselineId": "c21720b1879bfd19f6fa67ea6378ca6460f62b02c3c844c7874fdf498f996e14",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -177,7 +512,7 @@
     },
     "supplier-quotes": {
       "version": "0.1.0",
-      "baselineId": "693f0388beeb36bb83299b61a69da643a641c34ff93a008244ad9607042c7168",
+      "baselineId": "20ee6db35271d5952e1b47ef712b242bed20a62aae81222db02e23ea2dbea347",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -202,7 +537,7 @@
     },
     "inventory": {
       "version": "0.2.0",
-      "baselineId": "5703b09ed1cff5801dc1f7e9892f6a34878a6c23779b6883d0544a8212005f4d",
+      "baselineId": "6e4eaec8365c63ef1edd3b4a60d782345b2419ac3270adf7ae10419b9e694c0f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -227,7 +562,7 @@
     },
     "print-jobs": {
       "version": "0.1.0",
-      "baselineId": "4df138fb50278a79fecc79015b4ea870e89c979bc3044554b16f8e9c548e696b",
+      "baselineId": "71b6ad51ad8cdc04ef346ef0216e44cb8d8d4630d93db196d8fe03f14014aa96",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -252,7 +587,7 @@
     },
     "translation-review": {
       "version": "0.1.0",
-      "baselineId": "4ccf39c4223dcb1deb728aa89e8cf15aac578eb9e8d2528104460070cf972ce9",
+      "baselineId": "786cfa2c8178a3283d3e615c4ed4985e4e66ce865cc6fc51c2e3796f59cd7242",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -277,7 +612,7 @@
     },
     "plant-care": {
       "version": "0.1.0",
-      "baselineId": "a28f638255dc4afb6d0c5311e9622e9037bb6d84ad4b53b1492b22171372159e",
+      "baselineId": "ebaa761e82698b011f9bf4d0b6058e841818245db2e29854853c840a489b8595",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -302,7 +637,7 @@
     },
     "incidents": {
       "version": "0.1.0",
-      "baselineId": "2740a90b8b5810882c302b1172c5810438e08a8dca69b1d45b025f0ff3e96d58",
+      "baselineId": "f3f87ebaaf04f97c4877f00fc39b295779711f723af1a4ab73476983f082bae1",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -327,7 +662,7 @@
     },
     "assignments": {
       "version": "0.1.0",
-      "baselineId": "f636052094aac4dfc6be3b5c55c9d18207616815ed256c26fc213eec4c52598f",
+      "baselineId": "3fecce1bcae4fb1d1d31ad26cadff211db27c06e7a0ad1847cf8348dcd409413",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -352,7 +687,7 @@
     },
     "events": {
       "version": "0.1.0",
-      "baselineId": "201db249a14363d9a5b256654fc2505fa310b8658d71ae5fe0f78e8b65366eca",
+      "baselineId": "9b35ec583a21726a3b7cfbf82fac402f7639b83415ca7e7d9732571b2449d820",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -377,7 +712,7 @@
     },
     "lending": {
       "version": "0.1.0",
-      "baselineId": "bec64297e2fb8b0f400b6d5efbe2df6c8eaabcbf1d0bb0958b4283462e9f0090",
+      "baselineId": "4a4ea5f6373e9fb90a5da1ff91aac797c85bb0e4750c8b437c69916e42419d2d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -402,7 +737,7 @@
     },
     "volunteers": {
       "version": "0.1.0",
-      "baselineId": "3ad9dda099a730509a37c743e72170a2071ed5b366990de443ea6b3993e770da",
+      "baselineId": "ffacbd4a9f7430c2971644e27dc415133c55d9e3c49061cae6b3dc2e0c451ea5",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -427,7 +762,7 @@
     },
     "study-planner": {
       "version": "0.1.0",
-      "baselineId": "7c1927ef3d09d345b6e8327b66838035280c06c9193b0fd2ad2a0bc94ce597b7",
+      "baselineId": "3b9cd844a3bd74ecf027757da904b2be827419fcb350b88778efcb2ae32cc1eb",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -452,7 +787,7 @@
     },
     "csv-review": {
       "version": "0.1.0",
-      "baselineId": "3d13dc563fd7d96fa0f222825c35adbf648948adbd97fd671f8c19e88a3d0824",
+      "baselineId": "f8956ccea09f4a536755fe0250fd70c2e0820bb2a87e438ddb5c4524fbcc41d9",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -477,7 +812,7 @@
     },
     "appointments": {
       "version": "0.1.0",
-      "baselineId": "8e25ac36972f04362d36081cc58591550c0cabb62d7c96b18af1dc99cbadf095",
+      "baselineId": "6009982377643c256ab95356b1e659a6a2ffa4b892001cbc9c066cd791cde333",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -502,7 +837,7 @@
     },
     "reading-library": {
       "version": "0.1.0",
-      "baselineId": "85b3c1fde22792628a8d030ae9281122c54c1402f399f33dc352b0e61b8e9f34",
+      "baselineId": "e280579dfc6ad026a702be89b5b324cad79985d01f2cac16eea5e04121d2084c",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -527,7 +862,7 @@
     },
     "budget-ledger": {
       "version": "0.1.0",
-      "baselineId": "38149bb65fca54efd3e1e7534c46be047701cbd8218d97f0abc8590da9882a8f",
+      "baselineId": "76fa98fbc82aac1f2d07d5246e545eec6d7ce187d33bdb15855cfb963804aa67",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -552,7 +887,7 @@
     },
     "grant-tracker": {
       "version": "0.1.0",
-      "baselineId": "8b953465768334251a57eb5b7184015c964509e9c1b8fe51493cf3a3dd9caccb",
+      "baselineId": "dbe66e60ba133bf26231a3c8ff2fb1b3cf83ddc901d4a009315d5bb469e2684d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -577,7 +912,7 @@
     },
     "classroom-quiz": {
       "version": "0.1.0",
-      "baselineId": "06c971e994edc7d9d6c657def840fdaf2a36a4c50cb555f1b4f25548e67a543a",
+      "baselineId": "d98ab3ea734872f0c0cef066cca8cda54fb7d9ac85a389392d76d47bcb32ad0f",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -602,7 +937,7 @@
     },
     "publishing-desk": {
       "version": "0.1.0",
-      "baselineId": "e37bf25b22f0475d2f91de98e990809b2397f26d74ded0cd9aa9faae7a0a3d5d",
+      "baselineId": "d1da0e778507883d1792db49b36c87fdd23f3a6614537fccbd548902b36b17e7",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -627,7 +962,7 @@
     },
     "accessibility-remediation": {
       "version": "0.1.0",
-      "baselineId": "4252b174cfa8483d6f1d86e2055b7e9f05e61f2ec3d1089d6d62a5e209cf7b95",
+      "baselineId": "c475e29d8d6d141f3c452dcbcd2a529400617f53298b4a29da48a21b10570405",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -652,7 +987,7 @@
     },
     "field-inspection": {
       "version": "0.1.0",
-      "baselineId": "90c61d378b5f9c33e51cd0b3a231e305e502be8b6252380952c6cdde897d2000",
+      "baselineId": "72848d1254e61da84130f377dbf4e6e408d4f5375de40bfa97152916ed6e5c99",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -677,7 +1012,7 @@
     },
     "dataset-labeling": {
       "version": "0.1.0",
-      "baselineId": "48e14062fb7fbd3ed59e50fbc21ab189a5df2ce50c2c32c50f1ea468f58abdf0",
+      "baselineId": "b730816e5b3d78379ec0decb029a48f81ec794afb6e9d0224cf69cc48d3ef327",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -702,7 +1037,7 @@
     },
     "conference-review": {
       "version": "0.1.0",
-      "baselineId": "bee9e25d336752f4a09a0ede69aff453d61ac92178608f5692afc317bb1efc16",
+      "baselineId": "66ebc42fb6683cb77d5e8cebb9d3d9b1d7d991f69445dbc75fb9df6c7a7c509e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -727,7 +1062,7 @@
     },
     "procedure-acknowledgment": {
       "version": "0.1.0",
-      "baselineId": "bae41917a286b89ad2df2d457b3a5be0052ca792a647406137263ea38047b42b",
+      "baselineId": "c9abcf62dd9396eae18c429343da9b6bdc6988ec14df630db6bc8a88e0c6596a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -752,7 +1087,7 @@
     },
     "recipe-scaling": {
       "version": "0.1.0",
-      "baselineId": "0442ab1d0bd4c4484207179e70d28538fdb0839208d5637f29b7a43dc36d580e",
+      "baselineId": "97abd6f78ccc7e26b51fe5e7c4a5ec435431f9236f43aa3564164537eafd3a46",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -777,7 +1112,7 @@
     },
     "public-changelog": {
       "version": "0.1.0",
-      "baselineId": "6127aeba8c5d82b3f03902e3556a94c6036aeec11a02ab62514c9a868b5b9f06",
+      "baselineId": "6273aa5f708dbbd0b884aa280589a9414f6bddbebfa501d519c48557b983201d",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -802,7 +1137,7 @@
     },
     "resource-directory": {
       "version": "0.1.0",
-      "baselineId": "8957b4be34c90e8fb0ccb080f53d1b8dfd14c6095532a523aaa9562c9efde41f",
+      "baselineId": "de35556f35765f38e55a532cbfe22c6d2fb900d63ad3117d2e410c2b18360076",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -827,7 +1162,7 @@
     },
     "training-matrix": {
       "version": "0.1.0",
-      "baselineId": "491f21b14e1cb211f273ef65da76533e18a562c2b7c4a07763f466e6b56fe3e2",
+      "baselineId": "f37338eaeac3b1930614d10073ab7fcbca88fe6c3daf298660346e8b5fdbefa1",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -852,7 +1187,7 @@
     },
     "hackathon-team": {
       "version": "0.1.0",
-      "baselineId": "51b39143b97657354c07d61215aa7b574f62278cef3ca19e311fdf9c72861667",
+      "baselineId": "f9b917d1d746f53c0e3ef7b93df4ca19ee384d52e0baa7f3920ddf5befc2b47b",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -877,7 +1212,7 @@
     },
     "incident-status": {
       "version": "0.1.0",
-      "baselineId": "bd0b87d1f638c1c9009365e797609e3bbd80c6e54c512c64232fefe7fe5bf903",
+      "baselineId": "50cb2dd80a7429052993536d7f108c6802649a04f56ac50b37f9b359ebccb3e0",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -902,7 +1237,7 @@
     },
     "equipment-lending": {
       "version": "0.1.0",
-      "baselineId": "75afcf8571fecb1a6267194bfdb5ce7635fdadc69bf12f0973fff0ca0ce968cd",
+      "baselineId": "c200b4930a06f04fef8848ed8a34f98b8a1850eb4933f4e475fbc4f0279e6827",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -927,7 +1262,7 @@
     },
     "feedback-roadmap": {
       "version": "0.1.0",
-      "baselineId": "aa2a55eedeba6aa4308a319f00bfda5b92ae285863f0aef9c9be038000506b36",
+      "baselineId": "9c293ae5439f9a25c5b9e0906b50c1194525c8d01746743370e922132f4e7415",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1027,7 +1362,7 @@
     },
     "subscription-planner": {
       "version": "0.1.0",
-      "baselineId": "b86086c2992daa851e72b7566c56380396502676f99bc5760b072857b23276a2",
+      "baselineId": "deb660c889ada339edf28e39c0a8a49777c11676bd9f777513e5c417be4af039",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1052,7 +1387,7 @@
     },
     "experiment-tracker": {
       "version": "0.1.0",
-      "baselineId": "62848660e21d77dc8ebf1bd8af3f31d4cb2e73889fcf1ca39d04dc014c37d745",
+      "baselineId": "4ac925be23be47306b4257f0c73d4266208b1d75268f742d76fbb715f2a787a5",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1077,7 +1412,7 @@
     },
     "hackathon-judging": {
       "version": "0.1.0",
-      "baselineId": "aa4398afaef32659eb6cde41c9d52ee3060474c723b0d1e9fc75d025c3096ff1",
+      "baselineId": "9b505deb81498820ec10429c9632616d080f6bc90b220241e5c92d049af0b13e",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1102,7 +1437,7 @@
     },
     "service-sla": {
       "version": "0.1.0",
-      "baselineId": "3ff2885677ee8acdcbaae3daa489c5575d917a05ab31e3b287e558a19e4fbb6a",
+      "baselineId": "be3bedf3dbde54070e284d3bbae8ae8a29043ec2aacd3c357bdbc6a7f41fab4a",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1127,7 +1462,7 @@
     },
     "practice": {
       "version": "0.1.0",
-      "baselineId": "132144f6c4529523799588a978a4ec59aadad89b2d7aadb10ebdd10ce3c6dac6",
+      "baselineId": "7d05c34bcaa995b604d463e9114811869028e98da490275076bb70932edd9ff3",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1152,7 +1487,7 @@
     },
     "construction": {
       "version": "0.1.0",
-      "baselineId": "7b595ad63d30c7d8f9d2a2a864fa81cf3fd0dcbbf7495da0af59468d4ec5da12",
+      "baselineId": "b7cb34dfd0b9bfcebb8dc2b6f90d41c01da3f3a5eb5f63ad19ce6e75f2a02dd8",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1177,7 +1512,7 @@
     },
     "recruitment": {
       "version": "0.1.0",
-      "baselineId": "920d246c3603f236e3bb1edeede57b73491267f9e6bddad9955266364b5ad372",
+      "baselineId": "abf3063365775331e88ca88e9eaef5a1c448cdc253189c0d41d81d3d93c17d83",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1202,7 +1537,7 @@
     },
     "restaurant": {
       "version": "0.1.0",
-      "baselineId": "53d1c0989836c3e8e197dfb62b485226447a157bbc9310e87f663fd6f0826258",
+      "baselineId": "3b841ef14ddd5d5d0b43302e5f6cf8f6164d7bb7d9347d4d85e16a0f2b3825a8",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1248,7 +1583,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "009d7af65c7de9691ba0ea779a4a0ab4de2c7755bab4ef5a47871aec6d8f0bbf"
+      "baselineId": "93da9238bbf02d15037c97e9568d14e7ccc1b8ca20e75415664b36a71816e74e"
     },
     "freelance": {
       "report": {
@@ -1273,7 +1608,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "6e2f684b18e15079e430f05759a6638bbdbd1ee3dfb64923b5d9a0837a4da5f7"
+      "baselineId": "6d66013fac33d1ac5104245ecf14352b77581e6c0b61c8c4cd68ac010ed5ffe8"
     },
     "warehouse": {
       "report": {
@@ -1298,7 +1633,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "91ed949b716f0c8e0183e9b6c088c7222b0c7aedc137fcc6a19c4497647d684d"
+      "baselineId": "34c3285b842c936fdc3fa4439f480bb71416b684940558124c586961c0b63316"
     },
     "submission": {
       "report": {
@@ -1323,7 +1658,7 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "c46d77cac61abcd0cb7053f1db40f62ebfd5dc29a80581b3bd6a1d378ba94555"
+      "baselineId": "56f8ac725bba7993944d5a69d4d3496b9940c4392c853be76a701aef8bc10d7d"
     },
     "roadmap": {
       "report": {
@@ -1348,11 +1683,11 @@
         "reviewedOn": "2026-12-13"
       },
       "version": "0.1.0",
-      "baselineId": "d64f5441c323278a4f7cbf84a15b50bed2b117a10f22912edb5168903f137bb7"
+      "baselineId": "0806ac24ca324a4e2d783b2321820bac1f4892d146562c8fba0ca20b5063dd5e"
     },
     "apartment": {
       "version": "0.1.0",
-      "baselineId": "f6818a53063a4fe285ff5b15450e3459e65d45b230beca4d58399c306f276858",
+      "baselineId": "60334b4796c895d2722d003df5a2c3857f01031b6118de6d55737a54d550d8cc",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1377,7 +1712,7 @@
     },
     "fleet": {
       "version": "0.1.0",
-      "baselineId": "f7fc09f2d4b9e6549a0e307d4b868801576d9641451bf78c37568edecd52735c",
+      "baselineId": "0fd67f2b74b67cd160834cfa141dafa7145a4a27c03730df2ee7848104d46839",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1402,7 +1737,7 @@
     },
     "research": {
       "version": "0.1.0",
-      "baselineId": "d0fd905b59c7170b79b071a57e46fbf832ed22e55e07e5fbae2ba7148d6abd59",
+      "baselineId": "1ff06ea2c994fa938648b19abe4c6abf0c8eeb8728a9df3a48be10901d2b7df7",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1427,7 +1762,7 @@
     },
     "assets": {
       "version": "0.1.0",
-      "baselineId": "058cffb05b8d64f7ffa8240d276bb560013356b608b2050f289187f9f989401c",
+      "baselineId": "f4f72c63103367c642effeeb3f496a823d985c11c0c1527eedf27f4d90a87a47",
       "report": {
         "rubricVersion": 1,
         "factors": {
@@ -1452,7 +1787,7 @@
     },
     "career": {
       "version": "0.1.0",
-      "baselineId": "90fa0d480355c2f8dc9014537f2313780a38ac7c5cde3029069004162a2f1750",
+      "baselineId": "2b9efc48b785e8d628cb174a0f5a4d5268f68f84cb454bb76533afd37f4d3227",
       "report": {
         "rubricVersion": 1,
         "factors": {
