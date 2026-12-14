@@ -2,8 +2,12 @@ import React,{useState} from 'react';
 import {trialResults,stages} from './trials.mjs';
 import {downloadArchive} from './archive.mjs';
 import './plan.css';
+import Dashboard from './benchmark-dashboard.jsx';
 
 export default function Trials(){
+ React.useEffect(()=>{
+   if(location.hash==='#benchmarks')document.getElementById('benchmarks')?.focus();
+ },[]);
  const [rows,set]=useState([]),[error,warn]=useState('');
  const result=trialResults(rows);
  function submit(e){
@@ -34,5 +38,6 @@ export default function Trials(){
  <p>Reported totals cannot establish savings without a matched comparison.</p>
  {rows.map((r,i)=><p key={i}>{r.kind} / {r.audience} / {r.outcome} / {r.blocker} <button onClick={()=>set(rows.filter((_,n)=>n!==i))}>Remove session {i+1}</button></p>)}
  <button disabled={!rows.length} onClick={()=>downloadArchive(JSON.stringify(result,null,2),'sessions.json','application/json')}>Download anonymous report</button>
+ <div id="benchmarks" tabIndex={-1}><Dashboard/></div>
  </section>;
 }

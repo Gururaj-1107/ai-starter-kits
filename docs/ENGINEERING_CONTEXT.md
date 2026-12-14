@@ -40,3 +40,6 @@ Studio 3 uses CONTEXT_INDEX.json to point at existing memory and task files. Res
 
 The five board starters share local-workspace/board-server.mjs with per-domain constraints. Run node site/capture-starters.mjs exchange rescue dispatch maintainer shiftboard on trusted code only. The production website uses demo adapters and lazily loaded browser database engines. Run npm run test:demos. Keep site/play code out of generated archives. Rerun benchmark, delivery-benchmark, resume-benchmark, repair-benchmark and context-benchmark after changes to exported code.
 Named drafts in site/local-shelf.jsx require explicit saves. IndexedDB stores at most 50 versions and 2 MB. Backup restore merges entries by UUID. The sprint worksheet uses the reviewed task order and is advisory.
+
+
+Studio 3 evidence lives in site/evidence.mjs and site/benchmark-dashboard.jsx under trials/#benchmarks. The 150-case benchmark uses 50 tasks at three paired intent/budget settings. Count cached tokens only once. Existing two-mode comparisons in site/usage.mjs remain supported. The browser tests cover network failure, retry, invalid imports and local-only use. The CI catalog job also exercises every demo. Keep production releases separate.

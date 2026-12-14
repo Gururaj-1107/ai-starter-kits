@@ -176,3 +176,6 @@ You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` 
 Start with Browse starters or import a local brief in Plan. Select a tested configuration, review the remaining requirements and download the starter. Extend local practice, construction or roadmap projects with a record diagram and joined tables. Download a time-boxed sprint plan for team assignments. In My workspace, explicitly save local versions and back them up before clearing browser storage.
 
 All 64 starters have interactive samples. These resettable demos use simulated identities and disposable browser storage. Test the actual database and permissions in the exported app. Five coordinator starters use local SQLite for one operator. They do not offer public sign-up. Continue project supports troubleshooting from log categories and a focused handoff from selected files. Open a copy of your ZIP and keep a backup before merging upgrades.
+
+
+Use **Compare token usage** in the footer to filter the synthetic context benchmark and inspect missed files. To compare real runs, download the blank CSV and follow the [measurement procedure](docs/USER_TRIALS.md). The file stays in your browser. A shorter prompt alone cannot establish total agent savings.

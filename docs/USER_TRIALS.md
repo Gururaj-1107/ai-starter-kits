@@ -35,3 +35,19 @@ Run a scratch workspace and an exported starter in separate sessions with the sa
 Open Usability sessions in the footer in a separate tab. Obtain consent, then record two sessions with each audience. Use a fictional idea and no identifying data. Use a stopwatch for discovery, setup, customization, export and resumption. Include the time to reopen the project and identify the next task. Record the first blocker even if coaching helps the participant finish.
 
 Only observed sessions count toward the study. The local worksheet defaults to Simulation. The extended flow counts independent sessions that finish all five stages within 900 seconds. Download the anonymous JSON before closing the worksheet. Voluntary token totals describe one session and cannot demonstrate savings. See the matched trial procedure above.
+
+
+## Four-mode comparison
+
+Use the footer link **Compare token usage**. The benchmark viewer covers 50 labeled tasks at 4,000 tokens, with debugging and refactoring variants at 3,000 and 2,000. Intent and budget change together. A filtered difference cannot isolate the effect of budget. Coverage is the fraction of expected file references selected. Reduction is the median of per-case percentage reductions in estimated input against the eligible project text. Review missing files before choosing a smaller budget.
+
+For agent measurements, use **Download blank worksheet**. Make four independent runs per task, with a clean workspace and no shared chat history. Keep task, agent, model, environment, tools and acceptance checks fixed. Use the same starter version across the last three modes.
+
+1. Start **scratch** with an empty project and describe the full outcome.
+2. Give **starter** the exported foundation and the remaining requirements.
+3. Give **optimized** the same foundation and the focused handoff.
+4. For **continued**, pause at a recorded intermediate step and resume from its checkpoint. Include both sessions in the totals.
+
+Enter actual reported input including cached tokens, output, the cached subset if available, retries and elapsed seconds. Use a new pair ID per repetition. Record all attempts including failures in the original study log. The viewer accepts only complete groups with all four checks passing. Report failure counts alongside any comparison to avoid hiding failures. Percentage change compares summed input plus output with scratch. Negative values indicate lower reported usage. No pricing or inference about other models is implied.
+
+The local importer accepts at most 50 groups in 64 KiB of plain CSV or a JSON array with the same keys. Keep IDs and descriptions as strings, use a boolean for passed, use integers for counts, and use null for unknown cached input in JSON. Avoid identifying data, logs, credentials and spreadsheet formulas. Clearing the comparison or leaving the page discards the results.
