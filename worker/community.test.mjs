@@ -550,6 +550,9 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  const callback='http://localhost:4182/api/auth/callback/google';
  const web={client_id:'fixture.apps.googleusercontent.com',client_secret:'fixture',redirect_uris:[callback]};
  assert.throws(()=>localCredentials({...web,redirect_uris:[]}));
+ assert.throws(()=>localCredentials({...web,redirect_uris:[callback,'https://example.org/login']}));
+ assert.throws(()=>localCredentials({...web,client_secret:' '}));
+ assert.throws(()=>localCredentials(web,{LOCAL_GITHUB_CLIENT_ID:'incomplete'}));
  const port=await availablePort();
  const preview=await startCommunityPreview({port,repositories:true,oauth:localCredentials(web)});
  t.after(()=>preview.close());
@@ -557,6 +560,12 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  assert.equal((await post('/api/v1/community-preview/session',{role:'maintainer'})).status,404);
  const status=await (await fetch(preview.origin+'/api/v1/status')).json();
  assert.deepEqual(status.providers,['google']);assert.equal(status.demo,false);
- const {url}=await (await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',disableRedirect:true})).json();
+ const start=await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',errorCallbackURL:preview.origin+'/login/?failed=1',disableRedirect:true});
+ const {url}=await start.json();
+ const state=new URL(url).searchParams.get('state');
+ const cookie=start.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+ const cancelled=await fetch(preview.origin+'/api/auth/callback/google?'+new URLSearchParams({state,error:'access_denied'}),{headers:{cookie},redirect:'manual'});
+ assert.equal(cancelled.status,302);
+ assert.equal(new URL(cancelled.headers.get('location')).searchParams.get('failed'),'1');
  assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
 });

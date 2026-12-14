@@ -134,6 +134,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
           const body = await requestBody(request, archiveBytes);
           if (!body) return sendJson(response, 413, { error: 'The upload exceeds 16 MiB.' });
           const result = await worker.dispatchFetch(url.href, { method: request.method, headers: request.headers,
+            redirect: 'manual',
             body: body.length ? body : undefined });
           const headers = Object.fromEntries(result.headers);
           const cookies = result.headers.getSetCookie();

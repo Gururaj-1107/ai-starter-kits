@@ -1,18 +1,31 @@
 import React,{useEffect,useState} from 'react';
 import {routeHref} from './routes.mjs';
-import {authorize,changed,useIdentity,workspaceRequest as api,logout} from './session';
+import {authorize,PopupBlocked,type Provider,changed,useIdentity,workspaceRequest as api,logout} from './session';
 import './account.css';
 
 export function SignIn({done}:{done?:()=>void}){
  const {providers,demo,mode}=useIdentity();
  const [busy,set]=useState(false),[error,warn]=useState('');
+ const [blocked,offer]=useState<Provider|null>(null);
+ async function login(provider:Provider,here=false){
+  offer(null);set(true);warn('');
+  try{await authorize(provider,false,here);if(!here)done?.()}
+  catch(e){if(e instanceof PopupBlocked)offer(provider);warn((e as Error).message)}
+  finally{set(false)}
+ }
  async function run(action:()=>Promise<void>){
   set(true);warn('');
   try{await action();done?.()}catch(e){warn((e as Error).message)}finally{set(false)}
  }
  return <div className="auth-options">
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
- {providers.map(p=><button disabled={busy} className="secondary" key={p} onClick={()=>run(()=>authorize(p))}>Continue with {p==='github'?'GitHub':'Google'}</button>)}
+ {providers.map(p=><button disabled={busy} className="secondary" key={p} onClick={()=>login(p)}>Continue with {p==='github'?'GitHub':'Google'}</button>)}
+ {blocked&&providers.includes(blocked)&&<>
+  <p>Continuing here leaves this page. Download any unsaved work first.</p>
+  <button type="button" className="secondary" disabled={busy} onClick={()=>login(blocked,true)}>
+    Continue with {blocked==='google'?'Google':'GitHub'} in this tab
+  </button>
+ </>}
  {demo&&<><strong>Local test accounts</strong>
  <p>Try the dashboard, submit a repository or review contributions. Sample data resets when this preview stops.</p>{['developer','contributor','maintainer'].map(role=><button key={role} disabled={busy} className="secondary" onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>Try as {role}</button>)}
  <details className="provider-preview"><summary>Preview hosted sign-in</summary>
@@ -20,7 +33,7 @@ export function SignIn({done}:{done?:()=>void}){
  <button type="button" disabled className="secondary">Continue with Google</button>
  <button type="button" disabled className="secondary">Continue with GitHub</button>
  </details></>}
- {busy&&<p role="status">Complete sign-in in the new window.</p>}
+ {busy&&<p role="status">Waiting for sign-in...</p>}
  {mode==='unavailable'&&<><p>Cloud accounts are unavailable on this copy.</p>
  {location.hostname.endsWith('.github.io')||location.hostname==='127.0.0.1'||location.hostname==='localhost'?<a href="https://starter-kits.starter-kits-worker.workers.dev/login/">Log in on hosted Starter Kits</a>:null}</>}
  {error&&<p role="alert">{error}</p>}

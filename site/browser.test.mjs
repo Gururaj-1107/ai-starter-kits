@@ -2280,3 +2280,32 @@ test('coding prompt is ready without input and optional delivery tasks stay priv
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(requests,[]);
 });
+
+test('blocked Google pop-up offers an explicit same-tab login without copying draft data',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(8000);
+ await page.addInitScript(()=>{window.open=()=>null;});
+ let user=null,attempts=0;
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google']}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(user?{user}:null)}));
+ await page.route('**/api/auth/list-*',r=>r.fulfill({json:[]}));
+ await page.route('**/api/auth/sign-in/social',r=>{
+  attempts++;
+  assert.deepEqual(r.request().postDataJSON(),{provider:'google',disableRedirect:true,callbackURL:origin+'login/',errorCallbackURL:origin+'login/?failed=1'});
+  return r.fulfill({json:{url:'https://accounts.google.com/test'}});
+ });
+ await page.route('https://accounts.google.com/test',r=>{
+  user={id:'local',name:'Local'};
+  return r.fulfill({status:302,headers:{location:origin+'login/'}});
+ });
+ await page.goto(origin+'login/');
+ await page.getByRole('button',{name:'Continue with Google',exact:true}).click();
+ await page.getByText(/browser blocked/).waitFor();
+ assert.equal(attempts,0);
+ await page.getByRole('button',{name:'Continue with Google in this tab'}).click();
+ await page.getByRole('heading',{name:'Account settings'}).waitFor();
+ assert.equal(attempts,1);
+});

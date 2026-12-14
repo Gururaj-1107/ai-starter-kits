@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import test from 'node:test';
@@ -12,9 +12,31 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   const origin = 'https://starter.test';
   const secret = randomBytes(32).toString('hex');
   const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
+  // Intercept only the test Worker's outbound calls. Keep the real callback and session handlers.
+  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+  const key={...publicKey.export({format:'jwk'}),alg:'RS256',kid:'local',use:'sig'};
+  const challenges=new Map();
   const worker = new Miniflare(convertV4MiniflareOptions({
     modules: true, scriptPath: bundle, modulesRoot: dirname(bundle),
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'], cf: false,
+    async outboundService(request) {
+      if(request.url==='https://www.googleapis.com/oauth2/v3/certs')return Response.json({keys:[key]});
+      if(request.url!=='https://oauth2.googleapis.com/token')return new Response(null,{status:404});
+      const form=new URLSearchParams(await request.text());
+      const code=form.get('code');
+      const challenge=createHash('sha256').update(form.get('code_verifier')||'').digest('base64url');
+      if(challenges.get(code)!==challenge||form.get('redirect_uri')!==origin+'/api/auth/callback/google')
+        return Response.json({error:'invalid_grant'},{status:400});
+      challenges.delete(code);
+      const now=Math.floor(Date.now()/1000);
+      const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+      const body=encode({kid:'local',alg:'RS256'})+'.'+encode({
+        iss:'https://accounts.google.com',aud:'fixture',sub:'test-user',iat:now,exp:now+600,
+        email:'preview@example.test',name:'Preview',email_verified:true
+      });
+      const signature=sign('sha256',Buffer.from(body),privateKey).toString('base64url');
+      return Response.json({access_token:'local-only',token_type:'Bearer',expires_in:600,id_token:body+'.'+signature});
+    },
     d1Databases: { DB: 'worker-integration' },
     bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
       GOOGLE_CLIENT_ID:'fixture',GOOGLE_CLIENT_SECRET:'fixture',GITHUB_CLIENT_ID: 'local-fixture', GITHUB_CLIENT_SECRET: 'local-fixture' },
@@ -59,6 +81,33 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   }
   const favorites='/api/v1/favorites';
   await call(favorites,{status:401});
+  const cookies=response=>response.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+  async function googleLogin(code,cancel=false){
+    const begin=await worker.dispatchFetch(origin+'/api/auth/sign-in/social',{
+      method:'POST',headers:{origin,'content-type':'application/json'},
+      body:JSON.stringify({provider:'google',disableRedirect:true,callbackURL:origin+'/login/?complete=1',errorCallbackURL:origin+'/login/?failed=1'})
+    });
+    const params=new URL((await begin.json()).url).searchParams;
+    assert.equal(params.get('code_challenge_method'),'S256');
+    const query=new URLSearchParams({state:params.get('state'),...(cancel?{error:'access_denied'}:{code})});
+    if(!cancel)challenges.set(code,params.get('code_challenge'));
+    const back=await worker.dispatchFetch(origin+'/api/auth/callback/google?'+query,{
+      headers:{cookie:cookies(begin)},redirect:'manual'
+    });
+    const target=new URL(back.headers.get('location'),origin);
+    assert.equal(target.origin,origin);
+    assert.equal(target.searchParams.get(cancel?'failed':'complete'),'1',target.pathname+' '+target.searchParams.get('error'));
+    const session={cookie:cookies(back)};
+    const current=await call('/api/auth/get-session',{session});
+    if(cancel){assert.equal(current,null);return;}
+    assert.equal(current.user.email,'preview@example.test');
+    assert.equal(challenges.has(code),false);
+    await call('/api/auth/sign-out',{session,method:'POST',body:{}});
+    assert.equal(await call('/api/auth/get-session',{session}),null);
+    return current.user.id;
+  }
+  await googleLogin('cancel',true);
+  assert.equal(await googleLogin('first'),await googleLogin('repeat'));
   const favorite={method:'PUT',session:first,body:{version:0,items:['tracker']}};
   await call(favorites,favorite);
   await call(favorites,{...favorite,status:409});
