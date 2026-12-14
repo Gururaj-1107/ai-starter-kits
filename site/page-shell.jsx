@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
-  trials:'trials-heading',starter:'starter-heading',home: 'page-title', plan: 'plan-heading', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
+  dashboard:'dashboard-title',trials:'trials-heading',starter:'starter-heading',home: 'page-title', plan: 'plan-heading', catalog: 'browse-heading', compare: 'compare-heading', build: 'configure-heading',
   open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 
@@ -31,7 +31,7 @@ export function SiteHeader({ page, navigate }) {
       {user?<details className="account-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
         <summary aria-label="Profile">{user.name?.slice(0,1)||'Me'}</summary>
         <div onClick={e=>e.currentTarget.parentElement.open=false}><strong>{user.name}</strong>
-        {links([['saved','Saved projects'],['community','Community contributions'],['login','Account settings']])}
+        {links([['dashboard','Dashboard'],['saved','Saved projects']])}<a href={routeHref('dashboard',null,'#favorites')} onClick={follow}>Favorites</a>{links([['community','My contributions'],['login','Account settings']])}
         <button className="secondary" onClick={()=>logout().catch(()=>alert('Sign out failed. Please retry.'))}>Sign out</button></div>
       </details>:<a className="primary site-login"  href={routeHref('login')} aria-current={page === 'login' ? 'page' : undefined} onClick={follow}>Log in</a>}
       <button className="secondary site-menu-toggle" type="button" aria-expanded={expanded}

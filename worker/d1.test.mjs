@@ -21,7 +21,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   }));
   t.after(() => worker.dispose());
   const db = await worker.getD1Database('DB');
-  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql','0007_studio.sql']) {
+  for (const file of ['0001_auth.sql', '0002_projects.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql']) {
     const migration = await readFile(new URL(`./migrations/${file}`, import.meta.url), 'utf8');
     const statements = migration.trim().split(/;\s*(?=CREATE\b|$)/i).filter(Boolean);
     await db.batch(statements.map((statement) => db.prepare(statement)));
@@ -57,6 +57,13 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
     assert.equal(authURL.hostname,provider==='google'?'accounts.google.com':'github.com');
     assert.equal(authURL.searchParams.get('redirect_uri'),origin+'/api/auth/callback/'+provider);
   }
+  const favorites='/api/v1/favorites';
+  await call(favorites,{status:401});
+  const favorite={method:'PUT',session:first,body:{version:0,items:['tracker']}};
+  await call(favorites,favorite);
+  await call(favorites,{...favorite,status:409});
+  assert.deepEqual((await call(favorites,{session:stranger})).items,[]);
+  assert.deepEqual((await call(favorites,{session:second})).items,['tracker']);
   const projects = '/api/v1/projects';
   assert.equal((await call('/api/auth/get-session', { session: first })).user.id, owner.id);
   await call(projects, { status: 401 });

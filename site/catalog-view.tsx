@@ -200,6 +200,11 @@ export function CatalogView({ entries, features, recommendedConfigurations, sele
       return Array.isArray(value)?value.filter(id=>entries.some(e=>e.template.id===id)):[];
     }catch{return [];}
   });
+  React.useEffect(()=>{
+    const update=()=>{try{const data=JSON.parse(localStorage.getItem('starter-favorites')||'[]');if(Array.isArray(data))setSaved(data)}catch{}};
+    window.addEventListener('favorites-updated',update);
+    return ()=>window.removeEventListener('favorites-updated',update);
+  },[]);
   function favorite(id:string){
     const next=saved.includes(id)?saved.filter(k=>k!==id):[...saved,id];
     setSaved(next);setPage(0);
