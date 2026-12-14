@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -65,6 +66,12 @@ function LendingBoard({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Equipment Lending">
+export default function AppScreen() {
+  return <Workbench name="Equipment desk" tone="#28645b" layout="queue">
+    <OpsShell title="Equipment Lending">
   {(user) => <LendingBoard key={user.id} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

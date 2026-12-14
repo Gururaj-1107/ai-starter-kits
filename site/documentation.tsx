@@ -54,7 +54,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
         <section className="docs-article" id="docs-quickstart" aria-labelledby="docs-quickstart-heading" tabIndex={-1}>
           <h2 id="docs-quickstart-heading">Quickstart</h2>
           <ol className="docs-steps">
-            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Grocery, Retail, Employee Management, Team Chat and the three <a href={routeHref('catalog', { genre: 'AI Tools' })} onClick={onBrowse}>AI Tools</a> starters include sample data. Open one and choose <strong>Try live demo</strong>.</p></li>
+            <li><h3>Find a starter</h3><p>Enter a project brief and choose <strong>Find starters</strong>, or browse by domain and workflow. Choose <strong>Try live demo</strong> on any starter to explore its default configuration with sample data. Switch roles where available. Select <strong>Try challenge</strong> for a guided task, or <strong>Reset sample data</strong> to start over.</p></li>
             <li><h3>Pick a configuration</h3><p>Check the working features and choose a tested combination of database, sign-in, and deployment.</p></li>
             <li><h3>Download the ZIP</h3><p>Extract it into a project folder and open the included <code>README.md</code> for the setup steps.</p></li>
           </ol>

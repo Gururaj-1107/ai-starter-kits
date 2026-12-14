@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -69,6 +70,12 @@ function Publishing({ user }: { user: User }) {
     </section>
   </>;
 }
-const slug = new URL(location.href).searchParams.get('article');
-createRoot(document.getElementById('root')!).render(slug ? <PublicArticle slug={slug} />
-  : <OpsShell title="Content Publishing Desk">{(user) => <Publishing user={user} />}</OpsShell>);
+export default function AppScreen() {
+  const slug = new URL(location.href).searchParams.get('article');
+  return <Workbench name="Editorial" tone="#663744" layout="journal">
+    {slug ? <PublicArticle slug={slug} />
+  : <OpsShell title="Content Publishing Desk">{(user) => <Publishing user={user} />}</OpsShell>}
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

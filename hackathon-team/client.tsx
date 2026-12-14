@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React,{useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {Desk,useDesk} from '../local-workspace/desk';
@@ -40,4 +41,10 @@ function Manager(){
     </section>)}
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Manager/>);
+export default function AppScreen() {
+  return <Workbench name="Team room" tone="#5a389b" layout="board">
+    <Manager/>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

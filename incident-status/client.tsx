@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Desk,useDesk} from '../local-workspace/desk';
@@ -27,4 +28,10 @@ function Dashboard(){
     </section>)}
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Dashboard/>);
+export default function AppScreen() {
+  return <Workbench name="Service health" tone="#923325" layout="queue">
+    <Dashboard/>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

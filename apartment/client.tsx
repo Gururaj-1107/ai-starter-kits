@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Apartment Society Management',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Apartment Society Management',[
   [
     "manager",
     "resident",
@@ -62,3 +64,11 @@ mount('Apartment Society Management',[
     ]
   ]
 ]);
+
+export default function AppScreen() {
+  return <Workbench name="Resident services" tone="#275575" layout="ledger">
+    {desk}
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

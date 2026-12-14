@@ -21,6 +21,8 @@ export function Retail({ user }: { user: User }) {
       ordersTitle.current?.scrollIntoView({ block: 'nearest' });
     }
   }, [view]);
+  const [orderFilter, setOrderFilter] = React.useState('');
+  const shown = orders.filter(order => !orderFilter || order.status === orderFilter);
   function transition(order: Order, status: string) {
     void run(async () => { await call(`orders/${order.id}/transition`, 'POST', { status }); return `Order ${status}.`; });
   }
@@ -43,7 +45,11 @@ export function Retail({ user }: { user: User }) {
         <label>Category <input name="category" required maxLength={100} /></label><label>Price in cents <input type="number" name="priceCents" min={1} max={1000000} required /></label>
         <label>Description <textarea name="description" required maxLength={800} rows={3} /></label><button>Create product</button></fieldset></form></div>}
     {(view === 'My orders' || view === 'Fulfillment') && <section><h2 ref={ordersTitle} tabIndex={-1}>{merchant ? 'Merchant fulfillment' : 'Your orders'}</h2>
-      {!orders.length && <p>No orders yet.</p>}<div className="pro-items">{orders.map((order) => <article key={order.id}>
+      <label>Order status <select value={orderFilter} onChange={e => setOrderFilter(e.target.value)}>
+        <option value="">All orders ({orders.length})</option>
+        {[...new Set(orders.map(o => o.status))].map(s => <option key={s}>{s}</option>)}
+      </select></label>
+      {!shown.length && <p>{orders.length ? 'No orders match this status.' : 'No orders yet.'}</p>}<div className="pro-items">{shown.map((order) => <article key={order.id}>
         <h3>Order {order.id.slice(0,8)}</h3><span className="pro-table-status">{order.status}</span> <strong>{usd(order.totalCents)}</strong>
         <p>{order.delivery}</p>{order.tracking && <p>Tracking {order.tracking}</p>}
         <ul>{order.items.map((item) => <li key={item.sku}>{item.name} × {item.quantity} · {usd(item.priceCents)}</li>)}</ul>

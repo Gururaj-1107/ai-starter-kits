@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import rawCatalog from '../catalog/catalog.json';
+import rawCatalog from 'virtual:catalog';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
 import { parseProjectBrief, recommendProject } from '../catalog/recommend-project.mjs';
@@ -15,7 +15,7 @@ const CatalogView=lazy(()=>import('./catalog-view.tsx').then(m=>({default:m.Cata
 const ProjectMatches=lazy(()=>import('./project-matches.jsx').then(m=>({default:m.ProjectMatches})));
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
-import { projectSetup } from './project-setup.mjs';
+const LocalShelf=lazy(()=>import("./local-shelf.jsx"));
 const Workspace=lazy(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
 const LoginPage=lazy(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
@@ -26,8 +26,7 @@ import './site.css';
 const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
-const liveDemos = new Set(featuredIds);
-const featured = Array.from(liveDemos, id => catalog.templates.find(t => t.id === id && t.presentation))
+const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation))
   .filter(Boolean).map(starter => ({ ...starter, preview: galleryPath(starter.id) }));
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
@@ -91,7 +90,7 @@ function App() {
   const [fileList, setFileList] = useState(null);
   const [linkStatus, setLinkStatus] = useState('');
   const [route, setRoute] = useState(initialRoute);
-  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => liveDemos.has(id) && id === route.url.searchParams.get('starter'));
+  const demo = route.page === 'demo' && catalog.templates.find(({ id }) => id === route.url.searchParams.get('starter'));
   const [visited, setVisited] = useState(() => new Set([initialRoute.page]));
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});
@@ -111,7 +110,6 @@ function App() {
   }, [matchResult, activeRequirements]);
   const needsReview = tasks.some((task) => task.review === false);
   const selectedPromptIndex = Math.min(promptIndex, Math.max(0, tasks.length - 1));
-  const setup = projectSetup(resolved);
   const completedSetup = setupProgress[configuration.id] ?? new Set();
   const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
   const plan = createProjectPlan(resolved, projectName, tasks.filter((task) => task.review !== false), selectedPromptIndex, completedSetup, verified);
@@ -335,6 +333,21 @@ function App() {
     } finally { setBusy(null); }
   }
 
+  const workspaceDraft=savedPlan?{schemaVersion:1,configuration:savedPlan.configuration,blueprint:savedPlan,brief:'',tasks:[]}:{ schemaVersion: 1, configuration: selection, brief, tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) };
+  const openDraft=(draft) => {
+            if (!configurationIds.has(draft.configuration)) { setError('This saved configuration is no longer available.'); return; }
+            if(draft.blueprint){loadPlan(draft.blueprint);return;}
+            openBuild(draft.configuration, 'discard');
+            setProjectName('');
+            setSetupProgress({});
+            setBrief(draft.brief);
+            submitBrief(draft.brief);
+            setTasks(draft.tasks.map((task) => newDeliveryTask(task)));
+            setTaskExcerpts([]);
+            resetTaskForm();
+            setEstimate(null);
+            setFileList(null);
+          };
   const site = <div className="site-shell" hidden={Boolean(demo)}>
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
@@ -406,8 +419,8 @@ function App() {
       {visited.has('build') && <div hidden={route.page !== 'build'}>
         <Suspense fallback={<p role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
-            project={{ resolved, setup, plan, completedSetup, activeRequirements, eligible: matchResult.eligible,
-              liveDemo: liveDemos.has(template.id), projectName, busy, status, error, linkStatus, fileList }}
+            project={{ resolved, plan, completedSetup, activeRequirements, eligible: matchResult.eligible,
+              liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough }}
             actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject,
@@ -431,21 +444,8 @@ function App() {
           const {downloadArchive}=await import('./archive.mjs');
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}
-          draft={savedPlan?{schemaVersion:1,configuration:savedPlan.configuration,blueprint:savedPlan,brief:'',tasks:[]}:{ schemaVersion: 1, configuration: selection, brief, tasks: tasks.map(({ text, area, checks }) => ({ text, area, checks })) }}
-          onOpen={(draft) => {
-            if (!configurationIds.has(draft.configuration)) { setError('This saved configuration is no longer available.'); return; }
-            if(draft.blueprint){loadPlan(draft.blueprint);return;}
-            openBuild(draft.configuration, 'discard');
-            setProjectName('');
-            setSetupProgress({});
-            setBrief(draft.brief);
-            submitBrief(draft.brief);
-            setTasks(draft.tasks.map((task) => newDeliveryTask(task)));
-            setTaskExcerpts([]);
-            resetTaskForm();
-            setEstimate(null);
-            setFileList(null);
-          }} />
+          draft={workspaceDraft} onOpen={openDraft} />
+        <LocalShelf draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
         {error && <p className="error" role="alert">{error}</p>}
       </>}
     </Suspense></main>
@@ -461,7 +461,7 @@ function App() {
 
   return <>
     {site}
-    {demo && <Suspense fallback={<p role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} navigate={navigate} /></Suspense>}
+    {demo && <Suspense fallback={<p role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
   </>;
 }
 

@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import { Workbench } from '../ops/workbench';
 import { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -128,4 +130,10 @@ function Tracker() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<Tracker />);
+export default function AppScreen() {
+  return <Workbench name="Task list" tone="#33459a" layout="board">
+    <Tracker />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

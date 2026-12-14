@@ -5,8 +5,8 @@ import { createRetailDemo } from './retail-demo-data';
 
 import type { DemoProps } from './live-demo';
 
-export default function RetailDemo({ navigate }: DemoProps) {
-  return <DemoShell title="Retail E-commerce" configuration="retail-docker-auth" navigate={navigate}
+export default function RetailDemo({ navigate, onActivity }: DemoProps) {
+  return <DemoShell onActivity={onActivity} title="Retail E-commerce" configuration="retail-docker-auth" navigate={navigate}
     description="Shop the sample catalog and fulfill orders from the merchant desk." Desk={Retail} createDemo={createRetailDemo}
     storefrontRole="shopper"
     personas={[

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Desk, useDesk } from '../local-workspace/desk';
@@ -32,4 +33,10 @@ function Labeling() {
     </section>
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Labeling />);
+export default function AppScreen() {
+  return <Workbench name="Annotation queue" tone="#1a6273" layout="queue">
+    <Labeling />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

@@ -32,6 +32,7 @@ export default function StarterPage({catalog,id,prepare,navigate,matches}){
      <p>{traits.database} / {traits.auth} / {traits.needsDocker?'Requires Docker':'Local Node.js'}</p>
      {match?.requirementsCovered.length>0&&<p>{match.remaining} requirements need work or clarification.</p>}
      <div className="arc-actions"><a className="primary" onClick={navigate} href={routeHref('build',{configuration:preset})}>Configure starter</a>
+      <a onClick={navigate} href={routeHref('demo',{starter:t.id})}>Try live demo</a>
       <a onClick={navigate} href={routeHref('plan')}>Plan a project</a></div>
    </article><article className="arc-block"><h2>Inside the project</h2>
      {graph===false?<p role="alert">Source pack unavailable. Reload to retry.</p>:!graph?<p role="status">Reading starter files...</p>:<>

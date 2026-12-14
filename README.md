@@ -4,6 +4,12 @@ Starter Kits is a browser-first catalog for working full-stack projects. Browse 
 
 [Open the website](https://gururaj-1107.github.io/ai-starter-kits/) · [Releases](https://github.com/Gururaj-1107/ai-starter-kits/releases) · [Portfolio walkthrough](docs/PORTFOLIO.md) · [Architecture](docs/ARCHITECTURE.md)
 
+## Try a starter
+
+Choose **Try live demo** in the catalog or on a starter’s detail page. Each demo opens in the same tab with sample data and identifies the default configuration. You can explore freely or select **Try challenge**. In Event Registration, cancel a confirmed booking and switch to **attendee-3** to see the waitlist promotion.
+
+**Retry challenge** restores the starting data and clears your progress. **Explore freely** hides the challenge without undoing your work. Download a ZIP to run the app with its own database and the sign-in options you selected.
+
 ## Plan a project
 
 Open **Start a project** in the local build to turn a brief into a reviewed blueprint. Inspect the architecture, pick compatible features, choose an agent profile and download the project. [Project Architect](docs/PROJECT_ARCHITECT.md) explains blueprint portability, the new starters and how to compare recorded usage.
@@ -30,7 +36,7 @@ Extract the ZIP and follow its README. Run `npm run doctor` before startup. Comp
 
 For help, paste only the JSON line from `node doctor.mjs --json` into **Troubleshoot startup** in the builder or reopened project. Reports contain only version, configuration, mode and failure codes. Never paste logs or environment values. Review the proposed repair prompt locally. Reproduce the [repair comparison](site/public/repair-benchmark.json) with `node site/repair-benchmark.mjs`. It measures supplied text only and excludes agent activity.
 
-Browse 59 starters with 108 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
+Browse 64 starters with 113 configurations. Filter by genre and audience to share those choices in a link. Select a starter to see a fit report with matched capabilities and their exported verification files. Turn a gap into a reviewed task and preview the exact handoff text before export.
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
@@ -164,3 +170,9 @@ You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` 
 - The platform repository and first-party starter code use MIT. The reference Open SaaS clone informed architectural and testing decisions. This slice contains original application source and uses package dependencies as declared in the lockfile. Keep dependency and bundled-code notices with any future distribution. Craft Anything remains an external tool.
 - `catalog/schema.mjs` defines template and module contracts. `catalog/catalog.json` lists the starters and pins their tested SQLite and PostgreSQL configurations. The browser and tests use the same catalog resolver and file-map generator. `tests/benchmark-fixtures.json` records the reproducible benchmark cases.
 - The optional workspace runs on Cloudflare Workers and D1. GitHub Pages provides an independent static copy of the builder. See [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), and [release and rollback](RELEASING.md).
+
+## Studio 3.0 workflow
+
+Start with Browse starters or import a local brief in Plan. Select a tested configuration, review the remaining requirements and download the starter. Extend local practice, construction or roadmap projects with a record diagram and joined tables. Download a time-boxed sprint plan for team assignments. In My workspace, explicitly save local versions and back them up before clearing browser storage.
+
+All 64 starters have interactive samples. These resettable demos use simulated identities and disposable browser storage. Test the actual database and permissions in the exported app. Five coordinator starters use local SQLite for one operator. They do not offer public sign-up. Continue project supports troubleshooting from log categories and a focused handoff from selected files. Open a copy of your ZIP and keep a backup before merging upgrades.

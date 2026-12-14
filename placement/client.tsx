@@ -1,5 +1,7 @@
-import {mount} from '../ops/studio';
-mount('Campus Placement Portal',[
+import { Workbench } from '../ops/workbench';
+import { createRoot } from 'react-dom/client';
+import {studio} from '../ops/studio';
+const desk = studio('Campus Placement Portal',[
   [
     "employer",
     "drive",
@@ -43,3 +45,11 @@ mount('Campus Placement Portal',[
     ]
   ]
 ]);
+
+export default function AppScreen() {
+  return <Workbench name="Careers" tone="#285886" layout="studio">
+    <>{desk}</>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

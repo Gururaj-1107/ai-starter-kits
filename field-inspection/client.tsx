@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Desk, useDesk } from '../local-workspace/desk';
@@ -46,4 +47,10 @@ function Inspections() {
     </section>
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Inspections />);
+export default function AppScreen() {
+  return <Workbench name="Site checks" tone="#395c48" layout="board">
+    <Inspections />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

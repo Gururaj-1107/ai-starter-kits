@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -60,6 +61,10 @@ function Schedule({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(
-  <OpsShell title="Service Appointment Booking">{(user) => <Schedule user={user} />}</OpsShell>,
-);
+export default function AppScreen() {
+  return <Workbench name="Booking desk" tone="#156075" layout="agenda">
+    <OpsShell title="Service Appointment Booking">{(user) => <Schedule user={user} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

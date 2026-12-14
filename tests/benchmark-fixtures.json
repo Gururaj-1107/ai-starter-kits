@@ -974,6 +974,76 @@
       "remainingChecks": [
         "Verify the requested change and preserve the first workflow."
       ]
+    },
+    {
+      "id": "exchange-first-change",
+      "configuration": "exchange-local",
+      "area": "exchange",
+      "brief": "Campus Resource Exchange. Add a reservation queue for unavailable equipment.",
+      "remainingTask": "Add a reservation queue for unavailable equipment.",
+      "scratchPrompt": "Build a standalone React and Express Campus Resource Exchange from scratch with local SQLite storage. Loan shared equipment to students, check returns and retain a lending history. Single-operator workspace. Include validation, examples, setup instructions and restart tests. Add a reservation queue for unavailable equipment.",
+      "prebuiltChecks": [
+        "Returning a kit frees the slot and retains the earlier loan."
+      ],
+      "remainingChecks": [
+        "Queue two borrowers and offer the returned kit to the first waiting borrower."
+      ]
+    },
+    {
+      "id": "rescue-first-change",
+      "configuration": "rescue-local",
+      "area": "rescue",
+      "brief": "Food Rescue Network. Add a pickup manifest by recipient group.",
+      "remainingTask": "Add a pickup manifest by recipient group.",
+      "scratchPrompt": "Build a standalone React and Express Food Rescue Network from scratch with local SQLite storage. Allocate donated portions to partner groups before expiry and confirm pickups. Single-operator workspace. Include validation, examples, setup instructions and restart tests. Add a pickup manifest by recipient group.",
+      "prebuiltChecks": [
+        "Collection consumes a portion and cannot be confirmed twice."
+      ],
+      "remainingChecks": [
+        "The manifest groups confirmed pickups and excludes pending reservations."
+      ]
+    },
+    {
+      "id": "dispatch-first-change",
+      "configuration": "dispatch-local",
+      "area": "dispatch",
+      "brief": "Field Service Dispatch. Add service notes and a technician workload report.",
+      "remainingTask": "Add service notes and a technician workload report.",
+      "scratchPrompt": "Build a standalone React and Express Field Service Dispatch from scratch with local SQLite storage. Schedule service calls, prevent technician double booking and close work orders. Single-operator workspace. Include validation, examples, setup instructions and restart tests. Add service notes and a technician workload report.",
+      "prebuiltChecks": [
+        "Reject the same technician on two work orders for the same day."
+      ],
+      "remainingChecks": [
+        "Display completed assignments per technician and keep service notes after restart."
+      ]
+    },
+    {
+      "id": "maintainer-first-change",
+      "configuration": "maintainer-local",
+      "area": "maintainer",
+      "brief": "Open Source Maintainer Dashboard. Add milestone burndown charts for open blockers.",
+      "remainingTask": "Add milestone burndown charts for open blockers.",
+      "scratchPrompt": "Build a standalone React and Express Open Source Maintainer Dashboard from scratch with local SQLite storage. Triage issues into releases, assign contributors and resolve blockers before shipping. Single-operator workspace. Include validation, examples, setup instructions and restart tests. Add milestone burndown charts for open blockers.",
+      "prebuiltChecks": [
+        "Unresolved issues block shipping a release."
+      ],
+      "remainingChecks": [
+        "Show remaining open issues across milestones and handle a release with no issues."
+      ]
+    },
+    {
+      "id": "shiftboard-first-change",
+      "configuration": "shiftboard-local",
+      "area": "shiftboard",
+      "brief": "Volunteer Shift Coordinator. Allow standby volunteers to fill canceled shifts.",
+      "remainingTask": "Allow standby volunteers to fill canceled shifts.",
+      "scratchPrompt": "Build a standalone React and Express Volunteer Shift Coordinator from scratch with local SQLite storage. Enroll volunteers by shift, prevent overlapping assignments and record attendance. Single-operator workspace. Include validation, examples, setup instructions and restart tests. Allow standby volunteers to fill canceled shifts.",
+      "prebuiltChecks": [
+        "Enrollment respects capacity and rejects duplicate day bookings."
+      ],
+      "remainingChecks": [
+        "Promote the oldest available standby volunteer and retain attendance history."
+      ]
     }
   ]
 }

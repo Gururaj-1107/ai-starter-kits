@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Desk,useDesk} from '../local-workspace/desk';
@@ -17,4 +18,11 @@ function Career(){
  <form onSubmit={save('goals',j.id)}><label>Type<select name="kind"><option>Skill gap</option><option>Portfolio</option></select></label><label>Milestone<input required name="title"/></label><button disabled={busy}>Add milestone</button></form>
  {data.goals.filter(g=>g.job===j.id).map(g=><p key={g.id}>{g.kind} / {g.title} {g.done?'Completed':<button disabled={busy} onClick={()=>act('complete','POST',{id:g.id})}>Complete</button>}</p>)}</section>)}</Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Career/>);
+
+export default function AppScreen() {
+  return <Workbench name="Application journal" tone="#62482c" layout="agenda">
+    <Career />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

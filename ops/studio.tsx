@@ -1,11 +1,10 @@
 import React from 'react';
-import {createRoot} from 'react-dom/client';
 import {OpsShell,type User} from './client';
 import {useDesk} from '../local-workspace/desk';
 
 type Row=Record<string,string>;
 type Step=[role:string,route:string,label:string,fields:string[]];
-export function mount(title:string,steps:Step[]){
+export function studio(title:string,steps:Step[]){
   function Workspace({user}:{user:User}){
     const {data,error,act,busy}=useDesk<Record<string,Row[]>>('workspace',{});
     const submit=(path:string)=>async(e:React.FormEvent<HTMLFormElement>)=>{
@@ -34,5 +33,5 @@ export function mount(title:string,steps:Step[]){
       </section>)}
     </fieldset>;
   }
-  createRoot(document.getElementById('root')!).render(<OpsShell title={title}>{user=><Workspace user={user}/>}</OpsShell>);
+  return (<OpsShell title={title}>{user=><Workspace user={user}/>}</OpsShell>);
 }

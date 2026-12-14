@@ -23,9 +23,9 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
   ...describe('Study planner for students. No Docker. Calendar export. CSV summary. Add printable reports.')};
 
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
-  assert.equal(catalog.templates.length,59);
+  assert.equal(catalog.templates.length,64);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,108);
+  assert.equal(presets.length,113);
   assert.equal(presets.filter(c=>c.features.length).length,42);
   for(const {id} of presets){
     const files=prepare(id);
@@ -200,4 +200,10 @@ test('Studio 2 upgrades preserve local changes in ten report projects',async()=>
   assert.equal(output.get('features/panel.tsx'),'// keep local work');
   assert.equal(output.get('notes.md'),'local file');
  }
+});
+
+test('catalog compression preserves every manifest field',async()=>{
+ const {packCatalog,unpackCatalog}=await import('./catalog-pack.mjs');
+ const packed=packCatalog(structuredClone(raw));
+ assert.deepEqual(unpackCatalog(JSON.parse(JSON.stringify(packed))),raw);
 });

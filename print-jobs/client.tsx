@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, call, type User } from '../ops/client';
@@ -84,6 +85,12 @@ function PrintQueue({ user }: { user: User }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Print Shop Job Tickets">
+export default function AppScreen() {
+  return <Workbench name="Print room" tone="#8a3461" layout="queue">
+    <OpsShell title="Print Shop Job Tickets">
   {(user) => <PrintQueue key={`${user.id}:${user.role}`} user={user} />}
-</OpsShell>);
+</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

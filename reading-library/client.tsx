@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Desk, useDesk } from '../local-workspace/desk';
@@ -36,4 +37,10 @@ function Library() {
     </section>
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<Library />);
+export default function AppScreen() {
+  return <Workbench name="Research library" tone="#784636" layout="journal">
+    <Library />
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

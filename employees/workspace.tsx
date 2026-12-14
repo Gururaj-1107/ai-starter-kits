@@ -194,6 +194,7 @@ export function PeopleDesk({ user }: { user: User }) {
           onChange={(event) => setLeaveFilter(event.target.value)}><option value="">All requests</option><option value="pending">Pending</option>
           <option value="approved">Approved</option><option value="declined">Declined</option><option value="withdrawn">Withdrawn</option>
         </select></label></div>
+          {visibleLeave.length > 0 && <p>{visibleLeave.length} requests · {visibleLeave.reduce((n, r) => n + Number(r.units), 0)} leave days in this view</p>}
           {!visibleLeave.length && <p>No leave requests in this view.</p>}
           <div className="people-requests">{visibleLeave.map((entry) => {
             const own = entry.employeeId === user.id;

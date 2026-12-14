@@ -19,6 +19,7 @@ type Sort = 'featured' | 'price-asc' | 'price-desc' | 'name';
 export function Storefront({ products, shelf, onReceipts, busy, error }: {
   products: GroceryState['products']; shelf: CartShelf; onReceipts: () => void; busy: boolean; error: string;
 }) {
+  const [inCart, setInCart] = useState(false);
   const [query, setQuery] = useState('');
   const [department, setDepartment] = useState('');
   const [sort, setSort] = useState<Sort>('featured');
@@ -33,7 +34,7 @@ export function Storefront({ products, shelf, onReceipts, busy, error }: {
   const departments = [...new Set(products.map((item) => item.department))].sort((a, b) => a.localeCompare(b));
   const activeDepartment = departments.includes(department) ? department : '';
   const term = query.trim().toLowerCase();
-  const visible = products.filter((item) => (!activeDepartment || item.department === activeDepartment)
+  const visible = products.filter((item) => (!inCart || shelf.quantity(item.sku) > 0) && (!activeDepartment || item.department === activeDepartment)
     && (!inStockOnly || Number(item.available) > 0)
     && [item.name, item.sku, item.barcode, item.department].some((value) => value?.toLowerCase().includes(term)));
   if (sort === 'price-asc') visible.sort((a, b) => a.priceCents - b.priceCents);
@@ -64,6 +65,7 @@ export function Storefront({ products, shelf, onReceipts, busy, error }: {
 
   function chooseDepartment(name: string, menu?: HTMLDetailsElement | null) {
     setDepartment(name);
+    setInCart(false);
     setQuery('');
     setSearchOpen(false);
     if (menu) menu.open = false;
@@ -105,7 +107,7 @@ export function Storefront({ products, shelf, onReceipts, busy, error }: {
           <input ref={searchInput} type="search" id="grocery-market-search" placeholder="Search groceries" value={query}
             autoComplete="off" aria-controls={showSearchResults ? 'grocery-search-results' : undefined}
             onFocus={() => setSearchOpen(true)}
-            onChange={(event) => { setQuery(event.target.value); setDepartment(''); setSearchOpen(true); }} />
+            onChange={(event) => { setQuery(event.target.value); setInCart(false); setDepartment(''); setSearchOpen(true); }} />
           <button className="grocery-store-search-submit" type="submit" aria-label="Search groceries"><span className="grocery-store-search-icon" aria-hidden="true" /></button>
           {showSearchResults && <div id="grocery-search-results" className="grocery-store-search-results" ref={searchResults} role="region" aria-label="Product matches">
             {visible.length ? <ul>
@@ -161,8 +163,11 @@ export function Storefront({ products, shelf, onReceipts, busy, error }: {
     {departments.length > 0 && <div className="grocery-store-departments">
       <h2>Shop by department</h2>
       <div className="grocery-store-dept-list" role="group" aria-label="Product departments">
-        <button type="button" aria-pressed={!activeDepartment} onClick={() => chooseDepartment('')}>
+        <button type="button" aria-pressed={!activeDepartment && !inCart} onClick={() => chooseDepartment('')}>
           <span className="grocery-store-dept-all" aria-hidden="true"><span className="grocery-store-mark" /></span>All departments
+        </button>
+        <button type="button" aria-pressed={inCart} onClick={() => setInCart(!inCart)}>
+          <span className="grocery-store-dept-all" aria-hidden="true"><span className="grocery-store-bag" /></span>In cart only
         </button>
         {departments.map((name) => {
           const category = products.filter((item) => item.department === name);

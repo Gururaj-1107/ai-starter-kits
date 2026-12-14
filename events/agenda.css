@@ -1,0 +1,10 @@
+.gather-summary, .gather-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: .8rem; }
+.gather-summary div { border-radius: 1rem; padding: 1rem 1.3rem; background: #ffdfba; color: #65260e; }
+.gather-summary div:nth-child(2) { background: #deecd2; color: #28452d; }
+.gather-summary div:last-child { background: #f5d6d3; color: #6e312c; }
+.gather-summary strong { display: block; font-size: 2.1rem; font-weight: 650; }
+.gather-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+.gather-filters h2 { margin-right: auto; }
+.workbench .gather-list article { display: flex; flex-direction: column; align-items: flex-start; }
+.workbench .gather-list h3 { margin-top: 1rem; font-size: 1.35em; }
+.workbench .gather-list article button { margin-top: auto; }
