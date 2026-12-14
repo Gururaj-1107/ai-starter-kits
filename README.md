@@ -50,7 +50,7 @@ Browse 74 starters with 123 configurations. Filter by genre and audience to shar
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-Open Compare to check the required tools, environment variables, and accounts. The build checklist carries those steps into the ZIP along with any progress you mark. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+Open Compare to check the required tools, environment variables, and accounts. The ZIP includes a setup checklist in `PROJECT_PLAN.md`. Mark completed steps with `[x]` in that file. To review progress later, open the updated ZIP in Continue project. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 ### AI Tools
 
@@ -100,9 +100,9 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 
 ## Coding prompts and benchmark
 
-On the Build page, open **Create a coding prompt**. Describe one change and the outcome you expect, such as “Show which role keywords contributed to the resume score.” Add your own acceptance checks if needed. Select **Generate prompt**, review the result and choose **Copy prompt**. Use **Download selected handoff** to include the project guide and any source excerpts you selected.
+On the Build page, find **Starter prompt** below the download controls. Select **Copy prompt** and paste it into your coding tool with the extracted project open. The prompt covers local setup and one workflow for the chosen starter. It appears automatically without any input, account, upload or model call.
 
-The browser assembles each prompt from your request, the configured project files and a starter-specific workflow. Built-in rules suggest checks for common changes. Generation requires no AI model, API key, account or upload.
+Optional delivery planning is separate. Open **Manage delivery tasks** to add changes, review checks or export task instructions.
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 

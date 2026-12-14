@@ -4,7 +4,7 @@
 
 [Customer flow and Google setup](STUDIO_5.md). Read the [completion matrix](COMPLETION_MATRIX.md) and check protected merge records before resuming. The catalog includes 74 starters and 123 configurations. The sequence is A local OAuth, B project documentation, C scope and prompt review, D continuation, E workflow expansion, F evidence and regression.
 
-Studio 5 integrates the workflow-specific prompt guidance from work/vaidy at 7add77e. The short launch prompt points to the same reviewed task shown in the ZIP. Check the guide, the acceptance checks and prerequisites together.
+Studio 5 integrates the workflow-specific prompt guidance from work/vaidy at 7add77e and the simplified Build page through b263470. The short launch prompt points to the same reviewed task shown in the ZIP. Check the guide, the acceptance checks and prerequisites together.
 
 ## Next
 
@@ -22,7 +22,7 @@ Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUD
 
 ## Next
 
-Review browser-generated coding prompts on work/vaidy, based on #46. Open Build, select Create a coding prompt, enter one concrete change and check the copied prompt against the project ZIP. Generation runs locally without a model or provider credentials. Preserve the existing anonymous export and explicit save boundaries.
+On work/vaidy after #47, the Build page shows a ready-to-copy starter prompt below the download controls for each preset. No form, model or account is required. Keep optional delivery tasks separate. Verify the selected runtime, database and sample workflow when adding presets.
 
 Check main and work/gururaj against origin and inspect PR results. Integrated work/vaidy through 348d06f. Use npm run preview:full and provide the verified loopback link after each update. No public deployment or remote database changes in this cycle.
 

@@ -7,6 +7,7 @@ import { configurationTraits, matchesSetup, parseProjectBrief, recommendProject 
 import { createProjectPlan, projectPlanPath, readProjectPlan } from './project-plan.mjs';
 import { describeBaseline, generatedPath, stampProject } from './project-version.mjs';
 import { createInspectionHandoff } from './resume-handoff.mjs';
+import { starterPrompt, regressionCheck } from '../catalog/prompt-guidance.mjs';
 import { projectSetup } from './project-setup.mjs';
 
 const catalog = createCatalog(JSON.parse(readFileSync(new URL('../catalog/catalog.json', import.meta.url))));
@@ -222,6 +223,12 @@ test('coding prompts use the selected preset, real paths and an observable regre
   const sources = Object.fromEntries(sourcePaths(catalog).map(path => [path, readFileSync(new URL('../'+path,import.meta.url),'utf8')]));
   for (const template of catalog.templates) {
     for (const {id} of template.configurations) {
+      const resolved = catalog.resolve(id);
+      const ready = starterPrompt(resolved);
+      assert.ok(ready.includes(template.name) && ready.includes(regressionCheck(template.id)), id);
+      assert.ok(ready.includes(resolved.capabilities.includes('container-runtime') ? 'Docker Compose' : 'Node.js'), id);
+      assert.ok(ready.includes(resolved.capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite'), id);
+      assert.doesNotMatch(ready, /undefined|\[object Object\]/);
       const files = composeProject(catalog,sources,id,{tasks:[
         {text:'Filter entries by title',checks:['Show matches only.']},
         {text:'Export only these results'}
