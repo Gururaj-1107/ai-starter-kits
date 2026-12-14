@@ -1,3 +1,4 @@
+import {QuickReview} from './first-task.jsx';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
@@ -147,6 +148,9 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </div>
         <RunGuide key={configuration.id} setup={setup} resolved={resolved}/>
         <SetupPanel startup={setup.startup} environment={setup.environment} />
+        {!needsReview&&<QuickReview key={JSON.stringify([configuration.id,tasks,selectedPromptIndex,projectName])}
+          configuration={configuration.id} tasks={tasks} selected={selectedPromptIndex} resolved={resolved}
+          states={states} prepare={prepareProject} name={projectName}/>}
         <div className="action-row download-actions">
           <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
             {busy === 'download' ? 'Preparing ZIP…' : 'Download project ZIP'}

@@ -4,6 +4,7 @@ import {SignIn} from './login';
 import {routeHref} from './routes.mjs';
 import {transaction} from './local-shelf';
 import {buildPlan,planWork} from './architect.mjs';
+import {FirstTask} from './first-task.jsx';
 import {agents} from '../catalog/blueprint.mjs';
 import {downloadArchive,archiveProject} from './archive.mjs';
 import './plan.css';
@@ -107,6 +108,7 @@ export default function Dashboard({catalog,prepare,onOpen,navigate}){
       </div>
       {packet?.id===row.id&&<div className="handoff-result"><strong>{packet.agent} / Task {packet.index+1}</strong>
         <p>{packet.tokens} estimated tokens / {Math.round(100*(1-packet.tokens/packet.full))}% less supplied input than including all project source. Actual agent usage varies.</p>
+        <FirstTask key={packet.agent+packet.index} guide={agents[packet.agent]} path={'prompts/task-'+(packet.index+1)+'.md'}/>
         <pre>{packet.prompt}</pre>{act('Download focused handoff',()=>downloadArchive(archiveProject(packet.packet),'handoff.zip'))}</div>}
       <details><summary>Manage project and history</summary>
        <div className="arc-actions">

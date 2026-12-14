@@ -10,6 +10,6 @@ export function inputTokens(text) {
 }
 
 export function handoffInput(files) {
-  return [...files].filter(([path]) => path === 'AGENTS.md' || path.startsWith('prompts/'))
+  return [...files].filter(([path]) => ['AGENTS.md','CLAUDE.md','.cursor/rules/starter.mdc','.github/copilot-instructions.md'].includes(path) || path.startsWith('prompts/'))
     .map(([, contents]) => contents.trimEnd()).join('\n\n');
 }

@@ -1,3 +1,4 @@
+import {agents} from '../catalog/blueprint.mjs';
 import {CheckpointReview} from './checkpoint-review.jsx';
 import React, { useState } from 'react';
 import { archiveProject, downloadArchive } from './archive.mjs';
@@ -14,6 +15,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const [prior,remember]=useState([]);
   const [decisions,setDecisions]=useState('');
   const [sourceTokens,setSourceTokens]=useState(0);
+  const [agent,choose]=useState(Object.keys(agents).find(k=>opened.files.has(agents[k]))||'Codex');
   const [budget, setBudget] = useState(4000);
   const [selected, setSelected] = useState([]);
   const [stale, setStale] = useState([]);
@@ -21,7 +23,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const key = JSON.stringify([task, checks, area, budget, selected,intent,decisions]);
+  const key = JSON.stringify([task, checks, area, budget, selected,intent,decisions,agent,delivery]);
   const visible = preview?.key === key ? preview : null;
   const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
   const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -65,7 +67,18 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
       const directions={UI:'Keep component states, keyboard access and data contracts consistent.',Database:'Preserve data. Preview migrations and verify rollback before any changes.',API:'Check authorization, input validation and API compatibility.',Resume:'Verify prior changes and continue the next unfinished task.',Implement:'Implement only the remaining change.',Debug:'Reproduce, isolate the cause and add a failing regression before fixing it.',Test:'Cover the acceptance checks and report failing behavior before editing production code.',Refactor:'Preserve observable behavior and verify parity with existing tests.'};
       files.set('AGENTS.md',files.get('AGENTS.md')+'\n'+directions[intent]+' Check existing project memory and verification before continuing.\n');
       const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
-      const estimate = inputTokens(handoffInput(files));
+      const guide=agents[agent];
+      const path='prompts/task-1.md';
+      // An imported project may predate the Studio 5 documents.
+      let prompt=files.get(path);
+      if(!opened.files.has('PROJECT.md'))prompt=prompt.replace('and '+String.fromCharCode(96)+'PROJECT.md'+String.fromCharCode(96)+' in the extracted project','in the extracted project');
+      files.set(path,prompt.replace('AGENTS.md',guide));
+      if(guide!=='AGENTS.md'){
+        const content=files.get('AGENTS.md');
+        files.delete('AGENTS.md');
+        files=new Map([[guide,(agent==='Cursor'?'---\nalwaysApply: true\n---\n':'')+content],...files]);
+      }
+      const estimate=inputTokens(handoffInput(files));
       const contributions = selected.map(({ path }) => ({ path, tokens: inputTokens(diffs.get(path) ?? excerpt(opened.files.get(path))) }))
         .sort((a, b) => b.tokens - a.tokens);
       setPreview({ key, files, estimate, contributions });
@@ -95,6 +108,14 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
     <form onSubmit={previewHandoff}>
       <fieldset disabled={busy}>
         <legend>Review the next task</legend>
+        <label>Handoff agent<select value={agent} onChange={e=>choose(e.target.value)}>
+          {Object.keys(agents).map(name=><option key={name}>{name}</option>)}
+        </select></label>
+        <p>Choose a context budget. Source excerpts always require your selection. Minimal clears selected excerpts.</p>
+        <div className="action-row">{[['Minimal',2000],['Standard',4000],['Extended',8000]].map(([name,limit])=>
+          <button key={name} type="button" aria-pressed={budget===limit&&(limit!==2000||!selected.length)} onClick={()=>{
+            setBudget(limit);if(limit===2000)setSelected([]);
+          }}>{name} / {limit}</button>)}</div>
         {areas.length > 0 && <label>Relevant area <select value={area} onChange={(event) => setArea(event.target.value)}>
           {areas.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>}
         <label>Remaining task <textarea aria-label="Remaining task" value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
@@ -134,6 +155,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           <li key={path}><code>{path}</code> · {tokens} estimated tokens</li>)}</ul></>}
       {sourceTokens>0&&<p>Compared with {sourceTokens.toLocaleString()} eligible source tokens, this handoff uses {Math.abs(Math.round(100*(1-visible.estimate/sourceTokens)))}% {visible.estimate>sourceTokens?'more':'less'} estimated input. Agent usage varies.</p>}
       {sourceTokens>0&&<p>Estimated source tokens excluded / {Math.max(0,sourceTokens-visible.contributions.reduce((s,c)=>s+c.tokens,0))}. Named functions / {selected.filter(r=>r.mode==='function').length}.</p>}
+      <p>Included in the handoff: {[...visible.files.keys()].join(', ')}. Original project files stay unchanged.</p>
       <pre aria-label="Resume handoff preview">{[...visible.files.values()].join('\n\n')}</pre>
       <button type="button" className="primary" disabled={Boolean(blocked) || visible.estimate > budget || busy}
         onClick={() => {remember(selected.map(s=>s.path));downloadArchive(archiveProject(visible.files), `${filename}-handoff.zip`)}}>Download handoff ZIP</button>
