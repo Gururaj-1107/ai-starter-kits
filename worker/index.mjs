@@ -3,6 +3,8 @@ import catalog from '../catalog/catalog.json';
 import { handleProjects, json } from './projects.mjs';
 import { cleanCommunity, communityPublic, handleCommunity } from './community.mjs';
 
+import {library} from './library.mjs';
+const ids=new Set(catalog.templates.map(t=>t.id));
 const supported = new Set(catalog.templates.flatMap((starter) => starter.configurations.map(({ id }) => id)));
 
 export default {
@@ -45,6 +47,8 @@ export default {
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
+      const kind=/^\/api\/v1\/(favorites|collections|me)$/.exec(url.pathname)?.[1];
+      if(kind)return await library(request,env.DB,session?.user,kind,ids);
       if (community) return await handleCommunity(request, env, session?.user, signIn);
       return await handleProjects(request, env.DB, session?.user.id, supported);
     } catch {

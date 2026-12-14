@@ -51,9 +51,10 @@ const OpenProject = lazyView(() => import('./open-project.jsx'));
 const Community = lazyView(() => import('./community.jsx'));
 const BuildPage = lazyView(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
 const Studio = lazyView(()=>import('./plan.jsx'));
+const Dashboard=lazyView(()=>import('./dashboard.jsx'));
 const Trials=lazyView(()=>import('./trials.jsx'));
 const StarterPage=lazyView(()=>import('./starter-page.jsx'));
-const pageTitles = {trials:'Usability sessions',starter:'Starter details',
+const pageTitles = {dashboard:'Dashboard',trials:'Usability sessions',starter:'Starter details',
   plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
   saved: 'Saved projects', login: 'Log in', docs: 'Documentation', community: 'Community', demo: 'Live demo',
@@ -372,6 +373,7 @@ function App() {
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
       <Suspense fallback={<p role="status">Loading page...</p>}>
+      {route.page==='dashboard'&&<Dashboard key={identity.user?.id} catalog={catalog} prepare={prepareProject} navigate={navigate} onOpen={openDraft}/>}
       {route.page==='trials'&&<Trials/>}
       {route.page==='starter'&&<StarterPage catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
@@ -397,7 +399,7 @@ function App() {
         <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}
-      {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('saved'))} />}
+      {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('dashboard'))} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
         <h1 id="demo-heading" tabIndex={-1}>Demo unavailable</h1>
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
@@ -458,6 +460,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'saved' && <>
+        {identity.user&&<a href={routeHref('dashboard')} onClick={navigate}>Open my dashboard</a>}
         {savedPlan&&<p>Saving the reviewed blueprint for {savedPlan.name}. <button onClick={()=>go(routeHref('plan'))}>Return to plan</button></p>}
         <Workspace key={identity.user?.id||identity.mode} readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
           const {downloadArchive}=await import('./archive.mjs');

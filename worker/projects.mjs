@@ -17,7 +17,7 @@ const fields = 'id, title, draft, version, updated_at AS updatedAt';
 const detail = (record) => ({ ...record, draft: JSON.parse(record.draft) });
 export const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
-async function readInput(request, schema) {
+export async function readInput(request, schema) {
   if (!request.headers.get('content-type')?.split(';')[0].match(/^application\/json$/i)) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -48,6 +48,10 @@ export async function handleProjects(request, db, owner, supported) {
   const lookup = () => statement(`SELECT ${fields} FROM projects WHERE id = ? AND owner_id = ?`, id, owner).first();
   if (method === 'GET') {
     if (!id) {
+      if(url.searchParams.get('dashboard')==='1'){
+        const {results}=await statement('SELECT '+fields+' FROM projects WHERE owner_id=? ORDER BY updated_at DESC,id LIMIT 25',owner).all();
+        return json({projects:results.map(detail)});
+      }
       const { results } = await statement('SELECT id, title, version, updated_at AS updatedAt FROM projects WHERE owner_id = ? ORDER BY updated_at DESC, id LIMIT 25', owner).all();
       return json({ projects: results });
     }

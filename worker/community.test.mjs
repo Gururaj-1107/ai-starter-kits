@@ -477,3 +477,39 @@ test('the loopback Community preview signs in with sample roles and signs out', 
   assert.equal(await page.getByRole('button', { name: 'Sign in with GitHub to contribute' }).count(), 0);
   assert.equal(new URL(page.url()).origin, origin);
 });
+
+
+test('developer dashboard saves progress, exports a focused task and isolates collections',{timeout:60000},async t=>{
+ const preview=await startCommunityPreview({port:await availablePort()});
+ const {chromium}=await import('../site/node_modules/playwright/index.mjs');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(async()=>{await browser.close();await preview.close()});
+ const page=await browser.newPage({viewport:{width:375,height:825}});
+ page.setDefaultTimeout(10000);
+ const origin=preview.origin;
+ await page.goto(origin+'/login/');
+ await page.getByText('Try as developer').click();
+ await page.getByText('My projects',{exact:true}).waitFor();
+ const draft={schemaVersion:1,configuration:'tracker-local',brief:'Track issues',tasks:[{text:'Add weekly totals',checks:['Check totals']}]};
+ const response=await page.request.post(origin+'/api/v1/projects',{headers:{Origin:origin},data:{title:'Campus kit',draft}});
+ assert.equal(response.status(),201);
+ await page.reload();
+ const click=name=>page.getByRole('button',{name,exact:true}).click();
+ await click('Continue with AI');
+ await page.getByText('Download focused handoff').waitFor();
+ await click('Mark next task done');
+ await page.getByText(/1 of 1 tasks/).waitFor();
+ await page.reload();
+ await page.getByText(/1 of 1 tasks/).waitFor();
+ await page.getByText('Manage project and history').click();
+ await click('Archive');
+ await page.getByText('No projects in this view.').waitFor();
+ await page.getByText('Show archived projects').click();
+ await page.getByText(/1 of 1 tasks/).waitFor();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const other=await browser.newPage();
+ await other.goto(origin+'/login/');
+ await other.getByText('Try as contributor').click();
+ await other.getByText('No projects in this view.').waitFor();
+ assert.deepEqual((await (await other.request.get(origin+'/api/v1/collections')).json()).items,{});
+});

@@ -16,7 +16,7 @@ const host = '127.0.0.1';
 const reviewerId = 'sample-maintainer';
 const read = (path, encoding) => readFile(new URL(`../${path}`, import.meta.url), encoding);
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const contentTypes = { html: 'text/html', css: 'text/css', js: 'text/javascript', txt: 'text/plain', svg: 'image/svg+xml',
+const contentTypes = { wasm:'application/wasm', json:'application/json', data:'application/octet-stream', html: 'text/html', css: 'text/css', js: 'text/javascript', txt: 'text/plain', svg: 'image/svg+xml',
   png: 'image/png', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2' };
 
 async function seedListing(worker, origin, contributor, maintainer) {
@@ -90,13 +90,13 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
-      await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
+      await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT|DROP)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
     const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const { test: accounts } = await auth.$context;
-    const roles = new Map([['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
+    const roles = new Map([['developer','sample-developer'],['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
     for (const [role, id] of roles) {
       await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
     }
@@ -134,7 +134,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
           return;
         }
         const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
-        if (!/^(?:[a-z0-9_-]+\.html|[a-z0-9-]+\/index\.html|(?:third-party-notices\.txt|[a-z-]+\.json)|(?:assets|previews|fonts|community|showcase)\/[a-z0-9_.-]+)$/i.test(path)) {
+        if (!/^(?:[a-z0-9_-]+\.html|[a-z0-9-]+\/index\.html|(?:third-party-notices\.txt|[a-z-]+\.json)|(?:assets|previews|fonts|community|showcase|workflows)\/[a-z0-9_.-]+)$/i.test(path)) {
           response.writeHead(404).end();
           return;
         }
@@ -148,7 +148,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
     });
     await new Promise((ready, failed) => server.once('error', failed).listen(port, host, ready));
     return { origin, async close() {
-      await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+      await new Promise((resolve,reject)=>{server.close(error=>error?reject(error):resolve());server.closeAllConnections()});
       await worker.dispose();
     } };
   } catch (error) {
