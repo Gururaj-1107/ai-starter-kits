@@ -76,7 +76,7 @@ async function requestBody(request, maxBytes) {
   return Buffer.concat(chunks, length);
 }
 
-export async function startCommunityPreview({ port = 4181 } = {}) {
+export async function startCommunityPreview({ port = 4181, repositories = false } = {}) {
   const origin = `http://${host}:${port}`;
   const secret = randomBytes(32).toString('hex');
   const bundle = fileURLToPath(new URL('../.verify/worker-integration/index.js', import.meta.url));
@@ -85,12 +85,12 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'],
     d1Databases: { DB: 'community-preview' }, r2Buckets: { COMMUNITY_FILES: 'community-preview' },
     bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret, COMMUNITY_LOCAL_PREVIEW: 'true',
-      COMMUNITY_ENABLED: 'true', COMMUNITY_REVIEWER_IDS: reviewerId },
+      REPOSITORIES_ENABLED:String(repositories), COMMUNITY_ENABLED: 'true', COMMUNITY_REVIEWER_IDS: reviewerId },
   }));
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql','0009_repositories.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
       await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT|DROP)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
@@ -100,7 +100,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
     for (const [role, id] of roles) {
       await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
     }
-    await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
+    if(!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
       await accounts.getAuthHeaders({ userId: reviewerId }));
 
     const server = createServer(async (request, response) => {
@@ -158,7 +158,7 @@ export async function startCommunityPreview({ port = 4181 } = {}) {
 }
 
 if (import.meta.main) {
-  const preview = await startCommunityPreview();
+  const preview = await startCommunityPreview({repositories:process.argv.includes('--full')});
   console.log(`Local Community catalog: ${preview.origin}/community/`);
   await new Promise((complete) => process.once('SIGINT', complete));
   await preview.close();

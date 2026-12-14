@@ -31,7 +31,8 @@ export function SiteHeader({ page, navigate }) {
       {user?<details className="account-menu" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
         <summary aria-label="Profile">{user.name?.slice(0,1)||'Me'}</summary>
         <div onClick={e=>e.currentTarget.parentElement.open=false}><strong>{user.name}</strong>
-        {links([['dashboard','Dashboard'],['saved','Saved projects']])}<a href={routeHref('dashboard',null,'#favorites')} onClick={follow}>Favorites</a>{links([['community','My contributions'],['login','Account settings']])}
+        {links([['dashboard','Dashboard'],['saved','Saved projects']])}<a href={routeHref('dashboard',null,'#favorites')} onClick={follow}>Favorites</a>{links([['login','Account settings']])}
+        <a href={routeHref('community',{mine:'1'})} onClick={follow}>My contributions</a>
         <button className="secondary" onClick={()=>logout().catch(()=>alert('Sign out failed. Please retry.'))}>Sign out</button></div>
       </details>:<a className="primary site-login"  href={routeHref('login')} aria-current={page === 'login' ? 'page' : undefined} onClick={follow}>Log in</a>}
       <button className="secondary site-menu-toggle" type="button" aria-expanded={expanded}

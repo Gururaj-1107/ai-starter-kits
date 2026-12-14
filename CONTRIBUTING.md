@@ -55,3 +55,9 @@ Use node catalog/contribution-review.mjs from a trusted checkout to inspect regi
 Run `npm run starter:review -- practice` for source activity, possible overlap, license declarations and test mappings. Replace practice with the registered ID. Add `--pr` for an editable PR checklist. Git authorship does not confer maintenance responsibility. Include the intended maintainer, setup and workflow evidence in the PR.
 
 Run `node community/quality-catalog.mjs --check`, `npm run site:build`, then `npm run test:demos -- practice` for the browser challenge. Keep preview code under site/play or in a site adapter. Include a first-change fixture and a clean ZIP restart assertion. User-submitted archives must never enter the browser demo compiler.
+
+## Public repository review
+
+The full preview accepts metadata for a public MIT GitHub repository through Community. The submitter must have publication rights. Include README.md, LICENSE, AGENTS.md, a screenshot, and starter-kit.json using the example in the form. No source upload or repository-write permission is required. Pin the full SHA and run CI on it. Do not include credentials. Revisions requested by a reviewer must use the same repository.
+
+Reviewers must verify submitter rights, screenshot and documentation, overlapping submissions, dependency locks, compatibility and secret scanning. Inspect the workflow and logs of the exact successful public Actions run. Require evidence of installation, build, tests and startup in a disposable runner without credentials or privileged access. Never run third-party code on the application Worker or in a privileged checkout. Ask for changes if the evidence is incomplete. A green run alone cannot prove these checks. Promotion into the native generator requires a separate integration PR. The portfolio URL groups submissions by account and only exposes reviewed metadata. Download counts measure requests, not installs.
