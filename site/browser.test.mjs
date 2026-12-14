@@ -892,6 +892,9 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await page.waitForFunction(() => document.activeElement?.id === 'remaining-task');
   assert.equal(await page.getByLabel('Remaining task').inputValue(), 'Add a printable weekly view');
   await page.getByRole('button', { name: 'Add reviewed task' }).click();
+  await page.getByRole('button', {name:'Review project and first prompt'}).click();
+  await page.getByText('Preview PROJECT.md',{exact:true}).click();
+  assert.match(await page.getByLabel('First prompt for your AI agent').inputValue(),/AGENTS.md/);
   await page.getByRole('button', { name: 'Preview selected task and tokens' }).click();
   const prompt = await page.getByLabel('Selected task prompt').textContent();
   await page.getByRole('status').filter({ hasText: /estimated input tokens for this guide and task/ }).waitFor();
