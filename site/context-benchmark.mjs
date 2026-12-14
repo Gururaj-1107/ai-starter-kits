@@ -63,6 +63,11 @@ const scenarios=[
   ['hackathon-team-local','Continue roster frontend changes',['client.tsx']],
   ['equipment-lending-docker-auth','Upgrade database schema for reservations',['migrations/001-init.sql']]
 ];
+// Paired tests exercise intent and a smaller selection budget on the same labeled tasks.
+const original=scenarios.slice();
+for(const [id,task,required] of original){
+ scenarios.push([id,'Debug and test. '+task,required,3000],[id,'Refactor without changing behavior. '+task,required,2000]);
+}
 const cases=[];
 let slowest=0;
 for(const t of c.templates)for(const {id} of t.configurations){
@@ -71,23 +76,24 @@ for(const t of c.templates)for(const {id} of t.configurations){
   const graph=analyze(files);
   slowest=Math.max(slowest,performance.now()-start);
   for(const scenario of scenarios.filter(row=>row[0]===id)){
-  const [,task,required]=scenario;
+  const [,task,required,budget=4000]=scenario;
   const manual=required.map(p=>/^(ops|tests|features)\//.test(p)?p:t.id+'/'+p);
   const contexts=reviewContext(c.resolve(id));
-  const paths=recommendFiles(graph,task,contexts.find(a=>a.sources.includes(manual[0]))??contexts[0],'Extended').selected.map(r=>r.path);
+  const paths=recommendFiles(graph,task,contexts.find(a=>a.sources.includes(manual[0]))??contexts[0],'Extended',budget).selected.map(r=>r.path);
   const tokens=selection=>inputTokens(handoffInput(createInspectionHandoff(files,task,['Run the relevant workflow tests'],selection,new Map(),true)));
   const auto=tokens(paths),full=graph.full+tokens([]);
   const missing=manual.filter(p=>!paths.includes(p));
-  const structural=scenarios.indexOf(scenario)<34;
+  const index=scenarios.indexOf(scenario);
+  const structural=index<34||index>=50;
   if(structural)for(const path of manual)assert.ok(files.has(path)&&graph.nodes.some(n=>n.path===path));
-  cases.push({id,task,referencePassed:structural?'Expected files parsed in exported project':referenceCheck(t.id,task),manual,paths,missing,extra:paths.filter(p=>!manual.includes(p)),auto,manualTokens:tokens(manual),full,reduction:Math.round(100*(1-auto/full))});
+  cases.push({id,task,budget,withinBudget:auto<=budget,referencePassed:structural?'Expected files parsed in exported project':referenceCheck(t.id,task),manual,paths,missing,extra:paths.filter(p=>!manual.includes(p)),auto,manualTokens:tokens(manual),full,reduction:Math.round(100*(1-auto/full))});
 }
 }
 const total=cases.reduce((n,r)=>n+r.manual.length,0);
 const coverage=Math.round(100*(1-cases.reduce((n,r)=>n+r.missing.length,0)/total));
 const sorted=cases.map(r=>r.reduction).sort((a,b)=>a-b);
-const median=(sorted[24]+sorted[25])/2;
-const result={scope:'Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.',coverage,median,cases};
+const median=(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+const result={withinBudget:cases.filter(c=>c.withinBudget).length,scope:'Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.',coverage,median,cases};
 const path='site/public/context-benchmark.json';
 const search=Array.from({length:500},(_,i)=>({...c.templates[i%c.templates.length],id:'demo-'+i}));
 const start=performance.now();
@@ -95,4 +101,4 @@ recommend(search,'a subscription renewal tracking dashboard');
 console.log({coverage,median,slowestAnalysisMs:slowest,searchMs:performance.now()-start});
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(result,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),result);
-assert.ok(cases.length===50&&coverage>=90&&median>=80);
+assert.ok(cases.length===150&&coverage>=90&&median>=80);

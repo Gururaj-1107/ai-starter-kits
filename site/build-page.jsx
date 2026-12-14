@@ -232,7 +232,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           {tasks.map(({ text }, index) => <option key={index} value={index}>Task {index + 1} · {text.slice(0, 55)}</option>)}
         </select></label>
         <label>Handoff input budget <select value={taskBudget} onChange={(event) => setTaskBudget(Number(event.target.value))}>
-          {[2000,4000,8000].map((budget) => <option key={budget} value={budget}>{budget.toLocaleString('en-US')} estimated tokens</option>)}
+          {[2000,4000,8000,16000].map((budget) => <option key={budget} value={budget}>{budget.toLocaleString('en-US')} estimated tokens</option>)}
         </select></label>
         {blocked && <p>Check the delivery plan for prerequisites before exporting this task.</p>}
         <button type="button" className="secondary" disabled={busy || blocked || needsReview} onClick={async () => {

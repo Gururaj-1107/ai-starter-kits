@@ -1,0 +1,18 @@
+// Only reviewed catalog strings reach the prompt. Never interpolate pasted output.
+export const rules=[
+ ['Runtime',/EBADENGINE|unsupported engine|requires Node|node version mismatch|NODE_MODULE_VERSION/i,'.nvmrc and package.json','Match the declared Node version before reinstalling.','node --version'],
+ ['Dependency',/ERESOLVE|cannot find module|ERR_MODULE_NOT_FOUND|cannot find package|missing peer/i,'package.json and package-lock.json','Check the dependency name and locked version. Use npm ci in a clean checkout.','npm ls --depth=0'],
+ ['Port',/EADDRINUSE|address already in use|port is occupied|port is already allocated|bind failed/i,'.env.example','Choose a free port and update the local app origin.','npm start'],
+ ['Environment',/BETTER_AUTH_SECRET|DATABASE_URL is required|missing environment|invalid env|POSTGRES_PASSWORD/i,'.env.example','Compare required names locally. Never paste credentials into prompts.','npm run'],
+ ['Database',/ECONNREFUSED|password authentication failed|database does not exist|unable to open database|SQLITE_CANTOPEN/i,'compose.yaml or local storage configuration','Check database service availability, local path and connection settings.','npm test'],
+ ['Schema',/no such table|no such column|relation .{1,100}does not exist|pending migration|schema drift/i,'migrations and README.md','Back up data and compare applied migrations with the expected schema.','npm test'],
+ ['Container',/docker daemon|docker: command not found|dockerDesktopLinuxEngine|compose is not|Cannot connect to Docker/i,'compose.yaml','Confirm Docker is installed and the engine is running.','docker compose version'],
+ ['Script',/Missing script|command not found: vite|not a recognized command|npm error enoent|package.json not found/i,'package.json','Open the extracted project root and inspect the declared scripts.','npm run'],
+ ['Build',/TS\d{4}:|Failed to resolve import|unexpected token|Module not found|Build failed/i,'tsconfig.json and the failing source module','Check file casing, import paths and the first compiler diagnostic.','npm run build'],
+ ['Storage',/ENOSPC|EACCES|SQLITE_READONLY|read-only file system|permission denied/i,'runtime data directory','Check free space and write permissions for the configured data directory.','npm test']
+];
+export function diagnose(log){
+ return rules.filter(([,pattern])=>pattern.test(log.slice(0,32000))).map(([title,,files,action,check])=>({
+ title,files,action,check,prompt:'Investigate a possible '+title.toLowerCase()+' failure. Inspect '+files+' first. '+action+' Preserve user data. Verify in an isolated copy with '+check+' if available and report remaining uncertainties.'
+ }));
+}

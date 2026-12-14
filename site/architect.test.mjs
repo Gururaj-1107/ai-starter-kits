@@ -6,7 +6,7 @@ import {sourcePaths,composeProject} from '../catalog/compose.mjs';
 import {agents,parseBlueprint} from '../catalog/blueprint.mjs';
 import {recommendProject,parseProjectBrief} from '../catalog/recommend-project.mjs';
 import {describe,planWork,newRow,buildPlan,validatePlan} from './architect.mjs';
-import {reviewProject,describeBaseline} from './project-version.mjs';
+import {reviewProject,describeBaseline,stampProject} from './project-version.mjs';
 import {deliveryStatus,readDelivery} from './delivery-plan.mjs';
 import {compareUsage,usageExample} from './usage.mjs';
 import {archiveProject} from './archive.mjs';
@@ -177,5 +177,27 @@ test('300 additional matrix cases for scope changes, ambiguity and impossible co
   assert.notEqual(recommendProject(catalog,[...requirements,'Unspecified quantum teleporter'],setup).eligible.find(s=>s.template.id===id).requirementsCovered.at(-1).status,'included');
   assert.equal(recommendProject(catalog,requirements,{...setup,database:'conflict'}).eligible.length,0);
   assert.ok(recommendProject(catalog,[...requirements,'Should we include more?'],setup).eligible.some(s=>s.template.id===id));
+ }
+});
+
+test('Studio 2 upgrades preserve local changes in ten report projects',async()=>{
+ const {compareUpgrade,applyUpgrade}=await import('./project-version.mjs');
+ const prior=JSON.parse(read('site/baselines/catalog-4e58df9.json'));
+ const pilots=prior.entries.filter(p=>p.hashes['features/panel.tsx']).slice(0,10);
+ assert.equal(pilots.length,10);
+ for(const base of pilots){
+  const target=await describeBaseline(prepare(base.project.configuration));
+  const local=await stampProject(target.files);
+  const manifest=JSON.parse(local.get('project.json'));
+  local.set('project.json',JSON.stringify({...manifest,baselineId:base.baselineId,files:base.hashes}));
+  local.set('features/panel.tsx','// keep local work');
+  local.set('notes.md','local file');
+  const review=await reviewProject(local,[base,target]);
+  const changes=compareUpgrade(review,target);
+  assert.ok(changes.some(c=>c.path==='features/panel.tsx'&&c.status==='conflict'));
+  await assert.rejects(applyUpgrade(local,target,changes,new Map()));
+  const output=await applyUpgrade(local,target,changes,new Map(changes.map(c=>[c.path,'local'])));
+  assert.equal(output.get('features/panel.tsx'),'// keep local work');
+  assert.equal(output.get('notes.md'),'local file');
  }
 });

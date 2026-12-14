@@ -1831,3 +1831,20 @@ for(const host of ['practice','construction']){
   });
  }
 }
+
+for(const [log,title] of [['EADDRINUSE','Port'],['TS2345:','Build'],['ERESOLVE','Dependency'],['no such table','Schema'],['SQLITE_READONLY','Storage']]){
+ test('Troubleshoot locally '+title,async t=>{
+  const origin=await previewOrigin(t,'/ai-starter-kits/');
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(6000);
+  await page.goto(origin+'open/');
+  await page.getByText('Diagnose terminal or build errors').click();
+  await page.getByLabel('Local log excerpt').fill(log+' private-marker');
+  const output=await page.getByLabel('Focused repair prompt').inputValue();
+  assert.ok(output.toLowerCase().includes(title.toLowerCase())&&!output.includes('private-marker'));
+  await page.getByRole('button',{name:'Clear log'}).click();
+  assert.equal(await page.getByLabel('Focused repair prompt').count(),0);
+ });
+}
