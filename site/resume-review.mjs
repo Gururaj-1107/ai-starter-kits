@@ -15,7 +15,8 @@ const fields = {
   task: z.string().trim().min(1).max(700),
   checks: z.array(z.string().trim().min(1).max(300)).max(8),
   area: z.string().max(100),
-  budget: z.union([z.literal(1000),z.literal(2000), z.literal(4000), z.literal(8000)]),
+  intent:z.enum(['Implement','Debug','Test','Refactor','UI','Database','API','Resume']).optional(),
+  budget: z.number().int().min(512).max(32000),
   setup: z.array(z.strictObject({ text: z.string().min(1).max(700), completed: z.boolean() })).max(40),
   selections: z.array(reference).max(3).refine((items) => new Set(items.map(({ path }) => path)).size === items.length),
 };
@@ -123,7 +124,7 @@ export async function restoreCheckpoint(opened, json) {
 
 export function compareCheckpoints(a,b){
  const changes=[];
- for(const key of ['task','checks','area','budget','decisions','setup','delivery','baseline'])
+ for(const key of ['task','checks','area','budget','intent','decisions','setup','delivery','baseline'])
    if(JSON.stringify(a[key])!==JSON.stringify(b[key]))changes.push('Changed '+key);
  const map=v=>new Map(v.selections.map(s=>[s.path,s]));
  const left=map(a),right=map(b);

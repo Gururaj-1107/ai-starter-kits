@@ -35,3 +35,5 @@ Homepage previews use site/featured.mjs. After changing featured screenshots, ru
 Brief import uses ai-workspace/pdf.ts locally. Review up to 500 candidate statements and choose up to 24 within the blueprint limits. Matrix variations are synthetic.
 
 Record schema comes from site/record-schema.mjs. Joins reference two earlier entities in SQLite. Feature combinations are an allowlist. Rebuild benchmarks after edits to features/panel.tsx or features/check.mjs. The Studio 2 baseline is catalog-4e58df9.json.
+
+Studio 3 uses CONTEXT_INDEX.json to point at existing memory and task files. Resume budgets are 512 to 32000 with optional intent. Generated troubleshooting prompts use only predefined text. Benchmark variations are paired with the same labeled paths.

@@ -21,14 +21,14 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const key = JSON.stringify([task, checks, area, budget, selected,intent]);
+  const key = JSON.stringify([task, checks, area, budget, selected,intent,decisions]);
   const visible = preview?.key === key ? preview : null;
   const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
   const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
   const filename = opened.project?.configuration ?? 'project';
   const planned = delivery?.tasks.find((entry) => entry.id === delivery.selected && entry.text === task)
     ?? delivery?.tasks.find((entry) => entry.text === task);
-  const blocked = planned && ['blocked','review'].includes(deliveryStatus(delivery.tasks).get(planned.id));
+  const blocked = !Number.isInteger(budget)||budget<512||budget>32000||planned && ['blocked','review'].includes(deliveryStatus(delivery.tasks).get(planned.id));
 
   async function perform(operation) {
     setBusy(true);
@@ -62,7 +62,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         const types=[...new Set(paths.map(path=>path.endsWith('.sql')?'SQL migration':path.startsWith('tests/')?'verification':/tsx|jsx|css/.test(path)?'UI':'application code'))];
         files.set('AGENTS.md',files.get('AGENTS.md')+'\nSelected architecture areas: '+types.join(', ')+'. Excerpts show up to 1,600 characters each. Review the full file before editing.\n');
       }
-      const directions={Implement:'Implement only the remaining change.',Debug:'Reproduce, isolate the cause and add a failing regression before fixing it.',Test:'Cover the acceptance checks and report failing behavior before editing production code.',Refactor:'Preserve observable behavior and verify parity with existing tests.'};
+      const directions={UI:'Keep component states, keyboard access and data contracts consistent.',Database:'Preserve data. Preview migrations and verify rollback before any changes.',API:'Check authorization, input validation and API compatibility.',Resume:'Verify prior changes and continue the next unfinished task.',Implement:'Implement only the remaining change.',Debug:'Reproduce, isolate the cause and add a failing regression before fixing it.',Test:'Cover the acceptance checks and report failing behavior before editing production code.',Refactor:'Preserve observable behavior and verify parity with existing tests.'};
       files.set('AGENTS.md',files.get('AGENTS.md')+'\n'+directions[intent]+' Check existing project memory and verification before continuing.\n');
       const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
       const estimate = inputTokens(handoffInput(files));
@@ -99,10 +99,11 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           {areas.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}</select></label>}
         <label>Remaining task <textarea aria-label="Remaining task" value={task} required maxLength={700} onChange={(event) => setTask(event.target.value)} /></label>
         <label>Acceptance checks, one per line <textarea maxLength={2400} value={checks} onChange={(event) => setChecks(event.target.value)} /></label>
-        <label>Task intent<select value={intent} onChange={e=>setIntent(e.target.value)}>{['Implement','Debug','Test','Refactor'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Task intent<select value={intent} onChange={e=>setIntent(e.target.value)}>{['Implement','Debug','Test','Refactor','UI','Database','API','Resume'].map(x=><option key={x}>{x}</option>)}</select></label>
         <label>Handoff input budget <select value={budget} onChange={(event) => setBudget(Number(event.target.value))}>
-          {[1000, 2000, 4000, 8000].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
-        <Intelligence opened={opened} task={task} context={areas.find(c=>c.id===area)} budget={budget}
+          {[...new Set([1000, 2000, 4000, 8000, 16000,budget])].map((value) => <option key={value} value={value}>{value.toLocaleString('en-US')} estimated tokens</option>)}</select></label>
+        <label>Custom token limit<input type="number" min={512} max={32000} step={1} value={budget} onChange={e=>setBudget(Number(e.target.value))}/></label>
+        <Intelligence opened={opened} task={task+' '+({UI:'frontend',Database:'schema database',API:'backend permissions',Debug:'test',Test:'test',Refactor:'dependencies',Resume:'edited'}[intent]??'')} context={areas.find(c=>c.id===area)} budget={budget}
           setSelected={setSelected} onAnalysis={setSourceTokens}/>
         <label>Optional excerpts, choose up to three <select multiple size={5} value={selected.map(({ path }) => path)} onChange={(event) => {
           const paths = Array.from(event.target.selectedOptions, ({ value }) => value);
@@ -150,7 +151,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         }} />{text}</label>)}</fieldset>}
       <button type="button" className="secondary" disabled={busy || !task.trim()} onClick={() => void perform(async () => {
         const checkpoint = await createCheckpoint({ ...opened, checklist: { ...opened.checklist, setup } },
-          { task, checks: currentChecks(), area, budget, ...(decisions.trim() && {decisions}), ...(delivery && { delivery }) }, selected);
+          { task, checks: currentChecks(), area, budget, ...(intent!=='Implement'&&{intent}), ...(decisions.trim() && {decisions}), ...(delivery && { delivery }) }, selected);
         downloadArchive(JSON.stringify(checkpoint, null, 2), `${filename}-checkpoint.json`, 'application/json');
       })}>Download resume checkpoint</button>
       <label>Open checkpoint <input type="file" accept=".json,application/json" disabled={busy} onChange={(event) => {
@@ -164,7 +165,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
           setTask(draft.task);
           setChecks(draft.checks.join('\n'));
           setArea(areas.find(({ id }) => id === draft.area)?.id ?? areas[0]?.id ?? '');
-          setBudget(draft.budget);
+          setBudget(draft.budget);setIntent(draft.intent??'Implement');
           setDecisions(draft.decisions??'');
           setSetup(draft.setup);
           remember(restored.selected.map(s=>s.path));setSelected(restored.selected);

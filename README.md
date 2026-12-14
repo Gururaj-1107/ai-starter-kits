@@ -100,7 +100,7 @@ Compare a second ZIP for a path-level snapshot diff. Save decisions in a portabl
 
 For trusted current exports, stop the app and run `npm run verify` on the host after setup. Review verification.json and import it under Verification. The report is self-reported, unsigned and scoped to the tracked files at run start. Inspect changes and record acceptance checks yourself. Do not run scripts from unknown archives.
 
-[Context benchmark](site/public/context-benchmark.json) compares 50 synthetic tasks with manually labeled file lists. Run `node site/context-benchmark.mjs` for input estimates and independent fixture checks. These checks do not evaluate an agent completing the changes.
+[Context benchmark](site/public/context-benchmark.json) compares 50 synthetic tasks across three intent and budget settings with manually labeled file lists. Run `node site/context-benchmark.mjs` for input estimates and independent fixture checks. These checks do not evaluate an agent completing the changes.
 
 ## Reopen and upgrade a project
 
