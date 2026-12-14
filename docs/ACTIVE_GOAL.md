@@ -8,7 +8,7 @@ Studio 5 integrates the workflow-specific prompt guidance from work/vaidy at 7ad
 
 ## Next
 
-Reconcile main, work/gururaj, teammate changes and open reviews. After green merges verify the local full-stack link and share it. Keep publishing and database migrations separate. No paid services.
+Protected reviews passed for local OAuth (#47, 28b7da6), project guides (#48, 614cd8d), scope review (#49, 94c920d), continuation (#50, e6f11ff) and five workflows (#51, 0ae9f19). For the final review check git history for the merge containing 1ed6b24 and work/vaidy b263470. Fetch origin and check open PRs before starting new work. Verify the local full-stack link after merges. Keep publishing and database migrations separate. No paid services.
 
 ## Blockers
 
