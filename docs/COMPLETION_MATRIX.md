@@ -83,6 +83,8 @@ The full clean-install matrix remains outstanding. Docker was unavailable locall
 
 A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
 
+B. PROJECT.md and context index v2 ship on quick and planner exports. All 118 presets and four guide formats passed the local map checks, along with 74 root tests and ten import and delivery tests. The new docs change full-input fixture counts.
+
 ## Starter prompt on work/vaidy
 
 After syncing #47 (28b7da6), each Build page shows one prompt and a copy action without collecting input. Optional tasks live in the delivery plan. All 118 configurations passed the prompt checks. The build, 74 root tests, eight project journey tests, 16 focused Phase 2 checks and benchmark passed. Chrome verified copying at 360 px and the prompt layout at 390 and 1330 px. Full Docker coverage is still pending.

@@ -310,6 +310,8 @@ function App() {
       const [files, { archiveProject, downloadArchive }, { stampProject }] = await Promise.all([
         prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
       ]);
+      const {projectDocs}=await import('../catalog/project-docs.mjs');
+      projectDocs(files,resolved,tasks,{active:selectedPromptIndex,verified,name:projectName});
       files.set(projectPlanPath, plan);
       if (tasks.length) files.set(deliveryPath, JSON.stringify(createDelivery(configuration.id, tasks, tasks[selectedPromptIndex]?.id), null, 2));
       downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
