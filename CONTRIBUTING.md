@@ -49,3 +49,9 @@ Submit changes through a pull request. Community submissions remain subject to m
 
 ## Before requesting review
 Use node catalog/contribution-review.mjs from a trusted checkout to inspect registered module licenses, expected tests, overlapping descriptions, preset compatibility and recent source commits. Run node catalog/starter.mjs validate for file and context coverage. These reports cannot certify a license or prove a test passed. Attach the exact reviewed revision, the passing quality workflow and any limitations. Keep unreviewed submissions separate and inspect them as data. Never run submitted code during metadata review.
+
+## Prepare a contribution
+
+Run `npm run starter:review -- practice` for source activity, possible overlap, license declarations and test mappings. Replace practice with the registered ID. Add `--pr` for an editable PR checklist. Git authorship does not confer maintenance responsibility. Include the intended maintainer, setup and workflow evidence in the PR.
+
+Run `node community/quality-catalog.mjs --check`, `npm run site:build`, then `npm run test:demos -- practice` for the browser challenge. Keep preview code under site/play or in a site adapter. Include a first-change fixture and a clean ZIP restart assertion. User-submitted archives must never enter the browser demo compiler.

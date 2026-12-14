@@ -1,3 +1,4 @@
+import Sprint from './team-sprint.jsx';
 import {Team} from './studio.jsx';
 import React,{useState,useEffect} from 'react';
 import {compareUsage,usageExample} from './usage.mjs';
@@ -77,6 +78,7 @@ export function Review({result,resolved,onSave}){
     <Explorer graph={graph}/>
     {result.changed.filter(p=>p.includes('/records.')||p.endsWith('/client.tsx')).map(p=><details key={p} className="arc-block"><summary>Preview {p}</summary><pre style={{overflow:'auto'}}>{result.files.get(p)}</pre></details>)}
     <Team result={result}/>
+    <Sprint result={result}/>
     <div className="arc-block"><h3>AI handoff</h3>
       {!tasks.length?<p>No new tasks. Only the project guide will be included.</p>:<label>Preview one task<select value={selected} onChange={e=>set(Number(e.target.value))}>
         {tasks.map((t,i)=><option key={t.id} value={i}>{i+1}. {t.text}</option>)}</select></label>}

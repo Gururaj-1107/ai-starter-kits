@@ -2,7 +2,7 @@
   "withinBudget": 150,
   "scope": "Estimated input for task plus excerpts vs task plus eligible text. Manual file lists are fixture expectations. No agent execution.",
   "coverage": 94,
-  "median": 84,
+  "median": 89,
   "cases": [
     {
       "id": "tracker-local-kanban",
@@ -25,8 +25,8 @@
       ],
       "auto": 1313,
       "manualTokens": 453,
-      "full": 11022,
-      "reduction": 88
+      "full": 15229,
+      "reduction": 91
     },
     {
       "id": "tracker-local-kanban",
@@ -49,8 +49,8 @@
       ],
       "auto": 1291,
       "manualTokens": 457,
-      "full": 11026,
-      "reduction": 88
+      "full": 15233,
+      "reduction": 92
     },
     {
       "id": "tracker-local-kanban",
@@ -73,8 +73,8 @@
       ],
       "auto": 1319,
       "manualTokens": 459,
-      "full": 11028,
-      "reduction": 88
+      "full": 15235,
+      "reduction": 91
     },
     {
       "id": "study-planner-local",
@@ -97,8 +97,8 @@
       ],
       "auto": 1425,
       "manualTokens": 554,
-      "full": 7155,
-      "reduction": 80
+      "full": 11715,
+      "reduction": 88
     },
     {
       "id": "study-planner-local",
@@ -111,18 +111,18 @@
       ],
       "paths": [
         "study-planner/client.tsx",
-        "ops/style.css",
-        "tests/local-workflow.test.mjs"
+        "ops/workbench.css",
+        "ops/workbench.tsx"
       ],
       "missing": [],
       "extra": [
-        "ops/style.css",
-        "tests/local-workflow.test.mjs"
+        "ops/workbench.css",
+        "ops/workbench.tsx"
       ],
-      "auto": 1534,
+      "auto": 1676,
       "manualTokens": 551,
-      "full": 7154,
-      "reduction": 79
+      "full": 11714,
+      "reduction": 86
     },
     {
       "id": "study-planner-local",
@@ -145,8 +145,8 @@
       ],
       "auto": 1407,
       "manualTokens": 558,
-      "full": 7159,
-      "reduction": 80
+      "full": 11719,
+      "reduction": 88
     },
     {
       "id": "study-planner-local",
@@ -169,8 +169,8 @@
       ],
       "auto": 1431,
       "manualTokens": 560,
-      "full": 7161,
-      "reduction": 80
+      "full": 11721,
+      "reduction": 88
     },
     {
       "id": "study-planner-local",
@@ -193,8 +193,8 @@
       ],
       "auto": 1404,
       "manualTokens": 555,
-      "full": 7158,
-      "reduction": 80
+      "full": 11718,
+      "reduction": 88
     },
     {
       "id": "study-planner-local",
@@ -207,18 +207,18 @@
       ],
       "paths": [
         "study-planner/client.tsx",
-        "ops/style.css",
+        "ops/workbench.css",
         "tests/local-workflow.test.mjs"
       ],
       "missing": [],
       "extra": [
-        "ops/style.css",
+        "ops/workbench.css",
         "tests/local-workflow.test.mjs"
       ],
-      "auto": 1540,
+      "auto": 1555,
       "manualTokens": 557,
-      "full": 7160,
-      "reduction": 78
+      "full": 11720,
+      "reduction": 87
     },
     {
       "id": "study-planner-local-calendar",
@@ -241,8 +241,8 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 11139,
-      "reduction": 88
+      "full": 15699,
+      "reduction": 92
     },
     {
       "id": "study-planner-local-calendar",
@@ -265,8 +265,8 @@
       ],
       "auto": 1315,
       "manualTokens": 469,
-      "full": 11143,
-      "reduction": 88
+      "full": 15703,
+      "reduction": 92
     },
     {
       "id": "study-planner-local-calendar",
@@ -289,8 +289,8 @@
       ],
       "auto": 1317,
       "manualTokens": 471,
-      "full": 11145,
-      "reduction": 88
+      "full": 15705,
+      "reduction": 92
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -304,17 +304,17 @@
       "paths": [
         "features/panel.tsx",
         "local-workspace/desk.tsx",
-        "features/reporting.mjs"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "features/reporting.mjs"
+        "ops/workbench.css"
       ],
-      "auto": 1303,
+      "auto": 1557,
       "manualTokens": 585,
-      "full": 11482,
-      "reduction": 89
+      "full": 16042,
+      "reduction": 90
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -337,8 +337,8 @@
       ],
       "auto": 1412,
       "manualTokens": 589,
-      "full": 11486,
-      "reduction": 88
+      "full": 16046,
+      "reduction": 91
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -352,17 +352,17 @@
       "paths": [
         "features/panel.tsx",
         "local-workspace/desk.tsx",
-        "features/reporting.mjs"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "features/reporting.mjs"
+        "ops/workbench.css"
       ],
-      "auto": 1309,
+      "auto": 1563,
       "manualTokens": 591,
-      "full": 11488,
-      "reduction": 89
+      "full": 16048,
+      "reduction": 90
     },
     {
       "id": "csv-review-local",
@@ -375,18 +375,18 @@
       ],
       "paths": [
         "csv-review/client.tsx",
-        "csv-review/csv.mjs",
-        "ops/style.css"
+        "ops/workbench.css",
+        "ops/workbench.tsx"
       ],
       "missing": [],
       "extra": [
-        "csv-review/csv.mjs",
-        "ops/style.css"
+        "ops/workbench.css",
+        "ops/workbench.tsx"
       ],
-      "auto": 1524,
-      "manualTokens": 538,
-      "full": 8029,
-      "reduction": 81
+      "auto": 1665,
+      "manualTokens": 540,
+      "full": 12226,
+      "reduction": 86
     },
     {
       "id": "csv-review-local",
@@ -407,10 +407,10 @@
         "tests/local-workflow.test.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1391,
-      "manualTokens": 542,
-      "full": 8033,
-      "reduction": 83
+      "auto": 1393,
+      "manualTokens": 544,
+      "full": 12230,
+      "reduction": 89
     },
     {
       "id": "csv-review-local",
@@ -423,18 +423,18 @@
       ],
       "paths": [
         "csv-review/client.tsx",
-        "csv-review/csv.mjs",
-        "ops/style.css"
+        "ops/workbench.css",
+        "csv-review/csv.mjs"
       ],
       "missing": [],
       "extra": [
-        "csv-review/csv.mjs",
-        "ops/style.css"
+        "ops/workbench.css",
+        "csv-review/csv.mjs"
       ],
-      "auto": 1530,
-      "manualTokens": 544,
-      "full": 8035,
-      "reduction": 81
+      "auto": 1547,
+      "manualTokens": 546,
+      "full": 12232,
+      "reduction": 87
     },
     {
       "id": "reading-library-local",
@@ -457,8 +457,8 @@
       ],
       "auto": 1493,
       "manualTokens": 570,
-      "full": 7735,
-      "reduction": 81
+      "full": 11932,
+      "reduction": 87
     },
     {
       "id": "reading-library-local",
@@ -481,8 +481,8 @@
       ],
       "auto": 1475,
       "manualTokens": 574,
-      "full": 7739,
-      "reduction": 81
+      "full": 11936,
+      "reduction": 88
     },
     {
       "id": "reading-library-local",
@@ -505,8 +505,8 @@
       ],
       "auto": 1499,
       "manualTokens": 576,
-      "full": 7741,
-      "reduction": 81
+      "full": 11938,
+      "reduction": 87
     },
     {
       "id": "reading-library-local-filters",
@@ -520,17 +520,17 @@
       "paths": [
         "features/panel.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1539,
+      "auto": 1554,
       "manualTokens": 582,
-      "full": 11276,
-      "reduction": 86
+      "full": 15473,
+      "reduction": 90
     },
     {
       "id": "reading-library-local-filters",
@@ -553,8 +553,8 @@
       ],
       "auto": 1487,
       "manualTokens": 586,
-      "full": 11280,
-      "reduction": 87
+      "full": 15477,
+      "reduction": 90
     },
     {
       "id": "reading-library-local-filters",
@@ -568,17 +568,17 @@
       "paths": [
         "features/panel.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1545,
+      "auto": 1560,
       "manualTokens": 588,
-      "full": 11282,
-      "reduction": 86
+      "full": 15479,
+      "reduction": 90
     },
     {
       "id": "budget-ledger-local",
@@ -592,17 +592,17 @@
       "paths": [
         "budget-ledger/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1498,
-      "manualTokens": 541,
-      "full": 8005,
-      "reduction": 81
+      "auto": 1514,
+      "manualTokens": 542,
+      "full": 12202,
+      "reduction": 88
     },
     {
       "id": "budget-ledger-local",
@@ -623,10 +623,10 @@
         "tests/discovery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1446,
-      "manualTokens": 545,
-      "full": 8009,
-      "reduction": 82
+      "auto": 1447,
+      "manualTokens": 546,
+      "full": 12206,
+      "reduction": 88
     },
     {
       "id": "budget-ledger-local",
@@ -640,17 +640,17 @@
       "paths": [
         "budget-ledger/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1504,
-      "manualTokens": 547,
-      "full": 8011,
-      "reduction": 81
+      "auto": 1520,
+      "manualTokens": 548,
+      "full": 12208,
+      "reduction": 88
     },
     {
       "id": "grant-tracker-local",
@@ -673,8 +673,8 @@
       ],
       "auto": 1205,
       "manualTokens": 552,
-      "full": 7916,
-      "reduction": 85
+      "full": 12115,
+      "reduction": 90
     },
     {
       "id": "grant-tracker-local",
@@ -688,17 +688,17 @@
       "paths": [
         "grant-tracker/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1486,
-      "manualTokens": 529,
-      "full": 7916,
-      "reduction": 81
+      "auto": 1498,
+      "manualTokens": 526,
+      "full": 12115,
+      "reduction": 88
     },
     {
       "id": "grant-tracker-local",
@@ -721,8 +721,8 @@
       ],
       "auto": 1457,
       "manualTokens": 556,
-      "full": 7920,
-      "reduction": 82
+      "full": 12119,
+      "reduction": 88
     },
     {
       "id": "grant-tracker-local",
@@ -745,8 +745,8 @@
       ],
       "auto": 1211,
       "manualTokens": 558,
-      "full": 7922,
-      "reduction": 85
+      "full": 12121,
+      "reduction": 90
     },
     {
       "id": "grant-tracker-local",
@@ -767,10 +767,10 @@
         "tests/discovery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1434,
-      "manualTokens": 533,
-      "full": 7920,
-      "reduction": 82
+      "auto": 1431,
+      "manualTokens": 530,
+      "full": 12119,
+      "reduction": 88
     },
     {
       "id": "grant-tracker-local",
@@ -784,17 +784,17 @@
       "paths": [
         "grant-tracker/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1492,
-      "manualTokens": 535,
-      "full": 7922,
-      "reduction": 81
+      "auto": 1504,
+      "manualTokens": 532,
+      "full": 12121,
+      "reduction": 88
     },
     {
       "id": "grant-tracker-local-activity",
@@ -817,8 +817,8 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 11397,
-      "reduction": 95
+      "full": 15596,
+      "reduction": 96
     },
     {
       "id": "grant-tracker-local-activity",
@@ -841,8 +841,8 @@
       ],
       "auto": 1056,
       "manualTokens": 155,
-      "full": 11401,
-      "reduction": 91
+      "full": 15600,
+      "reduction": 93
     },
     {
       "id": "grant-tracker-local-activity",
@@ -865,8 +865,8 @@
       ],
       "auto": 593,
       "manualTokens": 157,
-      "full": 11403,
-      "reduction": 95
+      "full": 15602,
+      "reduction": 96
     },
     {
       "id": "grant-tracker-local-calendar-activity",
@@ -889,8 +889,8 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 11790,
-      "reduction": 91
+      "full": 15989,
+      "reduction": 93
     },
     {
       "id": "grant-tracker-local-calendar-activity",
@@ -913,8 +913,8 @@
       ],
       "auto": 1369,
       "manualTokens": 468,
-      "full": 11794,
-      "reduction": 88
+      "full": 15993,
+      "reduction": 91
     },
     {
       "id": "grant-tracker-local-calendar-activity",
@@ -937,8 +937,8 @@
       ],
       "auto": 1121,
       "manualTokens": 470,
-      "full": 11796,
-      "reduction": 90
+      "full": 15995,
+      "reduction": 93
     },
     {
       "id": "field-inspection-local",
@@ -961,8 +961,8 @@
       ],
       "auto": 1387,
       "manualTokens": 535,
-      "full": 8343,
-      "reduction": 83
+      "full": 12541,
+      "reduction": 89
     },
     {
       "id": "field-inspection-local",
@@ -976,17 +976,17 @@
       "paths": [
         "field-inspection/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1475,
-      "manualTokens": 518,
-      "full": 8341,
-      "reduction": 82
+      "auto": 1489,
+      "manualTokens": 517,
+      "full": 12539,
+      "reduction": 88
     },
     {
       "id": "field-inspection-local",
@@ -1009,8 +1009,8 @@
       ],
       "auto": 1369,
       "manualTokens": 539,
-      "full": 8347,
-      "reduction": 84
+      "full": 12545,
+      "reduction": 89
     },
     {
       "id": "field-inspection-local",
@@ -1033,8 +1033,8 @@
       ],
       "auto": 1393,
       "manualTokens": 541,
-      "full": 8349,
-      "reduction": 83
+      "full": 12547,
+      "reduction": 89
     },
     {
       "id": "field-inspection-local",
@@ -1055,10 +1055,10 @@
         "tests/resume-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1352,
-      "manualTokens": 522,
-      "full": 8345,
-      "reduction": 84
+      "auto": 1351,
+      "manualTokens": 521,
+      "full": 12543,
+      "reduction": 89
     },
     {
       "id": "field-inspection-local",
@@ -1072,17 +1072,17 @@
       "paths": [
         "field-inspection/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1481,
-      "manualTokens": 524,
-      "full": 8347,
-      "reduction": 82
+      "auto": 1495,
+      "manualTokens": 523,
+      "full": 12545,
+      "reduction": 88
     },
     {
       "id": "dataset-labeling-local",
@@ -1105,8 +1105,8 @@
       ],
       "auto": 1399,
       "manualTokens": 547,
-      "full": 8726,
-      "reduction": 84
+      "full": 12925,
+      "reduction": 89
     },
     {
       "id": "dataset-labeling-local",
@@ -1129,8 +1129,8 @@
       ],
       "auto": 1381,
       "manualTokens": 551,
-      "full": 8730,
-      "reduction": 84
+      "full": 12929,
+      "reduction": 89
     },
     {
       "id": "dataset-labeling-local",
@@ -1153,8 +1153,8 @@
       ],
       "auto": 1405,
       "manualTokens": 553,
-      "full": 8732,
-      "reduction": 84
+      "full": 12931,
+      "reduction": 89
     },
     {
       "id": "recipe-scaling-local",
@@ -1177,8 +1177,8 @@
       ],
       "auto": 1467,
       "manualTokens": 563,
-      "full": 8888,
-      "reduction": 83
+      "full": 13087,
+      "reduction": 89
     },
     {
       "id": "recipe-scaling-local",
@@ -1201,8 +1201,8 @@
       ],
       "auto": 1449,
       "manualTokens": 567,
-      "full": 8892,
-      "reduction": 84
+      "full": 13091,
+      "reduction": 89
     },
     {
       "id": "recipe-scaling-local",
@@ -1225,8 +1225,8 @@
       ],
       "auto": 1473,
       "manualTokens": 569,
-      "full": 8894,
-      "reduction": 83
+      "full": 13093,
+      "reduction": 89
     },
     {
       "id": "public-changelog-local",
@@ -1240,17 +1240,17 @@
       "paths": [
         "public-changelog/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1508,
-      "manualTokens": 551,
-      "full": 8709,
-      "reduction": 83
+      "auto": 1520,
+      "manualTokens": 548,
+      "full": 12907,
+      "reduction": 88
     },
     {
       "id": "public-changelog-local",
@@ -1271,10 +1271,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1437,
-      "manualTokens": 555,
-      "full": 8713,
-      "reduction": 84
+      "auto": 1434,
+      "manualTokens": 552,
+      "full": 12911,
+      "reduction": 89
     },
     {
       "id": "public-changelog-local",
@@ -1288,17 +1288,17 @@
       "paths": [
         "public-changelog/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1514,
-      "manualTokens": 557,
-      "full": 8715,
-      "reduction": 83
+      "auto": 1526,
+      "manualTokens": 554,
+      "full": 12913,
+      "reduction": 88
     },
     {
       "id": "hackathon-team-local",
@@ -1312,17 +1312,17 @@
       "paths": [
         "hackathon-team/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1482,
-      "manualTokens": 525,
-      "full": 8812,
-      "reduction": 83
+      "auto": 1498,
+      "manualTokens": 526,
+      "full": 13010,
+      "reduction": 88
     },
     {
       "id": "hackathon-team-local",
@@ -1343,10 +1343,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1411,
-      "manualTokens": 529,
-      "full": 8816,
-      "reduction": 84
+      "auto": 1412,
+      "manualTokens": 530,
+      "full": 13014,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local",
@@ -1360,17 +1360,17 @@
       "paths": [
         "hackathon-team/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1488,
-      "manualTokens": 531,
-      "full": 8818,
-      "reduction": 83
+      "auto": 1504,
+      "manualTokens": 532,
+      "full": 13016,
+      "reduction": 88
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1393,8 +1393,8 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 12346,
-      "reduction": 90
+      "full": 16545,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1417,8 +1417,8 @@
       ],
       "auto": 1295,
       "manualTokens": 413,
-      "full": 12350,
-      "reduction": 90
+      "full": 16549,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1441,8 +1441,8 @@
       ],
       "auto": 1285,
       "manualTokens": 415,
-      "full": 12352,
-      "reduction": 90
+      "full": 16551,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1465,8 +1465,8 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 12389,
-      "reduction": 89
+      "full": 16588,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1489,8 +1489,8 @@
       ],
       "auto": 1336,
       "manualTokens": 454,
-      "full": 12393,
-      "reduction": 89
+      "full": 16592,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1513,8 +1513,8 @@
       ],
       "auto": 1328,
       "manualTokens": 456,
-      "full": 12395,
-      "reduction": 89
+      "full": 16594,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -1537,8 +1537,8 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 12728,
-      "reduction": 91
+      "full": 16927,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -1561,8 +1561,8 @@
       ],
       "auto": 1294,
       "manualTokens": 412,
-      "full": 12732,
-      "reduction": 90
+      "full": 16931,
+      "reduction": 92
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -1585,8 +1585,8 @@
       ],
       "auto": 1196,
       "manualTokens": 414,
-      "full": 12734,
-      "reduction": 91
+      "full": 16933,
+      "reduction": 93
     },
     {
       "id": "incident-status-local",
@@ -1607,10 +1607,10 @@
         "incident-status/server.mjs",
         "local-workspace/desk.tsx"
       ],
-      "auto": 1326,
-      "manualTokens": 514,
-      "full": 8516,
-      "reduction": 84
+      "auto": 1325,
+      "manualTokens": 513,
+      "full": 12712,
+      "reduction": 90
     },
     {
       "id": "incident-status-local",
@@ -1633,8 +1633,8 @@
       ],
       "auto": 1385,
       "manualTokens": 973,
-      "full": 8515,
-      "reduction": 84
+      "full": 12711,
+      "reduction": 89
     },
     {
       "id": "incident-status-local",
@@ -1655,10 +1655,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1400,
-      "manualTokens": 518,
-      "full": 8520,
-      "reduction": 84
+      "auto": 1399,
+      "manualTokens": 517,
+      "full": 12716,
+      "reduction": 89
     },
     {
       "id": "incident-status-local",
@@ -1679,10 +1679,10 @@
         "incident-status/server.mjs",
         "local-workspace/desk.tsx"
       ],
-      "auto": 1332,
-      "manualTokens": 520,
-      "full": 8522,
-      "reduction": 84
+      "auto": 1331,
+      "manualTokens": 519,
+      "full": 12718,
+      "reduction": 90
     },
     {
       "id": "incident-status-local",
@@ -1705,8 +1705,8 @@
       ],
       "auto": 1389,
       "manualTokens": 977,
-      "full": 8519,
-      "reduction": 84
+      "full": 12715,
+      "reduction": 89
     },
     {
       "id": "incident-status-local",
@@ -1729,8 +1729,8 @@
       ],
       "auto": 1391,
       "manualTokens": 979,
-      "full": 8521,
-      "reduction": 84
+      "full": 12717,
+      "reduction": 89
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -1753,8 +1753,8 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 18159,
-      "reduction": 96
+      "full": 22359,
+      "reduction": 97
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -1780,8 +1780,8 @@
       ],
       "auto": 1357,
       "manualTokens": 240,
-      "full": 18163,
-      "reduction": 93
+      "full": 22363,
+      "reduction": 94
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -1804,8 +1804,8 @@
       ],
       "auto": 651,
       "manualTokens": 242,
-      "full": 18165,
-      "reduction": 96
+      "full": 22365,
+      "reduction": 97
     },
     {
       "id": "feedback-roadmap-docker-auth",
@@ -1826,10 +1826,10 @@
       "extra": [
         "local-workspace/desk.tsx"
       ],
-      "auto": 1357,
-      "manualTokens": 946,
-      "full": 17899,
-      "reduction": 92
+      "auto": 1387,
+      "manualTokens": 976,
+      "full": 22098,
+      "reduction": 94
     },
     {
       "id": "feedback-roadmap-docker-auth",
@@ -1856,9 +1856,9 @@
         "tests/tracker-harness.mjs"
       ],
       "auto": 1358,
-      "manualTokens": 950,
-      "full": 17903,
-      "reduction": 92
+      "manualTokens": 980,
+      "full": 22102,
+      "reduction": 94
     },
     {
       "id": "feedback-roadmap-docker-auth",
@@ -1879,10 +1879,10 @@
       "extra": [
         "local-workspace/desk.tsx"
       ],
-      "auto": 1363,
-      "manualTokens": 952,
-      "full": 17905,
-      "reduction": 92
+      "auto": 1393,
+      "manualTokens": 982,
+      "full": 22104,
+      "reduction": 94
     },
     {
       "id": "subscription-planner-local",
@@ -1896,17 +1896,17 @@
       "paths": [
         "subscription-planner/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1485,
-      "manualTokens": 528,
-      "full": 8575,
-      "reduction": 83
+      "auto": 1496,
+      "manualTokens": 524,
+      "full": 12772,
+      "reduction": 88
     },
     {
       "id": "subscription-planner-local",
@@ -1927,10 +1927,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1414,
-      "manualTokens": 532,
-      "full": 8579,
-      "reduction": 84
+      "auto": 1410,
+      "manualTokens": 528,
+      "full": 12776,
+      "reduction": 89
     },
     {
       "id": "subscription-planner-local",
@@ -1944,17 +1944,17 @@
       "paths": [
         "subscription-planner/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1491,
-      "manualTokens": 534,
-      "full": 8581,
-      "reduction": 83
+      "auto": 1502,
+      "manualTokens": 530,
+      "full": 12778,
+      "reduction": 88
     },
     {
       "id": "experiment-tracker-local",
@@ -1968,17 +1968,17 @@
       "paths": [
         "experiment-tracker/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1485,
-      "manualTokens": 528,
-      "full": 8457,
-      "reduction": 82
+      "auto": 1496,
+      "manualTokens": 524,
+      "full": 12654,
+      "reduction": 88
     },
     {
       "id": "experiment-tracker-local",
@@ -2001,8 +2001,8 @@
       ],
       "auto": 1430,
       "manualTokens": 526,
-      "full": 8457,
-      "reduction": 83
+      "full": 12654,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -2023,10 +2023,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1414,
-      "manualTokens": 532,
-      "full": 8461,
-      "reduction": 83
+      "auto": 1410,
+      "manualTokens": 528,
+      "full": 12658,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -2040,17 +2040,17 @@
       "paths": [
         "experiment-tracker/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1491,
-      "manualTokens": 534,
-      "full": 8463,
-      "reduction": 82
+      "auto": 1502,
+      "manualTokens": 530,
+      "full": 12660,
+      "reduction": 88
     },
     {
       "id": "experiment-tracker-local",
@@ -2073,8 +2073,8 @@
       ],
       "auto": 1412,
       "manualTokens": 530,
-      "full": 8461,
-      "reduction": 83
+      "full": 12658,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -2097,8 +2097,8 @@
       ],
       "auto": 1436,
       "manualTokens": 532,
-      "full": 8463,
-      "reduction": 83
+      "full": 12660,
+      "reduction": 89
     },
     {
       "id": "hackathon-judging-docker-auth",
@@ -2121,8 +2121,8 @@
       ],
       "auto": 1135,
       "manualTokens": 972,
-      "full": 18473,
-      "reduction": 94
+      "full": 22673,
+      "reduction": 95
     },
     {
       "id": "hackathon-judging-docker-auth",
@@ -2148,8 +2148,8 @@
       ],
       "auto": 1342,
       "manualTokens": 976,
-      "full": 18477,
-      "reduction": 93
+      "full": 22677,
+      "reduction": 94
     },
     {
       "id": "hackathon-judging-docker-auth",
@@ -2172,8 +2172,8 @@
       ],
       "auto": 1141,
       "manualTokens": 978,
-      "full": 18479,
-      "reduction": 94
+      "full": 22679,
+      "reduction": 95
     },
     {
       "id": "service-sla-docker-auth",
@@ -2196,8 +2196,8 @@
       ],
       "auto": 720,
       "manualTokens": 655,
-      "full": 18196,
-      "reduction": 96
+      "full": 22393,
+      "reduction": 97
     },
     {
       "id": "service-sla-docker-auth",
@@ -2225,8 +2225,8 @@
       ],
       "auto": 1358,
       "manualTokens": 659,
-      "full": 18200,
-      "reduction": 93
+      "full": 22397,
+      "reduction": 94
     },
     {
       "id": "service-sla-docker-auth",
@@ -2249,8 +2249,8 @@
       ],
       "auto": 726,
       "manualTokens": 661,
-      "full": 18202,
-      "reduction": 96
+      "full": 22399,
+      "reduction": 97
     },
     {
       "id": "service-sla-comments-docker-auth",
@@ -2273,8 +2273,8 @@
       ],
       "auto": 1047,
       "manualTokens": 488,
-      "full": 21807,
-      "reduction": 95
+      "full": 26004,
+      "reduction": 96
     },
     {
       "id": "service-sla-comments-docker-auth",
@@ -2300,8 +2300,8 @@
       ],
       "auto": 1339,
       "manualTokens": 492,
-      "full": 21811,
-      "reduction": 94
+      "full": 26008,
+      "reduction": 95
     },
     {
       "id": "service-sla-comments-docker-auth",
@@ -2324,8 +2324,8 @@
       ],
       "auto": 1053,
       "manualTokens": 494,
-      "full": 21813,
-      "reduction": 95
+      "full": 26010,
+      "reduction": 96
     },
     {
       "id": "practice-local",
@@ -2339,17 +2339,17 @@
       "paths": [
         "practice/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1454,
-      "manualTokens": 497,
-      "full": 8892,
-      "reduction": 84
+      "auto": 1471,
+      "manualTokens": 499,
+      "full": 13090,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2372,8 +2372,8 @@
       ],
       "auto": 1441,
       "manualTokens": 537,
-      "full": 8891,
-      "reduction": 84
+      "full": 13089,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2387,17 +2387,17 @@
       "paths": [
         "practice/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1455,
-      "manualTokens": 498,
-      "full": 8893,
-      "reduction": 84
+      "auto": 1472,
+      "manualTokens": 500,
+      "full": 13091,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2418,10 +2418,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1383,
-      "manualTokens": 501,
-      "full": 8896,
-      "reduction": 84
+      "auto": 1385,
+      "manualTokens": 503,
+      "full": 13094,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2435,17 +2435,17 @@
       "paths": [
         "practice/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1460,
-      "manualTokens": 503,
-      "full": 8898,
-      "reduction": 84
+      "auto": 1477,
+      "manualTokens": 505,
+      "full": 13096,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2468,8 +2468,8 @@
       ],
       "auto": 1423,
       "manualTokens": 541,
-      "full": 8895,
-      "reduction": 84
+      "full": 13093,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2492,8 +2492,8 @@
       ],
       "auto": 1447,
       "manualTokens": 543,
-      "full": 8897,
-      "reduction": 84
+      "full": 13095,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2514,10 +2514,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1384,
-      "manualTokens": 502,
-      "full": 8897,
-      "reduction": 84
+      "auto": 1386,
+      "manualTokens": 504,
+      "full": 13095,
+      "reduction": 89
     },
     {
       "id": "practice-local",
@@ -2531,17 +2531,17 @@
       "paths": [
         "practice/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1461,
-      "manualTokens": 504,
-      "full": 8899,
-      "reduction": 84
+      "auto": 1478,
+      "manualTokens": 506,
+      "full": 13097,
+      "reduction": 89
     },
     {
       "id": "practice-local-filters",
@@ -2564,8 +2564,8 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 12431,
-      "reduction": 90
+      "full": 16630,
+      "reduction": 92
     },
     {
       "id": "practice-local-filters",
@@ -2588,8 +2588,8 @@
       ],
       "auto": 1303,
       "manualTokens": 421,
-      "full": 12435,
-      "reduction": 90
+      "full": 16634,
+      "reduction": 92
     },
     {
       "id": "practice-local-filters",
@@ -2612,8 +2612,8 @@
       ],
       "auto": 1299,
       "manualTokens": 423,
-      "full": 12437,
-      "reduction": 90
+      "full": 16636,
+      "reduction": 92
     },
     {
       "id": "construction-local",
@@ -2636,8 +2636,8 @@
       ],
       "auto": 1448,
       "manualTokens": 544,
-      "full": 8913,
-      "reduction": 84
+      "full": 13110,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2651,17 +2651,17 @@
       "paths": [
         "construction/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1481,
-      "manualTokens": 524,
-      "full": 8912,
-      "reduction": 83
+      "auto": 1493,
+      "manualTokens": 521,
+      "full": 13109,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2684,8 +2684,8 @@
       ],
       "auto": 1425,
       "manualTokens": 1013,
-      "full": 8912,
-      "reduction": 84
+      "full": 13109,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2708,8 +2708,8 @@
       ],
       "auto": 1430,
       "manualTokens": 548,
-      "full": 8917,
-      "reduction": 84
+      "full": 13114,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2732,8 +2732,8 @@
       ],
       "auto": 1454,
       "manualTokens": 550,
-      "full": 8919,
-      "reduction": 84
+      "full": 13116,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2754,10 +2754,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1410,
-      "manualTokens": 528,
-      "full": 8916,
-      "reduction": 84
+      "auto": 1407,
+      "manualTokens": 525,
+      "full": 13113,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2771,17 +2771,17 @@
       "paths": [
         "construction/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1487,
-      "manualTokens": 530,
-      "full": 8918,
-      "reduction": 83
+      "auto": 1499,
+      "manualTokens": 527,
+      "full": 13115,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2804,8 +2804,8 @@
       ],
       "auto": 1429,
       "manualTokens": 1017,
-      "full": 8916,
-      "reduction": 84
+      "full": 13113,
+      "reduction": 89
     },
     {
       "id": "construction-local",
@@ -2828,8 +2828,8 @@
       ],
       "auto": 1431,
       "manualTokens": 1019,
-      "full": 8918,
-      "reduction": 84
+      "full": 13115,
+      "reduction": 89
     },
     {
       "id": "recruitment-docker-auth",
@@ -2852,8 +2852,8 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 18673,
-      "reduction": 96
+      "full": 22870,
+      "reduction": 97
     },
     {
       "id": "recruitment-docker-auth",
@@ -2879,8 +2879,8 @@
       ],
       "auto": 1357,
       "manualTokens": 271,
-      "full": 18677,
-      "reduction": 93
+      "full": 22874,
+      "reduction": 94
     },
     {
       "id": "recruitment-docker-auth",
@@ -2903,8 +2903,8 @@
       ],
       "auto": 700,
       "manualTokens": 273,
-      "full": 18679,
-      "reduction": 96
+      "full": 22876,
+      "reduction": 97
     },
     {
       "id": "recruitment-comments-docker-auth",
@@ -2927,8 +2927,8 @@
       ],
       "auto": 1397,
       "manualTokens": 582,
-      "full": 22286,
-      "reduction": 94
+      "full": 26483,
+      "reduction": 95
     },
     {
       "id": "recruitment-comments-docker-auth",
@@ -2951,8 +2951,8 @@
       ],
       "auto": 1424,
       "manualTokens": 586,
-      "full": 22290,
-      "reduction": 94
+      "full": 26487,
+      "reduction": 95
     },
     {
       "id": "recruitment-comments-docker-auth",
@@ -2975,8 +2975,8 @@
       ],
       "auto": 1403,
       "manualTokens": 588,
-      "full": 22292,
-      "reduction": 94
+      "full": 26489,
+      "reduction": 95
     },
     {
       "id": "restaurant-docker-auth",
@@ -2999,8 +2999,8 @@
       ],
       "auto": 705,
       "manualTokens": 275,
-      "full": 18729,
-      "reduction": 96
+      "full": 22928,
+      "reduction": 97
     },
     {
       "id": "restaurant-docker-auth",
@@ -3023,8 +3023,8 @@
       ],
       "auto": 1105,
       "manualTokens": 942,
-      "full": 18730,
-      "reduction": 94
+      "full": 22929,
+      "reduction": 95
     },
     {
       "id": "restaurant-docker-auth",
@@ -3050,8 +3050,8 @@
       ],
       "auto": 1356,
       "manualTokens": 279,
-      "full": 18733,
-      "reduction": 93
+      "full": 22932,
+      "reduction": 94
     },
     {
       "id": "restaurant-docker-auth",
@@ -3074,8 +3074,8 @@
       ],
       "auto": 711,
       "manualTokens": 281,
-      "full": 18735,
-      "reduction": 96
+      "full": 22934,
+      "reduction": 97
     },
     {
       "id": "restaurant-docker-auth",
@@ -3101,8 +3101,8 @@
       ],
       "auto": 1341,
       "manualTokens": 946,
-      "full": 18734,
-      "reduction": 93
+      "full": 22933,
+      "reduction": 94
     },
     {
       "id": "restaurant-docker-auth",
@@ -3125,8 +3125,8 @@
       ],
       "auto": 1111,
       "manualTokens": 948,
-      "full": 18736,
-      "reduction": 94
+      "full": 22935,
+      "reduction": 95
     },
     {
       "id": "placement-docker-auth",
@@ -3149,8 +3149,8 @@
       ],
       "auto": 1280,
       "manualTokens": 446,
-      "full": 18509,
-      "reduction": 93
+      "full": 22715,
+      "reduction": 94
     },
     {
       "id": "placement-docker-auth",
@@ -3173,8 +3173,8 @@
       ],
       "auto": 1288,
       "manualTokens": 450,
-      "full": 18513,
-      "reduction": 93
+      "full": 22719,
+      "reduction": 94
     },
     {
       "id": "placement-docker-auth",
@@ -3197,8 +3197,8 @@
       ],
       "auto": 1286,
       "manualTokens": 452,
-      "full": 18515,
-      "reduction": 93
+      "full": 22721,
+      "reduction": 94
     },
     {
       "id": "freelance-docker-auth",
@@ -3221,8 +3221,8 @@
       ],
       "auto": 1032,
       "manualTokens": 869,
-      "full": 18565,
-      "reduction": 94
+      "full": 22772,
+      "reduction": 95
     },
     {
       "id": "freelance-docker-auth",
@@ -3245,8 +3245,8 @@
       ],
       "auto": 1299,
       "manualTokens": 873,
-      "full": 18569,
-      "reduction": 93
+      "full": 22776,
+      "reduction": 94
     },
     {
       "id": "freelance-docker-auth",
@@ -3269,8 +3269,8 @@
       ],
       "auto": 1038,
       "manualTokens": 875,
-      "full": 18571,
-      "reduction": 94
+      "full": 22778,
+      "reduction": 95
     },
     {
       "id": "warehouse-docker-auth",
@@ -3293,7 +3293,7 @@
       ],
       "auto": 819,
       "manualTokens": 376,
-      "full": 18530,
+      "full": 22735,
       "reduction": 96
     },
     {
@@ -3320,8 +3320,8 @@
       ],
       "auto": 1356,
       "manualTokens": 380,
-      "full": 18534,
-      "reduction": 93
+      "full": 22739,
+      "reduction": 94
     },
     {
       "id": "warehouse-docker-auth",
@@ -3344,7 +3344,7 @@
       ],
       "auto": 825,
       "manualTokens": 382,
-      "full": 18536,
+      "full": 22741,
       "reduction": 96
     },
     {
@@ -3368,8 +3368,8 @@
       ],
       "auto": 1312,
       "manualTokens": 502,
-      "full": 18627,
-      "reduction": 93
+      "full": 22819,
+      "reduction": 94
     },
     {
       "id": "submission-docker-auth",
@@ -3392,8 +3392,8 @@
       ],
       "auto": 1344,
       "manualTokens": 506,
-      "full": 18631,
-      "reduction": 93
+      "full": 22823,
+      "reduction": 94
     },
     {
       "id": "submission-docker-auth",
@@ -3416,8 +3416,8 @@
       ],
       "auto": 1318,
       "manualTokens": 508,
-      "full": 18633,
-      "reduction": 93
+      "full": 22825,
+      "reduction": 94
     },
     {
       "id": "roadmap-local",
@@ -3440,8 +3440,8 @@
       ],
       "auto": 1442,
       "manualTokens": 538,
-      "full": 8340,
-      "reduction": 83
+      "full": 12537,
+      "reduction": 88
     },
     {
       "id": "roadmap-local",
@@ -3455,17 +3455,17 @@
       "paths": [
         "roadmap/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1470,
-      "manualTokens": 513,
-      "full": 8338,
-      "reduction": 82
+      "auto": 1506,
+      "manualTokens": 534,
+      "full": 12535,
+      "reduction": 88
     },
     {
       "id": "roadmap-local",
@@ -3488,8 +3488,8 @@
       ],
       "auto": 1441,
       "manualTokens": 537,
-      "full": 8339,
-      "reduction": 83
+      "full": 12536,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3512,8 +3512,8 @@
       ],
       "auto": 1424,
       "manualTokens": 542,
-      "full": 8344,
-      "reduction": 83
+      "full": 12541,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3536,8 +3536,8 @@
       ],
       "auto": 1448,
       "manualTokens": 544,
-      "full": 8346,
-      "reduction": 83
+      "full": 12543,
+      "reduction": 88
     },
     {
       "id": "roadmap-local",
@@ -3558,10 +3558,10 @@
         "tests/delivery-local-harness.mjs",
         "tests/tracker-harness.mjs"
       ],
-      "auto": 1399,
-      "manualTokens": 517,
-      "full": 8342,
-      "reduction": 83
+      "auto": 1420,
+      "manualTokens": 538,
+      "full": 12539,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3575,17 +3575,17 @@
       "paths": [
         "roadmap/client.tsx",
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
       "missing": [],
       "extra": [
         "local-workspace/desk.tsx",
-        "ops/style.css"
+        "ops/workbench.css"
       ],
-      "auto": 1476,
-      "manualTokens": 519,
-      "full": 8344,
-      "reduction": 82
+      "auto": 1512,
+      "manualTokens": 540,
+      "full": 12541,
+      "reduction": 88
     },
     {
       "id": "roadmap-local",
@@ -3608,8 +3608,8 @@
       ],
       "auto": 1423,
       "manualTokens": 541,
-      "full": 8343,
-      "reduction": 83
+      "full": 12540,
+      "reduction": 89
     },
     {
       "id": "roadmap-local",
@@ -3632,8 +3632,8 @@
       ],
       "auto": 1447,
       "manualTokens": 543,
-      "full": 8345,
-      "reduction": 83
+      "full": 12542,
+      "reduction": 88
     }
   ]
 }

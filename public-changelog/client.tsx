@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Desk, useDesk } from '../local-workspace/desk';
@@ -31,4 +32,10 @@ function Changelog() {
     </article>)}</section>
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).get('view') === 'public' ? <Feed /> : <Changelog />);
+export default function AppScreen() {
+  return <Workbench name="Release notes" tone="#175943" layout="journal">
+    {new URLSearchParams(location.search).get('view') === 'public' ? <Feed /> : <Changelog />}
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

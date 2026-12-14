@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -70,11 +71,17 @@ function Inventory({ manager }: { manager: boolean }) {
         {row.sku} at {row.location}: {row.quantity} available, reorder at {row.threshold}
       </li>)}</ul> : <p>No locations are below a configured threshold.</p>}
     </section>
-    <section className="overflow"><h2>Stock balances</h2><table><thead><tr><th>SKU</th><th>Location</th><th>Quantity</th></tr></thead>
+    <section className="overflow"><h2>Stock balances</h2><table tabIndex={0} aria-label="Stock balances"><thead><tr><th>SKU</th><th>Location</th><th>Quantity</th></tr></thead>
       <tbody>{data?.stock.map((row) => <tr key={`${row.sku}-${row.location}`}><td>{row.sku}</td><td>{row.location}</td><td>{row.quantity}</td></tr>)}</tbody></table></section>
-    <section className="overflow"><h2>Movement history</h2><table><thead><tr><th>SKU</th><th>Source</th><th>Destination</th><th>Quantity</th><th>Time</th></tr></thead>
+    <section className="overflow"><h2>Movement history</h2><table tabIndex={0} aria-label="Movement history"><thead><tr><th>SKU</th><th>Source</th><th>Destination</th><th>Quantity</th><th>Time</th></tr></thead>
       <tbody>{data?.history.map((row) => <tr key={row.id}><td>{row.sku}</td><td>{row.from_location ?? '—'}</td><td>{row.to_location ?? '—'}</td><td>{row.quantity}</td><td>{new Date(row.created_at).toLocaleString()}</td></tr>)}</tbody></table></section>
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Inventory Operations">{(user: User) => <Inventory manager={user.role === 'manager'} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Stock control" tone="#115466" layout="ledger">
+    <OpsShell title="Inventory Operations">{(user: User) => <Inventory manager={user.role === 'manager'} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

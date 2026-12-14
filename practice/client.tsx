@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Desk,useDesk} from '../local-workspace/desk';
@@ -26,4 +27,10 @@ function App(){
     <h2>Topics to revisit</h2>{data.weak.map(w=><p key={w.topic}>{w.topic} / {w.misses} misses in {w.tries} attempts</p>)}
   </Desk>;
 }
-createRoot(document.getElementById('root')!).render(<App/>);
+export default function AppScreen() {
+  return <Workbench name="Practice log" tone="#2b4667" layout="journal">
+    <App/>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

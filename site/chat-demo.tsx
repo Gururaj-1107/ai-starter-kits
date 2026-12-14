@@ -25,14 +25,21 @@ function demoAddress(session: string, personId: string, roomId?: string) {
   return locationURL.href;
 }
 
-export default function ChatDemo({ navigate }: DemoProps) {
+export default function ChatDemo({ navigate, onActivity }: DemoProps) {
   const [initial] = useState(readSession);
   const { session, started } = initial;
   const [person, setPerson] = useState(initial.person);
   const [room, setRoom] = useState(initial.room);
   const [revision, setRevision] = useState(0);
   const [demo] = useState(() => createChatDemo(session, started));
-  const transport = useMemo(() => demo.transport(person), [demo, person]);
+  const transport = useMemo(() => {
+    const base = demo.transport(person);
+    return { ...base, async call<T>(path:string,method='GET',body?:unknown) {
+      const data = await base.call<T>(path,method,body);
+      if (method === 'POST') onActivity?.(method+' '+path,body,data);
+      return data;
+    } };
+  },[demo,person,onActivity]);
   const teammate = demo.teammate(room, person.id);
 
   useEffect(() => () => demo.close(), [demo]);
@@ -49,7 +56,7 @@ export default function ChatDemo({ navigate }: DemoProps) {
         </fieldset>
         <div className="relayroom-preview-actions">
           {demo.linkedTabs && <a href={demoAddress(session, teammate.personId, teammate.roomId)} target="_blank" rel="noopener">Open teammate view (new tab)</a>}
-          <button type="button" onClick={() => { demo.reset(); setRoom(''); setRevision((previous) => previous + 1); }}>Reset sample data</button>
+          <button type="button" onClick={() => { onActivity?.('reset'); demo.reset(); setRoom(''); setRevision((previous) => previous + 1); }}>Reset sample data</button>
         </div>
       </div>
       <p>{demo.linkedTabs ? 'Send a message in one demo tab and see it arrive in the other. Sample data stays in your demo tabs.'

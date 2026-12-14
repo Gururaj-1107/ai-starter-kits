@@ -1,0 +1,6 @@
+BEGIN;
+CREATE TABLE groups_list(id INTEGER PRIMARY KEY,title TEXT NOT NULL,day TEXT NOT NULL,capacity INTEGER NOT NULL CHECK(capacity>0),shipped INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE slots(id INTEGER PRIMARY KEY,group_id INTEGER REFERENCES groups_list(id) NOT NULL,name TEXT NOT NULL,closed INTEGER DEFAULT 0 NOT NULL);
+CREATE INDEX assigned ON slots(group_id,closed);
+PRAGMA user_version=1;
+COMMIT;

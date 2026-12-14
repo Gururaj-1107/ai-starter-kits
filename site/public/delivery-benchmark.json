@@ -2,43 +2,43 @@
   "encoding": "o200k_base",
   "scope": "Estimated supplied input text only.",
   "method": "Both inputs contain the same task and acceptance checks. Full adds the project source, tests, migrations, and documentation.",
-  "medianReductionPercent": 94.3,
+  "medianReductionPercent": 95.8,
   "cases": [
     {
       "scenario": "ui",
       "configuration": "recipe-scaling-local",
       "estimate": {
         "focused": 725,
-        "full": 9817
+        "full": 14029
       },
-      "reductionPercent": 92.6
+      "reductionPercent": 94.8
     },
     {
       "scenario": "workflow",
       "configuration": "public-changelog-local",
       "estimate": {
-        "focused": 762,
-        "full": 9676
+        "focused": 759,
+        "full": 13884
       },
-      "reductionPercent": 92.1
+      "reductionPercent": 94.5
     },
     {
       "scenario": "permissions",
       "configuration": "resource-directory-docker-auth",
       "estimate": {
-        "focused": 766,
-        "full": 18979
+        "focused": 765,
+        "full": 23189
       },
-      "reductionPercent": 96
+      "reductionPercent": 96.7
     },
     {
       "scenario": "resume",
       "configuration": "training-matrix-docker-auth",
       "estimate": {
-        "focused": 758,
-        "full": 19053
+        "focused": 757,
+        "full": 23265
       },
-      "reductionPercent": 96
+      "reductionPercent": 96.7
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, type User } from '../ops/client';
@@ -26,4 +27,10 @@ function Board({user}:{user:User}){
     </article>)}
   </section>;
 }
-createRoot(document.getElementById('root')!).render(<OpsShell title="Customer Feedback Roadmap">{user=><Board user={user}/>}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Product board" tone="#4950a3" layout="board">
+    <OpsShell title="Customer Feedback Roadmap">{user=><Board user={user}/>}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

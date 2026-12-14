@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call, OpsShell, type User } from '../ops/client';
@@ -65,4 +66,10 @@ function Incidents({ editable }: { editable: boolean }) {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<OpsShell title="Incident Response">{(user: User) => <Incidents editable={user.role === 'responder'} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Response center" tone="#8f3729" layout="board">
+    <OpsShell title="Incident Response">{(user: User) => <Incidents editable={user.role === 'responder'} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

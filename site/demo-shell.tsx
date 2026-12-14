@@ -7,7 +7,7 @@ import './demo-shell.css';
 type Persona<Role> = { role: Role; label: string; hint: string; id?: string };
 
 export function DemoShell<Role extends string>({
-  title, configuration, description, personas, createDemo, Desk, storefrontRole, navigate,
+  title, configuration, description, personas, createDemo, Desk, storefrontRole, navigate, onActivity,
 }: DemoProps & {
   title: string;
   configuration: string;
@@ -20,7 +20,14 @@ export function DemoShell<Role extends string>({
   const [persona, setPersona] = useState(personas[0]);
   const [requestFor, setRequestFor] = useState(() => createDemo());
   const [revision, setRevision] = useState(0);
-  const request = useMemo(() => requestFor(persona.role), [requestFor, persona.role]);
+  const request = useMemo(() => {
+    const send = requestFor(persona.role);
+    return async <T,>(path:string, method = 'GET', body?:unknown) => {
+      const result = await send<T>(path,method,body);
+      if (method !== 'GET') onActivity?.(method+' '+path, body, result);
+      return result;
+    };
+  }, [requestFor, persona.role, onActivity]);
   const storefront = persona.role === storefrontRole;
   return <main className={storefront ? 'demo-storefront' : undefined}>
     {!storefront && <header className="demo-header">
@@ -32,12 +39,13 @@ export function DemoShell<Role extends string>({
         <fieldset>
           <legend>View as</legend>
           {personas.map((item) => <button key={item.role} type="button" aria-pressed={persona.role === item.role}
-            onClick={() => setPersona(item)}>{item.label}</button>)}
+            onClick={() => { setPersona(item); onActivity?.('role '+item.role); }}>{item.label}</button>)}
         </fieldset>
         {!storefront && <><p>{persona.hint}</p><p>Changes stay in this tab and clear on reload.</p></>}
       </div>
       <div className="demo-actions">
         <button type="button" onClick={() => {
+          onActivity?.('reset');
           const next = createDemo();
           setRequestFor(() => next);
           setRevision((previous) => previous + 1);

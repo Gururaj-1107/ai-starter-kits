@@ -1,6 +1,11 @@
 import { roles } from '../ops/roles.mjs';
 
 const firstWorkflows = {
+  shiftboard: {"name": "Volunteer Shift Coordinator", "accounts": 1, "actions": ["Choose Enroll on an example, then check in."], "result": "The entry is marked Attended and persists after restart.", "task": {"area": "shiftboard", "text": "Allow standby volunteers to fill canceled shifts.", "checks": ["Verify shift updates after restarting."]}},
+  maintainer: {"name": "Open Source Maintainer Dashboard", "accounts": 1, "actions": ["Choose Add issue on an example, then resolve issue."], "result": "The entry is marked Resolved and persists after restart.", "task": {"area": "maintainer", "text": "Add milestone burndown charts for open blockers.", "checks": ["Verify release updates after restarting."]}},
+  dispatch: {"name": "Field Service Dispatch", "accounts": 1, "actions": ["Choose Dispatch on an example, then complete job."], "result": "The entry is marked Completed and persists after restart.", "task": {"area": "dispatch", "text": "Add service notes and a technician workload report.", "checks": ["Verify work order updates after restarting."]}},
+  rescue: {"name": "Food Rescue Network", "accounts": 1, "actions": ["Choose Reserve portion on an example, then confirm pickup."], "result": "The entry is marked Collected and persists after restart.", "task": {"area": "rescue", "text": "Add a pickup manifest by recipient group.", "checks": ["Verify donation updates after restarting."]}},
+  exchange: {"name": "Campus Resource Exchange", "accounts": 1, "actions": ["Choose Check out on an example, then return."], "result": "The entry is marked Returned and persists after restart.", "task": {"area": "exchange", "text": "Add a reservation queue for unavailable equipment.", "checks": ["Verify resource updates after restarting."]}},
   career: {"name": "Career Development Dashboard", "accounts": 1, "actions": ["Add an application and schedule an interview. Complete a portfolio milestone."], "result": "The dashboard keeps the next follow-up and completed goals after restarting.", "task": {"area": "career", "text": "Group follow-ups into a weekly review.", "checks": ["Preserve the original workflow and test the new behavior."]}},
   assets: {"name": "Digital Asset Library", "accounts": 1, "actions": ["Record an asset and add a second version with a distinct SHA-256 checksum."], "result": "Both versions appear and duplicate content is rejected.", "task": {"area": "assets", "text": "Filter collections by missing tags.", "checks": ["Preserve the original workflow and test the new behavior."]}},
   research: {"name": "Research Collaboration Workspace", "accounts": 2, "actions": ["Create a project, assign a contributor and review a submitted experiment."], "result": "Only the assigned contributor and lead can view the experiment.", "task": {"area": "research", "text": "Add a citation format selector.", "checks": ["Preserve the original workflow and test the new behavior."]}},
@@ -231,6 +236,11 @@ const firstWorkflows = {
 };
 
 const builtInSamples = {
+  shiftboard: 'Use Load sample data after startup.',
+  maintainer: 'Use Load sample data after startup.',
+  dispatch: 'Use Load sample data after startup.',
+  rescue: 'Use Load sample data after startup.',
+  exchange: 'Use Load sample data after startup.',
   career: 'Use Load sample data after startup.',
   assets: 'Use Load sample data after startup.',
   "resume-analyzer": "Start with the built-in sample, or supply your own document.",

@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, type User } from '../ops/client';
@@ -39,4 +40,10 @@ function Procedures({ user }: { user: User }) {
     </article>)}</section>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<OpsShell title="Procedure Acknowledgment">{(user) => <Procedures user={user} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Policy library" tone="#2e536f" layout="journal">
+    <OpsShell title="Procedure Acknowledgment">{(user) => <Procedures user={user} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);

@@ -1848,3 +1848,67 @@ for(const [log,title] of [['EADDRINUSE','Port'],['TS2345:','Build'],['ERESOLVE',
   assert.equal(await page.getByLabel('Focused repair prompt').count(),0);
  });
 }
+
+for(const [id,person,add,finish,done] of [["exchange", "Borrower", "Check out", "Return", "Returned"], ["rescue", "Partner", "Reserve portion", "Confirm pickup", "Collected"], ["dispatch", "Technician", "Dispatch", "Complete job", "Completed"], ["maintainer", "Issue and contributor", "Add issue", "Resolve issue", "Resolved"], ["shiftboard", "Volunteer", "Enroll", "Check in", "Attended"]]){
+ for(const width of [375,1280]){
+  test('Board demo '+id+' at '+width,async t=>{
+   const origin=await previewOrigin(t,'/ai-starter-kits/');
+   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+   t.after(()=>browser.close());
+   const page=await browser.newPage({viewport:{width,height:840}});
+   page.setDefaultTimeout(6000);
+   await page.goto(origin+'demo/?starter='+id);
+   const first=page.locator('.field-board article').first();
+   await first.getByLabel(person,{exact:true}).fill('River');
+   await first.getByRole('button',{name:add,exact:true}).click();
+   await first.getByRole('button',{name:finish,exact:true}).click();
+   await first.getByText(new RegExp(done)).waitFor();
+   if(id==='maintainer')await first.getByRole('button',{name:'Ship release'}).click();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.reload();
+   await page.locator('.field-board article').first().waitFor();
+   assert.equal(await page.getByText(/River/).count(),0);
+  });
+ }
+}
+
+test('local versions survive reload, backup and explicit restore',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(7000);
+ page.on('dialog',dialog=>dialog.accept());
+ const click=name=>page.getByRole('button',{name,exact:true}).click();
+ const open=()=>page.getByText(/^On this device/).click();
+ await page.goto(origin+'saved/');
+ await open();
+ await page.getByLabel('Version name').fill('Campus prototype');
+ await click('Save local version');
+ await page.getByText('Campus prototype').waitFor();
+ const [file]=await Promise.all([page.waitForEvent('download'),click('Back up versions')]);
+ await page.reload();await open();
+ await click('Delete version');
+ await page.getByText('Campus prototype').waitFor({state:'hidden'});
+ await page.getByLabel('Restore backup').setInputFiles({name:'versions.json',mimeType:'application/json',buffer:await readFile(await file.path())});
+ await click('Open version');
+ await page.locator('#configure-heading').waitFor();
+});
+for(const [size,hours] of [[1,12],[4,24],[2,120]])test('Sprint plan for '+size+' people and '+hours+' hours',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(9000);
+ const click=name=>page.getByRole('button',{name,exact:true}).click();
+ await page.goto(origin+'plan/');
+ await click('Try a study planner example');await click('Review requirements');await click('Find starters');
+ await page.getByRole('button',{name:/Study Planner.*Schedule study sessions/i}).click();
+ await click('Customize project');await click('Prepare export');
+ await page.getByText('Hackathon and coursework planner').click();
+ await page.getByLabel('Time available').selectOption(String(hours));
+ await page.getByRole('combobox',{name:'Team size',exact:true}).selectOption(String(size));
+ const [file]=await Promise.all([page.waitForEvent('download'),click('Download sprint plan')]);
+ const text=await readFile(await file.path(),'utf8');
+ assert.ok(text.includes(hours+' hour sprint')&&text.includes(size+' contributors')&&text.includes('prompts/task-'));
+});

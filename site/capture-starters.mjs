@@ -16,7 +16,7 @@ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHA
 mkdirSync('site/public/workflows',{recursive:true});
 mkdirSync('.verify',{recursive:true});
 try{
- for(const id of ['construction','practice','roadmap','hackathon-team','grant-tracker','assets','career']){
+ for(const id of (process.argv.length>2?process.argv.slice(2):['exchange', 'rescue', 'dispatch', 'maintainer', 'shiftboard','construction','practice','roadmap','hackathon-team','grant-tracker','assets','career'])){
   const root=mkdtempSync(resolve('.verify/capture-'));
   const port=await availablePort(),origin='http://127.0.0.1:'+port;
   let child;

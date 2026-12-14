@@ -1,3 +1,4 @@
+import { Workbench } from '../ops/workbench';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { OpsShell, type User } from '../ops/client';
@@ -36,4 +37,10 @@ function ReviewDesk({ user }: { user: User }) {
     </section>
   </>;
 }
-createRoot(document.getElementById('root')!).render(<OpsShell title="Conference Proposal Review">{(user) => <ReviewDesk user={user} />}</OpsShell>);
+export default function AppScreen() {
+  return <Workbench name="Program committee" tone="#5c4384" layout="journal">
+    <OpsShell title="Conference Proposal Review">{(user) => <ReviewDesk user={user} />}</OpsShell>
+  </Workbench>;
+}
+
+createRoot(document.getElementById('root')!).render(<AppScreen />);
