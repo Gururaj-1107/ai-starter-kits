@@ -1,4 +1,5 @@
 import { isSafeProjectPath } from './schema.mjs';
+import {projectDocs} from './project-docs.mjs';
 import { createHandoff } from './handoff.mjs';
 import { roles } from '../ops/roles.mjs';
 
@@ -240,5 +241,6 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   const { agents, prompts } = createHandoff(resolved, files.keys(), tasks);
   add('AGENTS.md', agents);
   for (const prompt of prompts) add(prompt.path, prompt.contents);
+  projectDocs(files,resolved,tasks);
   return new Map([...files].sort(([left], [right]) => left < right ? -1 : left === right ? 0 : 1));
 }
