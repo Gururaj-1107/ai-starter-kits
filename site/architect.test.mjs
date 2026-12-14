@@ -237,3 +237,20 @@ test('benchmark summaries reproduce the published fixture and handle empty or od
   assert.equal(summarize([]),null);
   assert.equal(summarize(report.cases.slice(0,1)).median,report.cases[0].reduction);
 });
+
+
+test('every preset has a self-contained first run guide and a real file map',async()=>{
+ for(const template of catalog.templates)for(const preset of template.configurations){
+   const files=await prepare(preset.id,[]);
+   const index=JSON.parse(files.get('CONTEXT_INDEX.json'));
+   for(const key of ['overview','memory','architecture','next','remaining','guide'])assert.ok(files.has(index[key]),preset.id);
+   assert.match(files.get('PROJECT.md'),/No ready changes/);
+ }
+ for(const [agent,guide] of Object.entries(agents)){
+   const {files}=await buildPlan(catalog,{...plan,agent},prepare);
+   const index=JSON.parse(files.get('CONTEXT_INDEX.json'));
+   assert.equal(index.guide,guide);assert.equal(index.agent,agent);
+   assert.equal(index.tasks[0].status,'ready');
+   for(const task of index.tasks)for(const path of [task.path,...task.sources])assert.ok(files.has(path));
+ }
+});
