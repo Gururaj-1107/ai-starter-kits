@@ -95,8 +95,8 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
 
         <section className="docs-article" id="docs-handoff" aria-labelledby="docs-handoff-heading" tabIndex={-1}>
           <h2 id="docs-handoff-heading">AI handoff</h2>
-          <p>Open <strong>Create a coding prompt</strong> in the builder. Choose an area and describe one change. Add any acceptance checks, then select <strong>Generate prompt</strong>. Starter Kits uses local rules and the selected configuration. It needs no AI service or API key.</p>
-          <p>Review the suggested tests and use <strong>Copy prompt</strong> with your extracted project open. Advanced options let you set a token budget or include source excerpts. Download the selected handoff to get the guide and prompt together.</p>
+          <p>Every starter has a ready-to-use prompt below the download controls. Choose <strong>Copy prompt</strong> and paste it into your coding tool with the extracted project open. It covers local setup and a sample workflow.</p>
+          <p>Optional project tasks are separate. Open <strong>Manage delivery tasks</strong> to review changes for your project ZIP.</p>
           <dl className="docs-files">
             <div><dt><code>AGENTS.md</code></dt><dd>Entry points, working features, and verification commands for the chosen configuration.</dd></div>
             <div><dt><code>prompts/task-*.md</code></dt><dd>Focused instructions and acceptance checks for each task you reviewed.</dd></div>

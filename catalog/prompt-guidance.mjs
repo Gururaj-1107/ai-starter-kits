@@ -24,6 +24,17 @@ export function regressionCheck(id) {
   return workflow ? [...workflow.actions, workflow.result].join(' ') : regression[id];
 }
 
+export function starterPrompt({ template, capabilities }) {
+  const runtime = capabilities.includes('container-runtime') ? 'Docker Compose' : 'Node.js';
+  const database = capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite';
+  return [
+    `Read README.md and AGENTS.md, then run ${template.name} locally with ${runtime} and ${database}.`,
+    'Use sample data.',
+    regressionCheck(template.id),
+    'Share the local URL and report any issues.'
+  ].join(' ');
+}
+
 export function needsSpecificTask(text) {
   const value = text.trim().replace(/[.!?]+$/, '');
   return !/[\p{L}]/u.test(value) || /^[a-z0-9_]+$/i.test(value)

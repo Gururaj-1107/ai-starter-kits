@@ -6,7 +6,7 @@ Read [the completion matrix](COMPLETION_MATRIX.md) and [local review guide](STUD
 
 ## Next
 
-Review browser-generated coding prompts on work/vaidy, based on #46. Open Build, select Create a coding prompt, enter one concrete change and check the copied prompt against the project ZIP. Generation runs locally without a model or provider credentials. Preserve the existing anonymous export and explicit save boundaries.
+On work/vaidy after #47, the Build page shows a ready-to-copy starter prompt below the download controls for each preset. No form, model or account is required. Keep optional delivery tasks separate. Verify the selected runtime, database and sample workflow when adding presets.
 
 Check main and work/gururaj against origin and inspect PR results. Integrated work/vaidy through 348d06f. Use npm run preview:full and provide the verified loopback link after each update. No public deployment or remote database changes in this cycle.
 

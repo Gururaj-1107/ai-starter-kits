@@ -82,3 +82,7 @@ The full clean-install matrix remains outstanding. Docker was unavailable locall
 ## Studio 5
 
 A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
+
+## Starter prompt on work/vaidy
+
+After syncing #47 (28b7da6), each Build page shows one prompt and a copy action without collecting input. Optional tasks live in the delivery plan. All 118 configurations passed the prompt checks. The build, 74 root tests, eight project journey tests, 16 focused Phase 2 checks and benchmark passed. Chrome verified copying at 360 px and the prompt layout at 390 and 1330 px. Full Docker coverage is still pending.

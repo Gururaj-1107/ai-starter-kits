@@ -98,9 +98,9 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 
 ## Coding prompts and benchmark
 
-On the Build page, open **Create a coding prompt**. Describe one change and the outcome you expect, such as “Show which role keywords contributed to the resume score.” Add your own acceptance checks if needed. Select **Generate prompt**, review the result and choose **Copy prompt**. Use **Download selected handoff** to include the project guide and any source excerpts you selected.
+On the Build page, find **Starter prompt** below the download controls. Select **Copy prompt** and paste it into your coding tool with the extracted project open. The prompt covers local setup and one workflow for the chosen starter. It appears automatically without any input, account, upload or model call.
 
-The browser assembles each prompt from your request, the configured project files and a starter-specific workflow. Built-in rules suggest checks for common changes. Generation requires no AI model, API key, account or upload.
+Optional delivery planning is separate. Open **Manage delivery tasks** to add changes, review checks or export task instructions.
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 
