@@ -247,17 +247,6 @@ input::placeholder, textarea::placeholder { color: #686674; }
 .detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .9rem; margin-top: .95rem; }
 .detail-actions a { font-size: .87rem; font-weight: 640; }
 .demo-link { text-decoration: none; white-space: nowrap; }
-.stack-label {
-  width: fit-content;
-  max-width: 100%;
-  margin-bottom: .7rem;
-  padding: .3rem .55rem;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: .42rem;
-  font: .74rem/1.45 var(--mono);
-  overflow-wrap: anywhere;
-}
 .template-preview { min-width: 0; margin-top: .15rem; }
 .template-preview > button {
   display: block;

@@ -5,7 +5,7 @@ import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { projectSetup } from './project-setup.mjs';
 import { SetupPanel } from './builder';
-import { stackLabel } from './catalog-view';
+import './catalog-gallery.css';
 import { BriefReview } from './brief-review.jsx';
 import { RunGuide } from './diagnostics.jsx';
 import { SetupChecklist } from './setup-checklist.jsx';
@@ -165,7 +165,6 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}>← Back to catalog</a>
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
-        <p className="stack-label">{stackLabel(template.stack)}</p>
         <h1 id="configure-heading" tabIndex={-1}>Configure {template.name}</h1>
         <p className="template-summary">{template.description}</p>
         <QualityBadge score={starterQuality(template)} />
