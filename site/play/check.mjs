@@ -98,7 +98,51 @@ async function completeAction(page, id) {
   await click(name);
 }
 
+const lessons = {
+  grocery: ['Sale completed'],
+  retail: ['Order packed', 'Order placed'],
+  employees: ['Leave approved', 'Leave requested'],
+  events: ['Registration cancelled']
+};
+
+async function checkInspector(page,id) {
+  const panel = page.getByRole('complementary',{name:'Behind the Click'});
+  await page.locator('.bc-launch').press('Enter');
+  const history = panel.getByLabel('Recent actions');
+  await history.waitFor();
+  const issues = await page.evaluate(async () => (await window.axe.run('.bc-panel')).violations.map(v => v.id));
+  assert.deepEqual(issues,[],id+' inspector accessibility');
+  assert.deepEqual((await history.locator('option').allTextContents()).map(label => label.split(' · ')[1]),lessons[id]);
+  if (id === 'events') await panel.getByText(/attendee-3 as confirmed/).waitFor();
+  assert.doesNotMatch(await panel.innerText(),/Demo pickup desk|Coverage confirmed/);
+  for (let index=0; index<lessons[id].length; index++) {
+    await history.selectOption(String(index));
+    await button(panel,'Overview').click();
+    assert.equal(await panel.getByRole('listitem').count(),3);
+    for (const layer of ['Frontend','Backend','Database']) {
+      await button(panel,layer).click();
+      const code = panel.locator('pre');
+      await code.waitFor();
+      assert.ok((await code.innerText()).length > 30);
+      if (layer === 'Backend') assert.match(await code.innerText(),/app\.(post|delete)\('/);
+    }
+  }
+  for (const width of [1440,1280,768,390,320]) {
+    await page.setViewportSize({width,height:850});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),id+' inspector overflow '+width);
+    assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth),id+' panel overflow '+width);
+  }
+  await page.setViewportSize({width:1280,height:900});
+  await button(panel,'Overview').press('Escape');
+  await page.locator('.bc-launch').waitFor();
+}
+
 const challenge = async (page, id) => {
+  const inspect = button(page,'Behind the Click');
+  if (lessons[id]) {
+    await inspect.press('Enter');
+    await button(page,'Back to the demo →').click();
+  } else assert.equal(await inspect.count(),0);
   await button(page,'Try challenge').press('Enter');
   const progress = page.locator('.play-progress');
   await progress.getByText(/0\//).waitFor();
@@ -144,6 +188,10 @@ const challenge = async (page, id) => {
     await button(page.locator('article').filter({hasText:'Demo pickup desk'}),'Mark packed').click();
   } else if (id === 'employees') {
     await button(page,'Leave desk').click();
+    for (const label of ['First day','Last day']) await page.getByLabel(label).fill('2030-01-05');
+    await button(page,'Submit leave request').click();
+    await page.getByText(/needs at least one weekday/).waitFor();
+    assert.match(await page.locator('.bc-launch').innerText(),/· 0$/);
     const date = new Date();
     date.setUTCDate(date.getUTCDate()+28);
     while ([0,6].includes(date.getUTCDay())) date.setUTCDate(date.getUTCDate()+1);
@@ -168,7 +216,14 @@ const challenge = async (page, id) => {
     await button(page,'Save item').click();
   } else await completeAction(page,id);
   await progress.getByText(/Challenge complete/).waitFor();
+  if (lessons[id]) await checkInspector(page,id);
   await button(page,'Retry challenge').click();
+  if (lessons[id]) {
+    await page.locator('.bc-launch').click();
+    await page.getByText('Try this in the demo',{exact:true}).waitFor();
+    await button(page,'Close inspector').click();
+    assert.ok(await inspect.evaluate(el => el === document.activeElement));
+  }
   await progress.getByText(/0\//).waitFor();
   if (id === 'events') await page.getByText(/2 of 2 places confirmed · 1 waiting/).waitFor();
   if (id === 'study-planner') await page.getByText(/40 of 70 minutes complete/).waitFor();
@@ -195,6 +250,29 @@ async function checkEntryPoints() {
     await guide.waitFor();
     assert.equal(await guide.locator('code').innerText(), t.defaultConfiguration);
     assert.equal(await page.locator('.play-progress').innerText(), '');
+    await button(page,'Behind the Click').press('Enter');
+    await button(page,'Back to the demo →').click();
+    const workshop = page.locator('article').filter({hasText:'Community design workshop'});
+    await button(workshop,'Cancel registration').click();
+    await button(workshop,'Register for event').click();
+    await workshop.getByText(/My registration: waitlisted/).waitFor();
+    await page.locator('.bc-launch').click();
+    const panel = page.locator('.bc-panel');
+    await panel.getByText(/joined the waitlist/).waitFor();
+    await button(panel,'Database').click();
+    const source = panel.locator('pre');
+    assert.match(await source.innerText(),/INSERT INTO registrations/);
+    await page.evaluate(() => Object.defineProperty(navigator,'clipboard',{
+      configurable:true, value:{ writeText:async text => { window.testCopy = text; } }
+    }));
+    await button(panel,'Copy code').click();
+    await panel.getByText('Copied',{exact:true}).waitFor();
+    assert.equal(await page.evaluate(() => window.testCopy),await source.textContent());
+    await button(panel,'Minimize inspector').click();
+    await button(page,'Reset sample data').click();
+    await page.locator('.bc-launch').click();
+    await panel.getByText('Try this in the demo',{exact:true}).waitFor();
+    await button(panel,'Close inspector').click();
     await button(page,'Try challenge').click();
     assert.equal(new URL(page.url()).searchParams.get('challenge'),'1');
     await page.reload();
@@ -228,6 +306,7 @@ async function exercise() {
       if (/\/api\//.test(req.url()) || req.method() !== 'GET') errors.push(req.method() + ' ' + req.url());
     });
     try {
+      if (lessons[id]) await page.addInitScript({path:'site/node_modules/axe-core/axe.min.js'});
       await page.goto(base + 'demo/?starter=' + id);
       assert.equal(await page.locator('.play-guide code').innerText(),defaultConfiguration);
       const root = page.locator('.live-demo');

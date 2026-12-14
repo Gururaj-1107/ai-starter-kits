@@ -1,7 +1,10 @@
 import React, { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { routeHref } from './routes.mjs';
 import { advance, challenges, type Activity } from './play/challenges';
+import { observe, prompts, remember, type Observation } from './play/workflows';
 import './play/controls.css';
+
+const Inspector = lazy(() => import('./play/Inspector'));
 
 export type DemoProps = {
   navigate?: React.MouseEventHandler<HTMLAnchorElement>;
@@ -39,6 +42,12 @@ export function LiveDemo({ starter, configuration, navigate }: DemoProps & { sta
   const [revision, refresh] = useState(0);
   const [active, setActive] = useState(() => new URLSearchParams(location.search).get('challenge') === '1');
   const [progress, setProgress] = useState(0);
+  const [historyEntries, setHistoryEntries] = useState<Observation[] | null>(null);
+  const inspectorButton = useRef<HTMLButtonElement>(null);
+  function closeInspector() {
+    setHistoryEntries(null);
+    inspectorButton.current?.focus();
+  }
   const [name, ...steps] = challenges[starter];
   const done = progress === steps.length;
   const retailOrder = useRef<string | undefined>(undefined);
@@ -49,14 +58,18 @@ export function LiveDemo({ starter, configuration, navigate }: DemoProps & { sta
     history.replaceState(history.state,'',url);
     retailOrder.current = undefined;
     setProgress(0);
+    setHistoryEntries(previous => previous && []);
     refresh(n => n+1);
   };
   const onActivity = useCallback<Activity>((event,body,result) => {
     if (event === 'reset') {
       retailOrder.current = undefined;
+      setHistoryEntries(previous => previous && []);
       setProgress(0);
       return;
     }
+    const entry = event === 'promoted' ? 'promoted' : observe(starter, event, body, result);
+    if (entry) setHistoryEntries(previous => remember(previous, entry));
     if (!active) return;
     if (starter === 'retail') {
       if (event === 'POST orders') retailOrder.current ??= (result as {id:string}).id;
@@ -89,9 +102,14 @@ export function LiveDemo({ starter, configuration, navigate }: DemoProps & { sta
         <strong>{done ? 'Challenge complete' : name} · {progress}/{steps.length}</strong>
         {!done && <span>{steps[progress][0]}</span>}
       </>}</span>
+      {prompts[starter] && <button type="button" className="bc-toggle" ref={inspectorButton} aria-pressed={historyEntries !== null}
+        onClick={() => historyEntries ? closeInspector() : setHistoryEntries([])}>Behind the Click</button>}
       {active && <button onClick={reset}>Retry challenge</button>}
       <button aria-pressed={active} onClick={toggle}>{active ? 'Explore freely' : 'Try challenge'}</button>
     </div>
+    {historyEntries && <Suspense fallback={<span role="status">Opening inspector…</span>}>
+      <Inspector starter={starter} entries={historyEntries} close={closeInspector} />
+    </Suspense>}
     <Suspense fallback={<p className="play-loading" role="status">Loading live demo…</p>}>
       {Demo ? <Demo key={revision} {...props} />
         : <WorkspaceDemo key={revision} starter={starter} configuration={configuration} {...props} />}

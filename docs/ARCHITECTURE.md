@@ -69,4 +69,14 @@ The Vite plugin in `site/play/plugin.mjs` enumerates trusted first-party modules
 
 Sample identities let visitors explore roles without signing in. The exported applications keep their own server checks. Reset and retry discard demo state. The optional challenge observes completed actions, with no server-side progress writes. Chat synchronizes only with explicitly linked demo tabs.
 
+### Behind the Click
+
+The inspector listens to successful demo actions independently of challenge progress. `site/play/workflows.ts` maps supported events to reviewed outcomes. Keep only allowlisted labels and flags in memory. Never store request bodies, user input, identifiers or responses. A waitlist promotion is reported only after the demo shows the sample attendee as confirmed.
+
+For a new walkthrough, add a starter prompt, an action matcher, a result label and three source references in that module. Each reference needs a unique anchor and a line count. `site/play/Inspector.tsx` loads the starter's source pack when a visitor opens a code view. The Vite build compares the excerpts and line numbers with the composed default project. These illustrate how the downloaded app works. The browser demo may use a local adapter. Keep inspector code outside the archive.
+
+Test the mapping and route in `site/play/boundary.test.mjs` and drive the action in `site/play/check.mjs`.
+
+### Browser checks
+
 Run `npm run site:build` followed by `npm run test:demos` to check the complete catalog. Pass starter IDs after `--` for a subset. Set `STARTER_SCREEN_DIR` to an ignored review folder to capture synthetic workspaces for the catalog. Review screenshots before replacing files under `site/public/previews/`.

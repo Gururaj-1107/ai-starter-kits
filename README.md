@@ -10,6 +10,10 @@ Choose **Try live demo** in the catalog or on a starter’s detail page. Each de
 
 **Retry challenge** restores the starting data and clears your progress. **Explore freely** hides the challenge without undoing your work. Download a ZIP to run the app with its own database and the sign-in options you selected.
 
+In Grocery, Retail, Employee Management and Event Registration, turn on **Behind the Click** before you act. Minimize the panel, then complete a sale, place or pack an order, request or approve leave, or register for or cancel an event. Reopen the panel to see what happened. Choose **Frontend**, **Backend** or **Database** to see the matching code from the default download, with its file path and line numbers. **Copy code** copies that excerpt.
+
+The last ten supported actions stay in memory while you explore or follow a challenge. Closing the inspector, resetting the demo or leaving clears the history.
+
 ## Plan a project
 
 Open **Start a project** in the local build to turn a brief into a reviewed blueprint. Inspect the architecture, pick compatible features, choose an agent profile and download the project. [Project Architect](docs/PROJECT_ARCHITECT.md) explains blueprint portability, the new starters and how to compare recorded usage.

@@ -16,7 +16,7 @@ The [final Studio checks](https://github.com/Gururaj-1107/ai-starter-kits/action
 
 ## Next
 
-The catalog follow-up integrates work/vaidy through 88638c4. Verify its protected PR and compare main, work/gururaj and origin/work/vaidy on every resume. Preserve shared genre and audience links, private local search, keyboard controls, a consistent grid and one compatible preset across the discovery flow. See [engineering notes](ENGINEERING_CONTEXT.md).
+Catalog integration merged in #41 (eda5bf4). The work/vaidy branch adds the [Behind the Click pilot](ARCHITECTURE.md#behind-the-click) for Grocery, Retail, Employee Management and Events. Check the [completion matrix](COMPLETION_MATRIX.md) for test evidence. Compare main, work/gururaj and origin/work/vaidy before review. Preserve shared genre and audience links, private local search, keyboard controls, a consistent grid and one compatible preset across the discovery flow. See [engineering notes](ENGINEERING_CONTEXT.md).
 
 Publishing is separate. The last recorded release was Studio 2.0 (#35, 4e58df9). Verify live revisions independently. No release or remote migration is scheduled.
 
