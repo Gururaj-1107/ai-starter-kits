@@ -11,31 +11,48 @@ import { Landing } from './builder.tsx';
 import Appearance from './appearance.jsx';
 import { LandingOverview } from './landing-overview.tsx';
 import {catalogLinkFilters} from './catalog-filters.ts';
-const CatalogView=lazy(()=>import('./catalog-view.tsx').then(m=>({default:m.CatalogView})));
-const ProjectMatches=lazy(()=>import('./project-matches.jsx').then(m=>({default:m.ProjectMatches})));
+// Keep failures within the requested panel so a saved plan or open editor survives.
+function lazyView(load){
+  const View=lazy(load);
+  return class Panel extends React.Component {
+    state={failed:false};
+    static getDerivedStateFromError(){return {failed:true}}
+    render(){
+      if(!this.state.failed)return <View {...this.props}/>;
+      return <section className="demo-unavailable" role="alert">
+        <h2>This section could not open</h2>
+        <p>Check your connection and save any open work before reloading. Unsaved changes will be lost.</p>
+        <button className="secondary" onClick={()=>location.reload()}>Reload page</button>
+        <a href={routeHref('catalog')}>Return to catalog</a>
+      </section>;
+    }
+  };
+}
+const CatalogView=lazyView(()=>import('./catalog-view.tsx').then(m=>({default:m.CatalogView})));
+const ProjectMatches=lazyView(()=>import('./project-matches.jsx').then(m=>({default:m.ProjectMatches})));
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
-const LocalShelf=lazy(()=>import("./local-shelf.jsx"));
-const Workspace=lazy(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
-const LoginPage=lazy(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
+const LocalShelf=lazyView(()=>import("./local-shelf.jsx"));
+const Workspace=lazyView(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
+const LoginPage=lazyView(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
-const LiveDemo=lazy(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDemo})));
+const LiveDemo=lazyView(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDemo})));
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
-const Documentation=lazy(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
+const Documentation=lazyView(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
 const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation))
   .filter(Boolean).map(starter => ({ ...starter, preview: galleryPath(starter.id) }));
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
-const OpenProject = lazy(() => import('./open-project.jsx'));
-const Community = lazy(() => import('./community.jsx'));
-const BuildPage = lazy(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
-const Studio = lazy(()=>import('./plan.jsx'));
-const Trials=lazy(()=>import('./trials.jsx'));
-const StarterPage=lazy(()=>import('./starter-page.jsx'));
+const OpenProject = lazyView(() => import('./open-project.jsx'));
+const Community = lazyView(() => import('./community.jsx'));
+const BuildPage = lazyView(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
+const Studio = lazyView(()=>import('./plan.jsx'));
+const Trials=lazyView(()=>import('./trials.jsx'));
+const StarterPage=lazyView(()=>import('./starter-page.jsx'));
 const pageTitles = {trials:'Usability sessions',starter:'Starter details',
   plan: 'Project Architect',
   catalog: 'Catalog', compare: 'Compare configurations', build: 'Configure starter', open: 'Open existing project',
@@ -445,13 +462,14 @@ function App() {
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}
           draft={workspaceDraft} onOpen={openDraft} />
-        <LocalShelf draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
+        <LocalShelf catalog={catalog} draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
         {error && <p className="error" role="alert">{error}</p>}
       </>}
     </Suspense></main>
     <footer><Appearance/>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
+      <a href={routeHref('trials',null,'#benchmarks')} onClick={navigate}>Compare token usage</a>
       <a href={siteHref('benchmark-results.json')}>Offline benchmark results</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits">GitHub source</a>
       <a href="https://github.com/Gururaj-1107/ai-starter-kits/releases/latest">Latest release</a>

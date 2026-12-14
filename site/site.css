@@ -492,3 +492,10 @@ footer a { color: var(--muted); }
 }
 :root[data-mode="night"] .landing-hero { --hero-ink:#edf5f0; --hero-accent:#94e8b2; }
 :root[data-mode="night"] :is(input,textarea,select):not([type=checkbox],[type=radio]) {background:var(--panel);color:var(--text)}
+
+
+:root[data-mode="night"] :is(.arc-info,.landing-overview,.brief-form,.handoff[open],.template-preview > button,.landing-overview-link:hover,.walkthrough-steps button:hover) {
+  background:var(--panel-raised);border-color:var(--line);
+}
+:root[data-mode="night"] .site-header .site-login {background:var(--accent);color:var(--accent-ink)}
+:root[data-mode="night"] :is(input,textarea)::placeholder {color:var(--muted)}

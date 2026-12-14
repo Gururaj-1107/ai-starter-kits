@@ -207,3 +207,33 @@ test('catalog compression preserves every manifest field',async()=>{
  const packed=packCatalog(structuredClone(raw));
  assert.deepEqual(unpackCatalog(JSON.parse(JSON.stringify(packed))),raw);
 });
+
+
+import {modes,worksheet,compareRuns,summarize} from './evidence.mjs';
+test('only compares matched four-mode runs and never double-counts cached input',()=>{
+  const rows=modes.map((mode,i)=>({pair:'trial',mode,task:'print',model:'M',agent:'A',environment:'Node',checks:'week',
+    passed:true,input:1000-i*100,output:100,cached:200,retries:0,seconds:60}));
+  const report=compareRuns(JSON.stringify(rows));
+  assert.equal(report.groups,1);
+  assert.equal(report.metrics[3].total,800);
+  assert.equal(report.metrics[3].change,'-27.3');
+  const csv=[worksheet.split('\n')[0],...rows.map(r=>Object.values(r).join(','))].join('\r\n');
+  assert.deepEqual(compareRuns(csv),report);
+  assert.equal(compareRuns(csv.replace(',200,',',,')).metrics[0].cached,null);
+  const two=compareRuns(JSON.stringify([...rows,...rows.map(r=>({...r,pair:'second',cached:null}))]));
+  assert.equal(two.groups,2);
+  assert.equal(two.metrics[2].total,1800);
+  assert.equal(two.metrics[2].cached,null);
+  for(const change of [{mode:'starter'},{model:'B'},{environment:'other'},{agent:'other'},{checks:'other'},{task:'other'},
+      {pair:'other'},{input:0},{cached:1001},{seconds:-1},{passed:false},{retries:1.1},{extra:1}]){
+    assert.throws(()=>compareRuns(JSON.stringify([{...rows[0],...change},...rows.slice(1)])));
+  }
+  assert.throws(()=>compareRuns(worksheet));
+  assert.throws(()=>compareRuns(csv+' '.repeat(65536)));
+});
+test('benchmark summaries reproduce the published fixture and handle empty or odd filters',()=>{
+  const report=JSON.parse(read('site/public/context-benchmark.json'));
+  assert.deepEqual(summarize(report.cases),{median:report.median,coverage:report.coverage,within:report.withinBudget});
+  assert.equal(summarize([]),null);
+  assert.equal(summarize(report.cases.slice(0,1)).median,report.cases[0].reduction);
+});

@@ -6,6 +6,8 @@ import {chromium} from 'playwright';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {resolve,dirname} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+import {recordSchema} from './record-schema.mjs';
 import {buildPlan,newRow} from './architect.mjs';
 import {archiveProject} from './archive.mjs';
 import {inspectArchive} from './project-import.mjs';
@@ -90,5 +92,24 @@ test('every native label can be renamed without altering executable markup',asyn
   assert.ok(!files.get(path).includes('</script>'));
   assert.ok(files.get(path).includes('Name '),id);
   assert.throws(()=>customizeLabels(files,id,{unknown:'Bad'}));
+ }
+});
+
+
+test('ambiguous entity and field names cannot shadow a unique index',t=>{
+ const db=new DatabaseSync(':memory:');
+ t.after(()=>db.close());
+ const sql=recordSchema([
+   {id:'a',fields:[{id:'b__c_unique',indexed:true},{id:'b__c',unique:true}]},
+   {id:'a__b',fields:[{id:'c',unique:true}]}
+ ]);
+ db.exec(sql);
+ db.exec(sql);
+ for(const [table,field] of [['a','b__c'],['a__b','c']]){
+   const insert=db.prepare('INSERT INTO custom_'+table+' (owner,payload) VALUES (?,?)');
+   const payload=JSON.stringify({[field]:1});
+   insert.run('owner',payload);
+   assert.throws(()=>insert.run('owner',payload),/UNIQUE constraint/);
+   insert.run('other',payload);
  }
 });

@@ -1891,6 +1891,11 @@ test('local versions survive reload, backup and explicit restore',async t=>{
  await click('Delete version');
  await page.getByText('Campus prototype').waitFor({state:'hidden'});
  await page.getByLabel('Restore backup').setInputFiles({name:'versions.json',mimeType:'application/json',buffer:await readFile(await file.path())});
+ await page.getByText('Campus prototype').waitFor();
+ const bad=JSON.parse(await readFile(await file.path(),'utf8'));
+ bad[0].draft.configuration='removed-template';
+ await page.getByLabel('Restore backup').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bad))});
+ await page.getByText(/Invalid backup/).waitFor();
  await click('Open version');
  await page.locator('#configure-heading').waitFor();
 });
@@ -1911,4 +1916,53 @@ for(const [size,hours] of [[1,12],[4,24],[2,120]])test('Sprint plan for '+size+'
  const [file]=await Promise.all([page.waitForEvent('download'),click('Download sprint plan')]);
  const text=await readFile(await file.path(),'utf8');
  assert.ok(text.includes(hours+' hour sprint')&&text.includes(size+' contributors')&&text.includes('prompts/task-'));
+});
+
+
+test('benchmark viewer filters estimates and keeps matched usage reports on device',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:810}});
+ page.setDefaultTimeout(9000);
+ const writes=[];
+ page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('usage-local-probe'))writes.push(r.method())});
+ await page.goto(origin);
+ await page.getByRole('link',{name:'Compare token usage'}).click();
+ await page.getByRole('button',{name:'Dark theme'}).click();
+ const button=page.getByRole('button',{name:'Explore benchmark cases'});
+ await page.route('**/context-benchmark.json',r=>r.abort(),{times:1});
+ await button.click();
+ await page.getByText(/Cases are unavailable/).waitFor();
+ await button.click();
+ await page.getByText(/150 cases .*94% file coverage/).waitFor();
+ await page.getByLabel('Input budget').selectOption('2000');
+ await page.getByText(/50 cases/).waitFor();
+ await page.getByText('Missing expected files only').click();
+ assert.ok(await page.locator('.case-results details').count()<50);
+ await page.getByLabel('Find a task or preset').fill('no-such-task');
+ await page.getByText(/No matching cases/).waitFor();
+ const [file]=await Promise.all([page.waitForEvent('download'),page.getByText('Download blank worksheet').click()]);
+ const csv=(await readFile(await file.path(),'utf8')).split('\n').map((r,i)=>i?r.split(',').slice(0,2).join(',')+',usage-local-probe,M,A,N,C,true,100,20,5,0,12':r).join('\n');
+ const upload=text=>page.getByLabel('Import usage CSV').setInputFiles({name:'usage.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
+ await upload(csv);
+ await page.getByText(/1 matched group/).waitFor();
+ assert.equal(await page.getByText('120 tokens').count(),4);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await upload(csv.replace('true','false'));
+ await page.getByText(/four successful modes/).waitFor();
+ assert.equal(await page.getByText('120 tokens').count(),0);
+ assert.deepEqual(writes,[]);
+});
+test('failed panel download leaves navigation available',async t=>{
+ const origin=await previewOrigin(t,'/ai-starter-kits/');
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage();
+ page.setDefaultTimeout(8000);
+ await page.route('**/assets/trials-*.js',r=>r.abort());
+ await page.goto(origin+'trials/');
+ await page.getByText('This section could not open').waitFor();
+ await page.getByRole('link',{name:'Return to catalog'}).click();
+ await page.locator('#browse-heading').waitFor();
 });

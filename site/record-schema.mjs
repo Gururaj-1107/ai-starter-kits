@@ -8,7 +8,9 @@ export function recordSchema(models,pg=false){
   const statements=['CREATE TABLE IF NOT EXISTS '+table+' (\n  '+fields.join(',\n  ')+'\n);'];
   for(const f of m.fields.filter(f=>f.indexed||f.unique)){
     const expr=pg?"((payload::jsonb)->>'"+f.id+"')":"json_extract(payload, '$."+f.id+"')";
-    statements.push('CREATE '+(f.unique?'UNIQUE ':'')+'INDEX IF NOT EXISTS idx_'+m.id+'__'+f.id+(f.unique?'_unique':'')+' ON '+table+' (owner,'+expr+');');
+    // IDs may themselves contain double underscores or end in "_unique".
+    const index='idx_'+(f.unique?'u':'i')+'_'+m.id.length+'_'+m.id+'_'+f.id;
+    statements.push('CREATE '+(f.unique?'UNIQUE ':'')+'INDEX IF NOT EXISTS '+index+' ON '+table+' (owner,'+expr+');');
   }
   return statements.join('\n');
  }).join('\n');

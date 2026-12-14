@@ -8,7 +8,7 @@
 .arc-progress button {padding:0;color:inherit;background:none;border:0;font-weight:650;text-align:left}
 .arc-progress li[aria-current] button {opacity:1}
 .arc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));align-items:start;gap:1rem}
-.arc-block,.arc-pick {background:white;border:1px solid var(--line);border-radius:var(--radius);margin:.8rem 0;padding:clamp(1rem,3vw,1.65rem);min-width:0}
+.arc-block,.arc-pick {background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:.8rem 0;padding:clamp(1rem,3vw,1.65rem);min-width:0}
 .arc-info {background:linear-gradient(135deg,#eeebff,#fdf9ed)}
 .architect label {display:grid;gap:.4rem;margin:.8rem 0;min-width:0}
 .architect input,.architect select,.architect textarea {width:100%;min-width:0;max-width:100%;padding:.65rem}
@@ -17,7 +17,7 @@
 .arc-row {display:grid;grid-template-columns:1fr 9rem auto;gap:.65rem;margin:.7rem 0}
 .arc-actions,.arc-nodes {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:.6rem 0}
 .arc-nodes {flex-direction:column;align-items:stretch;max-height:19rem;flex-wrap:nowrap;overflow:auto;padding:.35rem}
-.architect button:not(.primary,.arc-progress button){color:var(--text);font-weight:550;border:1px solid #c8c3da;border-radius:.75rem;padding:.65rem 1rem;background:white}
+.architect button:not(.primary,.arc-progress button){color:var(--text);font-weight:550;border:1px solid #c8c3da;border-radius:.75rem;padding:.65rem 1rem;background:var(--panel)}
 .architect button:not(.primary,.arc-progress button):is(:hover,[aria-pressed=true]) {color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
 .arc-end {justify-content:flex-end;margin-top:1.5rem}
 .arc-pick {display:grid;gap:.7rem;text-align:left;height:100%}
@@ -41,3 +41,8 @@
 .starter-page{max-width:1100px;margin:2rem auto;padding:1rem;overflow-wrap:anywhere}.starter-page .arc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem}.starter-page article{min-width:0;padding:1.25rem;border:1px solid #c9c8d9;border-radius:1rem}.starter-page summary{padding:.65rem 0;cursor:pointer}.starter-page pre{white-space:pre-wrap}.starter-page select{max-width:100%;display:block}.starter-page a{display:inline-block;margin:.5rem}
 
 .record-diagram{margin:.8rem 0;padding:1rem;border:1px solid #afc6c4;border-left:4px solid #097768;border-radius:.5rem;overflow-wrap:anywhere}.record-diagram pre{white-space:pre-wrap}
+
+
+.case-results {max-height:27rem;overflow:auto}
+.case-results details {border-top:1px solid var(--line);padding:.4rem}
+#benchmarks {scroll-margin-top:var(--header-height)}
