@@ -880,7 +880,8 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await find.click();
   const starter = catalog.getByRole('button', { name: 'Study Planner' });
   assert.match(await starter.innerText(), /Recommended/);
-  assert.match(await starter.innerText(), /Quality score · \d+(?:\.\d)?\/100/);
+  assert.match(await starter.getAttribute('aria-describedby'), /score-study-planner/);
+  assert.match(await page.locator('#score-study-planner').getAttribute('title'), /Quality score · \d+(?:\.\d)?\/100/);
   await starter.click();
   await page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'study-planner-local');
@@ -1626,12 +1627,33 @@ test('catalog categories share one responsive grid and uniform preview frames', 
   const grids = page.locator('.catalog-gallery-grid');
   await grids.first().waitFor();
   assert.ok(await grids.count() > 1);
+  const cards = grids.locator('.catalog-entry');
+  assert.equal(await cards.locator('.catalog-save, details, .catalog-gallery-meta, .catalog-gallery-description').count(),0);
+  assert.equal(await cards.getByRole('button').count(),await cards.count());
+  assert.equal(await cards.getByRole('link').count(),await cards.count());
+  const ratings = cards.locator('.catalog-gallery-media .thumbnail-rating');
+  assert.equal(await ratings.count(),await cards.count());
+  for (const rating of await ratings.all()) {
+    const label = await rating.getAttribute('title');
+    if (!label) {
+      assert.equal(await rating.innerText(),'Awaiting evaluation');
+      continue;
+    }
+    const total = Number(label.match(/([\d.]+)\/100/)[1]);
+    assert.equal(await rating.locator('span[aria-hidden]').innerText(),(Math.round(total/2)/10).toFixed(1));
+  }
   await grids.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
 
-  for (const [width, columns] of [[1440, 4], [1024, 3], [768, 2], [390, 1], [320, 1]]) {
+  for (const [width, columns] of [[1440, 4], [1024, 3], [768, 2], [552, 2], [390, 1], [320, 1]]) {
     await page.setViewportSize({ width, height: 850 });
     const counts = await grids.evaluateAll(nodes => nodes.map(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length));
     assert.ok(counts.every(count => count === columns), 'Inconsistent column counts at ' + width);
+    assert.ok(await cards.evaluateAll(entries => entries.every(entry => {
+      const badge = entry.querySelector('.thumbnail-rating').getBoundingClientRect();
+      const frame = entry.querySelector('.catalog-gallery-frame').getBoundingClientRect();
+      const tile = entry.querySelector('.catalog-gallery-media').getBoundingClientRect();
+      return badge.top >= frame.bottom && badge.left >= tile.left && badge.right <= tile.right && badge.bottom <= tile.bottom;
+    })), 'Ratings should fit below the screenshot at ' + width);
     for (const selector of ['.catalog-gallery-media', '.catalog-gallery-frame']) {
       const sizes = await grids.locator(selector).evaluateAll(nodes => nodes.map(node => {
         const { width, height } = node.getBoundingClientRect();
@@ -1709,8 +1731,11 @@ test('one compatible preset follows catalog filters into details, comparison and
   await deployment.selectOption('No Docker required');
   await ability.selectOption('accounts');
   const tracker=catalog.locator('.catalog-entry').filter({hasText:'Task Tracker'});
-  await tracker.getByRole('button',{name:'Compare',exact:true}).click();
-  const href=await tracker.getByRole('link',{name:'Explore Task Tracker'}).getAttribute('href');
+  const link=tracker.getByRole('link',{name:'Details for Task Tracker'});
+  const href=await link.getAttribute('href');
+  await link.click();
+  await page.getByRole('button',{name:'Compare',exact:true}).click();
+  await page.getByRole('link',{name:'View comparison (1/3)'}).click();
   const details=await browser.newPage();
   details.setDefaultTimeout(7000);
   await details.goto(href);
@@ -1734,15 +1759,25 @@ test('catalog favorites persist by choice and comparison stays limited to three'
   await page.goto(origin+'catalog/');
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('calendar');
-  const buttons=page.locator('.catalog-save button');
-  assert.equal(await buttons.count(),4);
-  await buttons.first().click();
-  await buttons.nth(1).click();
-  await buttons.nth(3).click();
+  const links=page.locator('.catalog-entry .starter-detail-link');
+  assert.equal(await links.count(),2);
+  const choose = async (index,save=false) => {
+    await links.nth(index).click();
+    if (save) await page.getByRole('button',{name:'Favorite',exact:true}).click();
+    await page.getByRole('button',{name:'Compare',exact:true}).click();
+    await page.getByRole('link',{name:'All starters',exact:true}).click();
+  };
+  await choose(0,true);
+  await choose(1);
   await page.getByLabel('Capability or collection').selectOption('');
-  await page.locator('.catalog-save button[aria-label^="Compare"][aria-pressed=false]').first().click();
+  const names=await page.locator('.catalog-comparison strong').allInnerTexts();
+  const other=(await page.locator('.catalog-gallery-title').allInnerTexts())
+    .map((name,i) => names.includes(name)?-1:i).filter(i => i>=0);
+  await choose(other[0]);
   assert.equal(await page.locator('.catalog-comparison article').count(),3);
-  assert.ok(await page.locator('.catalog-save button:disabled').count());
+  await links.nth(other[1]).click();
+  assert.ok(await page.getByRole('button',{name:'Compare',exact:true}).isDisabled());
+  await page.getByRole('link',{name:'All starters',exact:true}).click();
   await page.reload();
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('favorites');
@@ -1761,8 +1796,9 @@ for(const [term,title] of [['placement drives','Campus Placement Portal'],['free
    await page.keyboard.press('/');
    await page.keyboard.type(term);
    const item=page.locator('.catalog-entry').filter({hasText:title}).first();
-   await item.locator('summary').click();
-   const sample=item.locator('.kit-detail section');
+   await item.getByRole('link',{name:'Details for '+title}).click();
+   await page.locator('.kit-detail summary').click();
+   const sample=page.locator('.kit-detail section');
    await sample.locator('input').fill('7');
    if(term==='hackathon submission'){
      assert.ok(await sample.locator('button').isDisabled());

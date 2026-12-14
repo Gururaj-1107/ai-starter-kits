@@ -6,7 +6,9 @@ Starter Kits is a browser-first catalog for working full-stack projects. Browse 
 
 ## Try a starter
 
-Choose **Try live demo** in the catalog or on a starter’s detail page. Each demo opens in the same tab with sample data and identifies the default configuration. You can explore freely or select **Try challenge**. In Event Registration, cancel a confirmed booking and switch to **attendee-3** to see the waitlist promotion.
+Select a catalog thumbnail or title to configure a starter. The stars show its evaluated quality score converted to a five-point scale. Open **Details** for the exact score out of 100, workflow, setup, favorites and comparison.
+
+Choose **Try live demo** on the starter’s detail page. Each demo opens in the same tab with sample data and identifies the default configuration. You can explore freely or select **Try challenge**. In Event Registration, cancel a confirmed booking and switch to **attendee-3** to see the waitlist promotion.
 
 **Retry challenge** restores the starting data and clears your progress. **Explore freely** hides the challenge without undoing your work. Download a ZIP to run the app with its own database and the sign-in options you selected.
 
