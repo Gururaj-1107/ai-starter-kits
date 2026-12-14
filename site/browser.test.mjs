@@ -323,6 +323,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.ok(!requested.some((path) => /\/assets\/(tracker-|help-desk-|approvals-|inventory-|incidents-|tokenizer-)/.test(path)));
   const catalog = page.getByRole('region', { name: 'Browse starters' });
   const waitForConfigurationFocus = () => page.waitForFunction(() => document.activeElement?.id === 'configure-heading');
+  await catalog.getByRole('button', { name: 'Filters', exact: true }).click();
   await catalog.getByLabel('Filter by domain').selectOption('Operations');
   await catalog.getByLabel('Filter by workflow').selectOption('Stock management');
   await catalog.getByLabel('Filter by stack').selectOption('React / Express / PostgreSQL');
@@ -858,7 +859,8 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   await page.route('**/api/v1/community/status', (route) => route.fulfill({ status: 503 }));
   await page.goto(new URL('catalog/', origin).href);
   const catalog = page.getByRole('region', { name: 'Browse starters' });
-  await catalog.getByRole('group', { name: 'Starter genres' }).getByRole('button', { name: 'Data & Reporting' }).press('Enter');
+  await catalog.getByRole('button', { name: 'Filters', exact: true }).press('Enter');
+  await catalog.getByLabel('Filter by genre').selectOption('Data & Reporting');
   await catalog.getByLabel('Filter by audience').selectOption('Independent Developers');
   await catalog.getByRole('searchbox').fill('duplicate');
   await catalog.getByRole('button', { name: 'CSV Data Review Workbench' }).waitFor();
@@ -1037,7 +1039,8 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   assert.equal(await compare.count(), 0);
   assert.equal(await page.locator('#compare-heading').count(), 0);
   assert.ok(!requests.some((path) => path.includes('decision-walkthrough')));
-  await catalog.getByRole('button', { name: 'Education', exact: true }).click();
+  await catalog.getByRole('button', { name: 'Filters', exact: true }).click();
+  await catalog.getByLabel('Filter by genre').selectOption('Education');
   await catalog.getByLabel('Filter by audience').selectOption('Students');
   await catalog.getByRole('searchbox').fill('classroom');
   await catalog.getByLabel('Project brief').fill('A classroom quiz. Docker Compose. Add printable score reports. INTERNAL SAMPLE NOTE');
@@ -1049,8 +1052,9 @@ test('browse-first decision flow shares public filters and keeps walkthroughs an
   assert.doesNotMatch(link.href, /classroom|score|INTERNAL/i);
   const shared = await browser.newPage();
   await shared.goto(link.href);
+  await shared.getByRole('button', { name: /Filters 2 active/ }).click();
   assert.equal(await shared.getByLabel('Filter by audience').inputValue(), 'Students');
-  assert.equal(await shared.getByRole('button', { name: 'Education', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await shared.getByLabel('Filter by genre').inputValue(), 'Education');
   assert.equal(await shared.getByLabel('Project brief').inputValue(), '');
   await shared.close();
   await catalog.getByRole('button', { name: 'Compare matches and requirements' }).click();
@@ -1447,6 +1451,7 @@ test('local-only selection and keyboard repair flow stay private on mobile',asyn
   const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   page.setDefaultTimeout(8000);
   await page.goto(new URL('catalog/',origin).href);
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Filter by deployment').selectOption('No Docker required');
   await page.getByLabel('Search starters').fill('hackathon team');
   await page.getByRole('button',{name:'Hackathon Team Manager',exact:true}).click();
@@ -1608,12 +1613,57 @@ test('Project Architect exports a reviewed plan and reopens it privately on mobi
   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
 });
 
+test('catalog search works with collapsed filters and keeps selections until cleared', { timeout: 25_000 }, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  page.setDefaultTimeout(7500);
+  await page.goto(origin + 'catalog/');
+  const catalog = page.getByRole('region', { name: 'Browse starters' });
+  const toggle = catalog.getByRole('button', { name: /^Filters\b/ });
+  const search = catalog.getByRole('searchbox');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await catalog.getByRole('combobox').count(), 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.keyboard.press('/');
+  assert.ok(await search.evaluate(el => el === document.activeElement));
+  const searchTop = await search.evaluate(el => el.getBoundingClientRect().top);
+  await search.fill('grocery');
+  await catalog.getByRole('button', { name: /Grocery Management System/ }).waitFor();
+  assert.equal(await search.evaluate(el => el.getBoundingClientRect().top), searchTop);
+  await search.press('Escape');
+  assert.equal(await search.inputValue(), '');
+
+  await toggle.press('Enter');
+  const panel = catalog.getByRole('group', { name: 'Starter filters' });
+  assert.equal(await panel.getByRole('combobox').count(), 8);
+  const level = panel.getByLabel('Setup difficulty');
+  await level.selectOption('Beginner');
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.ok(await catalog.evaluate(el => el.scrollWidth <= el.clientWidth), 'Overflow at ' + width);
+  }
+  await level.press('Escape');
+  assert.ok(await toggle.evaluate(el => el === document.activeElement));
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.ok(await panel.isHidden());
+  await catalog.getByRole('button', { name: 'Filters 1 active' }).click();
+  assert.equal(await level.inputValue(), 'Beginner');
+  await toggle.click();
+  await catalog.getByRole('button', { name: 'Clear filters' }).click();
+  await catalog.getByRole('button', { name: 'Filters', exact: true }).click();
+  assert.equal(await level.inputValue(), '');
+});
+
 test('catalog favorites persist by choice and comparison stays limited to three',async t=>{
   const origin=await previewOrigin(t);
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
   t.after(()=>browser.close());
   const page=await browser.newPage();page.setDefaultTimeout(7000);
   await page.goto(origin+'catalog/');
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('calendar');
   const buttons=page.locator('.catalog-save button');
   assert.equal(await buttons.count(),4);
@@ -1625,6 +1675,7 @@ test('catalog favorites persist by choice and comparison stays limited to three'
   assert.equal(await page.locator('.catalog-comparison article').count(),3);
   assert.ok(await page.locator('.catalog-save button:disabled').count());
   await page.reload();
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('favorites');
   assert.equal(await page.locator('.catalog-gallery-card').count(),1);
 });
@@ -1660,6 +1711,7 @@ for(const [term,expected] of [['kanban','Hackathon Team'],['comments','Recruitme
    t.after(()=>browser.close());
    const page=await browser.newPage();page.setDefaultTimeout(7500);
    await page.goto(origin+'catalog/');
+   await page.getByRole('button', { name: 'Filters', exact: true }).click();
    await page.getByLabel('Capability or collection').selectOption(term);
    assert.equal(await page.locator('.catalog-entry').count(),2);
    await page.locator('.catalog-gallery-card').filter({hasText:expected}).click();

@@ -6,4 +6,6 @@ Work through A discovery and documents, B records and feature composition, C con
 ## Blockers
 Six observed trials and comparable agent usage reports require real participants and measurements. Keep uploads off. Preserve local guest use.
 
-Cycle A merged via #36. Integrating the work/vaidy responsive app and browser challenge work through 5eb2943 into cycle D. Keep both export snapshots.
+Cycle D merged via #39 at d6bf975, including the interactive demos through 5eb2943. Keep both export snapshots.
+
+On work/vaidy the catalog now shows search and one Filters button. Genre and audience stay shareable. Search text and other selections stay in the tab. Keep these controls accessible by keyboard and check the layout at 320 px when changing discovery.

@@ -159,11 +159,14 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
   const genre = publicFilters.genre ?? '';
   const [page, setPage] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [difficulty,setDifficulty]=useState('');
   React.useEffect(()=>{
     const search=(e:KeyboardEvent)=>{
       if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement)?.tagName))return;
-      const el=document.querySelector<HTMLInputElement>('.catalog-gallery-search input');
+      const el = searchInput.current;
       if(el?.offsetWidth){e.preventDefault();el.focus();}
     };
     document.addEventListener('keydown',search);return ()=>document.removeEventListener('keydown',search);
@@ -207,7 +210,8 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
   });
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
   const shown = results.slice(page * pageSize, (page + 1) * pageSize);
-  const filtered = Boolean(search.trim() || genre || ability || difficulty) || Object.values(filters).some(Boolean);
+  const filterCount = [genre, difficulty, ability, ...Object.values(filters)].filter(Boolean).length;
+  const filtered = Boolean(search.trim() || filterCount);
   const top = new Set(Object.keys(recommendedConfigurations));
   const shelves = !filtered && !hasBrief
     ? genres.filter((label) => shown.some(({ template }) => template.discovery?.genre === label))
@@ -228,25 +232,93 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
     setPage(0);
   }
 
+  function clearFilters() {
+    setSearch('');
+    setAbility('');
+    setDifficulty('');
+    setLocalFilters(empty);
+    setPage(0);
+    onFiltersChange({});
+    searchInput.current?.focus();
+  }
+
   return <section aria-labelledby="browse-heading" className="browse catalog-gallery">
-    <div className="catalog-gallery-heading"><h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
-      <span className="catalog-size">{entries.length} {entries.length === 1 ? 'starter' : 'starters'}</span></div>
-    <div className="genre-switch" role="group" aria-label="Starter genres">
-      {['', ...genres].map((label) => <button key={label} className="secondary" type="button" aria-pressed={genre === label}
-        onClick={() => changePublicFilter('genre', label)}>{label || 'All genres'}</button>)}
+    <div className="catalog-gallery-heading">
+      <h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
+      <div className="catalog-gallery-status">
+        <span role="status" className="catalog-size">
+          {filtered && `${results.length} of `}{entries.length} {entries.length === 1 ? 'starter' : 'starters'}
+        </span>
+        {filtered && <button type="button" className="text-button" onClick={clearFilters}>Clear filters</button>}
+      </div>
     </div>
-    <div className="catalog-extras"><small>Press / to search</small>
-      <label>Setup difficulty<select value={difficulty} onChange={e=>{setDifficulty(e.target.value);setPage(0);}}>
-        <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Team</option>
-      </select></label>
-      <label>Capability or collection <select value={ability} onChange={event=>{setAbility(event.target.value);setPage(0);}}>
-        <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
-        <option value="csv-import">Import CSV</option><option value="notifications">Notifications</option><option value="kanban">Kanban board</option><option value="filters">Saved filters</option><option value="comments">Discussions</option><option value="accounts">Account sign-in</option><option value="calendar">Calendar export</option>
-        <option value="reporting">CSV reporting</option><option value="activity">Activity history</option>
-      </select></label>
-      {!!recent.length&&<span>Recent in this tab {recent.map(id=><button key={id} className="text-button" onClick={()=>onSelect(id)}>{id}</button>)}</span>}
-      {notice&&<p role="status">{notice}</p>}
+    <div className="catalog-gallery-tools">
+      <label className="catalog-gallery-search">
+        <span className="sr-only">Search starters</span>
+        <span className="catalog-search-icon" aria-hidden="true" />
+        <input type="search" ref={searchInput} accessKey="k" aria-keyshortcuts="/" placeholder="Search starters"
+          value={search} onChange={event => { setSearch(event.target.value); setPage(0); }}
+          onKeyDown={event => { if (event.key === 'Escape') { setSearch(''); setPage(0); } }} />
+        {!search && <kbd aria-hidden="true">/</kbd>}
+      </label>
+      <button className="secondary catalog-filter-toggle" type="button" ref={filterToggle}
+        aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+          <circle cx="8.5" cy="7" r="2.5" /><circle cx="15.5" cy="17" r="2.5" />
+        </svg>
+        Filters
+        {filterCount > 0 && <span>{filterCount}<span className="sr-only"> active</span></span>}
+      </button>
+      <div id="catalog-filters" className="catalog-gallery-facets" role="group" aria-label="Starter filters"
+        hidden={!filtersOpen} onKeyDown={event => {
+          if (event.key === 'Escape') {
+            setFiltersOpen(false);
+            filterToggle.current?.focus();
+          }
+        }}>
+        <label>Genre
+          <select aria-label="Filter by genre" value={genre} onChange={event => changePublicFilter('genre', event.target.value)}>
+            <option value="">All genres</option>
+            {genres.map(label => <option key={label}>{label}</option>)}
+          </select>
+        </label>
+        {facets.map(({ key, label }) => <label key={key}>{label}
+          <select aria-label={`Filter by ${label.toLowerCase()}`} value={filters[key]}
+            onChange={event => {
+              const value = event.target.value;
+              if (key === 'audience') changePublicFilter(key, value);
+              else {
+                setLocalFilters({ ...localFilters, [key]: value });
+                setPage(0);
+              }
+            }}>
+            <option value="">{key === 'audience' ? 'All audiences' : `Any ${label.toLowerCase()}`}</option>
+            {(key === 'audience' ? audiences : [...new Set(annotated.flatMap(({ metadata }) => metadata[key]))].sort((a, b) => a.localeCompare(b)))
+              .map(value => <option key={value}>{value}</option>)}
+          </select>
+        </label>)}
+        <label>Setup difficulty
+          <select value={difficulty} onChange={event => { setDifficulty(event.target.value); setPage(0); }}>
+            <option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Team</option>
+          </select>
+        </label>
+        <label>Capability or collection
+          <select value={ability} onChange={event => { setAbility(event.target.value); setPage(0); }}>
+            <option value="">All capabilities</option><option value="favorites">My favorites ({saved.length})</option>
+            <option value="csv-import">Import CSV</option><option value="notifications">Notifications</option>
+            <option value="kanban">Kanban board</option><option value="filters">Saved filters</option>
+            <option value="comments">Discussions</option><option value="accounts">Account sign-in</option>
+            <option value="calendar">Calendar export</option><option value="reporting">CSV reporting</option>
+            <option value="activity">Activity history</option>
+          </select>
+        </label>
+      </div>
     </div>
+    {!!recent.length && <div className="catalog-recent">Recent in this tab
+      {recent.map(id => <button key={id} className="text-button" onClick={() => onSelect(id)}>{id}</button>)}
+    </div>}
+    {notice && <p role="status">{notice}</p>}
     {compared.length>0&&<section aria-label="Starter comparison" className="catalog-comparison">
       <h3>Compare starters ({compared.length}/3)</h3>
       <div>{compared.map(t=><article key={t.id}><strong>{t.name}</strong>
@@ -257,29 +329,6 @@ export function CatalogView({ entries, recommendedConfigurations, selected, hasB
         <button className="text-button" onClick={()=>setShortlist(shortlist.filter(id=>id!==t.id))}>Remove {t.name}</button>
       </article>)}</div>
     </section>}
-    <div className="catalog-gallery-tools">
-      <label className="catalog-gallery-search"><span className="sr-only">Search starters</span><span className="catalog-search-icon" aria-hidden="true" />
-        <input type="search" accessKey="k" onKeyDown={e=>{if(e.key==='Escape'){setSearch('');setPage(0);}}} value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} placeholder="Search names and workflows" />
-      </label>
-      <div className="catalog-gallery-facets">{facets.map(({ key, label }) => <div className="catalog-facet" key={key}>
-        <select aria-label={`Filter by ${label.toLowerCase()}`} data-active={Boolean(filters[key])} value={filters[key]}
-          onChange={(event) => {
-            const value = event.target.value;
-            if (key === 'audience') changePublicFilter(key, value);
-            else setLocalFilters({ ...localFilters, [key]: value });
-            setPage(0);
-          }}>
-          <option value="">{key === 'audience' ? 'All audiences' : `Any ${label.toLowerCase()}`}</option>
-          {(key === 'audience' ? audiences : [...new Set(annotated.flatMap(({ metadata }) => metadata[key]))].sort((a, b) => a.localeCompare(b)))
-            .map((value) => <option key={value}>{value}</option>)}
-        </select>
-      </div>)}</div>
-      {filtered && <div className="catalog-gallery-status"><span role="status">{results.length} of {entries.length} starters</span>
-        <button type="button" className="text-button" onClick={() => {
-          setSearch(''); setAbility('');setDifficulty(''); setLocalFilters(empty); setPage(0);
-          onFiltersChange({});
-        }}>Clear filters</button></div>}
-    </div>
     {children}
     {hasBrief && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
