@@ -93,9 +93,10 @@ export function reviewContext({ template, capabilities,features=[] }) {
       sources:[f.component,...f.files.map(item=>item.output)],tests:f.tests})));
 }
 
-export function workingFeatures({ capabilities }) {
-  return capabilities.filter((id) => capabilityNames[id]).map((id) => id === 'container-runtime' && capabilities.includes('postgres-storage')
+export function workingFeatures({ capabilities, features = [] }) {
+  const included = capabilities.filter((id) => capabilityNames[id]).map((id) => id === 'container-runtime' && capabilities.includes('postgres-storage')
     ? 'Docker Compose startup with a persistent Postgres volume' : capabilityNames[id]);
+  return [...new Set([...included, ...features.map(feature => feature.label)])];
 }
 
 function literalBlock(text) {

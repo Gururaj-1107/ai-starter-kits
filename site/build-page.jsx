@@ -140,6 +140,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
   const modules = slots.map(slot => ({
     slot, values: [...new Set(template.configurations.map(preset => preset.modules[slot]))],
   }));
+  const featureLabels = new Map(project.features.map(feature => [feature.id, feature.label]));
   const choices = modules.filter(({ values }) => values.length > 1);
   const { tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask,
     handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough, taskBudget, taskExcerpts } = editor;
@@ -210,15 +211,22 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         <label className="project-name">Project name <input value={projectName} maxLength={80} placeholder={template.name}
           onChange={(event) => setProjectName(event.target.value)} /></label>
         {!eligible &&
-          <p className="note">This preset does not meet the required setup in Compare.</p>}
+          <p role="status" className="note">This preset does not meet the required setup in Compare. <a href={routeHref('compare')} onClick={navigate}>Review requirements</a></p>}
         {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
-        {configurable && <div className="configuration-presets" role="group" aria-label="Tested configurations">
+        {configurable && <div className="preset-heading">
+          <strong>{choices.length ? 'Tested configurations' : 'Choose a feature set'}</strong>
+          <button type="button" className="text-button" disabled={busy || configuration.id === template.defaultConfiguration}
+            onClick={() => select(template.defaultConfiguration)}>Reset to default</button>
+        </div>}
+        {configurable && <div className={'configuration-presets' + (choices.length ? '' : ' feature-presets')} role="group" aria-label="Tested configurations">
           {template.configurations.map((preset) => {
             const { deployment, database, auth, chatbot } = preset.modules;
-            const extras = [...(preset.features??[]).map(ref=>ref.split('@')[0]), moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
+            const additions = (preset.features ?? []).map(ref => featureLabels.get(ref.split('@')[0]));
+            const extras = [...additions, moduleName(database), auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(auth),
               ...(chatbot.startsWith('no-chatbot@') ? [] : [moduleName(chatbot)])];
-            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => select(preset.id)}>
-              <strong>{moduleName(deployment)}</strong><span>{extras.join(' · ')}</span>
+            return <button key={preset.id} type="button" aria-pressed={preset.id === configuration.id} disabled={busy} onClick={() => { if (configuration.id !== preset.id) select(preset.id); }}>
+              <strong>{choices.length ? moduleName(deployment) : additions.join(' + ') || 'Core app'}</strong>
+              {choices.length > 0 && <span>{extras.join(' · ')}</span>}
             </button>;
           })}
         </div>}
@@ -239,6 +247,13 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </div>}
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
+        <div className="export-summary" aria-live="polite">
+          <strong>In your ZIP</strong>
+          <span>{configuration.id}.zip</span>
+          <span>{resolved.features.length ? resolved.features.map(f=>f.label).join(' + ') : moduleName(configuration.modules.deployment)}
+            {' / '}{configuration.modules.auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(configuration.modules.auth)}
+            {' / '}{tasks.length ? tasks.length+' task'+(tasks.length===1?'':'s') : 'No custom tasks'}</span>
+        </div>
         <div className="action-row download-actions">
           <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -259,6 +274,9 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
           }}>{busy === 'files' ? 'Preparing file tree…' : fileList ? 'Hide file tree' : 'Preview file tree'}</button>
         </div>
         {fileList && <pre className="guide" aria-label="Archive file tree">{fileList.join('\n')}</pre>}
+        {(editingTask!==null || taskText.trim() || taskChecks.trim()) && <p className="note" role="status">
+          Unsaved task edits are outside the ZIP. Finish the task under Manage delivery tasks to include them.
+        </p>}
         {needsReview && <p className="note" role="status">Confirm or remove carried tasks under Manage delivery tasks before downloading.</p>}
       </div>
       <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />

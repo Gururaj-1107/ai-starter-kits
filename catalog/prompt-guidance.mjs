@@ -24,13 +24,14 @@ export function regressionCheck(id) {
   return workflow ? [...workflow.actions, workflow.result].join(' ') : regression[id];
 }
 
-export function starterPrompt({ template, capabilities }) {
+export function starterPrompt({ template, capabilities, features = [] }) {
   const runtime = capabilities.includes('container-runtime') ? 'Docker Compose' : 'Node.js';
   const database = capabilities.includes('postgres-storage') ? 'PostgreSQL' : 'SQLite';
   return [
     `Read PROJECT.md, README.md and AGENTS.md, then run ${template.name} locally with ${runtime} and ${database}.`,
     'Use sample data.',
     regressionCheck(template.id),
+    ...features.map(feature => 'Check '+feature.label+' with those records.'),
     'Share the local URL and report any issues.'
   ].join(' ');
 }

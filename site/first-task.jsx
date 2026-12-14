@@ -44,9 +44,7 @@ export function QuickReview({configuration,tasks,selected,resolved,states,prepar
      const files=await prepare(configuration,tasks);
      const {projectDocs}=await import('../catalog/project-docs.mjs');
      const verified=new Set(tasks.filter(t=>states.get(t.id)==='verified').map(t=>t.id));
-     projectDocs(files,resolved,tasks,{active:selected,verified,name});
-     const {tasks:entries}=JSON.parse(files.get('CONTEXT_INDEX.json'));
-     const ready=entries[selected]?.status==='ready'?entries[selected]:entries.find(t=>t.status==='ready');
+     const ready=projectDocs(files,resolved,tasks,{active:selected,verified,name});
      show({files,path:ready?.path});
    }catch{warn('Unable to load project instructions. Check your connection and retry.')}
    finally{wait(false)}

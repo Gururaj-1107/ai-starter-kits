@@ -1,3 +1,9 @@
+# Template configuration and sign-in review
+
+Start from Studio 5 PR #52 (9fdd014) and the reviewed owner branch. The latest integrated work/vaidy revision is b263470. Confirm with git fetch origin and git branch -r --no-merged main. Keep the contributor's template overview, adjacent setup panel and ZIP-based checklist. The follow-up improves the selection controls and first workflow for existing starters. Read the latest section of COMPLETION_MATRIX.md for test evidence.
+
+Local Google setup is documented in STUDIO_5.md. Run npm run check:oauth before starting port 4182. Never commit client JSON. The offline callback fixture and browser simulations do not establish real Google consent. Keep the local sample preview at 127.0.0.1:4181 and production separate.
+
 # Studio 5
 
 ## Evidence
@@ -8,7 +14,7 @@ Studio 5 integrates the workflow-specific prompt guidance from work/vaidy at 7ad
 
 ## Next
 
-Protected reviews passed for local OAuth (#47, 28b7da6), project guides (#48, 614cd8d), scope review (#49, 94c920d), continuation (#50, e6f11ff) and five workflows (#51, 0ae9f19). For the final review check git history for the merge containing 1ed6b24 and work/vaidy b263470. Fetch origin and check open PRs before starting new work. Verify the local full-stack link after merges. Keep publishing and database migrations separate. No paid services.
+Protected reviews passed for local OAuth (#47, 28b7da6), project guides (#48, 614cd8d), scope review (#49, 94c920d), continuation (#50, e6f11ff) and five workflows (#51, 0ae9f19). The final review merged in #52 (9fdd014). Fetch origin and check open PRs before starting new work. Verify the local full-stack link after merges. Keep publishing and database migrations separate. No paid services.
 
 ## Blockers
 

@@ -82,9 +82,17 @@ export default function StarterPage({catalog,id,initialPreset,prepare,navigate,m
    {notice&&<p role="status">{notice}</p>}
    <div className="arc-grid"><article className="arc-block">
      {screenshot&&<img style={{width:'100%'}} src={siteHref(screenshot)} alt={t.name+' workspace'}/>}
-     <h2>First workflow</h2><ol>{workflow?.actions?.map(a=><li key={a}>{a}</li>)}</ol><p>{workflow?.result}</p>
-     <label>Configuration<select value={preset} onChange={e=>choose(e.target.value)}>{t.configurations.map(c=><option key={c.id}>{c.id}</option>)}</select></label>
+     <h2>First workflow</h2>{!workflow && <p>{t.presentation?.demo||t.description}</p>}<ol>{workflow?.actions?.map(a=><li key={a}>{a}</li>)}</ol><p>{workflow?.result}</p>
+     <label>Configuration<select value={preset} onChange={e=>{
+       const next=e.target.value;
+       choose(next);
+       if(comparing)setCompared(compared.map(item=>item.starter.id===id?{...item,preset:next}:item));
+       const url=new URL(location.href);
+       url.searchParams.set('preset',next);
+       history.replaceState(history.state,'',url);
+     }}>{t.configurations.map(c=><option key={c.id}>{c.id}</option>)}</select></label>
      <p>{traits.database} / {traits.auth} / {traits.needsDocker?'Requires Docker':'Local Node.js'}</p>
+     {resolved.features.length>0 && <p>Included features: {resolved.features.map(feature=>feature.label).join(', ')}</p>}
      {match?.requirementsCovered.length>0&&<p>{match.remaining} requirements need work or clarification.</p>}
      <div className="arc-actions"><a className="primary" onClick={navigate} href={routeHref('build',{configuration:preset})}>Configure starter</a>
       <a onClick={navigate} href={routeHref('demo',{starter:t.id})}>Try live demo</a>

@@ -37,7 +37,7 @@ export function projectDocs(files,resolved,tasks,{plan,guide='AGENTS.md',active=
     ...(ready?['',safe(tasks[entries.indexOf(ready)].text)]:[]),
     '','Record completed checks in PROJECT_MEMORY.md. Use CONTEXT_INDEX.json to find relevant files.']);
   put(files,'NEXT_TASK.md',['# Next task','',start]);
-  if(plan)return;
+  if(plan)return ready;
   put(files,'PROJECT_MEMORY.md',['# Project memory','',configuration.id,'Local verification pending.',
     'Append completed changes, checks, decisions and next steps here.']);
   put(files,'ARCHITECTURE.md',['# Application map','',
@@ -45,4 +45,5 @@ export function projectDocs(files,resolved,tasks,{plan,guide='AGENTS.md',active=
     ...areas.flatMap(a=>['## '+safe(a.label),...[...a.sources,...a.tests].filter(p=>files.has(p)).map(p=>'- '+p),''])]);
   put(files,'IMPLEMENTATION_PLAN.md',['# Reviewed work','',...entries.map((t,i)=>'- '+t.status+' / '+t.path+' / '+safe(tasks[i].text)),
     ...(!entries.length?[start]:[])]);
+  return ready;
 }
