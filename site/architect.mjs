@@ -1,3 +1,4 @@
+import {projectDocs} from '../catalog/project-docs.mjs';
 import {customizeLabels} from '../catalog/labels.mjs';
 import {addRecords} from './record-generator.mjs';
 import {memory,contrast} from './studio.mjs';
@@ -124,7 +125,7 @@ export async function buildPlan(catalog,value,prepare){
     ...nodes.map(n=>'- '+n.name+' / '+n.files.join(', ')+(n.links?.length?' references '+n.links.join(', '):'')),''])].join('\n'));
   const guide=agents[plan.agent];
   files.set('README.md','# '+markdown(plan.name)+'\n\n'+markdown(plan.description)+'\n\n'+
-    'Start with PROJECT_PLAN.md for setup. See ARCHITECTURE.md and IMPLEMENTATION_PLAN.md for unfinished work. Agent guide in '+guide+'.\n\n'+base.get('README.md'));
+    'Start with PROJECT.md and follow PROJECT_PLAN.md for setup. See ARCHITECTURE.md and IMPLEMENTATION_PLAN.md for unfinished work. Agent guide in '+guide+'.\n\n'+base.get('README.md').replaceAll('AGENTS.md',guide));
   files.set('IMPLEMENTATION_PLAN.md',['# Remaining work','',...tasks.flatMap((task,i)=>['## '+task.id+' / prompts/task-'+(i+1)+'.md',
     markdown(task.text),'Context '+task.area,'Requires '+(task.prerequisites.join(', ')||'no prior step'),...task.checks.map(c=>'- [ ] '+markdown(c)),'']),
     '## Deferred decisions',...decisions.filter(r=>['Backlog','Clarify'].includes(r.status)).map(r=>'- '+r.status+' / '+markdown(r.text)),''].join('\n'));
@@ -137,8 +138,7 @@ export async function buildPlan(catalog,value,prepare){
       files.set(path,source.replaceAll('`AGENTS.md`','`'+guide+'`'));
   }
   const team=await memory(files,plan,tasks,guide);
-  const contextIndex={overview:'PROJECT_MEMORY.md',architecture:'ARCHITECTURE.md',decisions:'DECISIONS.md',next:'NEXT_TASK.md',remaining:'IMPLEMENTATION_PLAN.md',verification:'VERIFICATION_REPORT.json',tasks:team.team.map(t=>({id:t.id,path:t.path,sources:t.paths}))};
-  files.set('CONTEXT_INDEX.json',JSON.stringify(contextIndex,null,2)+'\n');
+  projectDocs(files,resolved,tasks,{plan,guide});
   files.set(guide,files.get(guide)+'\nUse CONTEXT_INDEX.json to locate one active task and its sources. Skip unrelated prompts.\n');
   const changed=[...new Set([...base.keys(),...files.keys()])].filter(p=>files.get(p)!==base.get(p));
   return {files:await stampProject(files,base),graph,tasks,guide,plan,changed,...team};

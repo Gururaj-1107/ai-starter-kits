@@ -76,3 +76,5 @@ Protected merges for Studio 4 include #42 d81360d, #43 e4d26cb, #44 1bc9ac8 and 
 ## Studio 5
 
 A. Local OAuth uses a separate localhost listener with no sample sessions. See [the setup guide](STUDIO_5.md). External consent pending.
+
+B. PROJECT.md and context index v2 ship on quick and planner exports. All 118 presets and four guide formats passed the local map checks, along with 74 root tests and ten import and delivery tests. The new docs change full-input fixture counts.
