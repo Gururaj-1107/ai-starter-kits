@@ -145,3 +145,7 @@ The first workflow and startup diagnostics expand below the starter prompt. Chro
 Template pages keep the ready-to-copy starter prompt. The optional task editor, prompt review and delivery plan now live under My workspace > Project tasks. Brief suggestions and carried-task notices take users there. Opening the workspace checks service availability, and task edits stay local until an explicit save. Continue project still supports existing ZIPs.
 
 The build, 76 root tests, two worker project tests, benchmark and site performance check passed. Fifteen targeted Phase 2 checks passed, including mobile coverage of 123 React presets, private task editing, draft recovery, ZIP round trips and a clean tracker-local boot. The Docker engine was unavailable for the full export suite. The running sample preview served the new site files without a restart. Checked home, login and Resume Analyzer on port 4181, with the template page checked at 390, 768 and 1366 px. No public deployment or OAuth test.
+
+## Template header on work/vaidy
+
+Removed the Download options shortcut. The setup section retains its direct ZIP action and existing deep links. The mobile test checks all 74 React starters for the missing shortcut and a single ZIP button. The build, 76 root tests, benchmark and four targeted Phase 2 checks passed. Docker was unavailable for the full export suite. Verified home, login and Resume Analyzer on port 4181, including the demo and ZIP actions at 390, 768 and 1366 px.

@@ -2378,6 +2378,8 @@ test('every starter selects the exact ZIP, setup and prompt on a phone', {timeou
     },template.defaultConfiguration);
     const zip=panel.locator('.export-summary');
     await zip.getByText(template.defaultConfiguration+'.zip',{exact:true}).waitFor();
+    assert.equal(await page.getByText('Download options', { exact: true }).count(), 0, template.id);
+    assert.equal(await panel.getByRole('button', { name: 'Download project ZIP', exact: true }).count(), 1, template.id);
     const buttons=panel.locator('.configuration-presets button');
     const multi=template.configurations.length>1;
     assert.equal(await buttons.count(),multi?template.configurations.length:0,template.id);

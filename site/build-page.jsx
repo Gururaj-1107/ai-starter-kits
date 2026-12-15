@@ -130,12 +130,6 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             </svg>
             Try live demo
           </a>}
-          <a className={liveDemo ? 'secondary' : 'primary'} href="#export-heading">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
-            </svg>
-            Download options
-          </a>
           {walkthroughStarters.has(template.id) && <button type="button" className="text-button" id="try-walkthrough"
             aria-expanded={walkthrough === template.id} onClick={() => setWalkthrough(template.id)}>Try sample walkthrough</button>}
         </div>
