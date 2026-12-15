@@ -1,4 +1,5 @@
-export const kits = [
+import {pythonKits} from './python.mjs';
+export const kits = [ ...pythonKits,
   {
     id:'solar', name:'Solar Yield Lab', stack:'Python / Flask / DuckDB', genre:'Data & Reporting',
     domain:'Renewable energy', workflow:'Solar performance', keywords:'solar energy panels kwh photovoltaic csv analytics generation power plant',

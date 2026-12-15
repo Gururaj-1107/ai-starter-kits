@@ -6,10 +6,22 @@ import {routeHref,siteHref} from './routes.mjs';
 import './catalog-gallery.css';
 import './setup-panel.css';
 
-const sources=import.meta.glob(['../kits/solar/*.{py,txt,csv}','../kits/solar/templates/*.html','../kits/charge/*.java'],{query:'?raw',import:'default',eager:true});
-const read=path=>path==='LICENSE'?license:sources['../kits/'+path];
+const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java}',{query:'?raw',import:'default'});
 
 export default function StackKit({kit,navigate}){
+  const [source,setSource]=useState(null);
+  const [objective,setObjective]=useState('');
+  React.useEffect(()=>{
+    let active=true;
+    const entries=kit.files.map(async file=>{
+      const folder=['layout.py','dashboard.py'].includes(file)?'common':kit.id;
+      return [kit.id+'/'+file,await sources['../kits/'+folder+'/'+file]()];
+    });
+    Promise.all(entries).then(rows=>{if(active)setSource(Object.fromEntries(rows));})
+      .catch(()=>{if(active)setSource(false);});
+    return ()=>{active=false;};
+  },[kit.id]);
+  const read=path=>path==='LICENSE'?license:source[path];
   const [name,setName]=useState('');
   const [win,selectOS]=useState(true);
   const [index,selectTask]=useState(0);
@@ -20,7 +32,7 @@ export default function StackKit({kit,navigate}){
   const steps=commands(kit,win);
   const dialog=React.useRef(null);
   let files,error;
-  try{files=buildKit(kit,read,name,task);}catch(e){error=e.message;}
+  if(source===null)error='Loading source files...';else if(!source)error='Files unavailable. Reload to retry.';else try{files=buildKit(kit,read,name,task,objective);}catch(e){error=e.message;}
   function download(){
     try{
       downloadArchive(archiveProject(files),kit.id+'-starter.zip');
@@ -37,7 +49,7 @@ export default function StackKit({kit,navigate}){
       <div className="configuration-summary">
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>
         <strong>{kit.stack}</strong>
-        <p className="template-summary">{kit.description}</p>
+        <h3>What already works</h3><p className="template-summary">{kit.description}</p>
         <div className="detail-actions"><a className="primary" href="#kit-options">Customize download</a></div>
       </div>
       <figure className="template-preview">
@@ -52,6 +64,8 @@ export default function StackKit({kit,navigate}){
       <div className="configuration-controls">
         <h3>Customize download</h3>
         <label className="project-name">Project name<input maxLength={80} value={name} placeholder={kit.name} onChange={e=>setName(e.target.value)}/></label>
+        <label className="project-name">Project objective<input maxLength={240} placeholder={kit.description} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
+        <h4>What you can build next</h4>
         <label>One task for your AI agent<select value={index} onChange={e=>selectTask(Number(e.target.value))}>
           {kit.tasks.map(([text],i)=><option key={text} value={i}>{text}</option>)}
           <option value={kit.tasks.length}>Write my own task</option>
@@ -61,6 +75,7 @@ export default function StackKit({kit,navigate}){
         {error?<p role="alert">{error}</p>:<>
           <details><summary>Preview PROJECT.md</summary><pre className="guide">{files.get('PROJECT.md')}</pre></details>
           <details open><summary>Review the remaining task</summary><pre className="guide">{files.get('prompts/task-1.md')}</pre></details>
+          <p>Estimated input tokens at 4 characters per token: {Math.ceil(launch.length/4)} for the first prompt vs {Math.ceil([...files.values()].join('').length/4)} for all ZIP text. Excludes agent reads and replies.</p>
           <details><summary>Included files ({files.size})</summary><pre className="guide">{[...files.keys()].join('\n')}</pre></details>
         </>}
         <button className="primary" disabled={!files} onClick={download}>Download project ZIP</button>
@@ -68,6 +83,9 @@ export default function StackKit({kit,navigate}){
       </div>
       <div className="export-panel run-commands">
         <h3>Run your project</h3>
+        <p>Intermediate setup / {kit.runtime} / {kit.storage} / No API keys</p>
+        <details><summary>Template verification</summary><p>Local Windows review / startup, sample and tests passed. {kit.storage==='memory only'?'Stateless processing.':'Persistence checked after restart.'} See Windows and Ubuntu logs for isolated installation and current results.</p>
+        <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/workflows/quality.yml">View verification runs</a></details>
         <p>Install {kit.runtime}. Extract the archive and run each line in the project folder.</p>
         <label>Operating system<select value={win?'windows':'unix'} onChange={e=>selectOS(e.target.value==='windows')}>
           <option value="windows">Windows PowerShell</option><option value="unix">macOS or Linux</option></select></label>

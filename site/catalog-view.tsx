@@ -176,14 +176,14 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     return {...entry,words};
   }),[entries]);
   const portable = kits.map(kit=>({...kit,metadata:{
-    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack],deployment:['No Docker required'],audience:audiences
+    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:['No Docker required'],audience:audiences
   }}));
   const other = portable.filter(kit=>{
     const terms=normalize([kit.name,kit.stack,kit.domain,kit.description,kit.keywords].join(' '));
     return !ability && (!difficulty||difficulty==='Intermediate') && (!genre||genre===kit.genre)
       && query.every(term=>terms.some(word=>word.includes(term)))
       && facets.every(({key})=>!filters[key]||kit.metadata[key].includes(filters[key]))
-      && (!brief || search.trim() || filters.stack===kit.stack || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
+      && (!brief || search.trim() || kit.metadata.stack.includes(filters.stack) || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
   });
   const results = annotated.flatMap(entry => {
     const {template,metadata,words} = entry;
@@ -315,6 +315,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       </article>)}</div>
     </section>}
     {children}
+    <button type="button" onClick={()=>{clearFilters();setLocalFilters({...empty,stack:'Python'});}}>Browse Python starters</button>
     {currentPage===0 && other.length>0 && <div className="stack-shelf">
       {other.map(kit=><a key={kit.id} href={routeHref('starter',{id:kit.id})} onClick={navigate}>
         <img src={siteHref('previews/'+kit.id+'.webp')} alt=""/>

@@ -68,3 +68,5 @@ On Build, presets use feature labels from the catalog. The ZIP, PROJECT_PLAN.md,
 The full preview launcher in worker/oauth-preview.mjs starts the optional Google listener first if the ignored credentials file exists. Only a successfully started listener produces the local Google link on 4181. Keep sample accounts off the OAuth listener. Use npm run check:oauth to validate the file and docs/STUDIO_5.md for manual consent.
 
 The two standalone stacks use kits/catalog.mjs and kits/export.mjs. The catalog filters them alongside the React options and site/stack-kit.jsx loads source files for the guest download. Do not send these archives through React-specific Studio restore, migration or verification. Test both real browser downloads with node site/stack-check.mjs after a site build in a Python 3.13 virtual environment with JDK 17. See README.md for screenshot regeneration.
+
+The Python expansion uses lazy raw files and shared source helpers. See STACK_CONTEXT.md. Run site/performance.mjs after building and keep the 500 KB entry budget.
