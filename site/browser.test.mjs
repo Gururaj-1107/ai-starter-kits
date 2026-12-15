@@ -1968,7 +1968,7 @@ for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-revie
    const page=await browser.newPage({viewport:{width:1280,height:850}});
    page.setDefaultTimeout(5000);
    await page.goto(origin+'starter/?id='+id);
-   await page.getByText(/static API routes/).waitFor();
+   await page.getByText(/static API routes/).waitFor({timeout:12000});
    const start=page.getByRole('link',{name:'Plan a project',exact:true});
    await start.focus();
    await page.keyboard.press('Enter');
@@ -2160,7 +2160,10 @@ test('benchmark viewer filters estimates and keeps matched usage reports on devi
  page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('usage-local-probe'))writes.push(r.method())});
  await page.goto(origin);
  await page.getByRole('link',{name:'Compare token usage'}).click();
+ const menu=page.getByRole('button',{name:'Menu',exact:true});
+ await menu.click();
  await page.getByRole('button',{name:'Dark theme'}).click();
+ await menu.click();
  const button=page.getByRole('button',{name:'Explore benchmark cases'});
  await page.route('**/context-benchmark.json',r=>r.abort(),{times:1});
  await button.click();

@@ -393,7 +393,14 @@ async function checkSupplierQuotesUI(origin, { owner, cookie, demoTitle }) {
   } finally { await browser.close(); }
 }
 
+// CI balances the expensive Docker boots separately. Local runs keep every configuration.
+const shard = Number(process.env.EXPORT_INDEX ?? 0);
+const total = Number(process.env.EXPORT_TOTAL ?? 1);
+assert.ok(Number.isInteger(shard) && Number.isInteger(total) && shard >= 0 && shard < total);
+let dockerIndex=0,localIndex=0;
 for (const configuration of configurations) {
+  const index=configuration.id.includes('docker')?dockerIndex++:localIndex++;
+  if(index % total !== shard)continue;
   test(`clean ZIP install and boot: ${configuration.id}`, { timeout: 180_000 }, async (t) => {
     const files = composeProject(catalog, sources, configuration.id);
     const bytes = archiveProject(files);
