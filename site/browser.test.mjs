@@ -50,7 +50,10 @@ function workspaceStatus(origin) {
 
 async function openWorkspaceTasks(page) {
   await followHeader(page, 'My workspace');
-  await page.locator('summary').filter({ hasText: /^Project tasks for / }).press('Enter');
+  const summary=page.locator('summary').filter({hasText:/^Project tasks for /});
+  await summary.waitFor();
+  if(!await summary.evaluate(el=>el.parentElement.open))await summary.click();
+  await page.locator('details.handoff[open]').filter({has:summary}).waitFor();
 }
 
 test('the homepage gallery cycles through all live demos and configures the selected starter', { timeout: 30_000 }, async (t) => {
@@ -1703,10 +1706,13 @@ test('catalog categories share one responsive grid and uniform preview frames', 
   assert.ok(await grids.count() > 1);
   const cards = grids.locator('.catalog-entry');
   assert.equal(await cards.locator('.catalog-save, details, .catalog-gallery-meta, .catalog-gallery-description').count(),0);
-  assert.equal(await cards.getByRole('button').count(),await cards.count());
-  assert.equal(await cards.getByRole('link').count(),await cards.count());
+  const standalone = grids.locator('.standalone-card');
+  assert.equal(await cards.count(), 16);
+  assert.ok(await standalone.count() > 0);
+  assert.equal(await cards.getByRole('button').count() + await standalone.count(), await cards.count());
+  assert.equal(await grids.getByRole('link').count(),await cards.count());
   const ratings = cards.locator('.catalog-gallery-media .thumbnail-rating');
-  assert.equal(await ratings.count(),await cards.count());
+  assert.equal(await ratings.count() + await standalone.locator('.thumbnail-language').count(),await cards.count());
   for (const rating of await ratings.all()) {
     const label = await rating.getAttribute('title');
     if (!label) {
@@ -1723,7 +1729,7 @@ test('catalog categories share one responsive grid and uniform preview frames', 
     const counts = await grids.evaluateAll(nodes => nodes.map(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length));
     assert.ok(counts.every(count => count === columns), 'Inconsistent column counts at ' + width);
     assert.ok(await cards.evaluateAll(entries => entries.every(entry => {
-      const badge = entry.querySelector('.thumbnail-rating').getBoundingClientRect();
+      const badge = entry.querySelector('.thumbnail-rating, .thumbnail-language').getBoundingClientRect();
       const frame = entry.querySelector('.catalog-gallery-frame').getBoundingClientRect();
       const tile = entry.querySelector('.catalog-gallery-media').getBoundingClientRect();
       return badge.top >= frame.bottom && badge.left >= tile.left && badge.right <= tile.right && badge.bottom <= tile.bottom;
@@ -2480,4 +2486,33 @@ test('theme follows first preference, persists and stays usable in the mobile me
   await page.getByRole('button',{name:'Menu',exact:true}).click();
   await toggle.click();
   assert.equal(await page.locator('html').getAttribute('data-mode'),'day');
+});
+
+test('account page shows verified identity and protects the remaining login on mobile',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:320,height:780},colorScheme:'dark'});
+ page.setDefaultTimeout(8000);
+ const accounts=[{id:'g',providerId:'google'},{id:'h',providerId:'github'}];
+ const sessions=[{},{}];
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google','github']}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({json:{user:{id:'fixture',emailVerified:true,email:'person@example.test',name:'Test User'}}}));
+ await page.route('**/api/auth/list-accounts',r=>r.fulfill({json:accounts}));
+ await page.route('**/api/auth/list-sessions',r=>r.fulfill({json:sessions}));
+ await page.route('**/api/auth/unlink-account',r=>{
+   assert.deepEqual(r.request().postDataJSON(),{accountId:'h'});
+   accounts.pop();return r.fulfill({json:{status:true}});
+ });
+ await page.route('**/api/auth/revoke-other-sessions',r=>{sessions.pop();return r.fulfill({json:{status:true}})});
+ await page.goto(origin+'login/');
+ await page.getByText('Verified email',{exact:true}).waitFor();
+ await page.getByText('Open community submissions').waitFor();
+ await page.getByText('Sign out other devices').click();
+ await page.getByText('1 active session').waitFor();
+ await page.getByText('Disconnect GitHub').click();
+ await page.getByText('Connect GitHub',{exact:true}).waitFor();
+ assert.ok(await page.getByText('Disconnect Google').isDisabled());
+ assert.equal(await page.getByText('Open community submissions').count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });

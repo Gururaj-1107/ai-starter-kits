@@ -1,0 +1,76 @@
+import React, {useState} from 'react';
+import './stack-sample.css';
+
+// Use only the bundled, numeric CSV fixture. File uploads belong to the Flask app.
+function SolarSample({csv}) {
+  const rows = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','));
+  const arrays = [...new Set(rows.map(row => row[1]))];
+  const [name, select] = useState(arrays[0]);
+  const [readings, edit] = useState({});
+  const selected = rows.filter(row => row[1] === name);
+  const target = selected.reduce((sum, row) => sum + Number(row[3]), 0);
+  const actual = selected.reduce((sum, row) => sum + (readings[row[0]] ?? Number(row[2])), 0);
+  const percent = actual * 100 / target;
+  return <>
+    <label>Solar array<select value={name} onChange={event => {select(event.target.value); edit({});}}>
+      {arrays.map(array => <option key={array}>{array}</option>)}
+    </select></label>
+    {selected.map(([day, , value, expected]) => <label key={day}>
+      {day} · {readings[day] ?? value} kWh
+      <input type="range" min="0" max={Math.max(Number(value), 2 * expected)} value={readings[day] ?? value}
+        onChange={event => edit({...readings, [day]: event.target.valueAsNumber})}/>
+    </label>)}
+    <output>{actual} of {target} kWh · {percent.toFixed(1)}% of target</output>
+  </>;
+}
+
+function ChargeSample() {
+  const [queue, update] = useState(['EV-1', 'EV-2', 'EV-3']);
+  const [tag, setTag] = useState('');
+  const [message, report] = useState('');
+  function join(event) {
+    event.preventDefault();
+    const label = tag.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{0,15}$/.test(label)) return report('Start with a letter or digit. Use only letters, digits and hyphens.');
+    if (queue.includes(label)) return report('This tag is already checked in.');
+    if (queue.length >= 100) return report('The station is full.');
+    update([...queue, label]);
+    setTag('');
+    report(label + (queue.length < 2 ? ' is charging.' : ' joined the waiting list.'));
+  }
+  function remove(tag, active) {
+    update(queue.filter(item => item !== tag));
+    report(active && queue[2] ? queue[2] + ' moved into charging.' : tag + ' left the queue.');
+  }
+  return <>
+    <form onSubmit={join}>
+      <input aria-label="Sample vehicle tag" placeholder="Vehicle tag" maxLength={16} required value={tag} onChange={event => setTag(event.target.value)}/>
+      <button className="secondary">Check in</button>
+    </form>
+    {['Charging','Waiting'].map((title, i) => {
+      const tags = i === 0 ? queue.slice(0, 2) : queue.slice(2);
+      return <section key={title} aria-label={title}>
+        <h3>{title} · {tags.length}</h3>
+        {tags.map(item => <div key={item}><strong>{item}</strong>
+          <button className="text-button" aria-label={(i ? 'Cancel ' : 'Finish ') + item}
+            onClick={() => remove(item, i === 0)}>{i ? 'Cancel' : 'Finish'}</button>
+        </div>)}
+      </section>;
+    })}
+    <output>{message}</output>
+  </>;
+}
+
+export function StackSample({id, source}) {
+  const [version, reset] = useState(0);
+  if (id !== 'charge' && (id !== 'solar' || !source)) return null;
+  return <details className="stack-sample">
+    <summary>Try a sample</summary>
+    <div key={version}>
+      {id === 'solar' ? <SolarSample csv={source['solar/sample.csv']}/> : <ChargeSample/>}
+      <div className="sample-reset"><small>Sample data in this tab only</small>
+        <button className="text-button" onClick={() => reset(version + 1)}>Reset</button>
+      </div>
+    </div>
+  </details>;
+}

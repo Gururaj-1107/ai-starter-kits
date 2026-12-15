@@ -23,3 +23,20 @@
 }
 .sample-logins button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
 .auth-options [role=alert]{color:var(--text);padding:.7rem;background:var(--surface);border-left:3px solid var(--accent)}
+
+.login-panel.account-panel{width:min(100%,40rem);margin-block:2rem}
+.account-details{display:grid;width:100%;min-width:0;gap:1.15rem}
+.account-details>*{min-width:0}
+.account-person,.provider-row,.session-actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.account-person>div{flex:1;min-width:10rem}
+.account-person>span,.account-person img{border-radius:50%;background:var(--accent-soft);color:var(--accent);width:56px;height:56px;display:grid;place-items:center;font-size:1.5rem}
+.account-details small{color:var(--muted);display:block}
+.account-person small{color:var(--notice)}
+.account-details .primary{justify-self:start}
+.account-details :is(section,details){border-top:1px solid var(--line);padding-top:1rem}
+.account-details h2{font-size:1.24rem;letter-spacing:-.025em;margin-bottom:.55rem}
+.account-details p{margin:.35rem 0 .6rem}
+.account-details [role=status]:empty{display:none}
+.provider-row{justify-content:space-between;padding:.85rem;background:var(--surface);border:1px solid var(--line);border-radius:.9rem;margin-top:.65rem}
+.provider-row button{font-size:.9rem}
+.account-details details :is(summary,button){color:var(--danger);cursor:pointer}

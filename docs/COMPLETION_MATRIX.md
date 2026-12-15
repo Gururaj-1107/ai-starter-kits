@@ -175,3 +175,13 @@ The dedicated Google client passed npm run check:oauth. Chrome reached the Googl
 Integrated work/vaidy through bc1d114 with the standalone route preserved. The preset-selection and keyboard dataset-labeling tests passed. Initial JS measured 496225 bytes. Confirm the protected review in GitHub before treating the changes as merged.
 
 The real Google authorization request used the registered callback and S256 PKCE. Simulated cancellation left no session. The events demo entry check uses the accessible starter region and passed. Read-only Cloudflare checks found migrations 0008 and 0009 pending and both Google bindings absent on staging and production. Recheck before any authorized rollout.
+
+## Standalone catalog and sample review on work/vaidy
+
+Synced through PR #57 (853fd28). All five standalone apps now share the responsive catalog grid and count toward the 16 results per page. Language badges identify unrated kits. Solar Yield Lab and Charge Queue include resettable, in-tab examples. Downloaded Flask and Java apps keep validation errors on the dashboard. Loading solar examples preserves imported readings.
+
+Chrome checked the two details pages in both themes at 320, 390, 768 and 1320 px. The five standalone ZIPs passed download, startup, sample and restart checks. The two revised apps also passed browser checks for invalid CSV recovery, CSV export, duplicate tags, promotion and interactive samples. Local verification used Python 3.13.9 and JDK 22 with --release 17. Node 24.23.0 passed the build, 76 root tests, 11 focused Phase 2 checks, benchmark and performance budget. The full Docker matrix was unavailable. No provider consent or public deployment.
+
+## Account readiness
+
+Owner confirmed real Google consent reached the personal workspace on localhost. Real repeat login and GitHub linking remain unconfirmed. The D1 fixture passed Google draft access from linked GitHub, stranger denial, revocation and original session continuity. Four focused login tests passed including 320px dark settings. Both hosted configurations still need Google credentials, reviewer setup, repository mode and migrations 0008/0009. No deployment.

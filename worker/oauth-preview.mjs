@@ -23,7 +23,15 @@ async function configuredClient(){
  let web;
  try{({web}=JSON.parse(await readFile(new URL('./.dev.vars.google.json',import.meta.url),'utf8')))}
  catch{throw Error('Missing or invalid worker/.dev.vars.google.json. See docs/STUDIO_5.md.')}
- return localCredentials(web,process.env);
+ const file=new URL('./.dev.vars.github.json',import.meta.url);
+ if(!existsSync(file)||process.env.LOCAL_GITHUB_CLIENT_ID||process.env.LOCAL_GITHUB_CLIENT_SECRET)
+   return localCredentials(web,process.env);
+ let client;
+ try{client=JSON.parse(await readFile(file,'utf8'))}
+ catch{throw Error('Invalid worker/.dev.vars.github.json. See docs/ACCOUNT_RELEASE.md.')}
+ if(![client?.client_id,client?.client_secret].every(v=>typeof v==='string'&&v.trim()))
+   throw Error('Missing GitHub local client_id or client_secret.');
+ return localCredentials(web,{LOCAL_GITHUB_CLIENT_ID:client.client_id.trim(),LOCAL_GITHUB_CLIENT_SECRET:client.client_secret.trim()});
 }
 if(import.meta.main){
   const full=process.argv.includes('--full');
@@ -33,7 +41,7 @@ if(import.meta.main){
       try{
         const oauth=await configuredClient();
         if(process.argv.includes('--check')){
-          console.log('Local OAuth configuration is valid. Consent has not been tested. Run npm run preview:oauth.');
+          console.log('Configured locally: Google'+(oauth.GITHUB_CLIENT_ID?' and GitHub':' only')+'. Run npm run preview:oauth for consent testing.');
           process.exit(0);
         }
         const preview=await startCommunityPreview({port:4182,repositories:true,oauth});

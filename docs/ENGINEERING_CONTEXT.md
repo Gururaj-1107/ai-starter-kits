@@ -72,3 +72,5 @@ The two standalone stacks use kits/catalog.mjs and kits/export.mjs. The catalog 
 The Python expansion uses lazy raw files and shared source helpers. See STACK_CONTEXT.md. Run site/performance.mjs after building and keep the 500 KB entry budget.
 
 Google and GitHub logins share one workspace only after explicit matching-email linking. Disconnect uses the internal account row id. The Worker checks the GitHub connection on each repository submission or revision. Only isolated loopback sample roles may bypass it. See ACCOUNT_RELEASE.md. The site-mode preference moves with the header and syncs across tabs.
+
+Local OAuth accepts optional ignored .dev.vars.github.json alongside the Google Web client. Use npm run check:oauth before restarting. Preserve active preview sessions while awaiting real consent checks.

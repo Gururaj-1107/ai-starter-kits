@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync,spawn} from 'node:child_process';
+import {execFileSync,spawn,spawnSync} from 'node:child_process';
 import {mkdtemp,readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {once} from 'node:events';
 import {dirname,join,resolve} from 'node:path';
@@ -26,7 +26,11 @@ async function serve(program,args,cwd,visit){
   }finally{
     if(server.exitCode===null&&server.signalCode===null){
       const done=once(server,'exit');
-      server.kill();
+      // Windows venv and Java launchers spawn a child that otherwise keeps the ZIP locked.
+      if(process.platform==='win32' && server.pid){
+        const stopped=spawnSync('taskkill',['/pid',String(server.pid),'/T','/F'],{windowsHide:true});
+        if(stopped.status!==0)server.kill();
+      }else server.kill();
       const timeout=setTimeout(()=>server.kill('SIGKILL'),8000);
       try{await done;}finally{clearTimeout(timeout);}
     }
@@ -38,16 +42,39 @@ async function verify(browser,origin,kit,cwd){
   page.setDefaultTimeout(25000);
   await page.goto(origin+'catalog/');
   await page.locator('.catalog-gallery-search input').fill(kit.name);
-  await page.locator('.stack-shelf').getByRole('link',{name:new RegExp(kit.name)}).click();
+  const card=page.locator('.catalog-gallery-grid').getByRole('link',{name:'Details for '+kit.name});
+  await card.locator('img').evaluate(img=>img.decode());
+  assert.ok(await card.locator('img').isVisible(),'mobile thumbnail missing');
+  await card.click();
   await page.getByRole('heading',{name:kit.name,exact:true}).waitFor();
   await page.reload();
   await page.locator('.configuration-summary .kit-stack svg').waitFor();
   assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
-  await page.getByRole('button',{name:'Enlarge running app screenshot'}).click();
+  await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
   await page.getByText('Close screenshot').click();
+  if(['solar','charge'].includes(kit.id)){
+    const sample=page.locator('.stack-sample');
+    await sample.locator('summary').click();
+    if(kit.id==='solar'){
+      await sample.getByRole('slider').first().press('ArrowRight');
+      assert.match(await sample.locator('output').innerText(),/82\.2%/);
+    }else{
+      await sample.getByRole('button',{name:'Finish EV-1'}).click();
+      await sample.getByRole('button',{name:'Finish EV-3'}).waitFor();
+      await sample.getByLabel('Sample vehicle tag').fill('EV-4');
+      await sample.getByText('Check in').click();
+      await sample.getByRole('button',{name:'Cancel EV-4'}).click();
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile sample overflow');
+    await sample.getByText('Reset').click();
+    if(kit.id==='solar')assert.match(await sample.locator('output').innerText(),/80\.0%/);
+    else await sample.getByRole('button',{name:'Cancel EV-3'}).waitFor();
+    await sample.locator('summary').click();
+  }
   await page.getByLabel('Project name',{exact:true}).fill('Workshop build');
+  await page.getByText('Project goal and next task (optional)').click();
   await page.getByLabel('Project objective').fill('Show operational results');
-  await page.getByLabel('Operating system').selectOption('unix');
+  if(kit.runtime.startsWith('Python'))await page.getByLabel('Operating system').selectOption('unix');
   await page.getByLabel('One task for your AI agent').selectOption(String(kit.tasks.length));
   const download=page.getByRole('button',{name:'Download project ZIP'});
   assert.ok(await download.isDisabled());
@@ -81,7 +108,7 @@ async function verify(browser,origin,kit,cwd){
     run('java','QueueTest');
   }
   const app=callback=>serve(isPython?python:'java',[isPython?'app.py':'ChargeQueue'],cwd,callback);
-  await page.setViewportSize({width:940,height:850});
+  await page.setViewportSize(solar||!isPython?{width:1200,height:750}:{width:940,height:850});
   const markers={solar:'80.0%',charge:'EV-3',route:'Dispatch plan',demand:'Next 7 days',forge:'Document preview'};
   const check=()=>page.getByText(markers[kit.id],{exact:true}).waitFor();
   await app(async url=>{
@@ -108,7 +135,23 @@ async function verify(browser,origin,kit,cwd){
       const {data}=await client.send('Page.captureScreenshot',{format:'webp',quality:88});
       await writeFile('site/public/previews/'+kit.id+'.webp',Buffer.from(data,'base64'));
     }
-    if(!isPython)await page.getByText('Finish').first().click();
+    if(solar){
+      await page.getByLabel('Daily readings').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from('bad')});
+      await page.getByText('Import CSV',{exact:true}).click();
+      await page.getByRole('alert').filter({hasText:'No readings changed'}).waitFor();
+      await check();
+      const pending=page.waitForEvent('download');
+      await page.getByText('Export CSV').click();
+      const csv=await readFile(await (await pending).path(),'utf8');
+      assert.equal(csv.trim().split('\n').length,6);
+    }
+    if(!isPython){
+      await page.getByLabel('Vehicle tag').fill('ev-1');
+      await page.getByText('Check in').click();
+      await page.getByRole('alert').filter({hasText:'already checked in'}).waitFor();
+      await page.getByText('Finish').first().click();
+      await page.getByText('Waiting 0').waitFor();
+    }
     await check();
     await page.goto('about:blank');
   });
@@ -127,7 +170,10 @@ async function verify(browser,origin,kit,cwd){
 const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||'chrome'});
 try{
   await serve(process.execPath,['node_modules/vite/bin/vite.js','preview','--config','site/vite.config.mjs','--host','127.0.0.1','--port','PORT','--strictPort','--bypass-lock'],process.cwd(),async origin=>{
+    const selected=process.argv.slice(2).filter(arg=>!arg.startsWith('--'));
+    for(const id of selected)assert.ok(kits.some(kit=>kit.id===id),'Unknown kit '+id);
     for(const kit of kits){
+      if(selected.length&&!selected.includes(kit.id))continue;
       const cwd=await mkdtemp(join(tmpdir(),'starter-check-'));
       try{await verify(browser,origin,kit,cwd);}
       finally{await rm(cwd,{recursive:true,force:true,maxRetries:3});}

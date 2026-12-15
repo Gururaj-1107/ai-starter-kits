@@ -26,10 +26,17 @@ public class ChargeQueue {
         }
     }
 
+    private static class BoardError extends IllegalArgumentException {
+        BoardError(String message) { super(message); }
+    }
+
     private void validate(String label) {
-        if (!label.matches("[A-Z0-9][A-Z0-9-]{0,15}") || queue.size() >= 100 ||
-            queue.stream().anyMatch(t -> t.label().equals(label)))
-            throw new IllegalArgumentException("Use a unique tag and keep the queue under 100.");
+        if (!label.matches("[A-Z0-9][A-Z0-9-]{0,15}"))
+            throw new BoardError("Enter up to 16 letters, digits or hyphens. Start with a letter or digit.");
+        if (queue.stream().anyMatch(t -> t.label().equals(label)))
+            throw new BoardError("This tag is already checked in. Choose another tag.");
+        if (queue.size() >= 100)
+            throw new BoardError("The station is full. Finish a session or cancel a waiting ticket first.");
     }
 
     private void save(List<Ticket> next) throws Exception {
@@ -57,32 +64,42 @@ public class ChargeQueue {
         int index = 0;
         while (index < next.size() && !next.get(index).id().equals(id)) index++;
         if (index == next.size() || (index < BAYS) != charging)
-            throw new IllegalArgumentException("This ticket changed. Reload the board.");
+            throw new BoardError("This ticket changed. Check its current position below.");
         next.remove(index);
         save(next);
     }
 
     synchronized List<Ticket> snapshot() { return List.copyOf(queue); }
 
-    String board() {
+    String board(String error) {
         var tickets = snapshot();
         var html = new StringBuilder("""
             <!doctype html><html lang="en"><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Charge Queue</title><style>
-            *{box-sizing:border-box}body{max-width:840px;margin:5vh auto;background:#101b2a;color:#eef5ff;font:16px/1.55 system-ui;padding:1rem}
-            h1{font-size:clamp(2rem,7vw,4rem);margin:0;letter-spacing:-.06em}
-            strong{color:#95efc6}section{padding:1.3rem;border-radius:18px;background:#1d2d41;margin-top:1rem}
-            form{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:space-between}
-            section form{border-top:1px solid #415063;padding:1rem 0}h2{margin-top:0}
+            *{box-sizing:border-box}body{max-width:1080px;margin:auto;background:#101b2a;color:#eef5ff;font:16px/1.55 system-ui;padding:clamp(1rem,4vw,3rem)}
+            h1{font-size:clamp(2rem,5vw,3rem);margin:0;letter-spacing:-.05em}
+            body>strong{letter-spacing:.14em;font-size:.8rem}p{color:#c7d6e9;margin:.2rem 0 1.4rem}
+            strong{color:#95efc6;overflow-wrap:anywhere}section{min-width:0;padding:1.3rem;border-radius:18px;background:#1d2d41;border:1px solid #33475f}
+            main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.6rem;align-items:start}
+            form{display:flex;flex-wrap:wrap;gap:.8rem;align-items:end;justify-content:space-between}
+            section form{border-top:1px solid #415063;padding:1rem 0;align-items:center}h2{margin-top:0;font-size:1.25rem}
+            section form:last-child{padding-bottom:0}section+section strong{color:#ffcf86}
+            [role=alert]{color:#ffe3b6;background:#402d1d;padding:.9rem;border-radius:10px}
             input,button{padding:.7rem 1rem;border-radius:10px;border:none;font:inherit;max-width:100%}
-            input{display:block;width:100%}label{flex:auto;min-width:0}
+            input{display:block;width:100%;margin-top:.35rem}label{flex:1 1 14rem;min-width:0}
             button{cursor:pointer;background:#95efc6;color:#102435;font-weight:bold}section button{background:#deebfe}
+            button:hover{filter:brightness(.9)}
+            @media(max-width:800px){main{grid-template-columns:1fr}}
+            @media(max-width:430px){body>form button{width:100%}}
             </style><strong>STATION / 01</strong><h1>Charge Queue</h1>
             <p>Use anonymous tags. The first waiting vehicle moves up when a session ends.</p>
+            """);
+        if (error != null) html.append("<p role=alert>").append(error.replace("&","&amp;").replace("<","&lt;")).append("</p>");
+        html.append("""
             <form method="post" action="/join"><label>Vehicle tag
             <input name="tag" required maxlength="16" pattern="[a-zA-Z0-9][a-zA-Z0-9\\-]*" placeholder="EV-24"></label>
-            <button>Check in</button></form>
+            <button>Check in</button></form><main>
             """);
         for (boolean active : new boolean[]{true,false}) {
             int size = active ? Math.min(BAYS,tickets.size()) : Math.max(0,tickets.size()-BAYS);
@@ -91,12 +108,12 @@ public class ChargeQueue {
             for (int i=0;i<size;i++) {
                 var ticket = tickets.get(active ? i : i+BAYS);
                 html.append("<form method=post action=/").append(active ? "finish" : "cancel").append("><strong>")
-                    .append(active ? "" : (i+1)+". ").append(ticket.label()).append("</strong><button name=id value=")
+                    .append(active ? "" : (i+1)+". ").append("<span>").append(ticket.label()).append("</span></strong><button name=id value=")
                     .append(ticket.id()).append(">").append(active ? "Finish" : "Cancel").append("</button></form>");
             }
             html.append("</section>");
         }
-        return html.append("</html>").toString();
+        return html.append("</main></html>").toString();
     }
 
     static void send(HttpExchange x, int code, String html) throws Exception {
@@ -113,7 +130,7 @@ public class ChargeQueue {
             x.getResponseHeaders().set("Cache-Control","no-store");
             x.getResponseHeaders().set("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
             if (!host.equals(headers.getFirst("Host"))) { send(x,403,"Use the local URL."); return; }
-            if ("GET".equals(x.getRequestMethod()) && path.equals("/")) { send(x,200,board()); return; }
+            if ("GET".equals(x.getRequestMethod()) && path.equals("/")) { send(x,200,board(null)); return; }
             if (!"POST".equals(x.getRequestMethod()) || !Set.of("/join","/finish","/cancel").contains(path)) {
                 send(x,404,"Unknown action."); return;
             }
@@ -126,11 +143,14 @@ public class ChargeQueue {
                 String value=URLDecoder.decode(pair[1],UTF_8);
                 if (path.equals("/join")) arrive(value);
                 else leave(UUID.fromString(value),path.equals("/finish"));
+            } catch (BoardError conflict) {
+                send(x,409,board(conflict.getMessage()));
+                return;
             } catch (IllegalArgumentException invalid) {
-                send(x,409,"Check for a duplicate or invalid tag, a full queue or a changed ticket. <a href='/'>Reload board</a>");
+                send(x,400,board("Invalid request. Please use the controls below."));
                 return;
             } catch (Exception failure) {
-                send(x,500,"Could not save the queue. Check storage and reload."); return;
+                send(x,500,board("Could not save the queue. Check storage and retry.")); return;
             }
             x.getResponseHeaders().set("Location","/");
             x.sendResponseHeaders(303,-1);
