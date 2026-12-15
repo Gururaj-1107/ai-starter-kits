@@ -70,6 +70,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
     <h1 id="plan-heading" ref={heading} tabIndex={-1}>{['Plan your project','Review the brief','Choose a foundation','Make it yours','Review your project'][step]}</h1>
     <ol className="arc-progress">{steps.map((label,i)=><li key={label} aria-current={i===step?'step':undefined}>
       <button disabled={i>=step||busy} onClick={()=>jump(i)}>{i+1}. {label}</button></li>)}</ol>
+    <div className="page-turn" key={step}>
     {step===0&&<div className="arc-grid">
       <div className="arc-block"><h2>What should your app do?</h2>
         <p>Describe the audience, must-have behavior and setup constraints. Use a new line for each requirement.</p>
@@ -176,6 +177,7 @@ export default function Studio({catalog,prepareProject,onSave,opened}){
         <DesignMap plan={plan} resolved={resolved} prepare={prepareProject}/><h2>Live preview</h2><Customizer starter={resolved.template.id} plan={plan} patch={patch}/></>:<p>This starter supports the page title, package metadata and agent profile. It keeps its original visual design.</p>}</div>
     </div>}
     {step===4&&result&&<Review result={result} resolved={resolved} onSave={onSave}/>}
+    </div>
     {error&&<p role="alert" className="error">{error}</p>}
     <div className="arc-actions arc-end">
       {step>0&&<button disabled={busy} onClick={()=>jump(step-1)}>Back</button>}

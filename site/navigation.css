@@ -1,0 +1,19 @@
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes page-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Mounting a page or unhiding a cached page starts the same fade. Leave
+     the header, dialogs and the home page's staggered intro independent. */
+  .site-main > :is(section, div):not(.intro, [hidden], :has(> .page-loading)),
+  .site-main .page-turn,
+  .live-demo:not(:has(> .play-loading)) {
+    animation: page-enter 640ms cubic-bezier(.3, .4, .35, 1);
+  }
+
+  /* Avoid flashing a loading message when the route chunk is already cached. */
+  .page-loading, .live-demo > .play-loading {
+    animation: page-enter 300ms ease 160ms backwards;
+  }
+}

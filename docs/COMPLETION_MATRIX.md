@@ -185,3 +185,9 @@ Chrome checked the two details pages in both themes at 320, 390, 768 and 1320 px
 ## Account readiness
 
 Owner confirmed real Google consent reached the personal workspace on localhost. Real repeat login and GitHub linking remain unconfirmed. The D1 fixture passed Google draft access from linked GitHub, stranger denial, revocation and original session continuity. Four focused login tests passed including 320px dark settings. Both hosted configurations still need Google credentials, reviewer setup, repository mode and migrations 0008/0009. No deployment.
+
+## Page transitions on work/vaidy
+
+The site fades in incoming pages, live demos, catalog pages and Project Architect steps over 640 ms. Reduced motion skips the transitions. Navigation retains cached pages, including the search field on Back. Vite shares navigation styles across the site and the separate live demo style scope.
+
+Node 24.23.0 passed the site build, 76 root tests, benchmark check and 13 targeted Phase 2 tests. Chrome checked desktop and mobile navigation, pagination, history, reduced motion and the Grocery demo. The full Docker export suite was not run.
