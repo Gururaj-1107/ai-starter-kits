@@ -69,16 +69,62 @@
 .command-block button:focus-visible { outline-color: white; }
 .command-block > span { grid-column: 1 / -1; font-size: .83rem; }
 .command-block > span:empty { display: none; }
-.export-panel .repair-tools { margin: 1rem 0 0; padding: .85rem 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; font-size: .86rem; }
-.export-panel .repair-tools summary { color: var(--muted); font-weight: 560; }
-.export-panel .repair-tools[open] > * + * { margin-top: .75rem; }
+.run-commands li:last-child { margin-bottom: 0; }
+.configuration-steps > .setup-help { grid-column: 1 / -1; padding: 0; }
+.setup-help .repair-tools {
+  margin: 0;
+  padding: 0 var(--gutter);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: .9rem;
+}
+.setup-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.3rem;
+  list-style: none;
+}
+.setup-help summary::-webkit-details-marker { display: none; }
+.setup-help summary::after {
+  content: '';
+  width: .5rem;
+  height: .5rem;
+  margin-right: .25rem;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.setup-help [open] summary::after { transform: rotate(225deg); }
+.setup-help summary:hover { color: var(--notice); }
+.setup-help details[open] { padding-bottom: 1.25rem; }
+.setup-help .run-commands { max-width: 85ch; color: var(--muted); }
+.setup-help .diagnostic-input {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem calc(2 * var(--gutter));
+}
+.setup-help p { color: var(--muted); }
+.setup-help .diagnostic-input code {
+  display: inline-block;
+  max-width: 100%;
+  padding: .1rem .35rem;
+  border-radius: .3rem;
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: .84rem;
+}
+.setup-help .diagnostic-input textarea { margin: .4rem 0; font-family: var(--mono); font-weight: 400; }
+.setup-help .diagnostic-input label + p { font-size: .82rem; }
+.setup-help :is(p + p, button, details > :not(summary, .diagnostic-input, .run-commands, :empty)) { margin-top: .7rem; }
 .starter-prompt {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: .65rem 1.5rem;
   border-top: 1px solid var(--line);
-  border-radius: 0 0 var(--radius) var(--radius);
   background: var(--surface);
 }
 .starter-prompt h3 { align-self: center; font-size: 1.1rem; }
@@ -87,7 +133,7 @@
 .starter-prompt .primary { background: var(--panel); border-color: var(--line); color: var(--text); font-size: .84rem; }
 .starter-prompt .primary:hover:not(:disabled) { background: var(--panel-raised); color: var(--text); }
 @media (max-width: 55rem) {
-  .configuration-steps { grid-template-columns: minmax(0, 1fr); }
+  .configuration-steps, .setup-help .diagnostic-input { grid-template-columns: minmax(0, 1fr); }
   .export-panel { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 36rem) {

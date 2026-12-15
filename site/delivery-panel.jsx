@@ -23,7 +23,7 @@ export function DeliveryPanel({ configuration, tasks, selected, setTasks, onSele
   return <section className="delivery-panel" aria-label="Delivery plan">
     <h3>Delivery plan</h3>
     {error && <p role="alert">{error}</p>}
-    {!tasks.length ? <p>Open Manage delivery tasks to add your first task.</p> :
+    {!tasks.length ? <p>Add a task or open an existing plan.</p> :
       <>
         {next ? <p><button className="text-button" type="button" disabled={disabled}
           onClick={() => onSelect(next.id)}>Next unblocked task · {next.text}</button></p>

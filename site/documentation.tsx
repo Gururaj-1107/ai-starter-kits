@@ -96,7 +96,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
         <section className="docs-article" id="docs-handoff" aria-labelledby="docs-handoff-heading" tabIndex={-1}>
           <h2 id="docs-handoff-heading">AI handoff</h2>
           <p>Every starter has a ready-to-use prompt below the download controls. Choose <strong>Copy prompt</strong> and paste it into your coding tool with the extracted project open. It covers local setup and a sample workflow.</p>
-          <p>Optional project tasks are separate. Open <strong>Manage delivery tasks</strong> to review changes for your project ZIP.</p>
+          <p>Optional project tasks are separate. Open <strong>My workspace</strong> and expand <strong>Project tasks</strong> to review changes for your project ZIP.</p>
           <dl className="docs-files">
             <div><dt><code>AGENTS.md</code></dt><dd>Entry points, working features, and verification commands for the chosen configuration.</dd></div>
             <div><dt><code>prompts/task-*.md</code></dt><dd>Focused instructions and acceptance checks for each task you reviewed.</dd></div>

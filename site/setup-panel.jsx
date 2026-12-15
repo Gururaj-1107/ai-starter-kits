@@ -77,6 +77,11 @@ export function SetupPanel({ setup, resolved, navigate }) {
         <li>Open <code>http://127.0.0.1:3000</code> in your browser.</li>
       </ol>
     </div>
+  </section>;
+}
+
+export function SetupHelp({ setup, resolved }) {
+  return <div className="setup-help">
     <details className="repair-tools">
       <summary>Check your first workflow</summary>
       <div className="run-commands">
@@ -87,6 +92,6 @@ export function SetupPanel({ setup, resolved, navigate }) {
         <p>Use PROJECT_PLAN.md for the checklist and README.md for verification commands.</p>
       </div>
     </details>
-    <Diagnostics configuration={resolved.configuration.id} docker={docker} />
-  </section>;
+    <Diagnostics configuration={resolved.configuration.id} docker={resolved.capabilities.includes('container-runtime')} />
+  </div>;
 }
