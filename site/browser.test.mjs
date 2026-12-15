@@ -50,7 +50,10 @@ function workspaceStatus(origin) {
 
 async function openWorkspaceTasks(page) {
   await followHeader(page, 'My workspace');
-  await page.locator('summary').filter({ hasText: /^Project tasks for / }).press('Enter');
+  const summary=page.locator('summary').filter({hasText:/^Project tasks for /});
+  await summary.waitFor();
+  if(!await summary.evaluate(el=>el.parentElement.open))await summary.click();
+  await page.locator('details.handoff[open]').filter({has:summary}).waitFor();
 }
 
 test('the homepage gallery cycles through all live demos and configures the selected starter', { timeout: 30_000 }, async (t) => {
