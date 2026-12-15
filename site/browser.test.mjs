@@ -1816,6 +1816,12 @@ test('one compatible preset follows catalog filters into details, comparison and
   assert.equal(await details.getByRole('combobox',{name:'Configuration',exact:true}).inputValue(),'tracker-local-auth');
   await details.goto(origin+'starter/?id=tracker&preset=inventory-local-auth');
   assert.equal(await details.getByRole('combobox',{name:'Configuration',exact:true}).inputValue(),'tracker-local');
+  await details.goto(origin+'starter/?id=inventory');
+  const configurations = details.getByRole('combobox',{name:'Configuration',exact:true});
+  await configurations.getByRole('option',{name:/Local Node.js/}).waitFor({state:'attached'});
+  await configurations.selectOption('inventory-docker-auth');
+  assert.match(await details.getByRole('link',{name:'Configure starter'}).getAttribute('href'),/configuration=inventory-docker-auth/);
+  assert.equal(new URL(details.url()).searchParams.get('preset'),'inventory-docker-auth');
   await details.close();
   await deployment.selectOption('Docker Compose');
   await tracker.getByRole('button',{name:'Task Tracker',exact:true}).click();
@@ -1950,13 +1956,16 @@ for(const id of ['practice','construction','roadmap','warehouse','recruitment','
    const page=await browser.newPage({viewport:{width:390,height:844}});
    page.setDefaultTimeout(5000);
    await page.goto(origin+'starter/?id='+id);
-   await page.getByText(/static API routes/).waitFor();
+   const technical = page.locator('.starter-technical');
+   await technical.locator('summary').click();
+   await technical.getByText(/static API routes/).waitFor();
    assert.equal(await page.locator('#starter-heading').count(),1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await page.getByRole('link',{name:'Configure starter',exact:true}).click();
    await page.waitForURL(/build\/\?configuration=/);
    await page.goBack();
-   await page.getByText(/static API routes/).waitFor();
+   await page.locator('#starter-heading').waitFor();
+   assert.equal(await technical.getAttribute('open'),null);
  });
 }
 
@@ -1966,13 +1975,12 @@ for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-revie
    const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
    t.after(()=>browser.close());
    const page=await browser.newPage({viewport:{width:1280,height:850}});
-   page.setDefaultTimeout(5000);
+   page.setDefaultTimeout(12000);
    await page.goto(origin+'starter/?id='+id);
-   await page.getByText(/static API routes/).waitFor({timeout:12000});
-   const start=page.getByRole('link',{name:'Plan a project',exact:true});
-   await start.focus();
-   await page.keyboard.press('Enter');
-   await page.locator('#plan-heading').waitFor();
+   await page.locator('#starter-heading').waitFor();
+   assert.equal(await page.getByText('Get running',{exact:true}).count(),0);
+   await page.getByRole('link',{name:'Configure starter',exact:true}).press('Enter');
+   await page.getByRole('button',{name:'Download project ZIP',exact:true}).waitFor();
  });
 }
 
