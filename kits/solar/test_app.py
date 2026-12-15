@@ -23,7 +23,17 @@ class YieldTest(unittest.TestCase):
         self.assertIn(b"80.0%", self.client.get("/").data)
         self.assertEqual(len(self.client.get("/readings.csv").data.splitlines()), 6)
         self.assertEqual(self.upload("2026-06-02,Canopy,24,21").status_code, 303)
+        self.assertEqual(self.client.post("/import", data={"sample": "yes"}).status_code, 303)
         self.assertIn(b"100.0%", app.test_client().get("/").data)
+
+    def test_import_errors_keep_dashboard_and_readings(self):
+        self.upload("2026-06-02,Roof,1,2")
+        for rows, status in [("bad", 400), ("x" * 256000, 413), ("x" * 300000, 413)]:
+            response = self.upload(rows)
+            self.assertEqual(response.status_code, status)
+            self.assertIn(b'role="alert"', response.data)
+            self.assertIn(b'50.0%', response.data)
+            self.assertIn(b'Import CSV', response.data)
 
     def test_bad_batches_never_partially_apply(self):
         row = "2026-06-01,North,1,2"

@@ -1703,10 +1703,13 @@ test('catalog categories share one responsive grid and uniform preview frames', 
   assert.ok(await grids.count() > 1);
   const cards = grids.locator('.catalog-entry');
   assert.equal(await cards.locator('.catalog-save, details, .catalog-gallery-meta, .catalog-gallery-description').count(),0);
-  assert.equal(await cards.getByRole('button').count(),await cards.count());
-  assert.equal(await cards.getByRole('link').count(),await cards.count());
+  const standalone = grids.locator('.standalone-card');
+  assert.equal(await cards.count(), 16);
+  assert.ok(await standalone.count() > 0);
+  assert.equal(await cards.getByRole('button').count() + await standalone.count(), await cards.count());
+  assert.equal(await grids.getByRole('link').count(),await cards.count());
   const ratings = cards.locator('.catalog-gallery-media .thumbnail-rating');
-  assert.equal(await ratings.count(),await cards.count());
+  assert.equal(await ratings.count() + await standalone.locator('.thumbnail-language').count(),await cards.count());
   for (const rating of await ratings.all()) {
     const label = await rating.getAttribute('title');
     if (!label) {
@@ -1723,7 +1726,7 @@ test('catalog categories share one responsive grid and uniform preview frames', 
     const counts = await grids.evaluateAll(nodes => nodes.map(grid => getComputedStyle(grid).gridTemplateColumns.split(' ').length));
     assert.ok(counts.every(count => count === columns), 'Inconsistent column counts at ' + width);
     assert.ok(await cards.evaluateAll(entries => entries.every(entry => {
-      const badge = entry.querySelector('.thumbnail-rating').getBoundingClientRect();
+      const badge = entry.querySelector('.thumbnail-rating, .thumbnail-language').getBoundingClientRect();
       const frame = entry.querySelector('.catalog-gallery-frame').getBoundingClientRect();
       const tile = entry.querySelector('.catalog-gallery-media').getBoundingClientRect();
       return badge.top >= frame.bottom && badge.left >= tile.left && badge.right <= tile.right && badge.bottom <= tile.bottom;

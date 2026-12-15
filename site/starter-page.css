@@ -46,7 +46,7 @@
 }
 .starter-overview summary::-webkit-details-marker { display: none; }
 .starter-overview summary::after { content: '+'; font-size: 1.35rem; font-weight: 400; }
-.starter-overview details[open] summary::after { content: '−'; }
+.starter-overview details[open] > summary::after { content: '−'; }
 .starter-technical > p { color: var(--muted); }
 .starter-source {
   display: grid;

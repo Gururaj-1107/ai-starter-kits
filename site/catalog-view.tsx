@@ -112,7 +112,7 @@ type Facet = typeof facets[number]['key'];
 const empty: Record<Facet, string> = { audience: '', domain: '', workflow: '', stack: '', deployment: '' };
 import {genres,audiences,shareableFilters} from './catalog-filters';
 const normalize = (value: string) => value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-const pageSize = 12;
+const pageSize = 16;
 
 // A starter qualifies only when one tested preset satisfies both choices.
 function catalogConfiguration(starter: Starter, deployment: string, ability: string, recommended?: string) {
@@ -180,7 +180,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:['No Docker required'],audience:audiences
   }}));
   const other = portable.filter(kit=>{
-    const terms=normalize([kit.name,kit.stack,kit.domain,kit.description,kit.keywords].join(' '));
+    const terms=normalize([kit.name,kit.stack,kit.domain,kit.workflow,kit.genre,kit.runtime,kit.description,kit.keywords].join(' '));
     return !ability && (!difficulty||difficulty==='Intermediate') && (!genre||genre===kit.genre)
       && query.every(term=>terms.some(word=>word.includes(term)))
       && facets.every(({key})=>!filters[key]||kit.metadata[key].includes(filters[key]))
@@ -196,15 +196,21 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     const preset = catalogConfiguration(template, filters.deployment, ability, recommendedConfigurations[template.id]);
     return preset ? [{...entry, preset}] : [];
   });
-  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+  // Share the first page with standalone kits while keeping ranked brief matches first.
+  const split = hasBrief
+    ? results.filter(({ template }) => recommendedConfigurations[template.id]).length
+    : Math.max(0, pageSize - other.length);
+  const combined = [...results.slice(0, split), ...other.map(kit => ({ kit })), ...results.slice(split)];
+  const pageCount = Math.max(1, Math.ceil(combined.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
-  const shown = results.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const shown = combined.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
   const filterCount = [genre, difficulty, ability, ...Object.values(filters)].filter(Boolean).length;
   const filtered = Boolean(search.trim() || filterCount);
   const top = new Set(results.filter(r => r.preset.id === recommendedConfigurations[r.template.id]).map(r => r.template.id));
+  const genreOf = (entry: typeof combined[number]) => 'kit' in entry ? entry.kit.genre : entry.template.discovery?.genre;
   const shelves = !filtered && !hasBrief
-    ? genres.filter((label) => shown.some(({ template }) => template.discovery?.genre === label))
-      .map((label) => ({ label, cards: shown.filter(({ template }) => template.discovery?.genre === label) }))
+    ? genres.filter((label) => shown.some(entry => genreOf(entry) === label))
+      .map((label) => ({ label, cards: shown.filter(entry => genreOf(entry) === label) }))
     : [{ label: '', cards: shown }];
 
   function changePage(nextPage: number) {
@@ -236,7 +242,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       <h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
       <div className="catalog-gallery-status">
         <span role="status" className="catalog-size">
-          {filtered && `${results.length+other.length} of `}{entries.length+kits.length} {entries.length+kits.length === 1 ? 'starter' : 'starters'}
+          {filtered && `${combined.length} of `}{entries.length+kits.length} {entries.length+kits.length === 1 ? 'starter' : 'starters'}
         </span>
         {filtered && <button type="button" className="text-button" onClick={clearFilters}>Clear filters</button>}
       </div>
@@ -316,19 +322,28 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       </article>)}</div>
     </section>}
     {children}
-    {currentPage===0 && other.length>0 && <div className="stack-shelf">
-      {other.map(kit=><a key={kit.id} href={routeHref('starter',{id:kit.id})} onClick={navigate}>
-        <img src={siteHref('previews/'+kit.id+'.webp')} alt=""/>
-        <span><small><StackMarks stack={kit.stack} compact/></small><strong>{kit.name}</strong>{kit.description}</span>
-      </a>)}
-    </div>}
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && !other.length && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">
-      {cards.map(({ template, matches, preset }) => {
+      {cards.map(entry => {
+        if ('kit' in entry) {
+          const { kit } = entry;
+          return <a key={kit.id} className="catalog-entry standalone-card" onClick={navigate}
+            href={routeHref('starter', { id: kit.id })} aria-label={'Details for ' + kit.name}
+            aria-describedby={'summary-' + kit.id}>
+            <span className="catalog-gallery-media" data-starter={kit.id}>
+              <span className="catalog-gallery-frame"><img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" /></span>
+              <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
+            </span>
+            <span className="catalog-gallery-title">{kit.name}</span>
+            <span className="starter-detail-link" aria-hidden="true">Details ↗</span>
+            <span className="sr-only" id={'summary-' + kit.id}>{kit.stack}. {kit.description}</span>
+          </a>;
+        }
+        const { template, matches, preset } = entry;
         const score = starterQuality(template);
         return <div className="catalog-entry" key={template.id}>
           <span className="catalog-gallery-media" data-starter={template.id}>

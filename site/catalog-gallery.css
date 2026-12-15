@@ -233,7 +233,7 @@
   text-decoration: none;
 }
 .starter-detail-link:hover { text-decoration: underline; }
-.thumbnail-rating {
+.thumbnail-rating, .thumbnail-language {
   position: absolute;
   left: .6rem;
   bottom: .55rem;
@@ -269,6 +269,15 @@
   background: radial-gradient(ellipse at 74% 1%, var(--tile-glow) 3%, transparent 74%), var(--tile);
 }
 
+.standalone-card { color: var(--text); text-decoration: none; border-radius: 1.05rem; }
+.standalone-card:is(:hover, :focus-visible) .catalog-gallery-title { color: var(--accent); }
+.thumbnail-language .kit-stack { font-size: .8rem; gap: .3rem; }
+.thumbnail-language .kit-stack svg { width: 1rem; height: 1rem; }
+.catalog-gallery-media[data-starter='solar'] { --tile: #f2d58a; --tile-glow: #fdf8d9; }
+.catalog-gallery-media[data-starter='charge'] { --tile: #96d6ca; --tile-glow: #dafff2; }
+.catalog-gallery-media[data-starter='demand'] { --tile: #a9cdea; --tile-glow: #ecf4fd; }
+.catalog-gallery-media[data-starter='route'] { --tile: #b4d5bc; --tile-glow: #edf6ce; }
+.catalog-gallery-media[data-starter='forge'] { --tile: #ecbba8; --tile-glow: #fff0d7; }
 .catalog-gallery-media[data-starter='resume-analyzer'] { --tile:#b1d9bd; --tile-glow:#e9f6ca; }
 .catalog-gallery-media[data-starter='pdf-chat'] { --tile:#afc5fa; --tile-glow:#f1f3fe; }
 .catalog-gallery-media[data-starter='personal-assistant'] { --tile:#ffbb91; --tile-glow:#fff3cd; }
@@ -365,7 +374,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .catalog-gallery-media { transition: border-color .18s var(--ease), box-shadow .2s var(--ease), transform .24s var(--ease); }
   .catalog-gallery-title { transition: color .18s var(--ease); }
-  .catalog-entry:has(.catalog-gallery-card:is(:hover, :focus-visible):enabled) .catalog-gallery-media { transform: translateY(-.16rem); box-shadow: 0 .45rem 1rem #30274b15; }
+  .standalone-card:is(:hover, :focus-visible) .catalog-gallery-media, .catalog-entry:has(.catalog-gallery-card:is(:hover, :focus-visible):enabled) .catalog-gallery-media { transform: translateY(-.16rem); box-shadow: 0 .45rem 1rem #30274b15; }
   .catalog-entry:has(.catalog-gallery-card:active:enabled) .catalog-gallery-media { transform: scale(.985); }
 }
 
@@ -396,41 +405,8 @@
 .catalog-comparison>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
 .catalog-comparison article {min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
 
-.stack-shelf { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap:1rem; margin-block:1.2rem }
-.stack-shelf a { display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid var(--line); border-radius:1rem; background:var(--panel); text-decoration:none; color:var(--muted); font-size:.89rem; line-height:1.45 }
-.stack-shelf a:hover { border-color:var(--accent) }
-.stack-shelf strong,.stack-shelf small {display:block; color:var(--text)}
-.stack-shelf strong {margin:.2rem 0; font-size:1.15rem}
-.stack-shelf small {color:var(--accent); font-weight:650}
-.stack-shelf img {width:30%; aspect-ratio:1.25; object-fit:cover; object-position:top; border-radius:.65rem}
-#kit-options .configuration-controls {display:grid; gap:1rem; align-content:start}
-#kit-options .configuration-controls label {display:grid; min-width:0; gap:.35rem}
-#kit-options :is(pre,input,select){min-width:0;max-width:100%;overflow-wrap:anywhere}
-#kit-options .command-block {grid-template-columns:minmax(0,1fr)}
-#kit-options .command-block button {justify-self:start}
-@media(max-width:460px){.stack-shelf img{display:none}}
-
-#kit-options {scroll-margin-top:6rem}
-#kit-options .export-panel {display:grid; gap:1rem; align-content:start}
-#kit-options .export-panel :is(h4,p,.command-block) {margin:0}
-#kit-options .export-panel label {display:grid; gap:.35rem}
-#kit-options summary {font-weight:600;cursor:pointer}
-#kit-options .guide {white-space:pre-wrap;max-height:none}
-#kit-options .configuration-controls>.primary {justify-self:start}
-#kit-options .configuration-controls>p:empty {display:none}
-
 .kit-stack,.kit-stack>span {display:flex;align-items:center;gap:.48rem}
 .kit-stack {flex-wrap:wrap;font-size:.86rem;font-weight:600}
 .kit-stack>span {padding:.3rem .6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--panel)}
 .kit-stack svg,.kit-stack b {width:1.4rem;height:1.4rem;flex:none}
 .kit-stack b {display:grid;place-items:center;border-radius:.35rem;font:600 .68rem var(--mono);background:var(--accent-soft);color:var(--accent)}
-.stack-shelf small .kit-stack {flex-wrap:nowrap;font-size:.8rem;overflow-wrap:anywhere}
-.kit-steps h3 span {display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;margin-right:.4rem;background:var(--accent-soft);color:var(--accent);font-size:.95rem}
-.kit-steps :is(input,select) {display:block;width:100%;min-width:0;margin-top:.4rem;padding:.75rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface);color:var(--text)}
-.kit-steps label {display:block;font-size:.93rem;font-weight:600;margin-block:1rem}
-.kit-steps label :is(input,select) {font-weight:400}
-.kit-steps details {border-top:1px solid var(--line);padding-block:.65rem}
-.kit-steps summary {cursor:pointer;font-weight:600}
-.kit-steps .configuration-controls>.primary {width:100%;margin-top:1rem}
-.kit-steps .run-commands code {overflow-wrap:anywhere}
-.kit-steps .guide {white-space:pre-wrap;overflow-wrap:anywhere}

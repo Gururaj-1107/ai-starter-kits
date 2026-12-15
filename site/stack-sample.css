@@ -1,0 +1,12 @@
+.stack-sample { margin-top: 1.25rem; max-width: 30rem; }
+.stack-sample summary { gap: 1rem; width: fit-content; padding: .65rem 1rem; border-radius: .7rem; color: var(--panel); background: var(--text); }
+.stack-sample > div { display: grid; grid-template-columns: minmax(0,1fr); gap: .85rem; margin-top: .8rem; padding: 1rem; font-size: .9rem; background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
+.stack-sample label { width: 100%; display: grid; gap: .25rem; min-width: 0; }
+.stack-sample input { min-width: 0; }
+.stack-sample input[type=range] { padding: 0; width: 100%; accent-color: #18856f; }
+.stack-sample output { font-weight: 650; }
+.stack-sample output:empty { display: none; }
+.stack-sample form, .stack-sample section div, .stack-sample .sample-reset { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.stack-sample form input { flex: 1 1 8rem; }
+.stack-sample section h3 { font-size: .92rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+.stack-sample .sample-reset { color: var(--muted); }
