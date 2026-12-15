@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Appearance from './appearance.jsx';
 import { routeHref } from './routes.mjs';
 
 export const pageHeadings = {
@@ -27,7 +28,7 @@ export function SiteHeader({ page, navigate }) {
     </a>
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
     <div className="site-account-actions">
-      <div id="site-tools" className="site-actions">{links(user?[tools[0],['dashboard','Dashboard']]:tools, 'secondary')}</div>
+      <div id="site-tools" className="site-actions"><Appearance/>{links(user?[tools[0],['dashboard','Dashboard']]:tools, 'secondary')}</div>
       {user?<details className="account-menu" onKeyDown={e=>{
         if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus()}
       }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>

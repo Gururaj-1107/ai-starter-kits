@@ -70,3 +70,5 @@ The full preview launcher in worker/oauth-preview.mjs starts the optional Google
 The two standalone stacks use kits/catalog.mjs and kits/export.mjs. The catalog filters them alongside the React options and site/stack-kit.jsx loads source files for the guest download. Do not send these archives through React-specific Studio restore, migration or verification. Test both real browser downloads with node site/stack-check.mjs after a site build in a Python 3.13 virtual environment with JDK 17. See README.md for screenshot regeneration.
 
 The Python expansion uses lazy raw files and shared source helpers. See STACK_CONTEXT.md. Run site/performance.mjs after building and keep the 500 KB entry budget.
+
+Google and GitHub logins share one workspace only after explicit matching-email linking. Disconnect uses the internal account row id. The Worker checks the GitHub connection on each repository submission or revision. Only isolated loopback sample roles may bypass it. See ACCOUNT_RELEASE.md. The site-mode preference moves with the header and syncs across tabs.

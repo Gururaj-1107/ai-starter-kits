@@ -9,7 +9,7 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
 import { featuredIds, galleryPath } from './featured.mjs';
 import { Landing } from './builder.tsx';
-import Appearance from './appearance.jsx';
+
 import { LandingOverview } from './landing-overview.tsx';
 import {catalogLinkFilters} from './catalog-filters.ts';
 // Keep failures within the requested panel so a saved plan or open editor survives.
@@ -484,7 +484,7 @@ function App() {
         {error && <p className="error" role="alert">{error}</p>}
       </>}
     </Suspense></main>
-    <footer><Appearance/>
+    <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
       <a href={routeHref('trials',null,'#benchmarks')} onClick={navigate}>Compare token usage</a>

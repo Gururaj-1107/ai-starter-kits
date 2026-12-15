@@ -157,3 +157,7 @@ Removed the Download options shortcut. The setup section retains its direct ZIP 
 ## Homepage gallery spacing on work/vaidy
 
 Removed the standalone problem statement banner and reduced the gap between the gallery and walkthrough. Start a project still opens the planner. Verified the local homepage at 390, 768 and 1440 px and checked login. The site build, 76 root tests, benchmark and six targeted Phase 2 checks passed. The full Docker suite was unavailable.
+
+## Account and presentation review
+
+PR #55 merged at fd631a5 after all five checks. Integrated work/vaidy through 89faba5. The isolated D1 callback tests cover both provider orders, explicit linking, unverified and mismatched email rejection, disconnection and repository submission access. Seven focused browser tests and all five standalone ZIP checks passed locally. Real provider consent is pending. No public rollout.
