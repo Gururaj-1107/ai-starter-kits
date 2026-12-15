@@ -203,9 +203,9 @@
 @media (prefers-reduced-motion: no-preference) {
   @keyframes hero-enter { from { opacity: 0; transform: translateY(.9rem); } }
   @keyframes hero-draw { from { stroke-dashoffset: 620; } }
-  .landing-copy { animation: hero-enter .52s var(--ease) both; }
+  .landing-copy { animation: hero-enter .64s var(--ease) both; }
   .landing-copy h1 path { stroke-dasharray: 620; animation: hero-draw .8s var(--ease) .22s both; }
-  .landing-deck { animation: hero-enter .62s var(--ease) .08s both; }
+  .landing-deck { animation: hero-enter .7s var(--ease) .08s both; }
   .landing-actions a, .landing-actions span, .gallery-prev span, .gallery-next span {
     transition: background-color .22s ease, transform .3s var(--ease);
   }

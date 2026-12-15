@@ -42,6 +42,7 @@ const LiveDemo=lazyView(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDe
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
+import './navigation.css';
 const Documentation=lazyView(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
@@ -382,7 +383,7 @@ function App() {
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
-      <Suspense fallback={<p role="status">Loading page...</p>}>
+      <Suspense fallback={<p className="page-loading" role="status">Loading page...</p>}>
       {route.page==='dashboard'&&<Dashboard key={identity.user?.id} catalog={catalog} prepare={prepareProject} navigate={navigate} onOpen={openDraft}/>}
       {route.page==='trials'&&<Trials/>}
       {route.page==='starter'&&<StarterPage saved={saved} setSaved={setSaved} compared={compared} setCompared={setCompared} catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
@@ -400,7 +401,7 @@ function App() {
       </dialog>
 
       {visited.has('plan')&&<div hidden={route.page!=='plan'}>
-        <Suspense fallback={<p role="status">Opening Project Architect...</p>}>
+        <Suspense fallback={<p className="page-loading" role="status">Opening Project Architect...</p>}>
           <Studio catalog={catalog} prepareProject={prepareProject} opened={openedPlan} onSave={data=>{savePlan(data);go(routeHref('saved'));}}/>
         </Suspense>
       </div>}
@@ -414,7 +415,7 @@ function App() {
         <a href={routeHref('catalog')} onClick={navigate}>Browse starters</a>
       </section>}
       {route.page === 'docs' && <Documentation onBrowse={navigate} />}
-      {route.page === 'community' && <Suspense fallback={<p role="status">Opening Community…</p>}>
+      {route.page === 'community' && <Suspense fallback={<p className="page-loading" role="status">Opening Community…</p>}>
         <Community key={(identity.user?.id||'guest')+route.url.search} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
@@ -447,7 +448,7 @@ function App() {
           setup={matchSetup} onSetup={setMatchSetup} result={matchResult} busy={Boolean(busy)} onSelect={openBuild} />
       </div>}
       {visited.has('build') && <div hidden={route.page !== 'build'}>
-        <Suspense fallback={<p role="status">Opening configuration…</p>}>
+        <Suspense fallback={<p className="page-loading" role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
             project={{ resolved, activeRequirements, eligible: matchResult.eligible.some(row=>row.configuration.id===selection), features:catalog.features,
               liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
@@ -456,7 +457,7 @@ function App() {
         </Suspense>
       </div>}
       {visited.has('open') && <div hidden={route.page !== 'open'}>
-        <Suspense fallback={<p role="status">Opening ZIP tools…</p>}>
+        <Suspense fallback={<p className="page-loading" role="status">Opening ZIP tools…</p>}>
           <OpenProject onPlan={loadPlan} prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
             setVisited((previous) => new Set([...previous].filter((page) => page !== 'open')));
             go(routeHref('catalog'));
@@ -497,7 +498,7 @@ function App() {
 
   return <>
     {site}
-    {demo && <Suspense fallback={<p role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
+    {demo && <Suspense fallback={<p className="page-loading" role="status">Opening live demo...</p>}><LiveDemo key={demo.id} starter={demo.id} configuration={demo.defaultConfiguration} navigate={navigate} /></Suspense>}
   </>;
 }
 
