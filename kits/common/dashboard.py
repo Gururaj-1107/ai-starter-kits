@@ -55,4 +55,4 @@ def dashboard(title, intro, analyze, color):
 
 def run(app, port):
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PORT", port)))
+    uvicorn.run(app, host="127.0.0.1", port=int(os.getenv("PORT", port)), timeout_graceful_shutdown=3)

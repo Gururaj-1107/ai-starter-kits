@@ -25,7 +25,10 @@ async function serve(program,args,cwd,visit){
     throw Error('Server timeout');
   }finally{
     if(server.exitCode===null&&server.signalCode===null){
-      const done=once(server,'exit');server.kill();await done;
+      const done=once(server,'exit');
+      server.kill();
+      const timeout=setTimeout(()=>server.kill('SIGKILL'),8000);
+      try{await done;}finally{clearTimeout(timeout);}
     }
   }
 }
@@ -105,6 +108,7 @@ async function verify(browser,origin,kit,cwd){
     }
     if(!isPython)await page.getByText('Finish').first().click();
     await check();
+    await page.goto('about:blank');
   });
   await app(async url=>{
     await page.setViewportSize({width:360,height:800});
@@ -112,9 +116,9 @@ async function verify(browser,origin,kit,cwd){
     if(kit.id==='forge')await page.getByText('Load sample').click();
     await check();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.close();
   });
   console.log(kit.id,'PASS install / startup / sample / tests / restart',kit.storage);
-  await page.close();
   console.log('Verified downloaded project and restart',kit.id);
 }
 
