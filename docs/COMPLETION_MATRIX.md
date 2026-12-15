@@ -181,3 +181,9 @@ The real Google authorization request used the registered callback and S256 PKCE
 Synced through PR #57 (853fd28). All five standalone apps now share the responsive catalog grid and count toward the 16 results per page. Language badges identify unrated kits. Solar Yield Lab and Charge Queue include resettable, in-tab examples. Downloaded Flask and Java apps keep validation errors on the dashboard. Loading solar examples preserves imported readings.
 
 Chrome checked the two details pages in both themes at 320, 390, 768 and 1320 px. The five standalone ZIPs passed download, startup, sample and restart checks. The two revised apps also passed browser checks for invalid CSV recovery, CSV export, duplicate tags, promotion and interactive samples. Local verification used Python 3.13.9 and JDK 22 with --release 17. Node 24.23.0 passed the build, 76 root tests, 11 focused Phase 2 checks, benchmark and performance budget. The full Docker matrix was unavailable. No provider consent or public deployment.
+
+## Page transitions on work/vaidy
+
+The site fades in incoming pages, live demos, catalog pages and Project Architect steps over 640 ms. Reduced motion skips the transitions. Navigation retains cached pages, including the search field on Back. Vite shares navigation styles across the site and the separate live demo style scope.
+
+Node 24.23.0 passed the site build, 76 root tests, benchmark check and 13 targeted Phase 2 tests. Chrome checked desktop and mobile navigation, pagination, history, reduced motion and the Grocery demo. The full Docker export suite was not run.

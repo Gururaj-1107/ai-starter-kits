@@ -31,7 +31,7 @@ const scopePreviewStyles = {
     else if (['events','approvals','plant-care','supplier-quotes'].includes(directory)) scope = ':root[data-live-demo="' + directory + '"]';
     else if (directory === 'chat' || (directory === 'site' && name === 'chat-demo.css')) scope = ':root[data-live-demo="chat"]';
     else if (operationsStyles.has(directory) || (directory === 'site' && name === 'demo-shell.css')) scope = ':root:is([data-live-demo="retail"],[data-live-demo="grocery"],[data-live-demo="employees"])';
-    else if (directory === 'site' && name !== 'fonts.css') scope = ':root:not([data-live-demo])';
+    else if (directory === 'site' && !['fonts.css', 'navigation.css'].includes(name)) scope = ':root:not([data-live-demo])';
     if (!scope) return;
 
     // The site and the demo workspaces share a document but use different global styles.

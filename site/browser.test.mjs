@@ -271,6 +271,52 @@ test('project links stay in the desktop header and open from the mobile menu', {
   assert.equal(page.context().pages().length, 1);
 });
 
+test('page navigation fades on entry and return without resetting search or overriding reduced motion', { timeout: 35_000 }, async (t) => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ reducedMotion: 'no-preference' });
+  page.setDefaultTimeout(8000);
+  await page.goto(origin);
+  await page.locator('#page-title').waitFor();
+  await page.evaluate(() => {
+    window.fades = [];
+    document.addEventListener('animationstart', ({ animationName, target }) => {
+      if (animationName === 'page-enter' && target.matches('.site-main > :is(div, section), .page-turn')) {
+        window.fades.push(target.classList.contains('page-turn') ? 'turn' : target.querySelector('h1')?.id);
+      }
+    });
+  });
+  const waitForFade = (name, count = 1) => page.waitForFunction(
+    ([id, n]) => window.fades.filter(value => value === id).length >= n, [name, count]);
+  await followHeader(page, 'Catalog');
+  await waitForFade('browse-heading');
+  await waitForFade('turn');
+  await page.getByRole('navigation', { name: 'Catalog pages' }).getByText('Next').click();
+  await waitForFade('turn', 2);
+  const search = page.getByRole('searchbox', { name: 'Search starters' });
+  await search.fill('Solar Yield Lab');
+  await page.getByRole('link', { name: 'Details for Solar Yield Lab' }).click();
+  await waitForFade('starter-heading');
+  await page.goBack();
+  await waitForFade('browse-heading', 2);
+  assert.equal(await search.inputValue(), 'Solar Yield Lab');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await followHeader(page, 'Documentation');
+  await waitForFade('docs-title');
+  const docs = page.locator('.docs-page');
+  assert.equal(await docs.evaluate(el => getComputedStyle(el).animationDuration), '0.64s');
+  await page.goto(new URL('demo/?starter=grocery', origin).href);
+  const demo = page.locator('.live-demo:not(:has(> .play-loading))');
+  await demo.waitFor();
+  assert.equal(await demo.evaluate(el => getComputedStyle(el).animationName), 'page-enter');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await demo.evaluate(el => getComputedStyle(el).animationName), 'none');
+  await page.goBack();
+  await docs.waitFor();
+  assert.equal(await docs.evaluate(el => getComputedStyle(el).animationName), 'none');
+});
+
 test('routed pages support deep links and setup fits desktop and phone layouts', { timeout: 40_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });

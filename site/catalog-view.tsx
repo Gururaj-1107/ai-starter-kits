@@ -325,6 +325,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && !other.length && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
+    <div className="page-turn" key={currentPage}>
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">
@@ -372,6 +373,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
         </div>;
       })}
     </div></div>)}
+    </div>
     {pageCount > 1 && <nav className="catalog-gallery-pages" aria-label="Catalog pages">
       <button type="button" className="secondary" aria-disabled={currentPage === 0} onClick={() => changePage(currentPage - 1)}>Previous</button>
       <span role="status">Page {currentPage + 1} of {pageCount}</span>
