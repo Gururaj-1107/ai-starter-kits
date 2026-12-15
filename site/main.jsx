@@ -34,6 +34,7 @@ const ProjectMatches=lazyView(()=>import('./project-matches.jsx').then(m=>({defa
 import { createProjectPlan, projectPlanPath } from './project-plan.mjs';
 import { createDelivery, deliveryPath, deliveryStatus, newDeliveryTask, reviewForConfiguration } from './delivery-plan.mjs';
 const LocalShelf=lazyView(()=>import("./local-shelf.jsx"));
+const WorkspaceTasks = lazyView(() => import('./workspace-tasks.jsx'));
 const Workspace=lazyView(()=>import('./workspace.tsx').then(m=>({default:m.Workspace})));
 const LoginPage=lazyView(()=>import('./login.tsx').then(m=>({default:m.LoginPage})));
 import { pageHeadings, SiteHeader } from './page-shell.jsx';
@@ -126,7 +127,6 @@ function App() {
   const [switchTo, setSwitchTo] = useState(null);
   const catalogFilters = useRef(initialRoute.page === 'catalog' ? catalogLinkFilters(initialRoute.url.searchParams) : {});
   const switchDialog = useRef(null);
-  const handoffDetails = useRef(null);
   const resolved = catalog.resolve(selection);
   const { template, configuration } = resolved;
   const contexts = reviewContext(resolved);
@@ -265,7 +265,7 @@ function App() {
     setTaskText(text);
     setTaskChecks(checks.join('\n'));
     if (area) setArea(area);
-    handoffDetails.current.open = true;
+    if (route.page !== 'saved') return go(routeHref('saved', {}, 'project-tasks'));
     requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
   }
 
@@ -452,11 +452,8 @@ function App() {
           <BuildPage navigate={navigate} revealSection={revealSection}
             project={{ resolved, activeRequirements, eligible: matchResult.eligible.some(row=>row.configuration.id===selection), features:catalog.features,
               liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
-            editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
-              handoffDetails, guide, estimate, selectedPromptIndex, promptPreview, handoffKey, walkthrough }}
-            actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject,
-              prefillTask, setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex,
-              previewTask, downloadTask, estimateTokens, setWalkthrough, setTaskBudget, setTaskExcerpts }} />
+            editor={{ tasks, pendingEdits: Boolean(editingTask !== null || taskText.trim() || taskChecks.trim()), needsReview, canPrefillTask, walkthrough }}
+            actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask, setWalkthrough }} />
         </Suspense>
       </div>}
       {visited.has('open') && <div hidden={route.page !== 'open'}>
@@ -477,6 +474,13 @@ function App() {
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}
           draft={workspaceDraft} onOpen={openDraft} />
+        {!savedPlan && <WorkspaceTasks resolved={resolved} projectName={projectName} busy={busy} navigate={navigate}
+            focusTask={route.url.hash === '#project-tasks'}
+            editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
+              guide, estimate, selectedPromptIndex, promptPreview, handoffKey }}
+            actions={{ setBusy, setError, prepareProject,
+              prefillTask, setGuide, setTasks, setEditingTask, setArea, setTaskText, setTaskChecks, resetTaskForm, setEstimate, setPromptIndex,
+              previewTask, downloadTask, estimateTokens, setTaskBudget, setTaskExcerpts }} />}
         <LocalShelf catalog={catalog} draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
         {error && <p className="error" role="alert">{error}</p>}
       </>}

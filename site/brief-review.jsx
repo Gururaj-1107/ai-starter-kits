@@ -35,7 +35,7 @@ export function BriefReview({ coverage, features, onTask, disabled }) {
             })}>Use as a task</button>}
         </div>
         {decision === statuses[2] && requirement.length > 700 &&
-          <small>Enter a shorter, single task in the handoff editor.</small>}
+          <small>Shorten this requirement to 700 characters or fewer.</small>}
       </li>;
     })}</ol>
   </section>;

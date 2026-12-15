@@ -139,3 +139,9 @@ Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome
 ## Build help layout on work/vaidy
 
 The first workflow and startup diagnostics expand below the starter prompt. Chrome checked both panels on Resume Analyzer at 320, 390, 768, 900 and 1366 px. Neither changed the position or height of the download, setup or prompt sections. The site build, performance check, benchmark, 76 root tests and seven targeted Phase 2 checks passed.
+
+## Template downloads and workspace tasks on work/vaidy
+
+Template pages keep the ready-to-copy starter prompt. The optional task editor, prompt review and delivery plan now live under My workspace > Project tasks. Brief suggestions and carried-task notices take users there. Opening the workspace checks service availability, and task edits stay local until an explicit save. Continue project still supports existing ZIPs.
+
+The build, 76 root tests, two worker project tests, benchmark and site performance check passed. Fifteen targeted Phase 2 checks passed, including mobile coverage of 123 React presets, private task editing, draft recovery, ZIP round trips and a clean tracker-local boot. The Docker engine was unavailable for the full export suite. The running sample preview served the new site files without a restart. Checked home, login and Resume Analyzer on port 4181, with the template page checked at 390, 768 and 1366 px. No public deployment or OAuth test.
