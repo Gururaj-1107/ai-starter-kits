@@ -1,15 +1,17 @@
 export const launch = 'Open PROJECT.md and AGENTS.md. Implement only prompts/task-1.md. Run the listed checks and record actual results in PROJECT_MEMORY.md.';
 
 export function commands(kit, windows) {
-  const setup = kit.id === 'solar' ? (windows
+  const setup = kit.runtime.startsWith('Python') ? (windows
     ? ['py -3.13 -m venv .venv', '.venv\\Scripts\\python.exe -m pip install -r requirements.txt']
     : ['python3.13 -m venv .venv', '.venv/bin/python -m pip install -r requirements.txt']) : [];
   const python=windows?'.venv\\Scripts\\python.exe':'.venv/bin/python';
   return [...setup,kit.test,kit.run].join('\n').replace(/^python /gm,python+' ');
 }
 
-export function buildKit(kit, read, name='', task=kit.tasks[0]) {
+export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   const title=name.trim().replace(/[\p{Cc}\p{Cf}<>#\[\]\x60]/gu,' ').slice(0,80).trim()||kit.name;
+  const goal=objective.trim()||kit.description;
+  if(goal.length>240||/[\p{Cc}\p{Cf}]/u.test(goal))throw Error('Keep the objective on one line.');
   const [change,check,paths]=task;
   if (!change.trim()||!check.trim()||[change,check].some(v=>v.length>450||/[\p{Cc}\p{Cf}]/u.test(v))) throw Error('Use one short line each for the change and acceptance check.');
   const files=new Map(kit.files.map(file=>[file,read(kit.id+'/'+file)]));
@@ -19,13 +21,15 @@ export function buildKit(kit, read, name='', task=kit.tasks[0]) {
   put('README.md',['# '+title,'',kit.description,'','## Run locally','',kit.runtime+' is required. Open a terminal in the extracted folder. Run the lines in order and stop if a check fails.',
     ...[true,false].flatMap(win=>['',win?'### Windows PowerShell':'### macOS and Linux','','~~~',commands(kit,win),'~~~']),
     '','Open http://127.0.0.1:'+kit.port+'/ and stop with Ctrl+C. Set PORT before startup to change the port.',
-    '',kit.sample,'','Use synthetic data. Stop the app before backing up or resetting '+kit.storage+'.',
+    '',kit.sample,'','Use synthetic data. Storage: '+kit.storage+'. Stop before resetting local files. If setup fails check the runtime version and retry in a clean folder.',
     'Single local operator only. No account system. Keep the server on loopback. No hosted services or paid keys needed.',
-    '',kit.id==='solar'?'CSV uses UTF-8 and the sample header. Limit 5,000 rows and 256 KB. A new batch updates matching day and array pairs. Dependencies in requirements.txt retain their own licenses.':'Use unique anonymous tags of up to 16 letters, digits or hyphens. The station holds 100 tickets including active ones. Use a local filesystem supporting atomic moves.',
+    '',kit.id==='charge'? 'Use unique anonymous tags of up to 16 letters, digits or hyphens. The station holds 100 tickets including active ones. Use a local filesystem supporting atomic moves.':kit.id==='solar'?'CSV uses UTF-8 and the sample header. Limit 5,000 rows and 256 KB. A new batch updates matching day and array pairs. Dependencies in requirements.txt retain their own licenses.':kit.design,
     '','## AI handoff','',launch]);
-  put('PROJECT.md',['# '+title,'',kit.stack,'',kit.description,'',kit.design,'','Setup and checks are in README.md.','',kit.sample,'','Next task: prompts/task-1.md']);
+  put('PROJECT.md',['# '+title,'',kit.stack,'','Objective: '+goal,'',kit.description,'',kit.design,'','Setup and checks are in README.md.','',kit.sample,'','Next task: prompts/task-1.md']);
   put('AGENTS.md',['# Working rules','Read PROJECT.md first. Keep the prebuilt workflows and tests. Treat imported data as untrusted. Do not read local data files or secrets. Work on the reviewed task only.','Follow README.md to run the tests. Report any unverified behavior.']);
   put('prompts/task-1.md',['# Requested change',change,'','## Start here',paths,'','## Acceptance check',check,'',kit.sample,'','Follow the test commands in README.md and add regression coverage.']);
+  put('FIRST_PROMPT.md',[launch]);
+  put('TASKS.md',['# Selected',change,check,'','# Later',...kit.tasks.filter(t=>t!==task).map(t=>'- '+t[0]+' - '+t[1])]);
   put('PROJECT_MEMORY.md',['# Verification log','No local checks reported yet. Record changes, commands, outcomes and next steps.']);
   put('CONTEXT_INDEX.json',[JSON.stringify({version:1,kit:kit.id,stack:kit.stack,task:'prompts/task-1.md',sources:kit.files},null,2)]);
   if([...files.values()].some(v=>typeof v!=='string'||!v.trim()))throw Error('Missing starter files. Reload and retry.');

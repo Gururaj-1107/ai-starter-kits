@@ -27,8 +27,37 @@ jobs:
         run: npm run site:build && npm run test:demos
         env:
           PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
+  exports:
+    name: Linux export group ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci && npm ci --prefix site
+      - run: npm run test:export-group
+        env:
+          EXPORT_INDEX: ${{ strategy.job-index }}
+          EXPORT_TOTAL: ${{ strategy.job-total }}
+          PLAYWRIGHT_CHROMIUM_CHANNEL: chrome
   linux:
     name: Linux integration
+    needs: [exports, runtime]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require the full runtime suite and all export groups
+        run: test "${{ needs.exports.result }}" = success && test "${{ needs.runtime.result }}" = success
+  runtime:
+    name: Linux runtime and browser
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     env:
@@ -60,7 +89,7 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: 'false'
       - run: node --test worker/recovery.test.mjs
-      - run: npm run test:phase2
+      - run: node --test site/browser.test.mjs
       - run: npm run test:increments
       - run: node --test site/upgrade-runtime.test.mjs
 

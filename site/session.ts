@@ -1,7 +1,7 @@
 import {useEffect,useSyncExternalStore} from 'react';
 import {routeHref} from './routes.mjs';
 
-type Identity={id:string;name:string;email:string};
+type Identity={id:string;name:string;email:string;emailVerified?:boolean};
 export type Provider='github'|'google';
 type State={mode:'anonymous'|'ready'|'unavailable'|'checking';user?:Identity;providers:Provider[];demo?:boolean};
 let state:State={mode:'checking',providers:[]};
@@ -78,7 +78,7 @@ export async function authorize(provider:Provider,link=false,sameTab=false){
         if(!state.user)throw Error('Sign-in did not finish. Retry or continue as guest.');
         if(link){
           const accounts=await workspaceRequest<{providerId:string}[]>('auth/list-accounts');
-          if(!accounts.some(a=>a.providerId===provider))throw Error('Connection cancelled. Your existing login still works.');
+          if(!accounts.some(a=>a.providerId===provider))throw Error('Connection cancelled or incomplete. Check that both providers use the same verified email. Your original login still works.');
         }
         resolve();
       }).catch(reject);

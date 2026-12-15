@@ -16,10 +16,16 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
   const key={...publicKey.export({format:'jwk'}),alg:'RS256',kid:'local',use:'sig'};
   const challenges=new Map();
+  let googleEmail='preview@example.test';
+  let githubEmail='preview@example.test',verified=true,githubId=700;
   const worker = new Miniflare(convertV4MiniflareOptions({
     modules: true, scriptPath: bundle, modulesRoot: dirname(bundle),
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'], cf: false,
     async outboundService(request) {
+      if(request.url==='https://github.com/login/oauth/access_token')
+        return Response.json({access_token:'mock-gh',token_type:'bearer',scope:'read:user,user:email'});
+      if(request.url==='https://api.github.com/user')return Response.json({id:githubId,login:'tester',name:'Tester',email:null});
+      if(request.url==='https://api.github.com/user/emails')return Response.json([{primary:true,verified,email:githubEmail}]);
       if(request.url==='https://www.googleapis.com/oauth2/v3/certs')return Response.json({keys:[key]});
       if(request.url!=='https://oauth2.googleapis.com/token')return new Response(null,{status:404});
       const form=new URLSearchParams(await request.text());
@@ -31,14 +37,14 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
       const now=Math.floor(Date.now()/1000);
       const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
       const body=encode({kid:'local',alg:'RS256'})+'.'+encode({
-        iss:'https://accounts.google.com',aud:'fixture',sub:'test-user',iat:now,exp:now+600,
-        email:'preview@example.test',name:'Preview',email_verified:true
+        iss:'https://accounts.google.com',aud:'fixture',sub:'test-'+googleEmail,iat:now,exp:now+600,
+        email:googleEmail,name:'Preview',email_verified:true
       });
       const signature=sign('sha256',Buffer.from(body),privateKey).toString('base64url');
       return Response.json({access_token:'local-only',token_type:'Bearer',expires_in:600,id_token:body+'.'+signature});
     },
     d1Databases: { DB: 'worker-integration' },
-    bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
+    bindings: { REPOSITORIES_ENABLED:'true', BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret,
       GOOGLE_CLIENT_ID:'fixture',GOOGLE_CLIENT_SECRET:'fixture',GITHUB_CLIENT_ID: 'local-fixture', GITHUB_CLIENT_SECRET: 'local-fixture' },
   }));
   t.after(() => worker.dispose());
@@ -82,9 +88,9 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   const favorites='/api/v1/favorites';
   await call(favorites,{status:401});
   const cookies=response=>response.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
-  async function googleLogin(code,cancel=false){
-    const begin=await worker.dispatchFetch(origin+'/api/auth/sign-in/social',{
-      method:'POST',headers:{origin,'content-type':'application/json'},
+  async function googleLogin(code,cancel=false,link=null,failed=cancel){
+    const begin=await worker.dispatchFetch(origin+'/api/auth/'+(link?'link-social':'sign-in/social'),{
+      method:'POST',headers:{origin,'content-type':'application/json',cookie:link?.get('cookie')||''},
       body:JSON.stringify({provider:'google',disableRedirect:true,callbackURL:origin+'/login/?complete=1',errorCallbackURL:origin+'/login/?failed=1'})
     });
     const params=new URL((await begin.json()).url).searchParams;
@@ -92,22 +98,73 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
     const query=new URLSearchParams({state:params.get('state'),...(cancel?{error:'access_denied'}:{code})});
     if(!cancel)challenges.set(code,params.get('code_challenge'));
     const back=await worker.dispatchFetch(origin+'/api/auth/callback/google?'+query,{
-      headers:{cookie:cookies(begin)},redirect:'manual'
+      headers:{cookie:[link?.get('cookie'),cookies(begin)].filter(Boolean).join('; ')},redirect:'manual'
     });
     const target=new URL(back.headers.get('location'),origin);
     assert.equal(target.origin,origin);
-    assert.equal(target.searchParams.get(cancel?'failed':'complete'),'1',target.pathname+' '+target.searchParams.get('error'));
+    assert.equal(target.searchParams.get(failed?'failed':'complete'),'1',target.pathname+' '+target.searchParams.get('error'));
+    if(link)return;
     const session={cookie:cookies(back)};
     const current=await call('/api/auth/get-session',{session});
-    if(cancel){assert.equal(current,null);return;}
-    assert.equal(current.user.email,'preview@example.test');
+    if(failed){assert.equal(current,null);return;}
+    assert.equal(current.user.email,googleEmail);
     assert.equal(challenges.has(code),false);
     await call('/api/auth/sign-out',{session,method:'POST',body:{}});
     assert.equal(await call('/api/auth/get-session',{session}),null);
     return current.user.id;
   }
   await googleLogin('cancel',true);
-  assert.equal(await googleLogin('first'),await googleLogin('repeat'));
+  const id=await googleLogin('first');
+  assert.equal(id,await googleLogin('repeat'));
+  const google=await fixture.getAuthHeaders({userId:id});
+  const submit='/api/v1/community/repositories?view=submit';
+  const attempt=(session,status)=>call(submit,{method:'POST',session,body:{},status});
+  await attempt(google,403);
+  async function github(session,ok){
+    const begin=await worker.dispatchFetch(origin+'/api/auth/'+(session?'link-social':'sign-in/social'),{
+      method:'POST',headers:{origin,'content-type':'application/json',cookie:session?.get('cookie')||''},
+      body:JSON.stringify({provider:'github',disableRedirect:true,callbackURL:origin+'/login/?complete=1',errorCallbackURL:origin+'/login/?failed=1'})
+    });
+    const params=new URL((await begin.json()).url).searchParams;
+    const query=new URLSearchParams({state:params.get('state'),code:'mock'});
+    const response=await worker.dispatchFetch(origin+'/api/auth/callback/github?'+query,{
+      headers:{cookie:[session?.get('cookie'),cookies(begin)].filter(Boolean).join('; ')},redirect:'manual'
+    });
+    const target=new URL(response.headers.get('location'),origin);
+    assert.equal(target.searchParams.get(ok?'complete':'failed'),'1',target.pathname+' '+target.searchParams.get('error'));
+    if(!session){
+      const current=await call('/api/auth/get-session',{session:{cookie:cookies(response)}});
+      if(!ok)assert.equal(current,null);
+      return current?.user.id;
+    }
+  }
+  await github(null,false); // no implicit merge by email
+  githubEmail='different@example.test';
+  await github(google,false);
+  githubEmail='preview@example.test';verified=false;
+  await github(google,false);
+  await attempt(google,403);
+  verified=true;
+  await github(google,true);
+  assert.equal(await github(null,true),id);
+  await call('/api/v1/favorites',{session:google});
+  await db.exec('CREATE TABLE repo_limits (bucket TEXT PRIMARY KEY, minute INTEGER NOT NULL, n INTEGER NOT NULL)');
+  await attempt(google,400); // reaches payload validation after connection
+  await attempt(stranger,403);
+  const rows=await call('/api/auth/list-accounts',{session:google});
+  const unlink=accountId=>({method:'POST',session:google,body:{accountId}});
+  await call('/api/auth/unlink-account',unlink(rows.find(row=>row.providerId==='github').id));
+  await call('/api/auth/unlink-account',{...unlink(rows.find(row=>row.providerId==='google').id),status:400});
+  await attempt(google,403);
+  githubId=701;githubEmail='new-developer@example.test';
+  const fresh=await github(null,true);
+  assert.ok(fresh && fresh!==id);
+  assert.equal(await github(null,true),fresh);
+  googleEmail=githubEmail;
+  await googleLogin('existing-github',false,null,true);
+  await googleLogin('add-google',false,await fixture.getAuthHeaders({userId:fresh}));
+  assert.equal(await googleLogin('linked-google'),fresh);
+
   const favorite={method:'PUT',session:first,body:{version:0,items:['tracker']}};
   await call(favorites,favorite);
   await call(favorites,{...favorite,status:409});

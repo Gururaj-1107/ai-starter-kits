@@ -136,6 +136,10 @@ The complete browser run passed 113 checks before the Google-first layout change
 
 Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome downloaded both custom ZIPs. The extracted apps passed their unit suites, sample workflows and restart checks. The additional GitHub matrix checks those exports on Linux and Windows. Keep their evidence separate from the React configuration counts and benchmark estimates.
 
+## Python collection
+
+Local Windows Chrome downloaded DemandLens, RouteWise and DocumentForge with a custom task. Unit checks, sample export and restart passed with prepared Python 3.13 dependencies. DocumentForge is stateless. Initial JS measured 495123 bytes. Confirm isolated installs from the matching GitHub run.
+
 ## Build help layout on work/vaidy
 
 The first workflow and startup diagnostics expand below the starter prompt. Chrome checked both panels on Resume Analyzer at 320, 390, 768, 900 and 1366 px. Neither changed the position or height of the download, setup or prompt sections. The site build, performance check, benchmark, 76 root tests and seven targeted Phase 2 checks passed.
@@ -159,3 +163,7 @@ Removed the standalone problem statement banner and reduced the gap between the 
 The 74 React starters share an expandable preview with the configuration page. The Details page gives direct access to Configure starter and Try live demo. It no longer repeats the setup or workflow steps. Technical details read the source pack only on expansion. The optional interactive calculations, favorites, comparison and shared presets remain available. Standalone Python and Java kits keep their own pages.
 
 Chrome checked the configuration links, distinct option labels and horizontal fit at 320 px for all 123 presets. Resume Analyzer was checked at 320, 390, 768 and 1280 px, including the preview dialog and live demo route. Build, benchmark, performance, 76 root tests and targeted Phase 2 checks passed, including catalog selection, comparison, samples, keyboard navigation, subpath hosting and a clean tracker-local install. Docker was unavailable for the full export suite. The sample preview serves updated files directly and retains its launch revision in the banner. No public deployment.
+
+## Account and presentation review
+
+PR #55 merged at fd631a5 after all five checks. Integrated work/vaidy through 89faba5. The isolated D1 callback tests cover both provider orders, explicit linking, unverified and mismatched email rejection, disconnection and repository submission access. Seven focused browser tests and all five standalone ZIP checks passed locally. Real provider consent is pending. No public rollout.

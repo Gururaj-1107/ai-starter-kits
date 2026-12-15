@@ -12,7 +12,12 @@ for(const [path,sections] of Object.entries({'PROJECT_CONTEXT.md':['Source of tr
 const {kits}=await import('../kits/catalog.mjs');
 const ids=[...templates,...kits].map(t=>t.id);
 assert.equal(new Set(ids).size,ids.length,'Duplicate starter route');
-for(const kit of kits)for(const file of kit.files)assert.ok(fs.existsSync('kits/'+kit.id+'/'+file),file);
+for(const kit of kits){
+  assert.ok(['Python 3.13','Java 17','JDK 17'].includes(kit.runtime),kit.runtime);
+  assert.equal(new Set(kit.files).size,kit.files.length);
+  assert.ok(kit.port && kit.test && kit.run && kit.tasks.length);
+  for(const file of kit.files)assert.ok(fs.existsSync('kits/'+(['layout.py','dashboard.py'].includes(file)?'common':kit.id)+'/'+file),file);
+}
 for(const file of ['CONTEXT.md','docs/STACK_CONTEXT.md','docs/RELEASE_CONTEXT.md'])assert.ok(read(file).trim(),file);
 assert.ok(read('CONTEXT.md').includes(ids.length+' starters'),'Update the recovery catalog count');
 console.log(counts+' in React, '+kits.length+' standalone, '+ids.length+' total starters');

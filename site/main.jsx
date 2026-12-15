@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {kits} from '../kits/catalog.mjs';
+const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java}',{query:'?raw'})).length;
 import rawCatalog from 'virtual:catalog';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
@@ -9,7 +9,7 @@ import { slots } from '../catalog/schema.mjs';
 import { createHandoff, reviewContext } from '../catalog/handoff.mjs';
 import { featuredIds, galleryPath } from './featured.mjs';
 import { Landing } from './builder.tsx';
-import Appearance from './appearance.jsx';
+
 import { LandingOverview } from './landing-overview.tsx';
 import {catalogLinkFilters} from './catalog-filters.ts';
 // Keep failures within the requested panel so a saved plan or open editor survives.
@@ -405,7 +405,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
-        <Landing featured={featured} count={catalog.templates.length+kits.length} onSelectFeatured={openBuild} navigate={navigate} />
+        <Landing featured={featured} count={catalog.templates.length+kitCount} onSelectFeatured={openBuild} navigate={navigate} />
         <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('dashboard'))} />}
@@ -484,7 +484,7 @@ function App() {
         {error && <p className="error" role="alert">{error}</p>}
       </>}
     </Suspense></main>
-    <footer><Appearance/>
+    <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}
       <a href={routeHref('trials')} onClick={navigate}>Usability sessions</a>
       <a href={routeHref('trials',null,'#benchmarks')} onClick={navigate}>Compare token usage</a>

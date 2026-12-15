@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
 import { ThumbnailRating } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
+import {StackMarks} from './stack-marks';
 import {kits} from '../kits/catalog.mjs';
 import './catalog-gallery.css';
 
@@ -176,14 +177,14 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     return {...entry,words};
   }),[entries]);
   const portable = kits.map(kit=>({...kit,metadata:{
-    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack],deployment:['No Docker required'],audience:audiences
+    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:['No Docker required'],audience:audiences
   }}));
   const other = portable.filter(kit=>{
     const terms=normalize([kit.name,kit.stack,kit.domain,kit.description,kit.keywords].join(' '));
     return !ability && (!difficulty||difficulty==='Intermediate') && (!genre||genre===kit.genre)
       && query.every(term=>terms.some(word=>word.includes(term)))
       && facets.every(({key})=>!filters[key]||kit.metadata[key].includes(filters[key]))
-      && (!brief || search.trim() || filters.stack===kit.stack || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
+      && (!brief || search.trim() || kit.metadata.stack.includes(filters.stack) || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
   });
   const results = annotated.flatMap(entry => {
     const {template,metadata,words} = entry;
@@ -318,7 +319,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     {currentPage===0 && other.length>0 && <div className="stack-shelf">
       {other.map(kit=><a key={kit.id} href={routeHref('starter',{id:kit.id})} onClick={navigate}>
         <img src={siteHref('previews/'+kit.id+'.webp')} alt=""/>
-        <span><small>{kit.stack}</small><strong>{kit.name}</strong>{kit.description}</span>
+        <span><small><StackMarks stack={kit.stack} compact/></small><strong>{kit.name}</strong>{kit.description}</span>
       </a>)}
     </div>}
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}

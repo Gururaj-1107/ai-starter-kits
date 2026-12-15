@@ -94,6 +94,7 @@
   margin: clamp(2.75rem, 3.8vw, 4rem) auto 0;
 }
 .landing-deck {
+  overflow-x: clip;
   grid-area: 1 / 1 / 2 / -1;
   display: grid;
   grid-template-columns: var(--cover);

@@ -25,6 +25,7 @@
     "preview:measure": "node site/measure-load.mjs",
     "site:preview": "vite preview --config site/vite.config.mjs",
     "test:demos": "node site/play/check.mjs",
+    "test:export-group": "node --test site/export.test.mjs",
     "test:phase2": "node --test site/export.test.mjs site/browser.test.mjs",
     "test:increments": "node --test site/journey-increments.test.mjs",
     "benchmark": "node site/benchmark.mjs",

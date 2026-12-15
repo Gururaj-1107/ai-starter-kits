@@ -16,3 +16,11 @@ Start at `site/catalog-view.tsx`. Search or filter by stack and open a detail pa
 - `/starter/?id=charge` uses JDK 17. One JVM owns station.tsv. Preserve atomic writes, ticket identity and first-in-first-out promotion. A stale cancellation must never finish an active session.
 
 Run `npm run site:build` and `node site/stack-check.mjs` in a disposable Python 3.13 environment with Chrome and JDK 17. This installs requirements into the active Python environment. KIT_PYTHON may point to an already prepared interpreter. The test downloads through the UI and executes both exports. Use --capture only to regenerate the WebP previews from running apps.
+
+## Python collection
+
+Four Python 3.13 exports plus one Java export. kits/python.mjs defines demand, route and forge. Shared layout.py and dashboard.py come from kits/common and are flattened into downloaded projects. Run tests from extracted folders. The two FastAPI starters replace a single local dataset. DocumentForge keeps no archive. Online maps request third-party assets. Keep the offline plot usable.
+
+Without KIT_PYTHON each Python download now installs in a separate temporary virtual environment. With KIT_PYTHON the caller provides all installed dependencies. Run the standalone checks before changing verification claims.
+
+Every standalone card uses StackMarks. Provide the language first and separate technologies with ' / '. Use a distinct language symbol and keep all names visible on detail pages. Test mobile navigation and both themes. Keep the catalog stack facet instead of language-specific shortcut buttons.

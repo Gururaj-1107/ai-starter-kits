@@ -1977,6 +1977,7 @@ for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-revie
    const page=await browser.newPage({viewport:{width:1280,height:850}});
    page.setDefaultTimeout(5000);
    await page.goto(origin+'starter/?id='+id);
+   await page.locator('#starter-heading').waitFor({timeout:12000});
    assert.equal(await page.getByText('Get running',{exact:true}).count(),0);
    await page.getByRole('link',{name:'Configure starter',exact:true}).press('Enter');
    await page.getByRole('button',{name:'Download project ZIP',exact:true}).waitFor();
@@ -2167,7 +2168,10 @@ test('benchmark viewer filters estimates and keeps matched usage reports on devi
  page.on('request',r=>{if(r.method()!=='GET'||r.url().includes('usage-local-probe'))writes.push(r.method())});
  await page.goto(origin);
  await page.getByRole('link',{name:'Compare token usage'}).click();
+ const menu=page.getByRole('button',{name:'Menu',exact:true});
+ await menu.click();
  await page.getByRole('button',{name:'Dark theme'}).click();
+ await menu.click();
  const button=page.getByRole('button',{name:'Explore benchmark cases'});
  await page.route('**/context-benchmark.json',r=>r.abort(),{times:1});
  await button.click();
@@ -2453,4 +2457,27 @@ test('configuration previews, shared links and exports agree after changing a fe
   await page.goto(shared);
   assert.equal(await panel.getByLabel('Project name').inputValue(),'');
   assert.equal(await panel.getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
+});
+
+test('theme follows first preference, persists and stays usable in the mobile menu', async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({colorScheme:'light'});
+  page.setDefaultTimeout(7000);
+  await page.goto(origin);
+  const toggle=page.getByRole('button',{name:'Dark theme'});
+  await toggle.click();
+  await page.reload();
+  await page.locator('html[data-mode=night]').waitFor();
+  assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+  for(const width of [1440,1110,1024,768,360,320]){
+    await page.setViewportSize({width,height:800});
+    await page.evaluate(()=>document.fonts.ready);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width);
+
+  }
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
+  await toggle.click();
+  assert.equal(await page.locator('html').getAttribute('data-mode'),'day');
 });

@@ -199,3 +199,14 @@ All 74 starters have interactive samples. These resettable demos use simulated i
 
 
 Use **Compare token usage** in the footer to filter the synthetic context benchmark and inspect missed files. To compare real runs, download the blank CSV and follow the [measurement procedure](docs/USER_TRIALS.md). The file stays in your browser. A shorter prompt alone cannot establish total agent savings.
+
+## Python collection
+
+Use Browse Python starters in the catalog. Choose the project objective and one task, download and follow README.md in the extracted folder. Use Python 3.13 with a fresh environment per ZIP. Local tools are designed for trusted demonstration files on loopback.
+
+- DemandLens uses Pandas, Plotly and scikit-learn for a seven-day evaluation and forecast.
+- RouteWise uses OR-Tools for two capacity-limited vehicles. The offline plot uses relative coordinates. Only the optional Folium map requests external assets and tiles.
+- DocumentForge uses Flask, pypdf, Pillow and ReportLab for local PDF assembly and embedded text. No OCR. Uploads may use temporary storage.
+- Solar Yield Lab analyzes daily generation with Flask and DuckDB.
+
+Dependency review from direct package metadata. FastAPI, DuckDB, Plotly and Folium use MIT. Pillow uses MIT-CMU. OR-Tools and python-multipart use Apache 2.0. Flask, Uvicorn, Pandas, scikit-learn, pypdf and ReportLab use BSD licenses. Archives contain installation instructions and version pins. Installed packages retain their own notices.
