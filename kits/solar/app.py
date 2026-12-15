@@ -10,7 +10,9 @@ import duckdb
 from flask import Flask, abort, redirect, render_template, request
 
 app = Flask(__name__)
-app.config.update(TRUSTED_HOSTS=["localhost", "127.0.0.1"], MAX_CONTENT_LENGTH=256_000, DATABASE=os.getenv("SOLAR_DB", "yield.duckdb"))
+CSV_LIMIT = 256_000
+# Allow for multipart headers, then check the file itself separately.
+app.config.update(TRUSTED_HOSTS=["localhost", "127.0.0.1"], MAX_CONTENT_LENGTH=CSV_LIMIT + 16_384, DATABASE=os.getenv("SOLAR_DB", "yield.duckdb"))
 HEADER = ["day", "array", "actual_kwh", "expected_kwh"]
 
 
@@ -57,32 +59,47 @@ def local_only():
         abort(403)
 
 
-@app.get("/")
-def home():
+def dashboard(error=None):
     with connect() as db:
         panels = db.execute("""SELECT panel, count(*), sum(actual), sum(expected),
             round(100 * sum(actual) / sum(expected), 1) AS performance
             FROM readings GROUP BY panel ORDER BY performance, panel""").fetchall()
         days = db.execute("""SELECT day, panel, expected - actual AS deficit
             FROM readings WHERE actual < expected ORDER BY deficit DESC, day, panel LIMIT 5""").fetchall()
-    return render_template("index.html", panels=panels, days=days)
+    return render_template("index.html", panels=panels, days=days, error=error)
+
+
+@app.get("/")
+def home():
+    return dashboard()
+
+
+@app.errorhandler(413)
+def too_large(_error):
+    return dashboard("Choose a CSV file of 256 KB or less."), 413
 
 
 @app.post("/import")
 def ingest():
-    if request.form.get("sample") == "yes":
+    sample = request.form.get("sample") == "yes"
+    if sample:
         data = Path(__file__).with_name("sample.csv").read_bytes()
     elif "file" in request.files:
-        data = request.files["file"].read()
+        data = request.files["file"].read(CSV_LIMIT + 1)
+        if len(data) > CSV_LIMIT:
+            abort(413)
     else:
-        abort(400)
+        return dashboard("Choose a CSV file to import."), 400
     try:
         rows = parse(data)
     except ValueError as exc:
-        abort(400, str(exc))
+        return dashboard(str(exc)), 400
     with connect() as db:
         db.begin()
-        db.executemany("INSERT OR REPLACE INTO readings VALUES (?, ?, ?, ?)", rows)
+        if sample:
+            db.executemany("INSERT OR IGNORE INTO readings VALUES (?, ?, ?, ?)", rows)
+        else:
+            db.executemany("INSERT OR REPLACE INTO readings VALUES (?, ?, ?, ?)", rows)
         db.commit()
     return redirect("/", 303)
 

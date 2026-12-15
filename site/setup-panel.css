@@ -171,3 +171,20 @@
 @container (max-width: 21rem) {
   .configuration-presets.feature-presets { grid-template-columns:minmax(0,1fr); }
 }
+
+.kit-steps :is(.configuration-controls, .export-panel) { display: grid; align-content: start; gap: 1rem; }
+.kit-steps label { display: grid; min-width: 0; gap: .4rem; font-size: .92rem; font-weight: 600; }
+.kit-steps label :is(input, select) { width: 100%; min-width: 0; padding: .7rem; font-weight: 400; }
+.kit-steps p:empty { display: none; }
+.kit-steps details { border-top: 1px solid var(--line); font-size: .9rem; }
+.kit-steps details > :not(summary) { margin-block: .75rem; }
+.kit-steps summary { padding-block: .85rem; }
+.kit-steps .download-actions { padding: 0; }
+.kit-steps .guide { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 15rem; overflow: auto; }
+.kit-steps .command-block { margin: 0; grid-template-columns: minmax(0,1fr); }
+.kit-steps .command-block button { justify-self: start; }
+.kit-steps .starter-prompt { border-radius: 0 0 var(--radius) var(--radius); }
+.kit-steps .kit-notes { grid-column: 1 / -1; padding-block: 0; }
+@media (min-width: 75rem) {
+  .kit-steps .command-block { grid-template-columns: minmax(0,1fr) auto; }
+}
