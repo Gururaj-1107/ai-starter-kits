@@ -406,7 +406,6 @@ function App() {
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} count={catalog.templates.length+kits.length} onSelectFeatured={openBuild} navigate={navigate} />
-        <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('dashboard'))} />}

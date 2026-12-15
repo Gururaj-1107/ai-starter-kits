@@ -255,7 +255,7 @@
 }
 
 .landing-overview {
-  margin-block-start: clamp(2.75rem, 6vw, 5.6rem);
+  margin-block-start: clamp(2rem, 3.5vw, 3.5rem);
   padding: clamp(1rem, 3.4vw, 3.2rem);
   border: 1px solid var(--line);
   border-radius: 1.25rem;

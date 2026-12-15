@@ -149,3 +149,7 @@ The build, 76 root tests, two worker project tests, benchmark and site performan
 ## Template header on work/vaidy
 
 Removed the Download options shortcut. The setup section retains its direct ZIP action and existing deep links. The mobile test checks all 74 React starters for the missing shortcut and a single ZIP button. The build, 76 root tests, benchmark and four targeted Phase 2 checks passed. Docker was unavailable for the full export suite. Verified home, login and Resume Analyzer on port 4181, including the demo and ZIP actions at 390, 768 and 1366 px.
+
+## Homepage gallery spacing on work/vaidy
+
+Removed the standalone problem statement banner and reduced the gap between the gallery and walkthrough. Start a project still opens the planner. Verified the local homepage at 390, 768 and 1440 px and checked login. The site build, 76 root tests, benchmark and six targeted Phase 2 checks passed. The full Docker suite was unavailable.
