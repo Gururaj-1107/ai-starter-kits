@@ -173,3 +173,5 @@ Chrome checked the configuration links, distinct option labels and horizontal fi
 The dedicated Google client passed npm run check:oauth. Chrome reached the Google account identifier page from localhost:4182 with sample mode disabled. This confirms authorization initiation only. Manual consent, saved draft recovery and a dedicated GitHub client for combined localhost tests are still pending. The hosted GitHub sign-in start previously returned a github.com URL.
 
 Integrated work/vaidy through bc1d114 with the standalone route preserved. The preset-selection and keyboard dataset-labeling tests passed. Initial JS measured 496225 bytes. Confirm the protected review in GitHub before treating the changes as merged.
+
+The real Google authorization request used the registered callback and S256 PKCE. Simulated cancellation left no session. The events demo entry check uses the accessible starter region and passed. Read-only Cloudflare checks found migrations 0008 and 0009 pending and both Google bindings absent on staging and production. Recheck before any authorized rollout.
