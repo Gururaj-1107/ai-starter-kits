@@ -6,7 +6,6 @@ data/
 .verify/
 .wrangler/
 .dev.vars*
-client_secret_*.json
 worker/wrangler.production.jsonc
 worker/wrangler.staging.jsonc
 worker/wrangler.recovery.jsonc
