@@ -2484,3 +2484,32 @@ test('theme follows first preference, persists and stays usable in the mobile me
   await toggle.click();
   assert.equal(await page.locator('html').getAttribute('data-mode'),'day');
 });
+
+test('account page shows verified identity and protects the remaining login on mobile',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:320,height:780},colorScheme:'dark'});
+ page.setDefaultTimeout(8000);
+ const accounts=[{id:'g',providerId:'google'},{id:'h',providerId:'github'}];
+ const sessions=[{},{}];
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,providers:['google','github']}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({json:{user:{id:'fixture',emailVerified:true,email:'person@example.test',name:'Test User'}}}));
+ await page.route('**/api/auth/list-accounts',r=>r.fulfill({json:accounts}));
+ await page.route('**/api/auth/list-sessions',r=>r.fulfill({json:sessions}));
+ await page.route('**/api/auth/unlink-account',r=>{
+   assert.deepEqual(r.request().postDataJSON(),{accountId:'h'});
+   accounts.pop();return r.fulfill({json:{status:true}});
+ });
+ await page.route('**/api/auth/revoke-other-sessions',r=>{sessions.pop();return r.fulfill({json:{status:true}})});
+ await page.goto(origin+'login/');
+ await page.getByText('Verified email',{exact:true}).waitFor();
+ await page.getByText('Open community submissions').waitFor();
+ await page.getByText('Sign out other devices').click();
+ await page.getByText('1 active session').waitFor();
+ await page.getByText('Disconnect GitHub').click();
+ await page.getByText('Connect GitHub',{exact:true}).waitFor();
+ assert.ok(await page.getByText('Disconnect Google').isDisabled());
+ assert.equal(await page.getByText('Open community submissions').count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});

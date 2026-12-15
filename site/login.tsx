@@ -76,35 +76,68 @@ function Settings(){
   try{say('');await fn();await load();say('Account updated.')}catch(e){say((e as Error).message)}finally{pending(false)}
  }
  useEffect(()=>{void load().catch(()=>say('Settings are temporarily unavailable.'))},[user?.id]);
- return <><strong>{user?.name} / {user?.email}</strong>
- <p>{sessions} active {sessions===1?'session':'sessions'}</p>
- {!demo&&loaded&&<>
- <h2>Sign-in methods</h2>
- <p>Connected: {accounts.map(p=>p==='github'?'GitHub':p==='google'?'Google':p).join(', ')||'None'}</p>
- <p>Use the same verified email for both methods. Connecting GitHub lets you submit a public repository for review. It does not grant write access to your code.</p>
- {accounts.includes('github')&&<a href={routeHref('community')}>Open community submissions</a>}
- </>}
- {!demo&&accounts.length===1&&<p>Connect another provider with the same email before removing your only login.</p>}
- <button className="secondary" onClick={()=>run(()=>api('auth/revoke-other-sessions','POST',{}))}>Sign out other devices</button>
- {!demo&&providers.map(p=><button className="secondary" key={p} disabled={busy||!loaded||!accounts.length||(accounts.includes(p)&&!providers.some(other=>other!==p&&accounts.includes(other)))} onClick={()=>run(()=>accounts.includes(p)?api('auth/unlink-account','POST',{accountId:rows.find(row=>row.providerId===p)?.id}):authorize(p,true))}>{accounts.includes(p)?'Disconnect':'Connect'} {p==='google'?'Google':'GitHub'}</button>)}
- <button className="secondary" onClick={()=>logout().catch(()=>say('Sign out failed. Please retry.'))}>Sign out</button>
- {!demo&&<button className="text-button" onClick={async()=>{
+ const [broken,setBroken]=useState(false);
+ const avatar=user?.image;
+ const showPhoto=!broken&&avatar&&/^https:\/\/(?:lh[0-9]+\.googleusercontent\.com|avatars\.githubusercontent\.com)\//i.test(avatar);
+ const github=accounts.includes('github');
+ return <div className="account-details">
+ <div className="account-person">
+   {showPhoto?<img width="56" height="56" alt="" src={avatar} referrerPolicy="no-referrer" onError={()=>setBroken(true)}/>:
+     <span aria-hidden="true">{user?.name?.slice(0,1).toUpperCase()||'?'}</span>}
+   <div><strong>{user?.name}</strong><p>{user?.email}</p>
+   <small>{demo?'Temporary sample account':user?.emailVerified?'Verified email':'Email verification required'}</small></div>
+ </div>
+ <a className="primary" href={routeHref('saved')}>Open saved projects</a>
+ {!demo&&<section>
+   <h2>Sign-in methods</h2>
+   <p>Connect a second login using the same verified email. Keep at least one sign-in method connected.</p>
+   {!loaded&&!message&&<p role="status">Checking connections...</p>}
+   {providers.map(p=>{
+     const row=rows.find(r=>r.providerId===p);
+     const only=row&&!providers.some(other=>other!==p&&accounts.includes(other));
+     const label=p==='google'?'Google':'GitHub';
+     return <div className="provider-row" key={p}>
+       <div><strong>{label}</strong><small>{!loaded?'Checking':row?'Connected':'Not connected'}</small></div>
+       <button className="secondary" disabled={busy||!loaded||!accounts.length||Boolean(only)}
+         onClick={()=>run(()=>row?api('auth/unlink-account','POST',{accountId:row.id}):authorize(p,true))}>
+         {row?'Disconnect':'Connect'} {label}
+       </button>
+     </div>
+   })}
+ </section>}
+ <p role="status">{busy?'Updating your account...':message}</p>
+ {loaded&&!demo&&<section>
+   <h2>Contribute a starter</h2>
+   {github&&user?.emailVerified?<><p>GitHub connected. Submit a public commit for maintainer review.</p>
+    <a href={routeHref('community')}>Open community submissions</a></>:
+    <p>{github?'Verify your email with your provider first.':providers.includes('github')?'Connect GitHub above to submit a public repository.':'GitHub is unavailable on this preview.'} You can still download and save projects.</p>}
+ </section>}
+ <section><h2>Sessions</h2>
+ {sessions>0&&<p>{sessions} active {sessions===1?'session':'sessions'}</p>}
+ <div className="session-actions">
+ <button className="secondary" disabled={busy} onClick={()=>logout().catch(()=>say('Sign out failed. Please retry.'))}>Sign out</button>
+ <button className="secondary" disabled={busy||sessions<2} onClick={()=>run(()=>api('auth/revoke-other-sessions','POST',{}))}>Sign out other devices</button>
+ </div></section>
+ {!demo&&<details><summary>Delete account</summary>
+ <p>This permanently removes your saved projects, collections and submissions.</p>
+ <button className="text-button" disabled={busy} onClick={async()=>{
   if(prompt('Permanently delete your account and saved projects? Type DELETE to confirm.')!=='DELETE')return;
-  try{await api('auth/delete-user','POST',{});await changed()}catch{say('Deletion failed. Sign in again and retry.')}
- }}>Delete account</button>}
- <p role="status">{message}</p></>
+  pending(true);
+  try{await api('auth/delete-user','POST',{});await changed()}catch{say('Deletion failed. Sign in again and retry.')}finally{pending(false)}
+ }}>Permanently delete account</button></details>}
+ </div>
 }
 export function LoginPage({navigate,onSuccess}:{navigate:React.MouseEventHandler<HTMLAnchorElement>;onSuccess:()=>void}){
  const {user,mode,demo,providers}=useIdentity();
  const query=new URLSearchParams(location.search);
  const complete=query.has('complete');
  useEffect(()=>{if(complete)void changed().then(()=>window.close())},[complete]);
- return <section className="login-panel" aria-labelledby="login-heading">
+ return <section className={user?"login-panel account-panel":"login-panel"} aria-labelledby="login-heading">
  <span className="account-eyebrow">STARTER KITS / ACCOUNT</span>
  <h1 id="login-heading" tabIndex={-1}>{user?'Account settings':'Log in to Starter Kits'}</h1>
  {complete&&<p>Return to your original tab to continue.</p>}
  {(query.has('failed')||query.has('error'))&&<p role="alert">Sign-in was cancelled or could not finish. If you already have an account, use the original provider and connect another from settings.</p>}
- {mode==='checking'?<p role="status">Checking your session...</p>:user?<><a className="primary" href={routeHref('saved')} onClick={navigate}>Open saved projects</a><Settings key={user.id}/></>:<>
+ {mode==='checking'?<p role="status">Checking your session...</p>:user?<Settings key={user.id}/>:<>
  <p>{demo?'Explore a temporary workspace with a sample account. Real sign-in uses a separate preview.':'Your first sign-in creates a workspace. Use the same sign-in method next time to access saved projects.'}</p>
  <SignIn done={onSuccess}/>
  {!demo&&mode==='anonymous'&&<p>{providers.includes('google')&&'Google is enough for saving projects. '}Submitting a repository requires GitHub. {providers.includes('github')?'Sign in with GitHub or connect it later in Account settings.':'GitHub is unavailable on this copy.'} Matching emails alone never join accounts.</p>}

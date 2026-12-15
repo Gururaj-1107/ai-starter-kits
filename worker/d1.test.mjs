@@ -120,6 +120,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   const submit='/api/v1/community/repositories?view=submit';
   const attempt=(session,status)=>call(submit,{method:'POST',session,body:{},status});
   await attempt(google,403);
+  let githubSession;
   async function github(session,ok){
     const begin=await worker.dispatchFetch(origin+'/api/auth/'+(session?'link-social':'sign-in/social'),{
       method:'POST',headers:{origin,'content-type':'application/json',cookie:session?.get('cookie')||''},
@@ -133,7 +134,8 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
     const target=new URL(response.headers.get('location'),origin);
     assert.equal(target.searchParams.get(ok?'complete':'failed'),'1',target.pathname+' '+target.searchParams.get('error'));
     if(!session){
-      const current=await call('/api/auth/get-session',{session:{cookie:cookies(response)}});
+      githubSession={cookie:cookies(response)};
+      const current=await call('/api/auth/get-session',{session:githubSession});
       if(!ok)assert.equal(current,null);
       return current?.user.id;
     }
@@ -146,7 +148,15 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   await attempt(google,403);
   verified=true;
   await github(google,true);
+  const saved=await call('/api/v1/projects',{session:google,method:'POST',status:201,
+    body:{title:'Google draft',draft:{schemaVersion:1,configuration:'tracker-local',brief:'Cross-provider project',tasks:[]}}});
   assert.equal(await github(null,true),id);
+  const savedPath='/api/v1/projects/'+saved.id;
+  assert.equal((await call(savedPath,{session:githubSession})).draft.brief,'Cross-provider project');
+  await call(savedPath,{session:stranger,status:404});
+  await call('/api/auth/revoke-other-sessions',{session:google,method:'POST',body:{}});
+  await call(savedPath,{session:githubSession,status:401});
+  await call(savedPath,{session:google});
   await call('/api/v1/favorites',{session:google});
   await db.exec('CREATE TABLE repo_limits (bucket TEXT PRIMARY KEY, minute INTEGER NOT NULL, n INTEGER NOT NULL)');
   await attempt(google,400); // reaches payload validation after connection
@@ -156,6 +166,7 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   await call('/api/auth/unlink-account',unlink(rows.find(row=>row.providerId==='github').id));
   await call('/api/auth/unlink-account',{...unlink(rows.find(row=>row.providerId==='google').id),status:400});
   await attempt(google,403);
+  await call(savedPath,{session:google,method:'DELETE'});
   githubId=701;githubEmail='new-developer@example.test';
   const fresh=await github(null,true);
   assert.ok(fresh && fresh!==id);

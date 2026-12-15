@@ -1,6 +1,6 @@
 # Accounts and release readiness
 
-PR #56 merged at 8dd8b18. Check the integration of work/vaidy through bc1d114. Follow [account release gates](ACCOUNT_RELEASE.md). The local Google client passed validation and reached the Google account page. Recheck real consent, repeat login and two-provider linking before staging. Do not publish or migrate on merge.
+PR #57 merged at 853fd28. Check integration through work/vaidy 26e9774. Follow [account release gates](ACCOUNT_RELEASE.md). The owner confirmed real Google sign-in reached the local workspace. Verify returning login and two-provider linking before staging. Run npm run check:release-accounts for the remaining blockers. Do not publish or migrate on merge.
 
 # Python collection
 

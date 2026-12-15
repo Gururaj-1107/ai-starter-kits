@@ -1,7 +1,7 @@
 import {useEffect,useSyncExternalStore} from 'react';
 import {routeHref} from './routes.mjs';
 
-type Identity={id:string;name:string;email:string;emailVerified?:boolean};
+type Identity={id:string;name:string;email:string;emailVerified?:boolean;image?:string|null};
 export type Provider='github'|'google';
 type State={mode:'anonymous'|'ready'|'unavailable'|'checking';user?:Identity;providers:Provider[];demo?:boolean};
 let state:State={mode:'checking',providers:[]};
