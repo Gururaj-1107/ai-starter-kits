@@ -1,6 +1,6 @@
 # Accounts and release readiness
 
-Verify the owner review including work/vaidy through 89faba5. Follow [account release gates](ACCOUNT_RELEASE.md). The next external dependency is dedicated localhost credentials and interactive consent. Do not publish or migrate on merge.
+PR #56 merged at 8dd8b18. Check the integration of work/vaidy through bc1d114. Follow [account release gates](ACCOUNT_RELEASE.md). The local Google client passed validation and reached the Google account page. Recheck real consent, repeat login and two-provider linking before staging. Do not publish or migrate on merge.
 
 # Python collection
 
