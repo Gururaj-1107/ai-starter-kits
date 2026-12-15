@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import {kits} from '../kits/catalog.mjs';
 import rawCatalog from 'virtual:catalog';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
@@ -404,7 +405,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
-        <Landing featured={featured} count={catalog.templates.length} onSelectFeatured={openBuild} navigate={navigate} />
+        <Landing featured={featured} count={catalog.templates.length+kits.length} onSelectFeatured={openBuild} navigate={navigate} />
         <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}
@@ -419,7 +420,7 @@ function App() {
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>
-        <CatalogView saved={saved} compared={compared} setCompared={setCompared} navigate={navigate} key={searchRevision} entries={recommendations} features={rawCatalog.features} selected={template.id} recommendedConfigurations={recommendedConfigurations}
+        <CatalogView brief={submittedBrief} saved={saved} compared={compared} setCompared={setCompared} navigate={navigate} key={searchRevision} entries={recommendations} features={rawCatalog.features} selected={template.id} recommendedConfigurations={recommendedConfigurations}
           hasBrief={Boolean(submittedBrief)} busy={Boolean(busy)} onSelect={openBuild}
           publicFilters={route.page === 'catalog' ? catalogLinkFilters(route.url.searchParams) : catalogFilters.current}
           onFiltersChange={(filters) => go(routeHref('catalog', filters), true)}>

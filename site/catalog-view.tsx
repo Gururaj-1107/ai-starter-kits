@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
 import { ThumbnailRating } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
+import {kits} from '../kits/catalog.mjs';
 import './catalog-gallery.css';
 
 type Starter = {
@@ -126,7 +127,8 @@ function catalogConfiguration(starter: Starter, deployment: string, ability: str
     options.find(c => c.id === starter.defaultConfiguration) ?? options[0];
 }
 
-export function CatalogView({ saved, compared, setCompared, navigate, entries, features, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
+export function CatalogView({ brief, saved, compared, setCompared, navigate, entries, features, recommendedConfigurations, selected, hasBrief, busy, onSelect, publicFilters, onFiltersChange, children }: {
+  brief: string;
   saved: string[];
   compared: {starter:Starter; preset:string}[];
   setCompared: (items: {starter:Starter; preset:string}[]) => void;
@@ -173,6 +175,16 @@ export function CatalogView({ saved, compared, setCompared, navigate, entries, f
     const words = normalize([template.name, template.description, template.discovery?.genre, ...template.keywords, ...Object.values(metadata).flat()].join(' ')).join(' ');
     return {...entry,words};
   }),[entries]);
+  const portable = kits.map(kit=>({...kit,metadata:{
+    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack],deployment:['No Docker required'],audience:audiences
+  }}));
+  const other = portable.filter(kit=>{
+    const terms=normalize([kit.name,kit.stack,kit.domain,kit.description,kit.keywords].join(' '));
+    return !ability && (!difficulty||difficulty==='Intermediate') && (!genre||genre===kit.genre)
+      && query.every(term=>terms.some(word=>word.includes(term)))
+      && facets.every(({key})=>!filters[key]||kit.metadata[key].includes(filters[key]))
+      && (!brief || search.trim() || filters.stack===kit.stack || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
+  });
   const results = annotated.flatMap(entry => {
     const {template,metadata,words} = entry;
     const level = template.stack.includes('postgres') ? 'Team' : template.configurations.length > 1 ? 'Intermediate' : 'Beginner';
@@ -223,7 +235,7 @@ export function CatalogView({ saved, compared, setCompared, navigate, entries, f
       <h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
       <div className="catalog-gallery-status">
         <span role="status" className="catalog-size">
-          {filtered && `${results.length} of `}{entries.length} {entries.length === 1 ? 'starter' : 'starters'}
+          {filtered && `${results.length+other.length} of `}{entries.length+kits.length} {entries.length+kits.length === 1 ? 'starter' : 'starters'}
         </span>
         {filtered && <button type="button" className="text-button" onClick={clearFilters}>Clear filters</button>}
       </div>
@@ -270,7 +282,7 @@ export function CatalogView({ saved, compared, setCompared, navigate, entries, f
               }
             }}>
             <option value="">{key === 'audience' ? 'All audiences' : `Any ${label.toLowerCase()}`}</option>
-            {(key === 'audience' ? audiences : [...new Set(annotated.flatMap(({ metadata }) => metadata[key]))].sort((a, b) => a.localeCompare(b)))
+            {(key === 'audience' ? audiences : [...new Set([...annotated,...portable].flatMap(({ metadata }) => metadata[key]))].sort((a, b) => a.localeCompare(b)))
               .map(value => <option key={value}>{value}</option>)}
           </select>
         </label>)}
@@ -303,9 +315,15 @@ export function CatalogView({ saved, compared, setCompared, navigate, entries, f
       </article>)}</div>
     </section>}
     {children}
-    {hasBrief && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
-    {results.length === 0 && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
-    {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
+    {currentPage===0 && other.length>0 && <div className="stack-shelf">
+      {other.map(kit=><a key={kit.id} href={routeHref('starter',{id:kit.id})} onClick={navigate}>
+        <img src={siteHref('previews/'+kit.id+'.webp')} alt=""/>
+        <span><small>{kit.stack}</small><strong>{kit.name}</strong>{kit.description}</span>
+      </a>)}
+    </div>}
+    {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
+    {results.length === 0 && !other.length && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
+    {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
     {label && <h3>{label}</h3>}
     <div className="catalog-gallery-grid">

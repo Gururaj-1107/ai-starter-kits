@@ -1,0 +1,18 @@
+# Starter runtime map
+
+## Shared customer journey
+
+Start at `site/catalog-view.tsx`. Search or filter by stack and open a detail page. The host is a browser app even when the downloaded project contains no JavaScript. Keep teammate layout and the anonymous download path intact. Test a narrow viewport, custom task, ZIP contents and restart. Use synthetic data for screenshots.
+
+## React collection
+
+`catalog/catalog.json`, engine, schema and compose define compatible modules. `site/build-page.jsx` and `site/setup-panel.jsx` show controls and commands. PROJECT.md, project plan and delivery selection must point to the same ready task. Preserve older import fingerprints. See [engineering map](ENGINEERING_CONTEXT.md).
+
+## Independent projects
+
+`kits/catalog.mjs` declares runtime, source allowlist, workflow and suggested tasks. Keep its TypeScript declaration aligned. `site/starter-page.jsx` routes these IDs to `site/stack-kit.jsx`. `kits/export.mjs` assembles the MIT license, README, test commands, context index, agent guide, memory and one task. These ZIPs are for local editors. They do not support Studio restore, module mixing or account sync.
+
+- `/starter/?id=solar` uses Python 3.13, Flask and DuckDB. Unique day and array pairs, validated batches, totals before percentages. The sample Canopy result is 80 percent. Never commit yield.duckdb.
+- `/starter/?id=charge` uses JDK 17. One JVM owns station.tsv. Preserve atomic writes, ticket identity and first-in-first-out promotion. A stale cancellation must never finish an active session.
+
+Run `npm run site:build` and `node site/stack-check.mjs` in a disposable Python 3.13 environment with Chrome and JDK 17. This installs requirements into the active Python environment. KIT_PYTHON may point to an already prepared interpreter. The test downloads through the UI and executes both exports. Use --capture only to regenerate the WebP previews from running apps.

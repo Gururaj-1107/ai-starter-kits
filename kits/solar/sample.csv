@@ -1,0 +1,6 @@
+day,array,actual_kwh,expected_kwh
+2026-06-01,Canopy,21,24
+2026-06-01,East Roof,31,30
+2026-06-02,Canopy,15,21
+2026-06-02,East Roof,28,30
+2026-06-03,South Field,98,100

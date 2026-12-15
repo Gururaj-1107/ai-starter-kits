@@ -6,6 +6,8 @@ import {configurationTraits} from '../catalog/recommend-project.mjs';
 import { QualityBadge } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
 import './plan.css';
+import {kits} from '../kits/catalog.mjs';
+import StackKit from './stack-kit.jsx';
 
 const demos={
   placement:['Create student profile','Apply to eligible drive','Shortlist candidate','Record placement'],
@@ -53,6 +55,8 @@ export default function StarterPage({catalog,id,initialPreset,prepare,navigate,m
    prepare(preset,[]).then(files=>architecture(files,catalog.resolve(preset))).then(g=>{if(live)set(g);}).catch(()=>{if(live)set(false);});
    return ()=>{live=false;};
  },[preset,catalog,prepare]);
+ const kit=kits.find(item=>item.id===id);
+ if(kit)return <StackKit kit={kit} navigate={navigate}/>;
  if(!t)return <section><h1 id="starter-heading" tabIndex={-1}>Starter unavailable</h1><a href={routeHref('catalog')} onClick={navigate}>Browse starters</a></section>;
  const favorite=saved.includes(id);
  const comparing=compared.some(item=>item.starter.id===id);

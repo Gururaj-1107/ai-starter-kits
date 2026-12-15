@@ -131,3 +131,7 @@ Build now generates PROJECT_PLAN.md at download time and omits the checklist and
 - Worker tests passed 10/10, workspace tests 2/2 and four focused sign-in browser tests passed. Fixture-only Google exchange exercised cancellation, sign-in, sign-out and repeat identity. Local Google web client and external consent remain pending. Check protected CI for the complete platform matrix.
 
 The complete browser run passed 113 checks before the Google-first layout change. Four focused sign-in cases and all 11 bundled Worker checks passed after it, including separate developer, contributor and maintainer sessions at 360px. Google remains disabled in a sample-only preview until a dedicated local client is available. Real consent has not been observed.
+
+## Python and Java exports
+
+Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome downloaded both custom ZIPs. The extracted apps passed their unit suites, sample workflows and restart checks. The additional GitHub matrix checks those exports on Linux and Windows. Keep their evidence separate from the React configuration counts and benchmark estimates.
