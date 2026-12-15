@@ -1,0 +1,71 @@
+.starter-overview {
+  margin-block: clamp(1.25rem, 3vw, 2.75rem) 4rem;
+  overflow-wrap: anywhere;
+}
+.starter-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  margin-bottom: clamp(1.4rem, 3vw, 2.75rem);
+  font-size: .9rem;
+  font-weight: 600;
+}
+.starter-toolbar .back-to-catalog { margin: 0 auto 0 0; }
+.starter-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.6rem;
+  border: none;
+  padding: .35rem;
+  background: transparent;
+  color: var(--muted);
+  font-weight: inherit;
+}
+.starter-toolbar button:is(:hover,[aria-pressed=true]) { color: var(--text); }
+.starter-toolbar svg {
+  width: 1.12rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.starter-preset { display: grid; gap: .35rem; margin-top: 1.35rem; font-size: .9rem; }
+.starter-preset select { width: 100%; min-width: 0; }
+.starter-overview .configuration-intro { margin-bottom: clamp(1.5rem, 4vw, 3.25rem); }
+.starter-overview > details { border-top: 1px solid var(--line); }
+.starter-overview summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 1rem;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.starter-overview summary::-webkit-details-marker { display: none; }
+.starter-overview summary::after { content: '+'; font-size: 1.35rem; font-weight: 400; }
+.starter-overview details[open] summary::after { content: '−'; }
+.starter-technical > p { color: var(--muted); }
+.starter-source {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  font-size: .9rem;
+}
+.starter-source section { min-width: 0; }
+.starter-source h3 { font-size: 1rem; margin-bottom: .5rem; }
+.starter-source dl, .starter-source ul { list-style: none; padding: 0; margin: 0; }
+.starter-source dl div { display: flex; justify-content: space-between; }
+.starter-source dl div, .starter-source li { padding-block: .35rem; border-bottom: 1px solid var(--line); }
+.kit-detail section { max-width: 34rem; display: grid; gap: .75rem; padding-bottom: 1rem; }
+.kit-detail progress, .kit-detail input { max-width: 100%; }
+@media (max-width: 36rem) {
+  .starter-toolbar { column-gap: .45rem; font-size: .82rem; }
+  .starter-toolbar button { padding-inline: 0; gap: .25rem; }
+  .starter-toolbar .back-to-catalog { font-size: inherit; }
+  .starter-comparison { order: 1; flex-basis: 100%; }
+  .starter-overview .detail-actions a { white-space: normal; }
+}
