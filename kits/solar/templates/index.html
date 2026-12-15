@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Yield Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;background:#f4f5ee;color:#133c38;padding:5vw;font:16px/1.5 system-ui}
+h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;margin:0}h2{letter-spacing:-.035em}
+section{padding:1.4rem;background:white;border-radius:20px;margin:1rem 0}form,header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+button,a{font:inherit;font-weight:bold;border:none;background:#ffcf67;padding:.7rem 1rem;border-radius:10px;color:#143c36;cursor:pointer}
+input{width:100%}article{display:grid;grid-template-columns:1fr auto;gap:.3rem;margin-bottom:1.5rem}
+progress{width:100%;grid-column:1/-1;accent-color:#17826f}small{grid-column:1/-1}li{margin:.5rem 0}
+</style>
+<header><h1>Solar Yield Lab</h1><a href="/readings.csv">Export CSV</a></header>
+<p>Compare metered energy with targets. Performance uses total generation divided by total expected energy.</p>
+<section>
+<form action="/import" method="post" enctype="multipart/form-data">
+<label>Daily readings <input name="file" type="file" required accept=".csv"></label><button>Import CSV</button></form>
+<p>Columns in order: day, array, actual_kwh, expected_kwh. Importing a matching day and array replaces its reading.</p>
+<form action="/import" method="post"><button name="sample" value="yes">Load example readings</button></form>
+</section>
+<h2>Array performance</h2>
+<section>
+{% for name,n,actual,target,pct in panels %}
+<article><strong>{{name}}</strong><b>{{pct}}%</b>
+<progress aria-label="{{name}} target achieved" max="100" value="{{[100,pct]|min}}"></progress>
+<small>{{n}} day(s) &middot; {{actual}} of {{target}} kWh</small></article>
+{% else %}Load the example or import readings to compare arrays.{% endfor %}
+</section>
+{% if panels %}<h2>Largest daily shortfalls</h2><section><ol>
+{% for day,name,gap in days %}<li>{{day}} &middot; {{name}} &mdash; {{gap}} kWh below target</li>{% else %}<li>Every reading met its target.</li>{% endfor %}
+</ol></section>{% endif %}</html>

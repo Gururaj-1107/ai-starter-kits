@@ -1,0 +1,13 @@
+# Starter Kits | session recovery
+
+Read this after a reset. Treat the checkout, remote history and test logs as authoritative. A plan or a local commit alone does not establish a merge or public deployment.
+
+1. Read [project boundaries](PROJECT_CONTEXT.md), [current goal](docs/ACTIVE_GOAL.md), [engineering map](docs/ENGINEERING_CONTEXT.md) and the newest entry in [test evidence](docs/COMPLETION_MATRIX.md).
+2. Run `git status -sb`, `git log -1 --oneline`, `git fetch origin`, `git branch -r --no-merged main`, `gh pr list` and `node catalog/context-check.mjs`. Preserve uncommitted work. Inspect any open owner review before starting another one.
+3. Read [stack-specific context](docs/STACK_CONTEXT.md) for template changes or [release context](docs/RELEASE_CONTEXT.md) for integration. Resume the first unverified step. Update the relevant notes and evidence before handing off.
+
+## Product contract
+
+Help a guest get a working project, verify it and give a coding agent one reviewed change. Keep source, briefs and ZIP generation on the device. Optional cloud saves require explicit action. Keep the project free to develop and use. Do not publish, migrate remote data or buy services during normal development.
+
+The website has 76 starters across two download paths. The React catalog owns 74 starters and 123 presets. Independent Python and Java projects add two starters. Do not count either as a React preset or apply React token benchmarks to them. Estimates describe supplied context only.

@@ -1,0 +1,15 @@
+# Integration and preview recovery
+
+## Branches
+
+Owner changes go through work/gururaj into main. Check origin/work/vaidy for teammate commits. Preserve attribution and branch history. Use `git merge-base --is-ancestor origin/work/vaidy origin/main` to verify inclusion. A zero exit means the fetched tip is already included.
+
+## Checks and recovery
+
+Inspect `gh pr list`, then `gh pr view NUMBER` and `gh pr checks NUMBER`. Confirm the reviewed head matches the owner tip. Check every required job including both standalone operating systems. Inspect failures with `gh run view RUN_ID --log-failed`. Fix and rerun before merging. After the merge fetch again and fast-forward local main and work/gururaj. Push the synchronized owner branch. Compare HEAD, origin/main and origin/work/gururaj. Never force push.
+
+## Preview
+
+Use `npm run preview:full` on the pinned Node runtime. Restarting drops temporary sample data. Check the revision banner and `node site/workspace.staging.mjs http://127.0.0.1:4181/`. Verify the actual starter URLs before sharing them. A local link works on the owner's machine while the process runs. A GitHub merge does not identify the public Worker version.
+
+Google access needs a dedicated local client. See [setup](STUDIO_5.md). Never put secrets into Git or chat. Sample roles, simulated callbacks and real provider consent are separate checks. Use the last confirmed result only.

@@ -1,5 +1,11 @@
 # Starter Kits
 
+## Python and Java starters
+
+Search the catalog for DuckDB or Java 17. Solar Yield Lab imports daily photovoltaic measurements into DuckDB and renders target comparisons in Flask. Charge Queue uses the JDK HTTP server and a locally persisted waiting list. Both ZIPs include a sample workflow, tests, setup commands and a customizable AI task. They run locally for one operator. Studio import, module mixing and hosted drafts apply to the React collection.
+
+After building the site, run node site/stack-check.mjs with Python 3.13 in an activated virtual environment, JDK 17 and Chrome. This installs the Python starter requirements in that environment. Use --capture to refresh screenshots from the synthetic workflow.
+
 Starter Kits is a browser-first catalog for working full-stack projects. Browse starters or enter a brief for recommendations, choose a compatible configuration, and download a ZIP. The editor keeps the brief in the current tab and builds the archive locally.
 
 Run `npm run preview:full` after installing the locked root, site and worker dependencies. Open [the local preview](http://127.0.0.1:4181/) for temporary developer, contributor and maintainer accounts. See [Studio 4](docs/STUDIO_4.md) for the walkthrough and provider limits.

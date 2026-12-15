@@ -9,7 +9,13 @@ for(const [path,sections] of Object.entries({'PROJECT_CONTEXT.md':['Source of tr
  for(const heading of sections)assert.ok(doc.includes('## '+heading),heading);
  for(const [,link] of doc.matchAll(/\]\(([^)#]+)\)/g))if(!link.includes(':'))assert.ok(fs.existsSync(new URL('../'+path.split('/').slice(0,-1).concat(link).join('/'),import.meta.url)),link);
 }
-console.log(counts);
+const {kits}=await import('../kits/catalog.mjs');
+const ids=[...templates,...kits].map(t=>t.id);
+assert.equal(new Set(ids).size,ids.length,'Duplicate starter route');
+for(const kit of kits)for(const file of kit.files)assert.ok(fs.existsSync('kits/'+kit.id+'/'+file),file);
+for(const file of ['CONTEXT.md','docs/STACK_CONTEXT.md','docs/RELEASE_CONTEXT.md'])assert.ok(read(file).trim(),file);
+assert.ok(read('CONTEXT.md').includes(ids.length+' starters'),'Update the recovery catalog count');
+console.log(counts+' in React, '+kits.length+' standalone, '+ids.length+' total starters');
 
 const matrix=read('docs/COMPLETION_MATRIX.md');
 for(let n=1;n<=12;n++)assert.ok(matrix.includes('|'+n+'. '),'Missing phase '+n);

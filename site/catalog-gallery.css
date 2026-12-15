@@ -395,3 +395,26 @@
 }
 .catalog-comparison>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1rem}
 .catalog-comparison article {min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem}
+
+.stack-shelf { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr)); gap:1rem; margin-block:1.2rem }
+.stack-shelf a { display:flex; align-items:center; gap:1rem; padding:1rem; border:1px solid var(--line); border-radius:1rem; background:var(--panel); text-decoration:none; color:var(--muted); font-size:.89rem; line-height:1.45 }
+.stack-shelf a:hover { border-color:var(--accent) }
+.stack-shelf strong,.stack-shelf small {display:block; color:var(--text)}
+.stack-shelf strong {margin:.2rem 0; font-size:1.15rem}
+.stack-shelf small {color:var(--accent); font-weight:650}
+.stack-shelf img {width:30%; aspect-ratio:1.25; object-fit:cover; object-position:top; border-radius:.65rem}
+#kit-options .configuration-controls {display:grid; gap:1rem; align-content:start}
+#kit-options .configuration-controls label {display:grid; min-width:0; gap:.35rem}
+#kit-options :is(pre,input,select){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#kit-options .command-block {grid-template-columns:minmax(0,1fr)}
+#kit-options .command-block button {justify-self:start}
+@media(max-width:460px){.stack-shelf img{display:none}}
+
+#kit-options {scroll-margin-top:6rem}
+#kit-options .export-panel {display:grid; gap:1rem; align-content:start}
+#kit-options .export-panel :is(h4,p,.command-block) {margin:0}
+#kit-options .export-panel label {display:grid; gap:.35rem}
+#kit-options summary {font-weight:600;cursor:pointer}
+#kit-options .guide {white-space:pre-wrap;max-height:none}
+#kit-options .configuration-controls>.primary {justify-self:start}
+#kit-options .configuration-controls>p:empty {display:none}
