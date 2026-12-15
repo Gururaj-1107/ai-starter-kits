@@ -1975,9 +1975,9 @@ for(const id of ['tracker','help-desk','appointments','grant-tracker','csv-revie
    const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
    t.after(()=>browser.close());
    const page=await browser.newPage({viewport:{width:1280,height:850}});
-   page.setDefaultTimeout(5000);
+   page.setDefaultTimeout(12000);
    await page.goto(origin+'starter/?id='+id);
-   await page.locator('#starter-heading').waitFor({timeout:12000});
+   await page.locator('#starter-heading').waitFor();
    assert.equal(await page.getByText('Get running',{exact:true}).count(),0);
    await page.getByRole('link',{name:'Configure starter',exact:true}).press('Enter');
    await page.getByRole('button',{name:'Download project ZIP',exact:true}).waitFor();

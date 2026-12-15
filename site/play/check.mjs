@@ -255,7 +255,7 @@ async function checkEntryPoints() {
     await page.locator('.catalog-gallery-search input').fill(t.name);
     const card = page.locator('.catalog-entry').filter({hasText:t.name}).first();
     await card.getByRole('link',{name:'Details for ' + t.name}).click();
-    const demo = page.locator('.starter-page').getByRole('link',{name:'Try live demo'});
+    const demo = page.getByRole('region',{name:t.name,exact:true}).getByRole('link',{name:'Try live demo'});
     assert.equal(await demo.getAttribute('href'),new URL('demo/?starter=events',base).href);
     await demo.press('Enter');
     await guide.waitFor();
