@@ -43,7 +43,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci && npm ci --prefix site
-      - run: node --test site/export.test.mjs
+      - run: npm run test:export-group
         env:
           EXPORT_INDEX: ${{ strategy.job-index }}
           EXPORT_TOTAL: ${{ strategy.job-total }}
