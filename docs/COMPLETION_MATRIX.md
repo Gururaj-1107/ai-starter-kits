@@ -139,3 +139,25 @@ Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome
 ## Python collection
 
 Local Windows Chrome downloaded DemandLens, RouteWise and DocumentForge with a custom task. Unit checks, sample export and restart passed with prepared Python 3.13 dependencies. DocumentForge is stateless. Initial JS measured 495123 bytes. Confirm isolated installs from the matching GitHub run.
+
+## Build help layout on work/vaidy
+
+The first workflow and startup diagnostics expand below the starter prompt. Chrome checked both panels on Resume Analyzer at 320, 390, 768, 900 and 1366 px. Neither changed the position or height of the download, setup or prompt sections. The site build, performance check, benchmark, 76 root tests and seven targeted Phase 2 checks passed.
+
+## Template downloads and workspace tasks on work/vaidy
+
+Template pages keep the ready-to-copy starter prompt. The optional task editor, prompt review and delivery plan now live under My workspace > Project tasks. Brief suggestions and carried-task notices take users there. Opening the workspace checks service availability, and task edits stay local until an explicit save. Continue project still supports existing ZIPs.
+
+The build, 76 root tests, two worker project tests, benchmark and site performance check passed. Fifteen targeted Phase 2 checks passed, including mobile coverage of 123 React presets, private task editing, draft recovery, ZIP round trips and a clean tracker-local boot. The Docker engine was unavailable for the full export suite. The running sample preview served the new site files without a restart. Checked home, login and Resume Analyzer on port 4181, with the template page checked at 390, 768 and 1366 px. No public deployment or OAuth test.
+
+## Template header on work/vaidy
+
+Removed the Download options shortcut. The setup section retains its direct ZIP action and existing deep links. The mobile test checks all 74 React starters for the missing shortcut and a single ZIP button. The build, 76 root tests, benchmark and four targeted Phase 2 checks passed. Docker was unavailable for the full export suite. Verified home, login and Resume Analyzer on port 4181, including the demo and ZIP actions at 390, 768 and 1366 px.
+
+## Homepage gallery spacing on work/vaidy
+
+Removed the standalone problem statement banner and reduced the gap between the gallery and walkthrough. Start a project still opens the planner. Verified the local homepage at 390, 768 and 1440 px and checked login. The site build, 76 root tests, benchmark and six targeted Phase 2 checks passed. The full Docker suite was unavailable.
+
+## Account and presentation review
+
+PR #55 merged at fd631a5 after all five checks. Integrated work/vaidy through 89faba5. The isolated D1 callback tests cover both provider orders, explicit linking, unverified and mismatched email rejection, disconnection and repository submission access. Seven focused browser tests and all five standalone ZIP checks passed locally. Real provider consent is pending. No public rollout.

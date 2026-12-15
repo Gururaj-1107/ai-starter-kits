@@ -15,3 +15,7 @@ Use `npm run preview:full` on the pinned Node runtime. Restarting drops temporar
 Google access needs a dedicated local client. See [setup](STUDIO_5.md). Never put secrets into Git or chat. Sample roles, simulated callbacks and real provider consent are separate checks. Use the last confirmed result only.
 
 Verify all five standalone exports in both standalone jobs. Confirm four Python results in the catalog. Leave OAuth and deployment separate.
+
+Use [ACCOUNT_RELEASE.md](ACCOUNT_RELEASE.md) for real consent, repository access, staging and production checks. Keep Cloudflare changes separate from PR merges.
+
+Linux integration requires Linux runtime and browser plus all six Linux export groups. Each group tests a disjoint share of Docker and local configurations based on the matrix index. Local npm run test:phase2 still covers both complete suites.

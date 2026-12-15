@@ -41,6 +41,8 @@ async function verify(browser,origin,kit,cwd){
   await page.locator('.stack-shelf').getByRole('link',{name:new RegExp(kit.name)}).click();
   await page.getByRole('heading',{name:kit.name,exact:true}).waitFor();
   await page.reload();
+  await page.locator('.configuration-summary .kit-stack svg').waitFor();
+  assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
   await page.getByRole('button',{name:'Enlarge running app screenshot'}).click();
   await page.getByText('Close screenshot').click();
   await page.getByLabel('Project name',{exact:true}).fill('Workshop build');

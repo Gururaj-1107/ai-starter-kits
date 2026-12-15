@@ -44,13 +44,25 @@ export default {
         user:{deleteUser:{enabled:!demoSignIn}},
       });
       if (authRoute) {
+        if(url.pathname==='/api/auth/link-social'){
+          const current=await auth.api.getSession({headers:request.headers});
+          if(!current?.user.emailVerified)return json({error:'Sign in with a verified email before connecting another account.'},403);
+        }
         const response = await auth.handler(request);
         const headers = new Headers(response.headers);
         headers.set('Cache-Control', 'private, no-store');
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
-      if(review)return await repositories(request,env,session?.user);
+      if(review){
+        // Only loopback sample sessions may exercise the form without a real identity.
+        if(!demoSignIn && session && request.method==='POST' && url.searchParams.get('view')==='submit'){
+          const linked=await env.DB.prepare("SELECT 1 FROM account WHERE userId=? AND providerId='github' LIMIT 1")
+            .bind(session.user.id).first();
+          if(!linked||!session.user.emailVerified)return json({error:'Connect GitHub with a verified matching email in Account settings before submitting.'},403);
+        }
+        return await repositories(request,env,session?.user);
+      }
       const kind=/^\/api\/v1\/(favorites|collections|me)$/.exec(url.pathname)?.[1];
       if(kind)return await library(request,env.DB,session?.user,kind,ids);
       if (community) return await handleCommunity(request, env, session?.user, signIn);

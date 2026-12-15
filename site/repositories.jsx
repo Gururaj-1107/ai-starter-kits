@@ -8,18 +8,29 @@ const endpoint='v1/community/repositories?';
 const sample={title:'Campus calendar',domain:'Education',stack:'React, SQLite',license:'MIT',description:'Plan campus events',features:'Shared calendar',screenshot:'docs/preview.png',install:'npm ci',check:'npm test',handoff:'Start with AGENTS.md'};
 const statuses={pending:'In review',published:'Published',withdrawn:'Withdrawn',rejected:'Rejected',changes_requested:'Changes requested',suspended:'Suspended'};
 export default function Repositories(){
- const {user,mode}=useIdentity();
+ const {user,mode,demo,providers}=useIdentity();
+ const [github,connected]=useState(null);
+ useEffect(()=>{
+   let live=true;
+   connected(null);
+   if(user&&!demo)api('auth/list-accounts').then(rows=>{
+     if(live)connected(user.emailVerified && rows.some(a=>a.providerId==='github'));
+   }).catch(()=>{if(live)connected(false)});
+   return ()=>{live=false};
+ },[user,demo]);
+ const canSubmit=user&&(demo||github);
  const params=new URLSearchParams(location.search);
  const author=params.get('author');
  const [view,select]=useState(user&&params.has('mine')?'mine':'public');
  const [offset,page]=useState(0),[data,set]=useState(),[msg,say]=useState(''),[edit,revise]=useState(null),[busy,lock]=useState(false);
  const [revision,reload]=useState(0);
+ useEffect(()=>{revise(null);say('');},[user?.id]);
  useEffect(()=>{
    let live=true;
    set(null);
    api(endpoint+new URLSearchParams({view,offset,...(author&&view==='public'?{author}:{})})).then(r=>{if(live)set(r)}).catch(()=>{if(live)set(false)});
    return ()=>{live=false};
- },[view,offset,revision,author]);
+ },[view,offset,revision,author,user?.id]);
  function change(next){revise(null);page(0);select(next);say('')}
  async function post(action,body,id){
   lock(true);say('');
@@ -39,11 +50,12 @@ export default function Repositories(){
  <div className="arc-actions">
  {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
  {user&&<><button onClick={()=>change('mine')}>My contributions</button>
- <button onClick={()=>{change('mine');revise({})}}>Submit repository</button></>}
+ {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
  {!user&&mode!=='checking'&&<details><summary>Sign in to submit your work</summary><SignIn/></details>}
- {edit&&<form className="arc-block" onSubmit={e=>{
+ {user&&!demo&&github===false&&<p>Submitting your work requires GitHub with the same verified email. {providers.includes('github')?<a href={routeHref('login')}>Connect GitHub in Account settings</a>:'GitHub connections are unavailable here.'}</p>}
+ {canSubmit&&edit&&<form className="arc-block" onSubmit={e=>{
    e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));
    post('submit',{...fields,rights:true,revision:edit.revision},edit.id);
  }}>
@@ -78,7 +90,7 @@ export default function Repositories(){
     {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}</details>
     {row.note&&<p>Reviewer notes / {row.note}</p>}
     {view==='mine'&&<div className="arc-actions">
-      {row.status==='changes_requested'&&<button onClick={()=>revise(row)}>Submit revision</button>}
+      {canSubmit&&row.status==='changes_requested'&&<button onClick={()=>revise(row)}>Submit revision</button>}
       {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>Withdraw</button>}
     </div>}
     {view==='queue'&&(row.status==='published'?<button disabled={busy} onClick={()=>decide('suspended')}>Suspend</button>:<form onSubmit={e=>{

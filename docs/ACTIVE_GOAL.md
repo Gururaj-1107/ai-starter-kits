@@ -1,3 +1,7 @@
+# Accounts and release readiness
+
+Verify the owner review including work/vaidy through 89faba5. Follow [account release gates](ACCOUNT_RELEASE.md). The next external dependency is dedicated localhost credentials and interactive consent. Do not publish or migrate on merge.
+
 # Python collection
 
 After PR #54 (52ff061), expand to 79 starters including four Python projects. Check the matching PR and CI before assuming completion. No public release or provider setup. See STACK_CONTEXT.md.

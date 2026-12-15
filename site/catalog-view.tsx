@@ -2,6 +2,7 @@ import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
 import { ThumbnailRating } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
+import {StackMarks} from './stack-marks';
 import {kits} from '../kits/catalog.mjs';
 import './catalog-gallery.css';
 
@@ -315,11 +316,10 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       </article>)}</div>
     </section>}
     {children}
-    <button type="button" onClick={()=>{clearFilters();setLocalFilters({...empty,stack:'Python'});}}>Browse Python starters</button>
     {currentPage===0 && other.length>0 && <div className="stack-shelf">
       {other.map(kit=><a key={kit.id} href={routeHref('starter',{id:kit.id})} onClick={navigate}>
         <img src={siteHref('previews/'+kit.id+'.webp')} alt=""/>
-        <span><small>{kit.stack}</small><strong>{kit.name}</strong>{kit.description}</span>
+        <span><small><StackMarks stack={kit.stack} compact/></small><strong>{kit.name}</strong>{kit.description}</span>
       </a>)}
     </div>}
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}

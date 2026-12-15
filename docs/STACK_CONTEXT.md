@@ -22,3 +22,5 @@ Run `npm run site:build` and `node site/stack-check.mjs` in a disposable Python 
 Four Python 3.13 exports plus one Java export. kits/python.mjs defines demand, route and forge. Shared layout.py and dashboard.py come from kits/common and are flattened into downloaded projects. Run tests from extracted folders. The two FastAPI starters replace a single local dataset. DocumentForge keeps no archive. Online maps request third-party assets. Keep the offline plot usable.
 
 Without KIT_PYTHON each Python download now installs in a separate temporary virtual environment. With KIT_PYTHON the caller provides all installed dependencies. Run the standalone checks before changing verification claims.
+
+Every standalone card uses StackMarks. Provide the language first and separate technologies with ' / '. Use a distinct language symbol and keep all names visible on detail pages. Test mobile navigation and both themes. Keep the catalog stack facet instead of language-specific shortcut buttons.

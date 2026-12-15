@@ -11,3 +11,5 @@ Read this after a reset. Treat the checkout, remote history and test logs as aut
 Help a guest get a working project, verify it and give a coding agent one reviewed change. Keep source, briefs and ZIP generation on the device. Optional cloud saves require explicit action. Keep the project free to develop and use. Do not publish, migrate remote data or buy services during normal development.
 
 The website has 79 starters across two download paths. The React catalog owns 74 starters and 123 presets. Independent Python and Java projects add five starters. Do not count either as a React preset or apply React token benchmarks to them. Estimates describe supplied context only.
+
+Before account changes or any proposed Cloudflare release read [account and release gates](docs/ACCOUNT_RELEASE.md). A simulated callback or hosted authorization URL alone does not verify real user consent.

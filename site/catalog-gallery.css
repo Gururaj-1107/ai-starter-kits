@@ -418,3 +418,19 @@
 #kit-options .guide {white-space:pre-wrap;max-height:none}
 #kit-options .configuration-controls>.primary {justify-self:start}
 #kit-options .configuration-controls>p:empty {display:none}
+
+.kit-stack,.kit-stack>span {display:flex;align-items:center;gap:.48rem}
+.kit-stack {flex-wrap:wrap;font-size:.86rem;font-weight:600}
+.kit-stack>span {padding:.3rem .6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--panel)}
+.kit-stack svg,.kit-stack b {width:1.4rem;height:1.4rem;flex:none}
+.kit-stack b {display:grid;place-items:center;border-radius:.35rem;font:600 .68rem var(--mono);background:var(--accent-soft);color:var(--accent)}
+.stack-shelf small .kit-stack {flex-wrap:nowrap;font-size:.8rem;overflow-wrap:anywhere}
+.kit-steps h3 span {display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;margin-right:.4rem;background:var(--accent-soft);color:var(--accent);font-size:.95rem}
+.kit-steps :is(input,select) {display:block;width:100%;min-width:0;margin-top:.4rem;padding:.75rem;border:1px solid var(--line);border-radius:.65rem;background:var(--surface);color:var(--text)}
+.kit-steps label {display:block;font-size:.93rem;font-weight:600;margin-block:1rem}
+.kit-steps label :is(input,select) {font-weight:400}
+.kit-steps details {border-top:1px solid var(--line);padding-block:.65rem}
+.kit-steps summary {cursor:pointer;font-weight:600}
+.kit-steps .configuration-controls>.primary {width:100%;margin-top:1rem}
+.kit-steps .run-commands code {overflow-wrap:anywhere}
+.kit-steps .guide {white-space:pre-wrap;overflow-wrap:anywhere}

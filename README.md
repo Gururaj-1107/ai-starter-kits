@@ -108,7 +108,7 @@ The catalog lists the supported configurations for each starter. Each ZIP contai
 
 On the Build page, find **Starter prompt** below the download controls. Select **Copy prompt** and paste it into your coding tool with the extracted project open. The prompt covers local setup and one workflow for the chosen starter. It appears automatically without any input, account, upload or model call.
 
-Optional delivery planning is separate. Open **Manage delivery tasks** to add changes, review checks or export task instructions.
+Optional delivery planning is separate. In **My workspace**, expand **Project tasks** to add changes, review checks or export task instructions.
 
 Each ZIP includes `AGENTS.md` with the project entry points, existing behavior, and verification commands. Review the remaining work to add focused prompts. Unreviewed brief text stays in the browser. The optional estimate counts the handoff text using `o200k_base`.
 

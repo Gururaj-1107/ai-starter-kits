@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {StackMarks} from './stack-marks';
 import license from '../LICENSE?raw';
 import {buildKit,commands,launch} from '../kits/export.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
@@ -23,7 +24,7 @@ export default function StackKit({kit,navigate}){
   },[kit.id]);
   const read=path=>path==='LICENSE'?license:source[path];
   const [name,setName]=useState('');
-  const [win,selectOS]=useState(true);
+  const [win,selectOS]=useState(()=>!/Mac|Linux/.test(navigator.platform));
   const [index,selectTask]=useState(0);
   const [custom,setCustom]=useState(['','']);
   const [notice,say]=useState('');
@@ -48,7 +49,7 @@ export default function StackKit({kit,navigate}){
     <div className="configuration-intro">
       <div className="configuration-summary">
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>
-        <strong>{kit.stack}</strong>
+        <StackMarks stack={kit.stack}/>
         <h3>What already works</h3><p className="template-summary">{kit.description}</p>
         <div className="detail-actions"><a className="primary" href="#kit-options">Customize download</a></div>
       </div>
@@ -60,9 +61,9 @@ export default function StackKit({kit,navigate}){
           <img src={siteHref('previews/'+kit.id+'.webp')} alt={kit.name+' sample workflow'}/></dialog>
       </figure>
     </div>
-    <section id="kit-options" className="configuration-steps">
+    <section id="kit-options" className="configuration-steps kit-steps">
       <div className="configuration-controls">
-        <h3>Customize download</h3>
+        <h3><span>1</span> Customize download</h3>
         <label className="project-name">Project name<input maxLength={80} value={name} placeholder={kit.name} onChange={e=>setName(e.target.value)}/></label>
         <label className="project-name">Project objective<input maxLength={240} placeholder={kit.description} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
         <h4>What you can build next</h4>
@@ -74,7 +75,7 @@ export default function StackKit({kit,navigate}){
           <input maxLength={450} value={custom[i]} onChange={e=>setCustom(custom.map((v,j)=>i===j?e.target.value:v))}/></label>)}
         {error?<p role="alert">{error}</p>:<>
           <details><summary>Preview PROJECT.md</summary><pre className="guide">{files.get('PROJECT.md')}</pre></details>
-          <details open><summary>Review the remaining task</summary><pre className="guide">{files.get('prompts/task-1.md')}</pre></details>
+          <details><summary>Review the remaining task</summary><pre className="guide">{files.get('prompts/task-1.md')}</pre></details>
           <p>Estimated input tokens at 4 characters per token: {Math.ceil(launch.length/4)} for the first prompt vs {Math.ceil([...files.values()].join('').length/4)} for all ZIP text. Excludes agent reads and replies.</p>
           <details><summary>Included files ({files.size})</summary><pre className="guide">{[...files.keys()].join('\n')}</pre></details>
         </>}
@@ -82,19 +83,20 @@ export default function StackKit({kit,navigate}){
         <p role="status">{notice}</p>
       </div>
       <div className="export-panel run-commands">
-        <h3>Run your project</h3>
-        <p>Intermediate setup / {kit.runtime} / {kit.storage} / No API keys</p>
-        <details><summary>Template verification</summary><p>Local Windows review / startup, sample and tests passed. {kit.storage==='memory only'?'Stateless processing.':'Persistence checked after restart.'} See Windows and Ubuntu logs for isolated installation and current results.</p>
-        <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/workflows/quality.yml">View verification runs</a></details>
-        <p>Install {kit.runtime}. Extract the archive and run each line in the project folder.</p>
+        <h3><span>2</span> Run your project</h3>
+        <p>Requires <strong>{kit.runtime}</strong>. Storage: {kit.storage}. No API keys.</p>
+        <p>Extract the ZIP. In the project folder, run these commands in order.</p>
         <label>Operating system<select value={win?'windows':'unix'} onChange={e=>selectOS(e.target.value==='windows')}>
           <option value="windows">Windows PowerShell</option><option value="unix">macOS or Linux</option></select></label>
         <div className="command-block"><pre>{steps}</pre><button onClick={()=>clipboard(steps)}>Copy commands</button>
         {copy==='Commands copied.'&&<span role="status">{copy}</span>}</div>
-        <p>Open http://127.0.0.1:{kit.port}/</p><h4>Check your first workflow</h4><p>{kit.sample}</p>
-        <p>{kit.design}</p><p>Standalone local ZIP. No sign-in, Docker or hosted database. Use PROJECT_MEMORY.md to resume in your editor. Studio import is for React projects only.</p>
+        <p>Open <code>http://127.0.0.1:{kit.port}/</code> after startup. Stop with Ctrl+C.</p><h4>Check your first workflow</h4><p>{kit.sample}</p>
+        <details><summary>Storage and project limits</summary><p>{kit.design}</p><p>Standalone local ZIP. Use PROJECT_MEMORY.md to resume in your editor. Studio import is for React projects only.</p></details>
+        <details><summary>Template verification</summary><p>Check the Windows and Ubuntu runs for installation, startup, tests and the sample workflow. {kit.storage==='memory only'?'This project keeps no archive.':'Restart checks cover persistence.'}</p>
+        <a href="https://github.com/Gururaj-1107/ai-starter-kits/actions/workflows/quality.yml">View verification runs</a></details>
+
       </div>
-      <div className="starter-prompt"><h3>After the first run</h3><p>{launch}</p><div className="action-row">
+      <div className="starter-prompt"><h3><span>3</span> After the first run</h3><p>{launch}</p><div className="action-row">
         <button className="primary" disabled={!files} onClick={()=>clipboard(launch)}>Copy first prompt</button></div><span role="status">{copy==="Commands copied."?"":copy}</span></div>
     </section>
   </section>;

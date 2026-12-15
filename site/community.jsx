@@ -348,7 +348,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         <QualityBadge score={curatedQuality(slug, version)} />
         <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
       </li>)}</ul>
-      <a href="https://github.com/Gururaj-1107/ai-starter-kits/issues/new?template=starter-request.yml">Propose a template on GitHub</a>
+      <p>To submit a public repository for review, sign in with GitHub or connect GitHub in Account settings. Downloads are open to everyone.</p>
     </section>}
     {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail
