@@ -1,6 +1,6 @@
 # Accounts and release readiness
 
-PR #58 merged at 1e89ca1. Check navigation changes through work/vaidy 7bffc09. Follow [account release gates](ACCOUNT_RELEASE.md). The owner confirmed real Google sign-in reached the local workspace. Verify returning login and two-provider linking before staging. Run npm run check:release-accounts for the remaining blockers. Do not publish or migrate on merge.
+PR #59 merged at bd31928 including work/vaidy through 7bffc09. See the [latest account handoff](context/2026-12-15-accounts.md). Follow [account release gates](ACCOUNT_RELEASE.md). The owner confirmed real Google sign-in reached the local workspace. Verify returning login and two-provider linking before staging. Run npm run check:release-accounts for the remaining blockers. Do not publish or migrate on merge.
 
 # Python collection
 
