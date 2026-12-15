@@ -1,3 +1,7 @@
+# Python collection
+
+After PR #54 (52ff061), expand to 79 starters including four Python projects. Check the matching PR and CI before assuming completion. No public release or provider setup. See STACK_CONTEXT.md.
+
 # Cross-stack catalog
 
 PR #53 merged at 0be4d16. The cross-stack review adds Python solar analytics and Java charging queue starters, alongside the existing React presets. See the engineering notes and latest completion matrix entry. Recheck origin/work/vaidy before merging. No public deployment.

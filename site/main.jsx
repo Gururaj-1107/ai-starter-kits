@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import {kits} from '../kits/catalog.mjs';
+const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java}',{query:'?raw'})).length;
 import rawCatalog from 'virtual:catalog';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';
@@ -405,7 +405,7 @@ function App() {
         </Suspense>
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
-        <Landing featured={featured} count={catalog.templates.length+kits.length} onSelectFeatured={openBuild} navigate={navigate} />
+        <Landing featured={featured} count={catalog.templates.length+kitCount} onSelectFeatured={openBuild} navigate={navigate} />
         <section className="arc-block"><h2>Have a problem statement?</h2><p>Turn a brief into a reviewed starter and a task list. Your document stays on this device.</p><a href={routeHref('plan')} onClick={navigate}>Plan from a brief</a></section>
         <LandingOverview />
       </section>}

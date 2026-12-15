@@ -13,3 +13,5 @@ Inspect `gh pr list`, then `gh pr view NUMBER` and `gh pr checks NUMBER`. Confir
 Use `npm run preview:full` on the pinned Node runtime. Restarting drops temporary sample data. Check the revision banner and `node site/workspace.staging.mjs http://127.0.0.1:4181/`. Verify the actual starter URLs before sharing them. A local link works on the owner's machine while the process runs. A GitHub merge does not identify the public Worker version.
 
 Google access needs a dedicated local client. See [setup](STUDIO_5.md). Never put secrets into Git or chat. Sample roles, simulated callbacks and real provider consent are separate checks. Use the last confirmed result only.
+
+Verify all five standalone exports in both standalone jobs. Confirm four Python results in the catalog. Leave OAuth and deployment separate.

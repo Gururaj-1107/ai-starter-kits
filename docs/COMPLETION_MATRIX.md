@@ -135,3 +135,7 @@ The complete browser run passed 113 checks before the Google-first layout change
 ## Python and Java exports
 
 Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome downloaded both custom ZIPs. The extracted apps passed their unit suites, sample workflows and restart checks. The additional GitHub matrix checks those exports on Linux and Windows. Keep their evidence separate from the React configuration counts and benchmark estimates.
+
+## Python collection
+
+Local Windows Chrome downloaded DemandLens, RouteWise and DocumentForge with a custom task. Unit checks, sample export and restart passed with prepared Python 3.13 dependencies. DocumentForge is stateless. Initial JS measured 495123 bytes. Confirm isolated installs from the matching GitHub run.
