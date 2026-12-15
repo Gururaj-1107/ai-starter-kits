@@ -135,3 +135,7 @@ The complete browser run passed 113 checks before the Google-first layout change
 ## Python and Java exports
 
 Solar Yield Lab and Charge Queue extend the website to 76 starters. Local Chrome downloaded both custom ZIPs. The extracted apps passed their unit suites, sample workflows and restart checks. The additional GitHub matrix checks those exports on Linux and Windows. Keep their evidence separate from the React configuration counts and benchmark estimates.
+
+## Build help layout on work/vaidy
+
+The first workflow and startup diagnostics expand below the starter prompt. Chrome checked both panels on Resume Analyzer at 320, 390, 768, 900 and 1366 px. Neither changed the position or height of the download, setup or prompt sections. The site build, performance check, benchmark, 76 root tests and seven targeted Phase 2 checks passed.

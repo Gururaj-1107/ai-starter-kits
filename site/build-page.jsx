@@ -5,7 +5,7 @@ import { workingFeatures, createHandoff } from '../catalog/handoff.mjs';
 import { requirementCoverage } from '../catalog/recommend-project.mjs';
 import { slots } from '../catalog/schema.mjs';
 import { projectSetup } from './project-setup.mjs';
-import { SetupPanel } from './setup-panel.jsx';
+import { SetupPanel, SetupHelp } from './setup-panel.jsx';
 import './catalog-gallery.css';
 import { BriefReview } from './brief-review.jsx';
 import { projectPlanPath } from './project-plan.mjs';
@@ -281,6 +281,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       </div>
       <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />
       <StarterPrompt key={'prompt-'+configuration.id} resolved={resolved} />
+      <SetupHelp key={'help-'+configuration.id} setup={setup} resolved={resolved} />
     </section>
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}

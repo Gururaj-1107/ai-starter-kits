@@ -22,14 +22,20 @@ export function Diagnostics({configuration,legacy=false,docker=false}){
   return <details className="repair-tools">
     <summary>Troubleshoot startup</summary>
     {legacy && <p>Older exports may lack doctor.mjs. Use their README or download a fresh starter separately.</p>}
-    <p>{docker && 'These optional checks need Node.js on your computer. '}Run <code>npm run doctor</code> in the project folder before startup.</p>
-    <p>For a repair prompt, paste the output of <code>node doctor.mjs --json</code> below.{legacy && ' Add --local if you run a Compose project with Node.js on the host.'}</p>
-    <label>Diagnostic JSON for {configuration}
-      <textarea rows={3} maxLength={2048} autoComplete="off" spellCheck={false} disabled={busy} value={text}
-        onChange={e=>{setText(e.target.value);setPreview(null);setMessage('');}}/>
-    </label>
-    <p>Processed in this tab. Never paste credentials, logs or .env files.</p>
-    <button type="button" disabled={!text.trim()||busy} onClick={analyze}>Review checks</button>
+    <div className="diagnostic-input">
+      <div>
+        <p>{docker && 'These checks require Node.js on your computer. '}Run <code>npm run doctor</code> in the project folder before startup.</p>
+        <p>For a repair prompt, run <code>node doctor.mjs --json</code> and paste the output here.{legacy && ' Add --local if you run a Compose project with Node.js on the host.'}</p>
+      </div>
+      <div>
+        <label>Diagnostic JSON for {configuration}
+          <textarea rows={3} maxLength={2048} autoComplete="off" spellCheck={false} disabled={busy} value={text}
+            onChange={e=>{setText(e.target.value);setPreview(null);setMessage('');}}/>
+        </label>
+        <p>Processed in this tab. Never paste credentials, logs or .env files.</p>
+        <button className="secondary" type="button" disabled={!text.trim()||busy} onClick={analyze}>Review checks</button>
+      </div>
+    </div>
     {preview && (!preview.prompt?<p role="status">No failures reported. Follow README.md to start and verify.</p>:<>
       <ul>{preview.report.failures.map(code=><li key={code}>{fixes[code].help}</li>)}</ul>
       <label>Repair budget <select aria-label="Repair budget" value={budget} onChange={e=>setBudget(Number(e.target.value))}>
@@ -37,7 +43,7 @@ export function Diagnostics({configuration,legacy=false,docker=false}){
       </select></label>
       <pre>{preview.prompt}</pre>
       <p>{preview.tokens} estimated input tokens (o200k_base)</p>
-      <button type="button" disabled={preview.tokens>budget} onClick={async()=>{
+      <button className="secondary" type="button" disabled={preview.tokens>budget} onClick={async()=>{
         try{await navigator.clipboard.writeText(preview.prompt);setMessage('Repair prompt copied.');}
         catch{setMessage('Select and copy the preview manually.');}
       }}>Copy repair prompt</button>
