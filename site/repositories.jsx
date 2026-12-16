@@ -49,23 +49,25 @@ export default function Repositories(){
  <p>Share a tested project, earn a reviewed listing and link directly to your source. Published work gets a shareable portfolio. ZIP request counts measure clicks, not installations.</p>
  <div className="arc-actions">
  {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
- {user&&<><button onClick={()=>change('mine')}>My contributions</button>
+ {user&&<><button onClick={()=>change('mine')}>My templates</button>
  {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
  {!user&&mode!=='checking'&&<details><summary>Sign in to submit your work</summary><SignIn/></details>}
  {user&&!demo&&github===false&&<p>Submitting your work requires GitHub with the same verified email. {providers.includes('github')?<a href={routeHref('login')}>Connect GitHub in Account settings</a>:'GitHub connections are unavailable here.'}</p>}
- {canSubmit&&edit&&<form className="arc-block" onSubmit={e=>{
+ {canSubmit&&edit&&<form className="arc-block" key={edit.id||'new'} onSubmit={e=>{
    e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));
    post('submit',{...fields,rights:true,revision:edit.revision},edit.id);
  }}>
- <h3>Submit a public GitHub commit</h3>
+ <h3>{edit.id?'Update '+edit.data.title:'Submit a public GitHub commit'}</h3>
+ {(edit.liveSha||edit.status==='published')&&<p>The current version stays available while an admin reviews your new commit.</p>}
  <p>Include README.md, AGENTS.md, an MIT license, a screenshot and starter-kit.json. Run your tests in GitHub Actions for the submitted commit. Remove credentials before publishing.</p>
  <details><summary>Example starter-kit.json</summary><pre>{JSON.stringify(sample,null,2)}</pre><p>Optionally include an HTTPS demo URL in the demo field.</p></details>
  <label>GitHub URL<input type="url" name="repository" required defaultValue={edit.repo?'https://github.com/'+edit.repo:''} readOnly={!!edit.repo}/></label>
- <label>Full commit SHA<input name="sha" pattern="[a-f0-9]{40}" required/></label>
+ <label>Full commit SHA<input autoFocus={!!edit.id} name="sha" pattern="[a-f0-9]{40}" required/></label>
  <label className="arc-line"><input type="checkbox" required/>I have rights to submit this code and publish the listed information.</label>
  <button disabled={busy}>Submit for review</button>
+ <button type="button" disabled={busy} onClick={()=>revise(null)}>Cancel</button>
  </form>}
  {msg&&<p role="status">{msg}</p>}
  {view==='public'&&<p>{published.length} published on this page / {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
@@ -73,12 +75,13 @@ export default function Repositories(){
  {data.entries.map(row=>{
   const git='https://github.com/'+row.repo;
   const decide=(action,more={})=>{
-    const note=prompt('Decision note for the contributor');
-    if(note?.trim())post('decision',{action,revision:row.revision,note,...more},row.id);
+    const note=prompt('Decision note for the creator');
+    if(note?.trim())post('decision',{action,revision:row.revision,note,...(row.liveSha?{updateSha:row.sha}:{}),...more},row.id);
   };
   return <article className="arc-block" key={row.id}>
     <div className="arc-kicker">{row.featured?'Featured / ':''}{statuses[row.status]} / {row.data.domain} / {row.requests} ZIP requests</div>
     <h3>{row.data.title}</h3><p>{row.data.description}</p>
+    {row.liveSha&&<p>Proposed update to <a href={git+'/tree/'+row.liveSha}>published commit {row.liveSha.slice(0,8)}</a></p>}
     <p>{row.data.stack} / MIT / {row.data.features}</p>
     <div className="arc-actions">
     <a href={git+'/tree/'+row.sha} rel="noreferrer">{row.repo} @ {row.sha.slice(0,8)}</a>
@@ -90,10 +93,11 @@ export default function Repositories(){
     {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}</details>
     {row.note&&<p>Reviewer notes / {row.note}</p>}
     {view==='mine'&&<div className="arc-actions">
-      {canSubmit&&row.status==='changes_requested'&&<button onClick={()=>revise(row)}>Submit revision</button>}
-      {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>Withdraw</button>}
+      {canSubmit&&['published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>revise(row)}>{row.status==='published'?'Submit update':'Submit revision'}</button>}
+      {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>{row.liveSha?'Withdraw update':'Withdraw'}</button>}
     </div>}
-    {view==='queue'&&(row.status==='published'?<button disabled={busy} onClick={()=>decide('suspended')}>Suspend</button>:<form onSubmit={e=>{
+    {view==='queue'&&(row.status==='published'||row.liveSha)&&<button disabled={busy} onClick={()=>decide('suspended')}>Suspend listing</button>}
+    {view==='queue'&&row.status==='pending'&&<form onSubmit={e=>{
       e.preventDefault();const fields=new FormData(e.currentTarget);
       decide('published',{verified:true,featured:fields.has('featured'),run:fields.get('run')})
     }}>
@@ -103,7 +107,7 @@ export default function Repositories(){
       <button disabled={busy}>Approve and publish</button>
       <button disabled={busy} type="button" onClick={()=>decide('changes_requested')}>Request changes</button>
       <button disabled={busy} type="button" onClick={()=>decide('rejected')}>Reject</button>
-    </form>)}
+    </form>}
   </article>
  })}
  <div className="arc-actions">{offset>0&&<button onClick={()=>page(offset-20)}>Previous page</button>}{data.more&&<button onClick={()=>page(offset+20)}>Next page</button>}</div>

@@ -153,7 +153,7 @@ async function createDraft(sql, request, user) {
   const { manifest, title, description, category, demoUrl, sourceUrl, screenshotCount } = input;
   const listing = await sql(`INSERT INTO community_listings(id,owner_id,slug,author) VALUES(?,?,?,?)
     ON CONFLICT(owner_id,slug) DO UPDATE SET slug=excluded.slug RETURNING id`,
-    crypto.randomUUID(), user.id, manifest.slug, (user.name?.trim() || 'Community contributor').slice(0, 100)).first();
+    crypto.randomUUID(), user.id, manifest.slug, (user.name?.trim() || 'Community creator').slice(0, 100)).first();
   const versions = await sql(`SELECT version FROM community_submissions WHERE listing_id=? AND status='published'`, listing.id).all();
   if (versions.results.some(({ version }) => compareVersions(manifest.version, version) <= 0)) {
     fail(409, 'Choose a version newer than the published release.');
@@ -261,7 +261,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (!budget) fail(429, 'Too many requests. Wait a minute and retry.');
     }
     if (path === '/queue' && method === 'GET') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
         ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
@@ -269,7 +269,7 @@ export async function handleCommunity(request, env, user, signIn) {
     }
     const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
     if (unlist && method === 'POST') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       if (!idPattern.test(unlist[1])) missing();
       const row = await sql('UPDATE community_listings SET unlisted=1 WHERE id=? AND published_id IS NOT NULL RETURNING id', unlist[1]).first();
       if (!row) missing();
@@ -297,7 +297,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (method === 'PUT' && row.ownerId === user.id) return await saveAsset(sql, env.COMMUNITY_FILES, request, row, action);
     }
     if (action === 'review' && method === 'POST') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       const decision = await readJson(request, decisionSchema, 'Check the review decision, ZIP checksum, and all quality ratings and evidence notes.');
       const now = Date.now();
       const qualityRecord = decision.quality
@@ -321,7 +321,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (!updated) conflict();
       return json(updated);
     }
-    if (row.ownerId !== user.id) fail(403, 'Only the contributor can change this submission.');
+    if (row.ownerId !== user.id) fail(403, 'Only the creator can change this submission.');
     if (action === 'submit' && method === 'POST') {
       const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?
         WHERE id=? AND status='draft' AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1

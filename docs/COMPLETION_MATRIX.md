@@ -191,3 +191,51 @@ Owner confirmed real Google consent reached the personal workspace on localhost.
 The site fades in incoming pages, live demos, catalog pages and Project Architect steps over 640 ms. Reduced motion skips the transitions. Navigation retains cached pages, including the search field on Back. Vite shares navigation styles across the site and the separate live demo style scope.
 
 Node 24.23.0 passed the site build, 76 root tests, benchmark check and 13 targeted Phase 2 tests. Chrome checked desktop and mobile navigation, pagination, history, reduced motion and the Grocery demo. The full Docker export suite was not run.
+
+## Workspace task visibility on work/vaidy
+
+The workspace hides project tasks until a starter is opened. Mobile browser coverage checks a fresh workspace, selecting Task Tracker and reloading. The local version test verifies that restoring a project restores access to its tasks. All 13 targeted Phase 2 tests, 76 root tests, two worker project tests, the site build and the benchmark passed. See the [workspace handoff](context/2026-12-16-workspace-tasks.md).
+
+## Community template updates on work/vaidy
+
+The header links to workspace or dashboard. Documentation links to the existing local diagnostics and upgrade route. Owner updates preserve the approved GitHub listing and download until independent review of the proposed SHA. Direct ZIP mode checks for the same slug and a newer version.
+
+Node 24.23.0 passed the site build, benchmark, 76 root tests, 13 targeted Phase 2 tests, two Worker project tests and 11 local integration tests. The tests used Chrome, temporary databases and mocked GitHub responses. The Docker engine was unavailable for the full export suite. See the [release note](context/2026-12-16-template-updates.md).
+
+## Profile navigation
+
+Dashboard appears once in the signed-in profile dropdown. The build, four focused browser tests and both Worker project tests passed. See the [navigation handoff](context/2026-12-16-profile-navigation.md).
+
+## Saved projects layout
+
+The site build, seven focused browser tests and both Worker project tests passed. See the [workspace handoff](context/2026-12-16-saved-layout.md).
+
+The follow-up removed Google setup instructions from preview screens. The site build, four focused browser tests including mobile sample logins and both Worker project tests passed.
+
+## Dark mode
+
+The site build, nine focused browser checks and both Worker project tests passed. See the [theme handoff](context/2026-12-16-dark-mode.md) for desktop and mobile coverage.
+
+## Catalog titles
+
+The site build and 12 focused browser tests passed. See the [catalog handoff](context/2026-12-16-catalog-titles.md) for thumbnail and title navigation.
+
+## Category headings
+
+The site build and four focused catalog browser tests passed. See the [category heading review](context/2026-12-16-category-headings.md) for viewport checks.
+
+## Account labels
+
+The site build, Worker projects and D1 suites, and focused login and workspace checks passed. See the [account label review](context/2026-12-16-account-labels.md).
+
+## User and Admin
+
+The site build and 18 focused browser, workspace and Worker tests passed. See the [two-account preview](context/2026-12-16-user-admin.md).
+
+## Google sign-in option
+
+The site build and nine checks passed. See the [Google option handoff](context/2026-12-16-google-option.md) for the local registration dependency.
+
+## Screenshot viewer
+
+The site build, four focused browser tests and 237 screenshot layout checks passed. See the [viewer handoff](context/2026-12-16-screenshot-viewer.md).

@@ -62,13 +62,14 @@ test('private drafts enforce ownership, optimistic updates, retention, and delet
 import {repositories} from './repositories.mjs';
 test('repository review pins public commits, protects review decisions and counts requests',async t=>{
  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
- for(const file of ['0001_auth.sql','0009_repositories.sql'])db.exec(readFileSync(new URL('./migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['0001_auth.sql','0009_repositories.sql','0010_repository_updates.sql'])db.exec(readFileSync(new URL('./migrations/'+file,import.meta.url),'utf8'));
  for(const id of ['a','b'])db.prepare('INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,?,?,1,1,1)').run(id,id,id);
  const env={DB:{prepare(sql){return {bind(...args){const stmt=db.prepare(sql);return {first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)})}}}}},COMMUNITY_REVIEWER_IDS:'b'};
  const sha='a'.repeat(40),repository='https://github.com/team/project';
  const data={title:'Portfolio',domain:'Education',description:'Example',stack:'Node',license:'MIT',features:'Tasks',install:'npm ci',check:'npm test',handoff:'See guide',screenshot:'demo.png'};
  let archived=false;
- const get=async path=>path.includes('actions/runs/')?{head_sha:path.endsWith('2')?sha:'wrong',conclusion:'success'}:
+ const updateSha='f'.repeat(40);
+ const get=async path=>path.includes('actions/runs/')?{head_sha:path.endsWith('2')?sha:path.endsWith('3')?updateSha:'wrong',conclusion:'success'}:
  path.includes('/git/trees/')?{tree:['README.md','LICENSE','AGENTS.md','demo.png'].map(path=>({path,type:'blob'}))}:
  path.includes('/contents/')?{encoding:'base64',content:btoa(JSON.stringify(data))}:{private:false,archived,license:{spdx_id:'MIT'}};
  async function call(view,id,body,status=200,entry=''){
@@ -96,7 +97,33 @@ test('repository review pins public commits, protects review decisions and count
  assert.equal((await call('download',null,{},200,id)).url,repository+'/archive/'+sha+'.zip');
  const row=(await call('public')).entries[0];
  assert.equal(row.requests,1);assert.equal(row.note,undefined);assert.equal(row.owner,undefined);
- await call('decision','b',{revision:4,note:'Suspended',action:'suspended'},200,id);
+ const update={...form,sha:updateSha,revision:4};
+ await call('submit','b',update,403,id);
+ await call('submit','b',update,409);
+ await call('submit','a',{...form,revision:4},409,id);
+ data.title='Portfolio update';
+ await call('submit','a',update,201,id);
+ await call('submit','a',update,409,id);
+ const pending=(await call('queue','b')).entries[0];
+ assert.equal(pending.liveSha,sha);
+ assert.equal(pending.sha,updateSha);
+ assert.equal(pending.status,'pending');
+ assert.equal((await call('mine','a')).entries[0].data.title,data.title);
+ assert.equal(JSON.stringify(await call('public')).includes(updateSha),false);
+ assert.equal((await call('public')).entries[0].data.title,'Portfolio');
+ assert.equal((await call('download',null,{},200,id)).url,repository+'/archive/'+sha+'.zip');
+ const accept={...approve,revision:5,run:'3',updateSha};
+ await call('decision','b',{...accept,run:'2'},422,id);
+ await call('decision','b',accept,200,id);
+ const released=(await call('public')).entries[0];
+ assert.equal(released.data.title,data.title);
+ assert.equal(released.id,id);
+ assert.equal(released.requests,2);
+ assert.equal((await call('download',null,{},200,id)).url,repository+'/archive/'+updateSha+'.zip');
+ await call('submit','a',{...form,revision:6},201,id);
+ await call('decision','a',{revision:7,updateSha:sha,note:'Needs work',action:'withdrawn'},200,id);
+ assert.equal((await call('public')).entries[0].sha,updateSha);
+ await call('decision','b',{revision:8,note:'Suspended',action:'suspended'},200,id);
  await call('download',null,{},404,id);
- assert.equal(db.prepare('SELECT count(*) AS n FROM repo_events').get().n,5);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM repo_events').get().n,9);
 });

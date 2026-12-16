@@ -13,7 +13,7 @@ const submission=z.strictObject({
  repository:z.string().max(170).regex(/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/).refine(v=>new URL(v).href===v),
  sha:commit,rights:z.literal(true),revision:z.number().int().positive().optional()
 });
-const decision=z.strictObject({action:z.enum(['changes_requested','rejected','published','suspended','withdrawn']),revision:z.number().int().positive(),note:text(500),verified:z.boolean().optional(),featured:z.boolean().optional(),run:z.string().regex(/^\d{1,18}$/).optional()});
+const decision=z.strictObject({action:z.enum(['changes_requested','rejected','published','suspended','withdrawn']),revision:z.number().int().positive(),note:text(500),verified:z.boolean().optional(),featured:z.boolean().optional(),run:z.string().regex(/^\d{1,18}$/).optional(),updateSha:commit.optional()});
 const bad=(error,status=400)=>json({error},status);
 async function github(path){
  const response=await fetch('https://api.github.com/repos/'+path,{headers:{'User-Agent':'Starter-Kits-Reviewer',Accept:'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(6000)});
@@ -56,8 +56,10 @@ export async function repositories(request,env,user,get=github){
    const creator=url.searchParams.get('author');
    const where=view==='mine'?'owner=?':view==='queue'?"status IN ('pending','published')":"status='published'"+(creator?' AND creator=?':'');
    const offset=Math.min(10000,Math.max(0,parseInt(url.searchParams.get('offset'),10)||0));
-   const rows=await db("SELECT "+fields+(view==='public'?'':',note')+" FROM repo_entries WHERE "+where+" ORDER BY "+(view==='queue'?"status='pending' DESC,":"featured DESC,")+"updated DESC,id LIMIT 21 OFFSET ?",...[...(view==='mine'?[actor]:view==='public'&&creator?[creator]:[]),offset]).all();
-   return json({reviewer,more:rows.results.length>20,entries:rows.results.slice(0,20).map(r=>({...r,data:JSON.parse(r.data)}))});
+   const order=view==='queue'?"(status='pending' OR json_extract(proposal,'$.status')='pending') DESC,":"featured DESC,";
+   const rows=await db("SELECT "+fields+(view==='public'?'':',note,proposal')+" FROM repo_entries WHERE "+where+" ORDER BY "+order+"updated DESC,id LIMIT 21 OFFSET ?",...[...(view==='mine'?[actor]:view==='public'&&creator?[creator]:[]),offset]).all();
+   return json({reviewer,more:rows.results.length>20,entries:rows.results.slice(0,20).map(({proposal,...r})=>
+     proposal?{...r,liveSha:r.sha,...JSON.parse(proposal)}:{...r,data:JSON.parse(r.data)})});
  }
  if(request.method!=='POST'||request.headers.get('origin')!==url.origin)return bad('Use this site to submit',403);
  const now=Date.now(),minute=Math.floor(now/60000);
@@ -76,19 +78,32 @@ export async function repositories(request,env,user,get=github){
  if(!await limit('write:'+actor,10))return bad('Try again in a minute',429);
  const row=id&&await db('SELECT * FROM repo_entries WHERE id=?',id).first();
  if(id&&!row)return bad('Unknown submission',404);
+ const proposal=row?.proposal?JSON.parse(row.proposal):null;
  const conflict=()=>bad('Already submitted or modified. Refresh your list.',409);
  if(view==='submit'){
-   if(row&&(row.owner!==actor||row.status!=='changes_requested'))return bad('Cannot resubmit',403);
+   if(row&&(row.owner!==actor||!['published','changes_requested'].includes(row.status)))return bad('Cannot resubmit',403);
+   if(proposal?.status==='pending')return conflict();
    const body=await readInput(request,submission);
    if(!body)return bad('Enter a GitHub repository URL and full lowercase commit SHA. Confirm your rights.');
    const repo=body.repository.slice(19);
    if(row&&(row.repo!==repo||body.revision!==row.revision))return conflict();
-   if(!row&&await db('SELECT id FROM repo_entries WHERE repo=? AND sha=?',repo,body.sha).first())return conflict();
+   if(!row&&await db("SELECT id FROM repo_entries WHERE repo=? AND (sha=? OR status='published')",repo,body.sha).first()){
+     return bad('This repository or commit is already listed. The original author can submit updates from My templates.',409);
+   }
+   if(row?.status==='published'&&body.sha===row.sha)return bad('Choose a different commit from the published version.',409);
    let data;
    try{data=await inspectRepository(repo,body.sha,get)}catch{return bad('Check GitHub availability, public MIT license, commit, required files and manifest. No submission was saved.',422)}
+   if(row?.status==='published'){
+     // Keep the reviewed commit and its download URL live until approval.
+     const next=JSON.stringify({sha:body.sha,data,status:'pending'});
+     const saved=await db("UPDATE repo_entries SET proposal=?,note='',reviewer=NULL,updated=?,revision=revision+1 WHERE id=? AND owner=? AND revision=? RETURNING id",
+       next,now,id,actor,body.revision).first();
+     return saved?json(saved,201):conflict();
+   }
    const creator=(await db('SELECT creator FROM repo_entries WHERE owner=? LIMIT 1',actor).first())?.creator||crypto.randomUUID();
    const saved=row?await db("UPDATE OR IGNORE repo_entries SET sha=?,data=?,status='pending',note='',reviewer=NULL,updated=?,revision=revision+1 WHERE id=? AND revision=? RETURNING id",body.sha,JSON.stringify(data),now,id,body.revision).first():
-   await db("INSERT OR IGNORE INTO repo_entries(id,owner,creator,repo,sha,data,status,updated) VALUES(?,?,?,?,?,?,'pending',?) RETURNING id",crypto.randomUUID(),actor,creator,repo,body.sha,JSON.stringify(data),now).first();
+   await db("INSERT OR IGNORE INTO repo_entries(id,owner,creator,repo,sha,data,status,updated) SELECT ?,?,?,?,?,?,'pending',? WHERE NOT EXISTS (SELECT 1 FROM repo_entries WHERE repo=? AND status IN ('pending','changes_requested','published')) RETURNING id",
+     crypto.randomUUID(),actor,creator,repo,body.sha,JSON.stringify(data),now,repo).first();
    return saved?json(saved,201):conflict();
  }
  if(view!=='decision'||!row)return bad('Unknown action');
@@ -96,16 +111,27 @@ export async function repositories(request,env,user,get=github){
  if(!input)return bad('Include the decision and a review note.');
  if(input.action==='withdrawn'?row.owner!==actor:!reviewer||row.owner===actor)return bad('Not authorized',403);
  const allowed={pending:['withdrawn','rejected','published','changes_requested'],published:['withdrawn','suspended'],changes_requested:['withdrawn']};
- if(!allowed[row.status]?.includes(input.action)||row.revision!==input.revision)return conflict();
+ const suspend=input.action==='suspended';
+ if(!suspend&&input.updateSha!==proposal?.sha)return conflict();
+ const target=suspend?row:proposal??row;
+ if(!allowed[target.status]?.includes(input.action)||row.revision!==input.revision)return conflict();
+ const metadata=target===row?row.data:JSON.stringify(target.data);
  if(input.action==='published'){
   if(!input.verified||!input.run)return bad('Review and CI evidence required');
   try{
-   const current=await inspectRepository(row.repo,row.sha,get);
-   if(JSON.stringify(current)!==row.data)throw Error();
+   const current=await inspectRepository(row.repo,target.sha,get);
+   if(JSON.stringify(current)!==metadata)throw Error();
    const run=await get(row.repo+'/actions/runs/'+input.run);
-   if(run.head_sha!==row.sha||run.conclusion!=='success')throw Error();
+   if(run.head_sha!==target.sha||run.conclusion!=='success')throw Error();
   }catch{return bad('Check public repository access, metadata and a successful Actions run at this exact commit.',422)}
  }
- const saved=await db('UPDATE repo_entries SET status=?,note=?,reviewer=?,featured=?,revision=revision+1,updated=? WHERE id=? AND revision=? RETURNING id',input.action,input.note+(input.action==='published'?' / Run '+input.run:''),actor,Number(input.action==='published'&&!!input.featured),now,id,input.revision).first();
+ if(proposal&&!suspend&&input.action!=='published'){
+   const next=input.action==='changes_requested'?JSON.stringify({...proposal,status:input.action}):null;
+   const saved=await db('UPDATE repo_entries SET proposal=?,note=?,reviewer=?,revision=revision+1,updated=? WHERE id=? AND revision=? RETURNING id',
+     next,'Update '+proposal.sha.slice(0,8)+' '+input.action.replace('_',' ')+'. '+input.note,actor,now,id,input.revision).first();
+   return saved?json(saved):conflict();
+ }
+ const saved=await db('UPDATE OR IGNORE repo_entries SET sha=?,data=?,proposal=NULL,status=?,note=?,reviewer=?,featured=?,revision=revision+1,updated=? WHERE id=? AND revision=? RETURNING id',
+   target.sha,metadata,input.action,input.note+(input.action==='published'?' / Run '+input.run:''),actor,Number(input.action==='published'&&!!input.featured),now,id,input.revision).first();
  return saved?json(saved):conflict();
 }

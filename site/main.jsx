@@ -42,6 +42,7 @@ const LiveDemo=lazyView(()=>import('./live-demo.tsx').then(m=>({default:m.LiveDe
 import { readRoute, routeHref, siteHref } from './routes.mjs';
 import './fonts.css';
 import './site.css';
+import './night.css';
 import './navigation.css';
 const Documentation=lazyView(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
@@ -466,15 +467,14 @@ function App() {
             taskAreas={(configurationId) => reviewContext(catalog.resolve(configurationId))} />
         </Suspense>
       </div>}
-      {route.page === 'saved' && <>
-        {identity.user&&<a href={routeHref('dashboard')} onClick={navigate}>Open my dashboard</a>}
+      {route.page === 'saved' && <div className="saved-page">
         {savedPlan&&<p>Saving the reviewed blueprint for {savedPlan.name}. <button onClick={()=>go(routeHref('plan'))}>Return to plan</button></p>}
         <Workspace key={identity.user?.id||identity.mode} readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
           const {downloadArchive}=await import('./archive.mjs');
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}
           draft={workspaceDraft} onOpen={openDraft} />
-        {!savedPlan && <WorkspaceTasks resolved={resolved} projectName={projectName} busy={busy} navigate={navigate}
+        {visited.has('build') && !savedPlan && <WorkspaceTasks resolved={resolved} projectName={projectName} busy={busy} navigate={navigate}
             focusTask={route.url.hash === '#project-tasks'}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               guide, estimate, selectedPromptIndex, promptPreview, handoffKey }}
@@ -483,7 +483,7 @@ function App() {
               previewTask, downloadTask, estimateTokens, setTaskBudget, setTaskExcerpts }} />}
         <LocalShelf catalog={catalog} draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
         {error && <p className="error" role="alert">{error}</p>}
-      </>}
+      </div>}
     </Suspense></main>
     <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}

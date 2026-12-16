@@ -327,7 +327,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
     <div className="page-turn" key={currentPage}>
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
-    {label && <h3>{label}</h3>}
+    {label && <h2>{label}</h2>}
     <div className="catalog-gallery-grid">
       {cards.map(entry => {
         if ('kit' in entry) {
@@ -340,36 +340,34 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
               <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
             </span>
             <span className="catalog-gallery-title">{kit.name}</span>
-            <span className="starter-detail-link" aria-hidden="true">Details ↗</span>
             <span className="sr-only" id={'summary-' + kit.id}>{kit.stack}. {kit.description}</span>
           </a>;
         }
         const { template, matches, preset } = entry;
         const score = starterQuality(template);
         return <div className="catalog-entry" key={template.id}>
-          <span className="catalog-gallery-media" data-starter={template.id}>
-            {template.presentation
-              ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
-              : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}
-            <ThumbnailRating score={score} id={`score-${template.id}`} />
-          </span>
           <button className="catalog-gallery-card" type="button" aria-pressed={template.id === selected}
             title={`Configure ${template.name}${score ? ' · Quality score ' + score.total + '/100' : ''}`}
-            aria-labelledby={`title-${template.id}`} aria-describedby={`summary-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ' match-'+template.id : ''}`}
+            aria-label={template.name} aria-describedby={`summary-${template.id} score-${template.id}${matches.length || top.has(template.id) ? ' match-'+template.id : ''}`}
             onClick={() => {
               setRecent([preset.id,...recent.filter(k=>k!==preset.id)].slice(0,3));
               onSelect(preset.id);
             }} disabled={busy}>
-            <span className="catalog-gallery-title" id={`title-${template.id}`}>{template.name}</span>
+            <span className="catalog-gallery-media" data-starter={template.id}>
+              {template.presentation
+                ? <span className="catalog-gallery-frame"><img src={siteHref(template.presentation.screenshot)} alt="" loading="lazy" decoding="async" /></span>
+                : <span className="catalog-gallery-symbol"><i /><i /><i /></span>}
+              <ThumbnailRating score={score} id={`score-${template.id}`} />
+            </span>
             <span className="sr-only" id={`summary-${template.id}`}>Configure starter. {template.description}</span>
-            {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={'match-'+template.id}>
-              {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
-              {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
           </button>
-          <a className="starter-detail-link" aria-label={'Details for ' + template.name} onClick={navigate}
+          <a className="catalog-gallery-title" aria-label={'Details for ' + template.name} onClick={navigate}
             href={routeHref('starter',preset.id===template.defaultConfiguration?{id:template.id}:{id:template.id,preset:preset.id})}>
-            Details <span aria-hidden="true">↗</span>
+            {template.name}
           </a>
+          {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={'match-'+template.id}>
+            {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
+            {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}
         </div>;
       })}
     </div></div>)}

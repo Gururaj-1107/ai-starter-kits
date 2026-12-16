@@ -48,6 +48,11 @@ function workspaceStatus(origin) {
   return 'GET ' + new URL('/api/v1/status', origin).href;
 }
 
+async function openProjectTools(page) {
+  await followHeader(page, 'Documentation');
+  await page.getByRole('link', { name: 'Troubleshoot or upgrade a project' }).click();
+}
+
 async function openWorkspaceTasks(page) {
   await followHeader(page, 'My workspace');
   const summary=page.locator('summary').filter({hasText:/^Project tasks for /});
@@ -250,22 +255,24 @@ test('project links stay in the desktop header and open from the mobile menu', {
   const open = header.getByRole('link', { name: 'Continue project', exact: true });
   const saved = header.getByRole('link', { name: 'My workspace', exact: true });
   const docs = header.getByRole('link', { name: 'Documentation', exact: true });
-  await open.waitFor();
+  await saved.waitFor();
+  assert.equal(await open.count(), 0);
   await page.evaluate(() => document.fonts.ready);
 
   for (const width of [1440, 1120, 1024, 900, 768]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await menu.isVisible(), false, `Desktop menu at ${width}px`);
-    const [wordmark, openLink, savedLink, docsLink] = await Promise.all([brand, open, saved, docs].map((link) => link.boundingBox()));
-    assert.ok(Math.abs(wordmark.y + wordmark.height / 2 - openLink.y - openLink.height / 2) < 2, `Project links row at ${width}px`);
-    assert.ok(openLink.x + openLink.width <= savedLink.x && savedLink.x + savedLink.width <= width, `Project links fit at ${width}px`);
-    assert.ok(docsLink.x + docsLink.width <= openLink.x || docsLink.y >= openLink.y + openLink.height, `Nav clears project links at ${width}px`);
+    const [wordmark, savedLink, docsLink] = await Promise.all([brand, saved, docs].map((link) => link.boundingBox()));
+    assert.ok(Math.abs(wordmark.y + wordmark.height / 2 - savedLink.y - savedLink.height / 2) < 2, `Project links row at ${width}px`);
+    assert.ok(savedLink.x + savedLink.width <= width, `Project links fit at ${width}px`);
+    assert.ok(docsLink.x + docsLink.width <= savedLink.x || docsLink.y >= savedLink.y + savedLink.height, `Nav clears project links at ${width}px`);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [link, path, heading] of [[open, 'open/', 'Open existing project'], [saved, 'saved/', 'Saved projects']]) {
+  for (const [link, path, heading] of [[docs, 'docs/', 'Documentation'], [saved, 'saved/', 'Saved projects']]) {
     assert.equal(await link.isVisible(), false);
     await menu.click();
+    assert.equal(await open.count(), 0);
     await link.click();
     await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
     assert.equal(page.url(), new URL(path, origin).href);
@@ -363,6 +370,47 @@ test('routed pages support deep links and setup fits desktop and phone layouts',
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(await screenshot.evaluate((button) => button === document.activeElement), true);
   assert.equal(onlyTab.pages().length, 1);
+});
+
+test('screenshots fit the viewport and keep the toolbar visible while zoomed', {timeout: 35000}, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined});
+  t.after(() => browser.close());
+  const page = await browser.newPage({reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);
+  for (const path of ['build/?configuration=resume-analyzer-local', 'starter/?id=grocery', 'starter/?id=solar']) {
+    await page.goto(origin + path);
+    const trigger = page.getByRole('button', {name:/Open full screenshot/});
+    const dialog = page.getByRole('dialog', {name:/Screenshot of/});
+    await trigger.click();
+    await dialog.locator('img').evaluate(img => img.decode());
+    for (const [width,height] of [[1136,692], [768,1024], [640,320], [390,844]]) {
+      await page.setViewportSize({width,height});
+      assert.ok(await dialog.evaluate(el => {
+        const image = el.querySelector('img').getBoundingClientRect();
+        const bounds = el.getBoundingClientRect();
+        return bounds.top > 0 && bounds.bottom < innerHeight && bounds.left > 0 && bounds.right < innerWidth &&
+          image.width > 0 && image.height > 0 && [el,el.querySelector('.screenshot-canvas')].every(node =>
+            node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight);
+      }), path + ' overflow at ' + width);
+    }
+    const close = dialog.getByRole('button',{name:'Close screenshot'});
+    const zoom = dialog.getByRole('button',{name:'Zoom in'});
+    const canvas = dialog.locator('.screenshot-canvas');
+    const before = await close.boundingBox();
+    await zoom.click();
+    assert.ok(await canvas.evaluate(el => { el.scrollTo(100,100); return el.scrollLeft > 0; }));
+    assert.deepEqual(await close.boundingBox(),before);
+    await dialog.getByRole('button',{name:'Fit screenshot'}).click();
+    assert.equal(await canvas.evaluate(el => el.scrollLeft + el.scrollTop),0);
+    await zoom.click();
+    await close.click();
+    await trigger.click();
+    await zoom.waitFor();
+    await page.mouse.click(2,2);
+    await dialog.waitFor({state:'hidden'});
+    assert.ok(await trigger.evaluate(button => button === document.activeElement));
+  }
 });
 
 test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
@@ -613,7 +661,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const custom = await stampProject(baseline);
   custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
   custom.set('notes.md', 'Keep the team checklist scopes.');
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const importPanel = page.getByRole('region', { name: 'Open existing project' });
   await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
   await importPanel.getByText('added (1)', { exact: true }).click();
@@ -704,7 +752,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
     const content = Array.from({ length: 15 }, (_, index) => createHash('sha512').update(`${name}${index}`).digest('hex')).join('\n');
     await writeFile(join(root, `${name}.txt`), content);
   }
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const panel = page.getByRole('region', { name: 'Open existing project' });
   const folderPicker = await page.evaluate(() => {
     const input = document.createElement('input');
@@ -767,7 +815,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   await page.reload();
   await page.setViewportSize({ width: 1280, height: 800 });
   await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   await reopen();
   await panel.getByText('Resume checkpoint', { exact: true }).click();
   await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
@@ -1067,7 +1115,7 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
   assert.match(plan, /## Setup checklist[\s\S]*- \[ \] Have the required tools ready[\s\S]*npm ci[\s\S]*npm test/);
   assert.doesNotMatch(plan, /No Docker/);
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
@@ -1604,7 +1652,7 @@ test('worker analysis recommends context, compares snapshots and stores decision
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   await page.goto(origin);
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const zip=value=>({name:'local.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([
     ['service.ts',"import './model'; export const service="+value],['model.ts','export const value=1;']
   ])))});
@@ -1757,6 +1805,8 @@ test('catalog categories share one responsive grid and uniform preview frames', 
   assert.ok(await standalone.count() > 0);
   assert.equal(await cards.getByRole('button').count() + await standalone.count(), await cards.count());
   assert.equal(await grids.getByRole('link').count(),await cards.count());
+  assert.equal(await cards.getByText(/^Details\s*↗/).count(), 0);
+  assert.equal(await grids.locator('a.catalog-gallery-title, a.standalone-card .catalog-gallery-title').count(), await cards.count());
   const ratings = cards.locator('.catalog-gallery-media .thumbnail-rating');
   assert.equal(await ratings.count() + await standalone.locator('.thumbnail-language').count(),await cards.count());
   for (const rating of await ratings.all()) {
@@ -1891,7 +1941,7 @@ test('catalog favorites persist by choice and comparison stays limited to three'
   await page.goto(origin+'catalog/');
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('calendar');
-  const links=page.locator('.catalog-entry .starter-detail-link');
+  const links=page.locator('.catalog-entry > a.catalog-gallery-title');
   assert.equal(await links.count(),2);
   const choose = async (index,save=false) => {
     await links.nth(index).click();
@@ -1951,7 +2001,7 @@ for(const [term,expected] of [['kanban','Hackathon Team'],['comments','Recruitme
    await page.getByRole('button', { name: 'Filters', exact: true }).click();
    await page.getByLabel('Capability or collection').selectOption(term);
    assert.equal(await page.locator('.catalog-entry').count(),2);
-   await page.locator('.catalog-gallery-card').filter({hasText:expected}).click();
+   await page.locator('.catalog-entry').filter({hasText:expected}).getByRole('button').click();
    assert.ok(new URL(page.url()).searchParams.get('configuration').includes(term));
  });
 }
@@ -2163,6 +2213,62 @@ for(const [id,person,add,finish,done] of [["exchange", "Borrower", "Check out", 
  }
 }
 
+test('workspace tasks only appear after opening a project in this tab', { timeout: 30_000 }, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(7000);
+  const panel = page.locator('summary').filter({ hasText: /^Project tasks for / });
+  await page.goto(origin);
+  await followHeader(page, 'My workspace');
+  await page.locator('#saved-heading').waitFor();
+  assert.equal(await panel.count(), 0);
+  await followHeader(page, 'Catalog');
+  await page.getByRole('searchbox', { name: 'Search starters' }).fill('Task Tracker');
+  await page.getByRole('button', { name: 'Task Tracker', exact: true }).click();
+  await page.locator('#configure-heading').waitFor();
+  await openWorkspaceTasks(page);
+  assert.equal(await panel.innerText(), 'Project tasks for Task Tracker');
+  await page.reload();
+  await page.locator('#saved-heading').waitFor();
+  assert.equal(await panel.count(), 0);
+});
+
+test('saved projects aligns sign-in and local versions on desktop and mobile',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({reducedMotion:'reduce'});
+ page.setDefaultTimeout(7000);
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:true,providers:[]}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:'null'}));
+ await page.goto(origin+'saved/');
+ const buttons=page.getByRole('region',{name:'Local test accounts'}).getByRole('button');
+ await buttons.first().waitFor();
+ assert.deepEqual(await buttons.allInnerTexts(),['User','Admin']);
+ const google=page.getByRole('button',{name:'Continue with Google'});
+ assert.ok(await google.isDisabled());
+ assert.equal(await google.evaluate(button=>document.getElementById(button.getAttribute('aria-describedby'))?.innerText),'Google sign-in is unavailable in this local preview.');
+ assert.equal(await page.locator('.workspace-account details').count(),0);
+ assert.doesNotMatch(await page.locator('.workspace-account').textContent(),/\.dev\.vars|STUDIO_5/);
+ const device=page.locator('summary').filter({hasText:'On this device'});
+ for(const width of [1440,320]){
+  await page.setViewportSize({width,height:800});
+  const cloud=await page.locator('.workspace-account').boundingBox();
+  const local=await device.boundingBox();
+  assert.ok(Math.abs(cloud.x-local.x)<=1 && Math.abs(cloud.width-local.width)<=2);
+  assert.ok(cloud.width<=800);
+  const roles=await buttons.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
+  assert.equal(roles.length,2);
+  assert.equal(new Set(roles).size,width===320?2:1);
+  await device.click();
+  await page.getByLabel('Version name').waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  await device.click();
+ }
+});
+
 test('local versions survive reload, backup and explicit restore',async t=>{
  const origin=await previewOrigin(t,'/ai-starter-kits/');
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
@@ -2189,6 +2295,8 @@ test('local versions survive reload, backup and explicit restore',async t=>{
  await page.getByText(/Invalid backup/).waitFor();
  await click('Open version');
  await page.locator('#configure-heading').waitFor();
+ await openWorkspaceTasks(page);
+ await page.getByLabel('Remaining task', { exact: true }).waitFor();
 });
 for(const [size,hours] of [[1,12],[4,24],[2,120]])test('Sprint plan for '+size+' people and '+hours+' hours',async t=>{
  const origin=await previewOrigin(t,'/ai-starter-kits/');
@@ -2511,6 +2619,34 @@ test('configuration previews, shared links and exports agree after changing a fe
   assert.equal(await panel.getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
 });
 
+test('dark surfaces follow the system until the visitor chooses a theme', async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({colorScheme:'dark',reducedMotion:'reduce'});
+  page.setDefaultTimeout(7000);
+  await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:false,providers:['google']}}));
+  await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:'null'}));
+  for(const [path,selector] of [['docs/','.docs-hero'],['community/','.community-hero'],['saved/','.google-login']]){
+    await page.goto(origin+path);
+    await page.locator('html[data-mode=night]').waitFor();
+    const colors=await page.locator(selector).evaluate(el=>{
+      const style=getComputedStyle(el);
+      return [style.backgroundColor,style.color].map(color=>color.match(/[\d.]+/g).map(Number));
+    });
+    const [background,foreground]=colors;
+    assert.ok(background.slice(0,3).every(channel=>channel<80) && background[3]!==0,selector);
+    assert.ok(foreground.slice(0,3).every(channel=>channel>150),selector);
+  }
+  await page.emulateMedia({colorScheme:'light'});
+  await page.locator('html[data-mode=day]').waitFor();
+  await page.getByRole('button',{name:'Dark theme'}).click();
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();
+  await page.locator('html[data-mode=night]').waitFor();
+});
+
 test('theme follows first preference, persists and stays usable in the mobile menu', async t=>{
   const origin=await previewOrigin(t);
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
@@ -2553,6 +2689,17 @@ test('account page shows verified identity and protects the remaining login on m
  await page.route('**/api/auth/revoke-other-sessions',r=>{sessions.pop();return r.fulfill({json:{status:true}})});
  await page.goto(origin+'login/');
  await page.getByText('Verified email',{exact:true}).waitFor();
+ const header=page.locator('.site-header');
+ const profile=header.getByLabel('Profile',{exact:true});
+ const dashboard=header.getByRole('link',{name:'Dashboard',exact:true});
+ for(const width of [1440,320]){
+   await page.setViewportSize({width,height:780});
+   assert.equal(await dashboard.count(),0);
+   await profile.click();
+   assert.equal(await dashboard.count(),1);
+   assert.equal(await dashboard.getAttribute('href'),origin+'dashboard/');
+   await profile.click();
+ }
  await page.getByText('Open community submissions').waitFor();
  await page.getByText('Sign out other devices').click();
  await page.getByText('1 active session').waitFor();

@@ -51,7 +51,7 @@ async function verify(browser,origin,kit,cwd){
   await page.locator('.configuration-summary .kit-stack svg').waitFor();
   assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
   await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
-  await page.getByText('Close screenshot').click();
+  await page.getByRole('button',{name:'Close screenshot'}).click();
   if(['solar','charge'].includes(kit.id)){
     const sample=page.locator('.stack-sample');
     await sample.locator('summary').click();
