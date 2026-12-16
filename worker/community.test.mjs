@@ -599,7 +599,7 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
 });
 
-test('mobile sample login offers only User and Admin with isolated accounts', {timeout:45000},async t=>{
+test('mobile login separates Google from the User and Admin sample accounts', {timeout:45000},async t=>{
  const preview=await startCommunityPreview({port:await availablePort(),repositories:true});
  t.after(()=>preview.close());
  const {chromium}=await import('../site/node_modules/playwright/index.mjs');
@@ -613,7 +613,10 @@ test('mobile sample login offers only User and Admin with isolated accounts', {t
    await page.goto(preview.origin+'/login/');
    const roles=page.getByRole('region',{name:'Local test accounts'});
    await roles.waitFor();
-   assert.deepEqual(await page.locator('.auth-options button').allInnerTexts(),['User','Admin']);
+   assert.deepEqual(await roles.getByRole('button').allInnerTexts(),['User','Admin']);
+   const google=page.getByRole('button',{name:'Continue with Google'});
+   assert.ok(await google.isDisabled());
+   assert.ok((await google.boundingBox()).y<(await roles.boundingBox()).y);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await roles.getByRole('button',{name:label,exact:true}).click();
    await page.getByText('My projects',{exact:true}).waitFor();

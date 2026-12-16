@@ -2205,7 +2205,10 @@ test('saved projects aligns sign-in and local versions on desktop and mobile',as
  await page.goto(origin+'saved/');
  const buttons=page.getByRole('region',{name:'Local test accounts'}).getByRole('button');
  await buttons.first().waitFor();
- assert.deepEqual(await page.locator('.auth-options button').allInnerTexts(),['User','Admin']);
+ assert.deepEqual(await buttons.allInnerTexts(),['User','Admin']);
+ const google=page.getByRole('button',{name:'Continue with Google'});
+ assert.ok(await google.isDisabled());
+ assert.equal(await google.evaluate(button=>document.getElementById(button.getAttribute('aria-describedby'))?.innerText),'Google sign-in is unavailable in this local preview.');
  assert.equal(await page.locator('.workspace-account details').count(),0);
  assert.doesNotMatch(await page.locator('.workspace-account').textContent(),/\.dev\.vars|STUDIO_5/);
  const device=page.locator('summary').filter({hasText:'On this device'});

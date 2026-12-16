@@ -11,8 +11,7 @@
  width:100%; min-height:3.2rem; border:1px solid #747775; border-radius:999px;
  font-size:1rem; text-decoration:none; font-weight:600; background:white; color:#1f1f1f;
 }
-.auth-providers:empty { display: none; }
-.auth-providers:empty + .sample-logins { border-top: 0; padding-top: 0; }
+.auth-options button.google-login:disabled{opacity:.8;cursor:not-allowed}
 .google-login:hover:not(:disabled){background:#f3f6ff;border-color:var(--accent)}
 .auth-options .local-google-note,.sample-logins p{font-size:.83rem;text-align:center}
 .sample-logins{border-top:1px solid var(--line);margin-top:.45rem;padding-top:1rem;display:grid;gap:.6rem}

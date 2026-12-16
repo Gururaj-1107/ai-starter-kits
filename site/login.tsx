@@ -39,9 +39,12 @@ export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
  {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener" aria-describedby={googleNoteId}>
    <GoogleMark/>Open Google sign-in</a>:
-   !demo&&providers.includes('google')&&<button type="button" className="google-login" disabled={busy}
+   (demo||providers.includes('google'))&&<button type="button" className="google-login" disabled={busy||demo}
+   aria-describedby={demo?googleNoteId:undefined}
    onClick={()=>login('google')}><GoogleMark/>Continue with Google</button>}
- {localGoogle&&<p id={googleNoteId} className="local-google-note">Opens a separate workspace in a new tab.</p>}
+ {demo&&<p id={googleNoteId} className="local-google-note">
+   {localGoogle?'Opens a separate workspace in a new tab.':'Google sign-in is unavailable in this local preview.'}
+ </p>}
  {!demo&&providers.includes('github')&&<button type="button" className="secondary" disabled={busy}
    onClick={()=>login('github')}>Continue with GitHub</button>}
  {error&&<p role="alert">{error}</p>}
