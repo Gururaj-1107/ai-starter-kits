@@ -466,8 +466,7 @@ function App() {
             taskAreas={(configurationId) => reviewContext(catalog.resolve(configurationId))} />
         </Suspense>
       </div>}
-      {route.page === 'saved' && <>
-        {identity.user&&<a href={routeHref('dashboard')} onClick={navigate}>Open my dashboard</a>}
+      {route.page === 'saved' && <div className="saved-page">
         {savedPlan&&<p>Saving the reviewed blueprint for {savedPlan.name}. <button onClick={()=>go(routeHref('plan'))}>Return to plan</button></p>}
         <Workspace key={identity.user?.id||identity.mode} readyToSave={Boolean(savedPlan)||!needsReview} exporting={Boolean(busy)} onLocalExport={savedPlan?async()=>{
           const {downloadArchive}=await import('./archive.mjs');
@@ -483,7 +482,7 @@ function App() {
               previewTask, downloadTask, estimateTokens, setTaskBudget, setTaskExcerpts }} />}
         <LocalShelf catalog={catalog} draft={workspaceDraft} onOpen={openDraft} readyToSave={Boolean(savedPlan)||!needsReview}/>
         {error && <p className="error" role="alert">{error}</p>}
-      </>}
+      </div>}
     </Suspense></main>
     <footer>
       {route.page === 'build' && <a href={feedback.href}>Give feedback on this configuration</a>}

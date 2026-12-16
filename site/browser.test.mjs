@@ -2192,6 +2192,34 @@ test('workspace tasks only appear after opening a project in this tab', { timeou
   assert.equal(await panel.count(), 0);
 });
 
+test('saved projects aligns sign-in and local versions on desktop and mobile',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({reducedMotion:'reduce'});
+ page.setDefaultTimeout(7000);
+ await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:true,providers:[]}}));
+ await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:'null'}));
+ await page.goto(origin+'saved/');
+ const buttons=page.getByRole('region',{name:'Local test accounts'}).getByRole('button');
+ await buttons.first().waitFor();
+ const device=page.locator('summary').filter({hasText:'On this device'});
+ for(const width of [1440,320]){
+  await page.setViewportSize({width,height:800});
+  const cloud=await page.locator('.workspace-account').boundingBox();
+  const local=await device.boundingBox();
+  assert.ok(Math.abs(cloud.x-local.x)<=1 && Math.abs(cloud.width-local.width)<=2);
+  assert.ok(cloud.width<=800);
+  const roles=await buttons.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
+  assert.equal(roles.length,3);
+  assert.equal(new Set(roles).size,width===320?3:1);
+  await device.click();
+  await page.getByLabel('Version name').waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  await device.click();
+ }
+});
+
 test('local versions survive reload, backup and explicit restore',async t=>{
  const origin=await previewOrigin(t,'/ai-starter-kits/');
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});

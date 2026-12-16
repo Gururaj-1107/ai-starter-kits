@@ -12,7 +12,13 @@ function GoogleMark(){
  </svg>
 }
 
-export function SignIn({done}:{done?:()=>void}){
+const sampleIcons = {
+ developer: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+ contributor: 'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
+ maintainer: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-3.5 10 2.5 2.5 4.5-5',
+};
+
+export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  const {providers,demo,mode}=useIdentity();
  const localGoogle=demo&&location.origin==='http://127.0.0.1:4181'&&document.querySelector('[data-oauth-preview]');
  const [busy,set]=useState(false),[error,warn]=useState('');
@@ -28,6 +34,8 @@ export function SignIn({done}:{done?:()=>void}){
   try{await action();done?.()}catch(e){warn((e as Error).message)}finally{set(false)}
  }
  return <div className="auth-options">
+ {intro}
+ <div className="auth-providers">
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
  {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener">
    <GoogleMark/>Open Google sign-in</a>:
@@ -42,20 +50,22 @@ export function SignIn({done}:{done?:()=>void}){
     Continue with {blocked==='google'?'Google':'GitHub'} in this tab
   </button>
  </>}
- {demo&&<>
-   {localGoogle?<p className="local-google-note">Google opens a separate local workspace in a new tab.</p>:
-   <details className="local-google-note"><summary>Google setup required for this preview</summary>
+ {demo&&(localGoogle?<p className="local-google-note">Google opens a separate local workspace in a new tab.</p>:
+   <details className="local-google-note"><summary>Google setup required</summary>
      <p>Use a dedicated Google web client on localhost. Save its JSON in worker/.dev.vars.google.json and restart the full preview. See docs/STUDIO_5.md.</p>
-   </details>}
+   </details>)}
+ </div>
+ {demo&&
    <section className="sample-logins" aria-label="Local test accounts">
     <strong>Try a sample account</strong>
-    <div>{['developer','contributor','maintainer'].map(role=>
+    <div>{Object.entries(sampleIcons).map(([role,path])=>
      <button key={role} type="button" aria-label={'Try as '+role} disabled={busy}
       onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>
+      {intro&&<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d={path}/></svg>}
       {'Try as '+role}</button>)}</div>
     <p>Sample data resets when the preview stops.</p>
    </section>
- </>}
+ }
  {busy&&<p role="status">Waiting for sign-in...</p>}
  {mode==='unavailable'&&<><p>Cloud accounts are unavailable on this copy.</p>
  {location.hostname.endsWith('.github.io')||location.hostname==='127.0.0.1'||location.hostname==='localhost'?<a href="https://starter-kits.starter-kits-worker.workers.dev/login/">Log in on hosted Starter Kits</a>:null}</>}

@@ -205,3 +205,7 @@ Node 24.23.0 passed the site build, benchmark, 76 root tests, 13 targeted Phase 
 ## Profile navigation
 
 Dashboard appears once in the signed-in profile dropdown. The build, four focused browser tests and both Worker project tests passed. See the [navigation handoff](context/2026-12-16-profile-navigation.md).
+
+## Saved projects layout
+
+The site build, seven focused browser tests and both Worker project tests passed. See the [workspace handoff](context/2026-12-16-saved-layout.md).

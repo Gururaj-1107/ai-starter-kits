@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import type { ProjectDraft } from './builder';
-import {useIdentity,logout,workspaceRequest as api} from './session';
+import {useIdentity,workspaceRequest as api} from './session';
 import {SignIn} from './login';
+import './workspace.css';
 
 type Summary = { id: string; title: string; version: number; updatedAt: number };
 type Saved = Summary & { draft: ProjectDraft };
@@ -59,20 +60,25 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
     }).finally(() => setBusy(false));
   }
 
-  return <section className="configure workspace-account" aria-labelledby="saved-heading">
+  const cloudIntro = <div className="saved-intro">
+      <svg className="saved-icon" aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M6 19a5 5 0 0 1-.65-9.96A7 7 0 0 1 19 10a4.5 4.5 0 0 1-.5 9Z"/>
+      </svg>
+      <div><h2>Cloud projects</h2>
+        <p>{mode === 'ready'
+          ? 'Saving uploads your brief and reviewed tasks to your private workspace.'
+          : 'Sign in to save drafts and open them on any device.'}</p>
+      </div>
+    </div>;
+
+  return <section className="workspace-account" aria-labelledby="saved-heading">
     <h1 id="saved-heading" tabIndex={-1}>Saved projects</h1>
+    <div className="saved-panel">
     {mode === 'checking' && <p role="status">Checking the workspace…</p>}
-    {mode === 'unavailable' && <p>Saved projects are unavailable here. You can build and download projects in this browser.</p>}
-    {mode === 'anonymous' && <>
-      <p>Sign in to save drafts and open them on another device.</p>
-      <SignIn/>
-    </>}
+    {mode === 'unavailable' && <p>Cloud projects are unavailable here. You can still save and download projects in this browser.</p>}
+    {mode === 'anonymous' && <SignIn intro={cloudIntro}/>}
     {mode === 'ready' && <>
-      <p>Saving uploads the current brief and reviewed tasks to your private workspace.</p>
-      <button className="secondary" disabled={busy} onClick={() => perform(async () => {
-        await logout();
-        setItems([]); setSelected(null); setRevisions([]); setTitle(''); setMode('anonymous');
-      })}>Sign out</button>
+      {cloudIntro}
       <form onSubmit={(event) => {
         event.preventDefault();
         perform(async () => {
@@ -86,12 +92,12 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
         <button className="primary" disabled={busy || !readyToSave}>{selected ? 'Save current draft as a new version' : 'Save current draft'}</button>
         {selected && <button type="button" className="secondary" disabled={busy} onClick={() => { setSelected(null); setRevisions([]); setTitle(''); }}>Save separately</button>}
       </form>
-      <ul>{items.map((item) => <li key={item.id}>
+      {items.length > 0 && <ul>{items.map((item) => <li key={item.id}>
         <button className="secondary" disabled={busy} onClick={() => perform(async () => {
           const saved = await api<Saved>(`v1/projects/${item.id}`);
           await open(saved); onOpen(saved.draft);
         })}>Open {item.title} · v{item.version}</button>
-      </li>)}</ul>
+      </li>)}</ul>}
       {selected && <>
         <h3>Versions of {selected.title}</h3>
         <ul>{revisions.map((revision) => <li key={revision.version}>{revision.title} · v{revision.version}{revision.version !== selected.version &&
@@ -115,5 +121,6 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
       <button type="button" className="secondary" disabled={busy || exporting || !readyToSave}
         onClick={onLocalExport}>{exporting ? 'Preparing project…' : 'Download work locally'}</button>
     </div>}
+    </div>
   </section>;
 }

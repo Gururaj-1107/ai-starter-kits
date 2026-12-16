@@ -47,12 +47,25 @@ export default function LocalShelf({catalog,draft,onOpen,readyToSave}){
   catch{say('Could not update. Check browser storage and the 50 version, 2 MB limit.')}
  }
  useEffect(()=>{void update()},[]);
- return <details className="arc-block"><summary>On this device / {items.length} versions</summary>
+ return <details className="saved-panel saved-device">
+ <summary>
+  <svg className="saved-icon" aria-hidden="true" viewBox="0 0 24 24">
+   <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/>
+  </svg>
+  <span>On this device<small>Save in this browser without signing in.</small></span>
+  <span className="saved-count">{items.length} {items.length===1?'version':'versions'}</span>
+  <svg className="saved-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+ </summary>
+ <div className="saved-local">
  <p>Save the current plan or brief and prompts in this browser. Backups include these details. Keep private data out.</p>
+ <div className="saved-fields">
  <label>Version name<input maxLength={80} value={title} onChange={e=>name(e.target.value)}/></label>
  <label>Collection<input maxLength={50} value={collection} onChange={e=>group(e.target.value)}/></label>
- <button disabled={!readyToSave||!title.trim()} onClick={()=>update(rows=>[{id:crypto.randomUUID(),title,collection,saved:new Date().toISOString(),draft},...rows])}>Save local version</button>
- <button disabled={!items.length} onClick={()=>downloadArchive(JSON.stringify(items),'starter-versions.json','application/json')}>Back up versions</button>
+ </div>
+ <div className="action-row">
+ <button className="primary" disabled={!readyToSave||!title.trim()} onClick={()=>update(rows=>[{id:crypto.randomUUID(),title,collection,saved:new Date().toISOString(),draft},...rows])}>Save local version</button>
+ <button className="secondary" disabled={!items.length} onClick={()=>downloadArchive(JSON.stringify(items),'starter-versions.json','application/json')}>Back up versions</button>
+ </div>
  <label>Restore backup<input type="file" accept=".json" onChange={async e=>{
    const file=e.target.files[0];e.target.value='';if(!file)return;
    try{
@@ -73,8 +86,11 @@ export default function LocalShelf({catalog,draft,onOpen,readyToSave}){
  <p role="status">{message}</p>
  {items.map(item=><article key={item.id}><h3>{item.title}</h3>
  <p>{item.collection||'Personal'} / {item.draft.configuration} / {new Date(item.saved).toLocaleString()}</p>
- <button onClick={()=>onOpen(item.draft)}>Open version</button>
- <button onClick={()=>{if(confirm('Delete this local version?'))update(rows=>rows.filter(r=>r.id!==item.id))}}>Delete version</button>
+ <div className="action-row">
+ <button className="secondary" onClick={()=>onOpen(item.draft)}>Open version</button>
+ <button className="text-button" onClick={()=>{if(confirm('Delete this local version?'))update(rows=>rows.filter(r=>r.id!==item.id))}}>Delete version</button>
+ </div>
  </article>)}
+ </div>
  </details>
 }
