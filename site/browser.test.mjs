@@ -372,6 +372,47 @@ test('routed pages support deep links and setup fits desktop and phone layouts',
   assert.equal(onlyTab.pages().length, 1);
 });
 
+test('screenshots fit the viewport and keep the toolbar visible while zoomed', {timeout: 35000}, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined});
+  t.after(() => browser.close());
+  const page = await browser.newPage({reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);
+  for (const path of ['build/?configuration=resume-analyzer-local', 'starter/?id=grocery', 'starter/?id=solar']) {
+    await page.goto(origin + path);
+    const trigger = page.getByRole('button', {name:/Open full screenshot/});
+    const dialog = page.getByRole('dialog', {name:/Screenshot of/});
+    await trigger.click();
+    await dialog.locator('img').evaluate(img => img.decode());
+    for (const [width,height] of [[1136,692], [768,1024], [640,320], [390,844]]) {
+      await page.setViewportSize({width,height});
+      assert.ok(await dialog.evaluate(el => {
+        const image = el.querySelector('img').getBoundingClientRect();
+        const bounds = el.getBoundingClientRect();
+        return bounds.top > 0 && bounds.bottom < innerHeight && bounds.left > 0 && bounds.right < innerWidth &&
+          image.width > 0 && image.height > 0 && [el,el.querySelector('.screenshot-canvas')].every(node =>
+            node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight);
+      }), path + ' overflow at ' + width);
+    }
+    const close = dialog.getByRole('button',{name:'Close screenshot'});
+    const zoom = dialog.getByRole('button',{name:'Zoom in'});
+    const canvas = dialog.locator('.screenshot-canvas');
+    const before = await close.boundingBox();
+    await zoom.click();
+    assert.ok(await canvas.evaluate(el => { el.scrollTo(100,100); return el.scrollLeft > 0; }));
+    assert.deepEqual(await close.boundingBox(),before);
+    await dialog.getByRole('button',{name:'Fit screenshot'}).click();
+    assert.equal(await canvas.evaluate(el => el.scrollLeft + el.scrollTop),0);
+    await zoom.click();
+    await close.click();
+    await trigger.click();
+    await zoom.waitFor();
+    await page.mouse.click(2,2);
+    await dialog.waitFor({state:'hidden'});
+    assert.ok(await trigger.evaluate(button => button === document.activeElement));
+  }
+});
+
 test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });

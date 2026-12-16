@@ -235,3 +235,7 @@ The site build and 18 focused browser, workspace and Worker tests passed. See th
 ## Google sign-in option
 
 The site build and nine checks passed. See the [Google option handoff](context/2026-12-16-google-option.md) for the local registration dependency.
+
+## Screenshot viewer
+
+The site build, four focused browser tests and 237 screenshot layout checks passed. See the [viewer handoff](context/2026-12-16-screenshot-viewer.md).
