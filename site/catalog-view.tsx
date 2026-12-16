@@ -327,7 +327,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
     <div className="page-turn" key={currentPage}>
     {shelves.map(({ label, cards }) => <div className="catalog-shelf" key={label}>
-    {label && <h3>{label}</h3>}
+    {label && <h2>{label}</h2>}
     <div className="catalog-gallery-grid">
       {cards.map(entry => {
         if ('kit' in entry) {

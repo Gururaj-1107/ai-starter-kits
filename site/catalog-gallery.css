@@ -137,8 +137,23 @@
 @media (prefers-reduced-motion: no-preference) {
   .catalog-gallery-facets { animation: panel-in .2s var(--ease); }
 }
-.catalog-shelf + .catalog-shelf { margin-top: 1.25rem; }
-.catalog-shelf h3 { margin: .85rem 0 .55rem; }
+.catalog-shelf + .catalog-shelf { margin-top: clamp(2rem, 3.5vw, 3rem); }
+.catalog-shelf > h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+  color: var(--accent);
+  font: 700 .875rem/1.4 Geist, system-ui, sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.catalog-shelf > h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
 .brief-review, .task-preview { border: 1px solid var(--line, #d9d9d9); border-radius: .65rem; padding: .9rem; margin-block: 1rem; }
 .handoff .task-preview { min-width: 0; background: var(--panel); }
 .handoff .task-preview select { width: 100%; margin-block: .3rem; }

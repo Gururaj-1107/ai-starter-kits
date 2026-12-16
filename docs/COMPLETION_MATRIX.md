@@ -219,3 +219,7 @@ The site build, nine focused browser checks and both Worker project tests passed
 ## Catalog titles
 
 The site build and 12 focused browser tests passed. See the [catalog handoff](context/2026-12-16-catalog-titles.md) for thumbnail and title navigation.
+
+## Category headings
+
+The site build and four focused catalog browser tests passed. See the [category heading review](context/2026-12-16-category-headings.md) for viewport checks.
