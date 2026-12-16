@@ -191,3 +191,7 @@ Owner confirmed real Google consent reached the personal workspace on localhost.
 The site fades in incoming pages, live demos, catalog pages and Project Architect steps over 640 ms. Reduced motion skips the transitions. Navigation retains cached pages, including the search field on Back. Vite shares navigation styles across the site and the separate live demo style scope.
 
 Node 24.23.0 passed the site build, 76 root tests, benchmark check and 13 targeted Phase 2 tests. Chrome checked desktop and mobile navigation, pagination, history, reduced motion and the Grocery demo. The full Docker export suite was not run.
+
+## Workspace task visibility on work/vaidy
+
+The workspace hides project tasks until a starter is opened. Mobile browser coverage checks a fresh workspace, selecting Task Tracker and reloading. The local version test verifies that restoring a project restores access to its tasks. All 13 targeted Phase 2 tests, 76 root tests, two worker project tests, the site build and the benchmark passed. See the [workspace handoff](context/2026-12-16-workspace-tasks.md).

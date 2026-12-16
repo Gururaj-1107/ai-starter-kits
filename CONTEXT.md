@@ -1,6 +1,6 @@
 # Starter Kits | session recovery
 
-Open the [latest handoff](docs/context/2026-12-15-accounts.md) after each reset. Treat the checkout, remote history and test logs as authoritative. A plan or a local commit alone does not establish a merge or public deployment.
+Open the [latest handoff](docs/context/2026-12-16-workspace-tasks.md) after each reset. Treat the checkout, remote history and test logs as authoritative. A plan or a local commit alone does not establish a merge or public deployment.
 
 1. Read [project boundaries](PROJECT_CONTEXT.md), [current goal](docs/ACTIVE_GOAL.md), [engineering map](docs/ENGINEERING_CONTEXT.md) and the newest entry in [test evidence](docs/COMPLETION_MATRIX.md).
 2. Run `git status -sb`, `git log -1 --oneline`, `git fetch origin`, `git branch -r --no-merged main`, `gh pr list` and `node catalog/context-check.mjs`. Preserve uncommitted work. Inspect any open owner review before starting another one.

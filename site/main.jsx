@@ -474,7 +474,7 @@ function App() {
           downloadArchive(JSON.stringify(savedPlan,null,2),savedPlan.slug+'.blueprint.json','application/json');
         }:download}
           draft={workspaceDraft} onOpen={openDraft} />
-        {!savedPlan && <WorkspaceTasks resolved={resolved} projectName={projectName} busy={busy} navigate={navigate}
+        {visited.has('build') && !savedPlan && <WorkspaceTasks resolved={resolved} projectName={projectName} busy={busy} navigate={navigate}
             focusTask={route.url.hash === '#project-tasks'}
             editor={{ tasks, taskText, taskChecks, contexts, selectedArea, editingTask, checks, checksInvalid, needsReview, canPrefillTask, taskBudget, taskExcerpts,
               guide, estimate, selectedPromptIndex, promptPreview, handoffKey }}

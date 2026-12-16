@@ -2163,6 +2163,28 @@ for(const [id,person,add,finish,done] of [["exchange", "Borrower", "Check out", 
  }
 }
 
+test('workspace tasks only appear after opening a project in this tab', { timeout: 30_000 }, async t => {
+  const origin = await previewOrigin(t);
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(7000);
+  const panel = page.locator('summary').filter({ hasText: /^Project tasks for / });
+  await page.goto(origin);
+  await followHeader(page, 'My workspace');
+  await page.locator('#saved-heading').waitFor();
+  assert.equal(await panel.count(), 0);
+  await followHeader(page, 'Catalog');
+  await page.getByRole('searchbox', { name: 'Search starters' }).fill('Task Tracker');
+  await page.getByRole('button', { name: 'Task Tracker', exact: true }).click();
+  await page.locator('#configure-heading').waitFor();
+  await openWorkspaceTasks(page);
+  assert.equal(await panel.innerText(), 'Project tasks for Task Tracker');
+  await page.reload();
+  await page.locator('#saved-heading').waitFor();
+  assert.equal(await panel.count(), 0);
+});
+
 test('local versions survive reload, backup and explicit restore',async t=>{
  const origin=await previewOrigin(t,'/ai-starter-kits/');
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
@@ -2189,6 +2211,8 @@ test('local versions survive reload, backup and explicit restore',async t=>{
  await page.getByText(/Invalid backup/).waitFor();
  await click('Open version');
  await page.locator('#configure-heading').waitFor();
+ await openWorkspaceTasks(page);
+ await page.getByLabel('Remaining task', { exact: true }).waitFor();
 });
 for(const [size,hours] of [[1,12],[4,24],[2,120]])test('Sprint plan for '+size+' people and '+hours+' hours',async t=>{
  const origin=await previewOrigin(t,'/ai-starter-kits/');
