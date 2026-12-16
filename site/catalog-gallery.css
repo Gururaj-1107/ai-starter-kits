@@ -179,13 +179,6 @@
 }
 .catalog-recent button { overflow-wrap: anywhere; }
 
-:root[data-mode="night"] .catalog-gallery .brief-form {
-  background: var(--surface);
-  border-color: var(--line);
-}
-:root[data-mode="night"] .catalog-gallery .brief-form textarea { border-color: var(--line); }
-:root[data-mode="night"] .catalog-gallery .brief-form textarea::placeholder { color: var(--muted); }
-
 .catalog-gallery-feedback { margin-block: .45rem 1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .75rem; color: var(--muted); background: var(--panel); }
 
 .catalog-gallery-grid {

@@ -211,3 +211,7 @@ Dashboard appears once in the signed-in profile dropdown. The build, four focuse
 The site build, seven focused browser tests and both Worker project tests passed. See the [workspace handoff](context/2026-12-16-saved-layout.md).
 
 The follow-up removed Google setup instructions from preview screens. The site build, four focused browser tests including mobile sample logins and both Worker project tests passed.
+
+## Dark mode
+
+The site build, nine focused browser checks and both Worker project tests passed. See the [theme handoff](context/2026-12-16-dark-mode.md) for desktop and mobile coverage.

@@ -377,7 +377,6 @@ input::placeholder, textarea::placeholder { color: #686674; }
 .stack-local { color: #348147; }
 .stack-docker-compose { color: #156be1; }
 .stack-local-ai { color: #a44b39; }
-:root[data-mode="night"] .stack-icon { filter: brightness(1.55); }
 @container (min-width: 16rem) and (max-width: 22rem) {
   .tech-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .5rem; }
   .tech-stack > div { padding-left: 2rem; }
@@ -541,24 +540,6 @@ footer a { color: var(--muted); }
 .intelligence input {max-width:100%; min-width:0;}
 .intelligence summary:focus-visible {outline:2px solid currentColor;}
 
-:root[data-mode="night"]:not([data-live-demo]) {
-  color-scheme: dark;
-  --page:#121818; --surface:#182020; --panel:#1c2526; --panel-raised:#253030;
-  --text:#f1f5ef; --muted:#bfccc9; --line:#495654; --accent:#b2a2ff;
-  --accent-hover:#d3cbff; --accent-ink:#151422; --accent-soft:#352f52;
-  --notice:#9ce5b9; --danger:#ffadbd;
-}
-:root[data-mode="night"] .landing-hero { --hero-ink:#edf5f0; --hero-accent:#94e8b2; }
-:root[data-mode="night"] :is(input,textarea,select):not([type=checkbox],[type=radio]) {background:var(--panel);color:var(--text)}
-
-
-:root[data-mode="night"] :is(.arc-info,.landing-overview,.brief-form,.handoff[open],.landing-overview-link:hover,.walkthrough-steps button:hover) {
-  background:var(--panel-raised);border-color:var(--line);
-}
-:root[data-mode="night"] .site-header .site-login {background:var(--accent);color:var(--accent-ink)}
-:root[data-mode="night"] :is(input,textarea)::placeholder {color:var(--muted)}
-
-
 .account-menu{position:relative;z-index:12}
 .account-menu summary{cursor:pointer;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);border-radius:50%;width:2.5rem;height:2.5rem;font-weight:700}
 .account-menu>div{position:absolute;max-height:calc(100dvh - 7rem);overflow:auto;right:0;top:3rem;display:grid;width:min(15rem,70vw);background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1rem;gap:.85rem;overflow-wrap:anywhere;box-shadow:0 15px 40px #0002}
@@ -568,5 +549,3 @@ footer a { color: var(--muted); }
 .site-actions .theme-switch {padding:.45rem;min-width:2.35rem;min-height:2.35rem;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:2rem}
 .theme-switch span {display:none}
 @media(max-width:45rem){.theme-switch span{display:inline;font-size:.82rem}}
-:root[data-mode="night"] .landing-actions .landing-cta:hover{color:#15281f}
-:root[data-mode="night"] .walkthrough-screen {background:var(--surface)}

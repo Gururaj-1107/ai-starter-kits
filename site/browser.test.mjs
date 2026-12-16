@@ -2575,6 +2575,34 @@ test('configuration previews, shared links and exports agree after changing a fe
   assert.equal(await panel.getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
 });
 
+test('dark surfaces follow the system until the visitor chooses a theme', async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({colorScheme:'dark',reducedMotion:'reduce'});
+  page.setDefaultTimeout(7000);
+  await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:true,providers:[]}}));
+  await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:'null'}));
+  for(const [path,selector] of [['docs/','.docs-hero'],['community/','.community-hero'],['saved/','.google-login']]){
+    await page.goto(origin+path);
+    await page.locator('html[data-mode=night]').waitFor();
+    const colors=await page.locator(selector).evaluate(el=>{
+      const style=getComputedStyle(el);
+      return [style.backgroundColor,style.color].map(color=>color.match(/[\d.]+/g).map(Number));
+    });
+    const [background,foreground]=colors;
+    assert.ok(background.slice(0,3).every(channel=>channel<80) && background[3]!==0,selector);
+    assert.ok(foreground.slice(0,3).every(channel=>channel>150),selector);
+  }
+  await page.emulateMedia({colorScheme:'light'});
+  await page.locator('html[data-mode=day]').waitFor();
+  await page.getByRole('button',{name:'Dark theme'}).click();
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.emulateMedia({colorScheme:'light'});
+  await page.reload();
+  await page.locator('html[data-mode=night]').waitFor();
+});
+
 test('theme follows first preference, persists and stays usable in the mobile menu', async t=>{
   const origin=await previewOrigin(t);
   const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
