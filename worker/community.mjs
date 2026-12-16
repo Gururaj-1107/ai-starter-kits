@@ -153,7 +153,7 @@ async function createDraft(sql, request, user) {
   const { manifest, title, description, category, demoUrl, sourceUrl, screenshotCount } = input;
   const listing = await sql(`INSERT INTO community_listings(id,owner_id,slug,author) VALUES(?,?,?,?)
     ON CONFLICT(owner_id,slug) DO UPDATE SET slug=excluded.slug RETURNING id`,
-    crypto.randomUUID(), user.id, manifest.slug, (user.name?.trim() || 'Community contributor').slice(0, 100)).first();
+    crypto.randomUUID(), user.id, manifest.slug, (user.name?.trim() || 'Community creator').slice(0, 100)).first();
   const versions = await sql(`SELECT version FROM community_submissions WHERE listing_id=? AND status='published'`, listing.id).all();
   if (versions.results.some(({ version }) => compareVersions(manifest.version, version) <= 0)) {
     fail(409, 'Choose a version newer than the published release.');
@@ -321,7 +321,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (!updated) conflict();
       return json(updated);
     }
-    if (row.ownerId !== user.id) fail(403, 'Only the contributor can change this submission.');
+    if (row.ownerId !== user.id) fail(403, 'Only the creator can change this submission.');
     if (action === 'submit' && method === 'POST') {
       const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?
         WHERE id=? AND status='draft' AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1

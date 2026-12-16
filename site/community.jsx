@@ -370,7 +370,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           })}>Sign out</button>
         </> : (session?.githubSignIn||session?.googleSignIn) && <SignIn/>}
         {demoSignIn && !session.signedIn && <>
-          <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('contributor')}>Continue as demo contributor</button>
+          <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('contributor')}>Continue as a demo creator</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => signInToPreview('maintainer')}>Continue as demo maintainer</button>
         </>}
       </div>
@@ -445,7 +445,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           <Review key={detail.submission.id} detail={detail} busy={busy} backfill={detail.submission.isPublic} onDecision={(data) => perform(async () => {
             await api(`/submissions/${detail.submission.id}/review`, { method: 'POST', data });
             await openPanel('queue');
-            const messages = { approve: 'Template and quality score published.', score_published: 'Quality score published.', request_changes: 'Feedback sent to the contributor.' };
+            const messages = { approve: 'Template and quality score published.', score_published: 'Quality score published.', request_changes: 'Feedback sent to the creator.' };
             setMessage(messages[data.decision]);
           })} />}
         {detail.reviewing && detail.submission.status === 'published' &&

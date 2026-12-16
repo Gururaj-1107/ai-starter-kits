@@ -49,7 +49,7 @@ export default function Repositories(){
  <p>Share a tested project, earn a reviewed listing and link directly to your source. Published work gets a shareable portfolio. ZIP request counts measure clicks, not installations.</p>
  <div className="arc-actions">
  {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
- {user&&<><button onClick={()=>change('mine')}>My contributions</button>
+ {user&&<><button onClick={()=>change('mine')}>My templates</button>
  {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
@@ -75,7 +75,7 @@ export default function Repositories(){
  {data.entries.map(row=>{
   const git='https://github.com/'+row.repo;
   const decide=(action,more={})=>{
-    const note=prompt('Decision note for the contributor');
+    const note=prompt('Decision note for the creator');
     if(note?.trim())post('decision',{action,revision:row.revision,note,...(row.liveSha?{updateSha:row.sha}:{}),...more},row.id);
   };
   return <article className="arc-block" key={row.id}>

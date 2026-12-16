@@ -12,11 +12,11 @@ function GoogleMark(){
  </svg>
 }
 
-const sampleIcons = {
- developer: 'm7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
- contributor: 'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
- maintainer: 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-3.5 10 2.5 2.5 4.5-5',
-};
+const sampleAccounts = [
+ {role:'developer', label:'member', path:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'},
+ {role:'contributor', label:'creator', path:'M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5'},
+ {role:'maintainer', label:'maintainer', path:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-3.5 10 2.5 2.5 4.5-5'},
+];
 
 export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  const {providers,demo,mode}=useIdentity();
@@ -58,11 +58,11 @@ export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  {demo&&
    <section className="sample-logins" aria-label="Local test accounts">
     <strong>Try a sample account</strong>
-    <div>{Object.entries(sampleIcons).map(([role,path])=>
-     <button key={role} type="button" aria-label={'Try as '+role} disabled={busy}
+    <div>{sampleAccounts.map(({role,label,path})=>
+     <button key={role} type="button" disabled={busy}
       onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>
       {intro&&<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d={path}/></svg>}
-      {'Try as '+role}</button>)}</div>
+      Try as a {label}</button>)}</div>
     <p>Sample data resets when the preview stops.</p>
    </section>
  }
@@ -117,7 +117,7 @@ function Settings(){
  </section>}
  <p role="status">{busy?'Updating your account...':message}</p>
  {loaded&&!demo&&<section>
-   <h2>Contribute a starter</h2>
+   <h2>Share a template</h2>
    {github&&user?.emailVerified?<><p>GitHub connected. Submit a public commit for maintainer review.</p>
     <a href={routeHref('community')}>Open community submissions</a></>:
     <p>{github?'Verify your email with your provider first.':providers.includes('github')?'Connect GitHub above to submit a public repository.':'GitHub is unavailable on this preview.'} You can still download and save projects.</p>}

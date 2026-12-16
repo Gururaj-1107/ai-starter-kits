@@ -19,13 +19,13 @@ The checked-in Worker configuration uses a placeholder database ID for local dev
 
 The repository-reviewed catalog serves ZIPs as static files on both site variants. It works without D1, R2, or sign-in. Keep direct uploads disabled under the zero-spend release policy.
 
-From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/community/). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
+From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/community/). Use the sample creator to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
 
 ## Repository updates
 
 Apply D1 migration `0010_repository_updates.sql` after `0009_repositories.sql` before releasing the updated Worker. The local full preview applies both to a disposable database. The migration adds a private proposal to a listing and records the proposed commit in the revision history.
 
-Authors use **Community → My contributions → Submit update** to submit a new commit from the same repository. The author needs the same verified GitHub connection as for an initial submission. Maintainers review the proposed commit and confirm the matching successful Actions run. Public downloads keep using the last approved commit until approval replaces it. Withdrawing an update preserves the approved version.
+Authors use **Community → My templates → Submit update** to submit a new commit from the same repository. The author needs the same verified GitHub connection as for an initial submission. Maintainers review the proposed commit and confirm the matching successful Actions run. Public downloads keep using the last approved commit until approval replaces it. Withdrawing an update preserves the approved version.
 
 ## Stage Community templates
 
@@ -69,4 +69,4 @@ If GitHub or its identity provider blocks sign-in inside the test browser, use r
 ## Studio 4 providers
 Configure independent pairs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in each environment's secret store. Register the exact public origin plus /api/auth/callback/google or /api/auth/callback/github. Set BETTER_AUTH_URL to the same origin. Use distinct OAuth clients, secrets and D1 databases per environment. Never copy provider secrets into Vite. Use sign-in in a separate window, then connect another identity with the same verified email from account settings. Automatic linking is disabled. Verify cancellation, existing accounts, linking, session revocation and sign-out separately on staging before release. The static mirror has no private API.
 
-For the Studio 4 repository workflow set REPOSITORIES_ENABLED=true and apply migrations through 0009. Configure COMMUNITY_REVIEWER_IDS separately from contributor accounts. This disables the legacy upload routes. The direct upload smoke steps above only apply to legacy instances. Follow [Studio 4](STUDIO_4.md) for the preview and future OAuth verification.
+For the Studio 4 repository workflow set REPOSITORIES_ENABLED=true and apply migrations through 0009. Configure COMMUNITY_REVIEWER_IDS separately from creator accounts. This disables the legacy upload routes. The direct upload smoke steps above only apply to legacy instances. Follow [Studio 4](STUDIO_4.md) for the preview and future OAuth verification.

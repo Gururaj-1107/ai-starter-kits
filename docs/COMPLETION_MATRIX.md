@@ -223,3 +223,7 @@ The site build and 12 focused browser tests passed. See the [catalog handoff](co
 ## Category headings
 
 The site build and four focused catalog browser tests passed. See the [category heading review](context/2026-12-16-category-headings.md) for viewport checks.
+
+## Account labels
+
+The site build, Worker projects and D1 suites, and focused login and workspace checks passed. See the [account label review](context/2026-12-16-account-labels.md).

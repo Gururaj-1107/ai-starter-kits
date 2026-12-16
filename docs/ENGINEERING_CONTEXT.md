@@ -48,13 +48,13 @@ Studio 3 evidence lives in site/evidence.mjs and site/benchmark-dashboard.jsx un
 
 In site/catalog-view.tsx, genre and audience can be shared. Keep text, favorite selections and other filters out of shared catalog links. The panel has eight controls, including capabilities from the manifest. Require a single preset to match deployment and capability. Preserve its ID in comparison, setup and starter details. Validate detail page preset parameters against the selected starter. Test keyboard navigation, a 320 px viewport and partial rows. Cards use equal-width columns and 16:10 preview frames aligned at the top left.
 
-Studio 4 uses site/session.ts and the existing Better Auth tables. The local preview has developer, contributor and maintainer roles. Dashboard metadata uses migration 0008 and owner-scoped revision checks. Profile deletion cascades to workspace data. Favorites merge and local upload require an explicit click. No provider tokens belong in the browser handoff.
+Studio 4 uses site/session.ts and the existing Better Auth tables. The local preview has member, creator and maintainer roles. Dashboard metadata uses migration 0008 and owner-scoped revision checks. Profile deletion cascades to workspace data. Favorites merge and local upload require an explicit click. No provider tokens belong in the browser handoff.
 
 Studio 4 Community uses REPOSITORIES_ENABLED=true to disable the old archive service and use /api/v1/community/repositories. Migration 0009 adds metadata, review history and counters. Maintainer IDs are server-only. Retain isolated legacy tests without enabling uploads in public or full-preview mode.
 
 Studio 4 adds matching, lostfound and sharedcost to the PostgreSQL delivery harness and joblog and examprep to the SQLite harness. Recheck with node site/play/check.mjs matching lostfound sharedcost joblog examprep. Catalog path indices are transport-only. The manifest must survive pack/unpack unchanged. Keep e2c0d61 for the 113 prior configurations.
 
-Run npm run preview:full with the pinned Node runtime. Local developer, contributor and maintainer identities are supplied exclusively by worker/community-preview.mjs. Never configure production to impersonate sample users. The staging script also accepts the exact loopback homepage for automated sign-in and isolation tests. See [Studio 4](STUDIO_4.md).
+Run npm run preview:full with the pinned Node runtime. Local member, creator and maintainer identities are supplied exclusively by worker/community-preview.mjs. Never configure production to impersonate sample users. The staging script also accepts the exact loopback homepage for automated sign-in and isolation tests. See [Studio 4](STUDIO_4.md).
 
 Studio 5 adds mentordesk, campusrepair, studygroup, proposals and pledges to the PostgreSQL delivery harness. Verify their browser workflows with node site/play/check.mjs mentordesk campusrepair studygroup proposals pledges. The previous 118 configurations use the ec75754 fingerprint inventory.
 

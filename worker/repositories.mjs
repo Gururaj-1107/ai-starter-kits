@@ -88,7 +88,7 @@ export async function repositories(request,env,user,get=github){
    const repo=body.repository.slice(19);
    if(row&&(row.repo!==repo||body.revision!==row.revision))return conflict();
    if(!row&&await db("SELECT id FROM repo_entries WHERE repo=? AND (sha=? OR status='published')",repo,body.sha).first()){
-     return bad('This repository or commit is already listed. The original author can submit updates from My contributions.',409);
+     return bad('This repository or commit is already listed. The original author can submit updates from My templates.',409);
    }
    if(row?.status==='published'&&body.sha===row.sha)return bad('Choose a different commit from the published version.',409);
    let data;

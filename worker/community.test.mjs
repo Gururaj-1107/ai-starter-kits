@@ -387,7 +387,7 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await review();
   await maintainer.getByLabel('Review feedback').fill('Add an operator example.');
   await maintainer.getByRole('button', { name: 'Request changes' }).click();
-  await maintainer.getByText('Feedback sent to the contributor.').waitFor();
+  await maintainer.getByText('Feedback sent to the creator.').waitFor();
   await contributor.getByRole('button', { name: 'My submissions' }).click();
   await contributor.getByRole('button', { name: 'Community retail pilot · v1.0.0' }).click();
   await contributor.getByText('Add an operator example.').waitFor();
@@ -463,7 +463,7 @@ test('the loopback Community preview signs in with sample roles and signs out', 
   const page = await browser.newPage();
   await page.goto(`${origin}/?view=community`);
   await page.getByRole('link', { name: 'Alder & Orbit sample storefront' }).waitFor();
-  const contributor = page.getByRole('button', { name: 'Continue as demo contributor' });
+  const contributor = page.getByRole('button', { name: 'Continue as a demo creator' });
   const maintainer = page.getByRole('button', { name: 'Continue as demo maintainer' });
   const queue = page.getByRole('button', { name: 'Maintainer queue' });
   const signOut = page.getByRole('button', { name: 'Sign out' });
@@ -492,7 +492,7 @@ test('developer dashboard saves progress, exports a focused task and isolates co
  page.setDefaultTimeout(10000);
  const origin=preview.origin;
  await page.goto(origin+'/login/');
- await page.getByText('Try as developer').click();
+ await page.getByText('Try as a member').click();
  await page.getByText('My projects',{exact:true}).waitFor();
  const draft={schemaVersion:1,configuration:'tracker-local',brief:'Track issues',tasks:[{text:'Add weekly totals',checks:['Check totals']}]};
  const response=await page.request.post(origin+'/api/v1/projects',{headers:{Origin:origin},data:{title:'Campus kit',draft}});
@@ -513,7 +513,7 @@ test('developer dashboard saves progress, exports a focused task and isolates co
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const other=await browser.newPage();
  await other.goto(origin+'/login/');
- await other.getByText('Try as contributor').click();
+ await other.getByText('Try as a creator').click();
  await other.getByText('No projects in this view.').waitFor();
  assert.deepEqual((await (await other.request.get(origin+'/api/v1/collections')).json()).items,{});
 });
@@ -530,7 +530,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  await page.getByText(/Local preview .* Test accounts and temporary data/).waitFor();
  await page.getByText('Community repositories',{exact:true}).waitFor();
  await page.getByText('Sign in to submit your work').click();
- await page.getByText('Try as contributor').click();
+ await page.getByText('Try as a creator').click();
  await page.getByText('Submit repository',{exact:true}).click();
  await page.getByLabel('GitHub URL').waitFor();
  assert.equal(await page.locator('input[type=file]').count(),0);
@@ -553,7 +553,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  await page.getByRole('button',{name:'Published',exact:true}).click();
  await page.getByRole('heading',{name:'Portfolio',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Submit update'}).count(),0);
- await page.getByRole('button',{name:'My contributions'}).click();
+ await page.getByRole('button',{name:'My templates'}).click();
  await page.getByRole('button',{name:'Submit update'}).click();
  assert.equal(await page.getByLabel('GitHub URL').isEditable(),false);
  await page.getByLabel('Full commit SHA').fill('f'.repeat(40));
@@ -565,7 +565,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  reviewer.setDefaultTimeout(10000);
  await reviewer.goto(preview.origin+'/community/');
  await reviewer.getByText('Sign in to submit your work').click();
- await reviewer.getByText('Try as maintainer').click();
+ await reviewer.getByText('Try as a maintainer').click();
  await reviewer.getByText('Review repositories').click();
  await reviewer.getByText('No submissions in this view yet.').waitFor();
  assert.equal((await reviewer.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),200);
@@ -606,7 +606,7 @@ test('mobile login puts Google above the three isolated temporary roles', {timeo
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
  t.after(()=>browser.close());
  const ids=new Set();
- for(const role of ['developer','contributor','maintainer']){
+ for(const [role,label] of [['developer','member'],['contributor','creator'],['maintainer','maintainer']]){
    const page=await browser.newPage({viewport:{width:360,height:820}});
    page.setDefaultTimeout(8000);
    await page.goto(preview.origin+'/login/');
@@ -618,10 +618,11 @@ test('mobile login puts Google above the three isolated temporary roles', {timeo
    assert.equal(await roles.getByRole('button').count(),3);
    assert.ok((await first.boundingBox()).y<(await roles.boundingBox()).y);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await roles.getByRole('button',{name:'Try as '+role}).click();
+   await roles.getByRole('button',{name:'Try as a '+label}).click();
    await page.getByText('My projects',{exact:true}).waitFor();
    const session=await (await page.request.get(preview.origin+'/api/auth/get-session')).json();
-   assert.ok(session.user.id);
+   assert.equal(session.user.id,'sample-'+role);
+   assert.equal(session.user.name,'Sample '+label);
    ids.add(session.user.id);
    await page.close();
  }

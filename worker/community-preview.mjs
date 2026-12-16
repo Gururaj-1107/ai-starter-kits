@@ -105,8 +105,10 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
     const auth = oauth ? null : betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const accounts = auth && (await auth.$context).test;
     const roles = new Map([['developer','sample-developer'],['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
+    const labels = { developer: 'member', contributor: 'creator', maintainer: 'maintainer' };
     if(accounts)for (const [role, id] of roles) {
-      await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
+      const label = labels[role];
+      await accounts.saveUser(accounts.createUser({ id, name: `Sample ${label}`, email: `sample-${label}@example.test` }));
     }
     if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
       await accounts.getAuthHeaders({ userId: reviewerId }));
