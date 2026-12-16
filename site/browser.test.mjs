@@ -1764,6 +1764,8 @@ test('catalog categories share one responsive grid and uniform preview frames', 
   assert.ok(await standalone.count() > 0);
   assert.equal(await cards.getByRole('button').count() + await standalone.count(), await cards.count());
   assert.equal(await grids.getByRole('link').count(),await cards.count());
+  assert.equal(await cards.getByText(/^Details\s*↗/).count(), 0);
+  assert.equal(await grids.locator('a.catalog-gallery-title, a.standalone-card .catalog-gallery-title').count(), await cards.count());
   const ratings = cards.locator('.catalog-gallery-media .thumbnail-rating');
   assert.equal(await ratings.count() + await standalone.locator('.thumbnail-language').count(),await cards.count());
   for (const rating of await ratings.all()) {
@@ -1898,7 +1900,7 @@ test('catalog favorites persist by choice and comparison stays limited to three'
   await page.goto(origin+'catalog/');
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByLabel('Capability or collection').selectOption('calendar');
-  const links=page.locator('.catalog-entry .starter-detail-link');
+  const links=page.locator('.catalog-entry > a.catalog-gallery-title');
   assert.equal(await links.count(),2);
   const choose = async (index,save=false) => {
     await links.nth(index).click();
@@ -1958,7 +1960,7 @@ for(const [term,expected] of [['kanban','Hackathon Team'],['comments','Recruitme
    await page.getByRole('button', { name: 'Filters', exact: true }).click();
    await page.getByLabel('Capability or collection').selectOption(term);
    assert.equal(await page.locator('.catalog-entry').count(),2);
-   await page.locator('.catalog-gallery-card').filter({hasText:expected}).click();
+   await page.locator('.catalog-entry').filter({hasText:expected}).getByRole('button').click();
    assert.ok(new URL(page.url()).searchParams.get('configuration').includes(term));
  });
 }

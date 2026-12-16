@@ -215,3 +215,7 @@ The follow-up removed Google setup instructions from preview screens. The site b
 ## Dark mode
 
 The site build, nine focused browser checks and both Worker project tests passed. See the [theme handoff](context/2026-12-16-dark-mode.md) for desktop and mobile coverage.
+
+## Catalog titles
+
+The site build and 12 focused browser tests passed. See the [catalog handoff](context/2026-12-16-catalog-titles.md) for thumbnail and title navigation.
