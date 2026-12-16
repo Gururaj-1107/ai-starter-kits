@@ -84,6 +84,7 @@ export default function Repositories(){
     {row.liveSha&&<p>Proposed update to <a href={git+'/tree/'+row.liveSha}>published commit {row.liveSha.slice(0,8)}</a></p>}
     <p>{row.data.stack} / MIT / {row.data.features}</p>
     <div className="arc-actions">
+    <a href={git} rel="noreferrer">Star on GitHub</a>
     <a href={git+'/tree/'+row.sha} rel="noreferrer">{row.repo} @ {row.sha.slice(0,8)}</a>
     <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Screenshot</a>
     <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>

@@ -177,7 +177,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     return {...entry,words};
   }),[entries]);
   const portable = kits.map(kit=>({...kit,metadata:{
-    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:['No Docker required'],audience:audiences
+    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:[kit.id==='booking'?'Docker Compose':'No Docker required'],audience:audiences
   }}));
   const other = portable.filter(kit=>{
     const terms=normalize([kit.name,kit.stack,kit.domain,kit.workflow,kit.genre,kit.runtime,kit.description,kit.keywords].join(' '));
@@ -336,7 +336,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
             href={routeHref('starter', { id: kit.id })} aria-label={'Details for ' + kit.name}
             aria-describedby={'summary-' + kit.id}>
             <span className="catalog-gallery-media" data-starter={kit.id}>
-              <span className="catalog-gallery-frame"><img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" /></span>
+              <span className="catalog-gallery-frame">{kit.example ? <span className="arc-block">{kit.example}</span> : <img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" />}</span>
               <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
             </span>
             <span className="catalog-gallery-title">{kit.name}</span>

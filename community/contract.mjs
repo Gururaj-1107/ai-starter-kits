@@ -1,3 +1,4 @@
+import { technologies } from './stack.mjs';
 import { z } from 'zod';
 import { qualityReviewSchema } from './quality.mjs';
 
@@ -9,7 +10,7 @@ export const sha256Pattern = /^[0-9a-f]{64}$/;
 export const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export const manifestSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.union([z.literal(1),z.literal(2)]),
   slug: z.string().max(64).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
   version: z.string().regex(/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/),
   license: z.literal('MIT'),
@@ -28,7 +29,8 @@ export const submissionSchema = z.strictObject({
   description: z.string().trim().min(20).max(2000),
   category: z.enum(communityCategories),
   demoUrl: https.optional(),
-  sourceUrl: https.optional(),
+  sourceUrl: https.refine(value => /^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(value), 'Enter a GitHub repository URL.'),
+  stack: z.array(z.enum(technologies)).min(1).max(12),
   screenshotCount: z.int().min(1).max(3),
   rightsConfirmed: z.literal(true),
 });

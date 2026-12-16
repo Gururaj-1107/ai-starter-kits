@@ -13,7 +13,7 @@ import {kits} from '../kits/catalog.mjs';
 async function serve(program,args,cwd,visit){
   const port=await availablePort();
   const url='http://127.0.0.1:'+port+'/';
-  const server=spawn(program,args.map(a=>a==='PORT'?String(port):a),{
+  const server=spawn(program,args.map(a=>a==='PORT'?String(port):a.replace('PLACEHOLDER',String(port))),{
     cwd,stdio:'inherit',env:{...process.env,PORT:String(port),SOLAR_DB:'yield.duckdb'}
   });
   try{
@@ -43,15 +43,19 @@ async function verify(browser,origin,kit,cwd){
   await page.goto(origin+'catalog/');
   await page.locator('.catalog-gallery-search input').fill(kit.name);
   const card=page.locator('.catalog-gallery-grid').getByRole('link',{name:'Details for '+kit.name});
+  if(!kit.example){
   await card.locator('img').evaluate(img=>img.decode());
   assert.ok(await card.locator('img').isVisible(),'mobile thumbnail missing');
+  }
   await card.click();
   await page.getByRole('heading',{name:kit.name,exact:true}).waitFor();
   await page.reload();
-  await page.locator('.configuration-summary .kit-stack svg').waitFor();
+  await page.locator('.configuration-summary .kit-stack').waitFor();
   assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
+  if(!kit.example){
   await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
   await page.getByRole('button',{name:'Close screenshot'}).click();
+  }else await page.getByText(kit.example,{exact:true}).waitFor();
   if(['solar','charge'].includes(kit.id)){
     const sample=page.locator('.stack-sample');
     await sample.locator('summary').click();
@@ -94,6 +98,28 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
+  if(kit.id==='verify'){
+    run('go','test','./...');
+    run('go','run','.','create','sample','manifest.json');
+    run('go','run','.','verify','sample','manifest.json');
+    await page.close();return;
+  }
+  if(kit.id==='booking'){
+    if(process.platform==='win32'){
+      run('cmd.exe','/d','/c','mvn.cmd','-q','package');
+    }else{
+      run('docker','compose','up','-d','--wait');
+      try{
+        run('mvn','-q','package');
+        await serve('java',['-jar','target/inspection-desk-1.0.0.jar','--server.port=PLACEHOLDER'],cwd,async url=>{
+          const slot=url+'slots/2027-04-12?reference=SITE-42';
+          for(const [method,status] of [['POST',201],['POST',409],['DELETE',204],['POST',201]])
+            assert.equal((await fetch(slot,{method})).status,status);
+        });
+      }finally{run('docker','compose','down','-v')}
+    }
+    await page.close();return;
+  }
   const solar=kit.id==='solar';
   const isPython=kit.runtime.startsWith('Python');
   if(isPython){
@@ -103,6 +129,13 @@ async function verify(browser,origin,kit,cwd){
     }
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'-m','unittest','-v');
+    if(kit.id==='reconcile'){
+      await serve(python,['-m','streamlit','run','app.py','--server.headless','true','--server.port','PORT','--server.address','127.0.0.1'],cwd,async url=>{
+        await page.goto(url);
+        await page.getByText('Download discrepancies',{exact:true}).waitFor();
+      });
+      await page.close();return;
+    }
   }else{
     run('javac','--release','17','ChargeQueue.java','QueueTest.java');
     run('java','QueueTest');

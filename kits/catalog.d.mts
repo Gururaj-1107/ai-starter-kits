@@ -8,6 +8,7 @@ export const kits: {
   keywords: string;
   description: string;
   runtime: string;
+  example?: string;
   port: number;
   storage: string;
   files: string[];

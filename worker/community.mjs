@@ -1,3 +1,4 @@
+import { inspectCommunityPackage } from '../community/package.mjs';
 import {
   archiveBytes, compareVersions, communityCategories, decisionSchema, idPattern,
   screenshotBytes, screenshotType, sha256Pattern, submissionSchema,
@@ -13,7 +14,7 @@ const pageSize = 24;
 const currentlyPublic = "l.unlisted=0 AND l.published_id=s.id AND s.status='published'";
 const templateFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
   s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
-  s.screenshot_count AS screenshotCount, s.quality_record AS qualityRecord`;
+  s.stack, s.screenshot_count AS screenshotCount, s.quality_record AS qualityRecord`;
 const publicFields = `${templateFields}, c.id AS creatorId, c.name AS creatorName`;
 const projectFields = `${templateFields}, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
   (${currentlyPublic}) AS isPublic`;
@@ -22,7 +23,7 @@ const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner
 const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)(?:\/(archive|1|2|3))?)?)?$/;
 const creatorPath = /^\/creators\/([^/]+)$/;
 const creatorIdPattern = /^[a-f0-9]{32}$/;
-const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|review|archive|1|2|3))?)?$/;
+const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|revise|review|archive|1|2|3))?)?$/;
 
 class CommunityError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -76,7 +77,7 @@ function publicDetail(row) {
     screenshotCount, creatorId, creatorName } = row;
   const base = `${prefix}/templates/${listingId}/${id}`;
   return {
-    id: listingId, title, description, category, author, version, demoUrl, sourceUrl, license: 'MIT',
+    id: listingId, title, description, category, author, version, demoUrl, sourceUrl, license: 'MIT', stack:JSON.parse(row.stack),
     creator: { id: creatorId, name: creatorName },
     quality: qualityScore(JSON.parse(row.qualityRecord)),
     archiveUrl: `${base}/archive`,
@@ -85,7 +86,7 @@ function publicDetail(row) {
 }
 
 function submissionDetail({ qualityRecord, ...row }, presentQuality = qualityScore) {
-  return { ...row, isPublic: Boolean(row.isPublic), quality: presentQuality(JSON.parse(qualityRecord)) };
+  return { ...row, stack:JSON.parse(row.stack), isPublic: Boolean(row.isPublic), quality: presentQuality(JSON.parse(qualityRecord)) };
 }
 
 function attachments(bucket, sql) {
@@ -162,15 +163,15 @@ async function createDraft(sql, request, user) {
   const now = Date.now();
   const versionRank = rankVersion(manifest.version);
   const draft = await sql(`INSERT INTO community_submissions(id,listing_id,version,version_rank,title,description,category,demo_url,source_url,
-      screenshot_count,status,created_at,updated_at)
-    SELECT ?,?,?,?,?,?,?,?,?,?,'draft',?,?
+      stack,screenshot_count,status,created_at,updated_at)
+    SELECT ?,?,?,?,?,?,?,?,?,?,?,'draft',?,?
     WHERE NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status IN ('draft','pending'))
       AND NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status='published' AND version_rank>=?)
       AND (SELECT COUNT(*) FROM community_submissions s JOIN community_listings l ON l.id=s.listing_id
         WHERE l.owner_id=? AND s.status IN ('draft','pending'))<3
       AND (SELECT COUNT(*) FROM community_submissions WHERE status IN ('draft','pending','published'))<200
     RETURNING id`, id, listing.id, manifest.version, versionRank, title, description, category, demoUrl ?? null, sourceUrl ?? null,
-  screenshotCount, now, now, listing.id, listing.id, versionRank, user.id).first();
+  JSON.stringify(input.stack), screenshotCount, now, now, listing.id, listing.id, versionRank, user.id).first();
   if (!draft) fail(409, 'Finish or withdraw an open submission before starting another. The pilot also limits total submissions.');
   return json(draft, 201);
 }
@@ -193,12 +194,11 @@ async function saveAsset(sql, bucket, request, row, slot) {
   try {
     if (slot === 'archive') {
       if (request.headers.get('content-type') !== contentType) fail(415, 'Upload a ZIP file.');
-      const length = new FixedLengthStream(size);
-      const results = await Promise.allSettled([
-        request.body.pipeTo(length.writable),
-        bucket.put(key, length.readable, { sha256: hash }),
-      ]);
-      if (results.some(({ status }) => status === 'rejected')) fail(400, 'The upload failed its length or checksum check.');
+      const bytes=await readBytes(request,archiveBytes);
+      if(bytes.length!==size)fail(400,'Archive length changed.');
+      const manifest=inspectCommunityPackage(bytes);
+      if(manifest.slug!==row.slug || manifest.version!==row.version)fail(400,'Archive version or slug differs from the draft.');
+      await bucket.put(key,bytes,{sha256:hash});
     } else {
       const bytes = await readBytes(request, screenshotBytes);
       contentType = screenshotType(bytes);
@@ -292,7 +292,23 @@ export async function handleCommunity(request, env, user, signIn) {
       const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
       return json({ submission: submissionDetail(submission, qualityReport), assets: results });
     }
+    if(action==='revise' && method==='POST' && row.ownerId===user.id){
+      const updated=await sql(`UPDATE community_submissions SET status='draft',updated_at=?
+        WHERE id=? AND status='changes_requested'
+        AND NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status IN ('draft','pending'))
+        AND NOT EXISTS(SELECT 1 FROM community_submissions WHERE listing_id=? AND status='published' AND version_rank>=?)
+        RETURNING id`, Date.now(),id,row.listingId,row.listingId,rankVersion(row.version)).first();
+      if(!updated)fail(409,'Another revision is active or this version has already shipped.');
+      return json(updated);
+    }
     if (['archive','1','2','3'].includes(action)) {
+      if(method==='DELETE' && row.ownerId===user.id){
+        const removed=await sql(`DELETE FROM community_assets WHERE submission_id=? AND slot=?
+          AND EXISTS(SELECT 1 FROM community_submissions WHERE id=? AND status='draft') RETURNING object_key`,id,action,id).first();
+        if(!removed)fail(409,'Only files in your draft can be replaced.');
+        await env.COMMUNITY_FILES.delete(removed.object_key);
+        return json({slot:action});
+      }
       if (method === 'GET') return await sendAsset(row, action, false);
       if (method === 'PUT' && row.ownerId === user.id) return await saveAsset(sql, env.COMMUNITY_FILES, request, row, action);
     }

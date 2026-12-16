@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Inspection desk</title><main>
+<h1>Inspection booking desk</h1><p>Reserve one inspection per day. Select a day to reserve or cancel.</p>
+<form><label>Day <input name="day" type="date" required></label>
+<label>Inspection reference <input name="reference" maxlength="64"></label>
+<button>Reserve</button><button value="cancel">Cancel booking</button></form>
+<p role="status"></p><ul></ul></main><script>
+const form=document.querySelector('form'), statusLine=document.querySelector('[role=status]');
+async function refresh(){
+ const response=await fetch('/slots'); if(!response.ok) throw Error('Could not load bookings');
+ const rows=await response.json(); document.querySelector('ul').replaceChildren(...rows.map(row=>{
+ const item=document.createElement('li');item.textContent=row.slot+' — '+row.reference;return item;
+ }));
+}
+form.onsubmit=async event=>{
+ event.preventDefault(); const cancel=event.submitter.value==='cancel';
+ try{
+ const response=await fetch('/slots/'+form.day.value+'?'+new URLSearchParams({reference:form.reference.value}),{method:cancel?'DELETE':'POST'});
+ statusLine.textContent=response.ok?(cancel?'Booking cancelled.':'Slot reserved.'):({409:'Already reserved.',404:'No booking on this day.',400:'Enter a reference.'}[response.status]||'Request failed.');
+ await refresh();
+ }catch(error){statusLine.textContent=error.message}
+};refresh().catch(error=>statusLine.textContent=error.message);
+</script></html>

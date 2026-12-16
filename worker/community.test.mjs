@@ -24,7 +24,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const fixtureManifest = { schemaVersion: 1, slug: 'community-retail', version: '1.0.0', license: 'MIT' };
 const metadata = (manifest = fixtureManifest) => ({ manifest, title: 'Community retail pilot',
   description: 'A complete demonstration storefront with inventory and order fulfillment.', category: 'Retail',
-  demoUrl: 'https://example.test/retail', sourceUrl: 'https://example.test/retail-source', screenshotCount: 1, rightsConfirmed: true });
+  demoUrl: 'https://example.test/retail', sourceUrl: 'https://github.com/example/retail', stack:['React'], screenshotCount: 1, rightsConfirmed: true });
 const score = (rating = 4) => ({ rubricVersion: 1, testedConfiguration: 'Fixture Docker Compose',
   factors: Object.fromEntries(qualityRubric.map(({ id }) => [id, { rating, note: 'Fixture evidence.' }])) });
 
@@ -82,6 +82,7 @@ async function setup(t, { legacy = false } = {}) {
   if (!legacy) {
     await applyMigration(db, '0004_community_creators.sql');
     await applyMigration(db, '0005_community_quality.sql');
+    await applyMigration(db, '0011_submission_stack.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
@@ -178,6 +179,13 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post(`/submissions/${first}/review`, reviewer, { decision: 'request_changes', note: 'Add a setup example.' });
   assert.equal((await call(`/submissions/${first}`, { session: owner })).submission.reviewNote, 'Add a setup example.');
 
+  await post(`/submissions/${first}/revise`,owner);
+  await call(`/submissions/${first}/archive`,{session:owner,method:'DELETE'});
+  const revision=await call(`/submissions/${first}`,{session:owner});
+  assert.deepEqual(revision.assets.map(asset=>asset.slot),['1']);
+  await put(first,'archive',bytes);
+  await post(`/submissions/${first}/submit`,owner);
+  await post(`/submissions/${first}/review`,reviewer,{decision:'request_changes',note:'Adjust setup instructions.'});
   const second = await draft();
   await filesFor(second, bytes);
   const { submission } = await call(`/submissions/${second}`, { session: reviewer });
@@ -276,6 +284,7 @@ test('the creator migration backfills separate public portfolios and paginates a
   await db.batch([...published, other, hidden, pending].flatMap(({ statements }) => statements));
   await applyMigration(db, '0004_community_creators.sql');
   await applyMigration(db, '0005_community_quality.sql');
+    await applyMigration(db, '0011_submission_stack.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
@@ -295,7 +304,7 @@ test('the creator migration backfills separate public portfolios and paginates a
     assert.deepEqual(template.creator, first.creator);
     assert.deepEqual(Object.keys(template).sort(), [
       'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'id', 'license',
-      'quality', 'screenshots', 'sourceUrl', 'title', 'version',
+      'quality', 'screenshots', 'sourceUrl', 'stack', 'title', 'version',
     ]);
   }
   const nextPage = await call(`${path}?offset=${firstPage.nextOffset}`);
@@ -373,9 +382,11 @@ test('a contributor shares an approved template and an anonymous visitor opens i
     await contributor.getByLabel('Category').selectOption('Retail');
     await contributor.getByLabel('Live demo URL').fill(metadata().demoUrl);
     await contributor.getByLabel('Source URL').fill(metadata().sourceUrl);
+    await contributor.locator('[name=stack][value=React]').check();
     await contributor.getByLabel('Project ZIP').setInputFiles({ name: 'project.zip', mimeType: 'application/zip', buffer: Buffer.from(uploaded) });
     await contributor.getByLabel('Screenshots').setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: screenshot });
     await contributor.getByLabel('I can publish this project', { exact: false }).check();
+    await contributor.getByRole('button', { name: 'Preview submission' }).click();
     await contributor.getByRole('button', { name: 'Submit for review' }).click();
     await contributor.getByText('Template submitted for review.').waitFor();
   }

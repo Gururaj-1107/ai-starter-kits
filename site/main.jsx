@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java}',{query:'?raw'})).length;
+const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java,pom.xml,go.mod}',{query:'?raw'})).length;
 import rawCatalog from 'virtual:catalog';
 import { version } from './package.json';
 import { createCatalog, recommend } from '../catalog/engine.mjs';

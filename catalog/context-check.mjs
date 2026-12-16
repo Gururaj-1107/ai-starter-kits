@@ -13,9 +13,9 @@ const {kits}=await import('../kits/catalog.mjs');
 const ids=[...templates,...kits].map(t=>t.id);
 assert.equal(new Set(ids).size,ids.length,'Duplicate starter route');
 for(const kit of kits){
-  assert.ok(['Python 3.13','Java 17','JDK 17'].includes(kit.runtime),kit.runtime);
+  assert.ok(['Python 3.13','Java 17','JDK 17','JDK 17, Maven 3.9 and Docker Compose','Go 1.22 or later'].includes(kit.runtime),kit.runtime);
   assert.equal(new Set(kit.files).size,kit.files.length);
-  assert.ok(kit.port && kit.test && kit.run && kit.tasks.length);
+  assert.ok(Number.isInteger(kit.port) && kit.port >= 0 && kit.test && kit.run && kit.tasks.length);
   for(const file of kit.files)assert.ok(fs.existsSync('kits/'+(['layout.py','dashboard.py'].includes(file)?'common':kit.id)+'/'+file),file);
 }
 for(const file of ['CONTEXT.md','docs/STACK_CONTEXT.md','docs/RELEASE_CONTEXT.md'])assert.ok(read(file).trim(),file);

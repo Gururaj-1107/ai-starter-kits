@@ -21,6 +21,15 @@ export function inspectCommunityPackage(bytes) {
   if (!/permission is hereby granted[\s\S]*the software is provided ["“]as is/i.test(utf8.decode(files.get('LICENSE')))) {
     throw new Error('Include the MIT license text in LICENSE.');
   }
+  const manifest=manifestSchema.parse(parse(files.get('starterkit.json'),'starterkit.json'));
+  if(manifest.schemaVersion===2){
+    for(const path of ['PROJECT.md','AGENTS.md','prompts/task-1.md']){
+      if(!files.get(path)?.length)throw Error('Include '+path+' in the ZIP.');
+    }
+    if(!['requirements.txt','go.mod','pom.xml','package-lock.json','Cargo.lock','pyproject.toml'].some(path=>files.has(path)))
+      throw Error('Include a dependency manifest at the root.');
+    return manifest;
+  }
   const compose = ['compose.yaml', 'compose.yml', 'docker-compose.yaml', 'docker-compose.yml'].find((path) => files.get(path)?.length);
   if (!compose) throw new Error('Add a Docker Compose file at the root of the ZIP.');
   const packagePaths = [...files.keys()].filter((path) => /(?:^|\/)package\.json$/.test(path));
@@ -31,5 +40,5 @@ export function inspectCommunityPackage(bytes) {
   if (!reacts || ![...files.keys()].some((path) => /(?:^|\/)package-lock\.json$/.test(path))) {
     throw new Error('Include a React package.json and a committed npm lockfile.');
   }
-  return manifestSchema.parse(parse(files.get('starterkit.json'), 'starterkit.json'));
+  return manifest;
 }

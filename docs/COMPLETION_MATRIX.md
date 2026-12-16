@@ -239,3 +239,7 @@ The site build and nine checks passed. See the [Google option handoff](context/2
 ## Screenshot viewer
 
 The site build, four focused browser tests and 237 screenshot layout checks passed. See the [viewer handoff](context/2026-12-16-screenshot-viewer.md).
+
+## Cross-stack exports and submission revisions
+
+See [preview and integration evidence](context/2026-12-16-community-exports.md).

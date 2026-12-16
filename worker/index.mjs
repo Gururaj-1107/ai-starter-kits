@@ -28,7 +28,7 @@ export default {
     if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
       const review=env.REPOSITORIES_ENABLED==='true'&&communityPath==='/repositories'&&community;
-      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review)return json({enabled:false},communityPath==='/status'?200:404);
+      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review&&env.COMMUNITY_ENABLED!=='true')return json({enabled:false},communityPath==='/status'?200:404);
       if (!review && community && (communityPublic(request, communityPath) || !available)) {
         return await handleCommunity(request, env, null, signIn);
       }

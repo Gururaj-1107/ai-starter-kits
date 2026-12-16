@@ -53,8 +53,12 @@ if(import.meta.main){
       }
     }
     if(full){
-      const sample=await startCommunityPreview({port:4181,repositories:true,googleAvailable:previews.length>0});
+      const sample=await startCommunityPreview({port:4181,repositories:true,uploads:true,googleAvailable:previews.length>0});
       previews.push(sample);
+      for (const path of ['/', '/api/auth/get-session']) {
+        const response=await fetch(sample.origin+path,{signal:AbortSignal.timeout(5000)});
+        if(!response.ok)throw Error('Preview startup failed for '+path+' ('+response.status+')');
+      }
       console.log('Local full-stack preview at '+sample.origin+'/');
     }
     await new Promise(resolve=>process.once('SIGINT',resolve));
