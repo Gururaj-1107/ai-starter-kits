@@ -2584,6 +2584,17 @@ test('account page shows verified identity and protects the remaining login on m
  await page.route('**/api/auth/revoke-other-sessions',r=>{sessions.pop();return r.fulfill({json:{status:true}})});
  await page.goto(origin+'login/');
  await page.getByText('Verified email',{exact:true}).waitFor();
+ const header=page.locator('.site-header');
+ const profile=header.getByLabel('Profile',{exact:true});
+ const dashboard=header.getByRole('link',{name:'Dashboard',exact:true});
+ for(const width of [1440,320]){
+   await page.setViewportSize({width,height:780});
+   assert.equal(await dashboard.count(),0);
+   await profile.click();
+   assert.equal(await dashboard.count(),1);
+   assert.equal(await dashboard.getAttribute('href'),origin+'dashboard/');
+   await profile.click();
+ }
  await page.getByText('Open community submissions').waitFor();
  await page.getByText('Sign out other devices').click();
  await page.getByText('1 active session').waitFor();

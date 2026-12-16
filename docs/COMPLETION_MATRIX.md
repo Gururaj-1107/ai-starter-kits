@@ -201,3 +201,7 @@ The workspace hides project tasks until a starter is opened. Mobile browser cove
 The header links to workspace or dashboard. Documentation links to the existing local diagnostics and upgrade route. Owner updates preserve the approved GitHub listing and download until independent review of the proposed SHA. Direct ZIP mode checks for the same slug and a newer version.
 
 Node 24.23.0 passed the site build, benchmark, 76 root tests, 13 targeted Phase 2 tests, two Worker project tests and 11 local integration tests. The tests used Chrome, temporary databases and mocked GitHub responses. The Docker engine was unavailable for the full export suite. See the [release note](context/2026-12-16-template-updates.md).
+
+## Profile navigation
+
+Dashboard appears once in the signed-in profile dropdown. The build, four focused browser tests and both Worker project tests passed. See the [navigation handoff](context/2026-12-16-profile-navigation.md).
