@@ -14,7 +14,7 @@ import { qualityRubric } from '../community/quality.mjs';
 import { archiveProject } from '../site/archive.mjs';
 
 const host = '127.0.0.1';
-const reviewerId = 'sample-maintainer';
+const reviewerId = 'sample-admin';
 const read = (path, encoding) => readFile(new URL(`../${path}`, import.meta.url), encoding);
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const contentTypes = { wasm:'application/wasm', json:'application/json', data:'application/octet-stream', html: 'text/html', css: 'text/css', js: 'text/javascript', txt: 'text/plain', svg: 'image/svg+xml',
@@ -104,13 +104,11 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
     }
     const auth = oauth ? null : betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const accounts = auth && (await auth.$context).test;
-    const roles = new Map([['developer','sample-developer'],['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
-    const labels = { developer: 'member', contributor: 'creator', maintainer: 'maintainer' };
+    const roles = new Map([['user', 'sample-user'], ['admin', reviewerId]]);
     if(accounts)for (const [role, id] of roles) {
-      const label = labels[role];
-      await accounts.saveUser(accounts.createUser({ id, name: `Sample ${label}`, email: `sample-${label}@example.test` }));
+      await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
     }
-    if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
+    if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('user') }),
       await accounts.getAuthHeaders({ userId: reviewerId }));
 
     const server = createServer(async (request, response) => {

@@ -227,3 +227,7 @@ The site build and four focused catalog browser tests passed. See the [category 
 ## Account labels
 
 The site build, Worker projects and D1 suites, and focused login and workspace checks passed. See the [account label review](context/2026-12-16-account-labels.md).
+
+## User and Admin
+
+The site build and 18 focused browser, workspace and Worker tests passed. See the [two-account preview](context/2026-12-16-user-admin.md).

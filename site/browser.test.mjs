@@ -2205,9 +2205,7 @@ test('saved projects aligns sign-in and local versions on desktop and mobile',as
  await page.goto(origin+'saved/');
  const buttons=page.getByRole('region',{name:'Local test accounts'}).getByRole('button');
  await buttons.first().waitFor();
- const google=page.getByRole('button',{name:'Continue with Google'});
- assert.ok(await google.isDisabled());
- assert.equal(await google.evaluate(button=>document.getElementById(button.getAttribute('aria-describedby'))?.innerText),'Unavailable in this preview.');
+ assert.deepEqual(await page.locator('.auth-options button').allInnerTexts(),['User','Admin']);
  assert.equal(await page.locator('.workspace-account details').count(),0);
  assert.doesNotMatch(await page.locator('.workspace-account').textContent(),/\.dev\.vars|STUDIO_5/);
  const device=page.locator('summary').filter({hasText:'On this device'});
@@ -2218,8 +2216,8 @@ test('saved projects aligns sign-in and local versions on desktop and mobile',as
   assert.ok(Math.abs(cloud.x-local.x)<=1 && Math.abs(cloud.width-local.width)<=2);
   assert.ok(cloud.width<=800);
   const roles=await buttons.evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
-  assert.equal(roles.length,3);
-  assert.equal(new Set(roles).size,width===320?3:1);
+  assert.equal(roles.length,2);
+  assert.equal(new Set(roles).size,width===320?2:1);
   await device.click();
   await page.getByLabel('Version name').waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -2583,7 +2581,7 @@ test('dark surfaces follow the system until the visitor chooses a theme', async 
   t.after(()=>browser.close());
   const page=await browser.newPage({colorScheme:'dark',reducedMotion:'reduce'});
   page.setDefaultTimeout(7000);
-  await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:true,providers:[]}}));
+  await page.route('**/api/v1/status',r=>r.fulfill({json:{savedProjects:true,demo:false,providers:['google']}}));
   await page.route('**/api/auth/get-session',r=>r.fulfill({contentType:'application/json',body:'null'}));
   for(const [path,selector] of [['docs/','.docs-hero'],['community/','.community-hero'],['saved/','.google-login']]){
     await page.goto(origin+path);

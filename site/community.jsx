@@ -337,7 +337,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       {showBack && <a href={routeHref('community')} onClick={(event) => { navigate(event); if (event.defaultPrevented) { setPanel('catalog'); setError(''); setMessage(''); } }}>← Community catalog</a>}
       <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog'
         ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
-        : { submit: detail ? 'Update ' + detail.submission.title : 'Submit a template', mine: 'My submissions', queue: 'Maintainer review', detail: detail?.submission.title }[panel]}</h1>
+        : { submit: detail ? 'Update ' + detail.submission.title : 'Submit a template', mine: 'My submissions', queue: 'Admin review', detail: detail?.submission.title }[panel]}</h1>
       {panel === 'catalog' && !isPublicDetail && <p>Browse reviewed projects, explore their source and share your own work.</p>}
     </header>
     {error && <p role="alert" className="community-message">{error}</p>}
@@ -357,21 +357,21 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
     {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
-      : <p>Direct uploads are unavailable here. Use a public GitHub repository for maintainer review.</p>)}
+      : <p>Direct uploads are unavailable here. Use a public GitHub repository for admin review.</p>)}
     {capability && <>
       <div className="community-actions">
         {session?.signedIn ? <>
           <button className="primary" type="button" disabled={busy} onClick={() => { setPanel('submit'); setDetail(null); setError(''); setMessage(''); }}>Submit a template</button>
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('mine'))}>My submissions</button>
-          {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Maintainer queue</button>}
+          {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Admin queue</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(async () => {
             await logout();
             setSession({ ...session, signedIn: false, reviewer: false }); setDetail(null); setPanel('catalog');
           })}>Sign out</button>
         </> : (session?.githubSignIn||session?.googleSignIn) && <SignIn/>}
         {demoSignIn && !session.signedIn && <>
-          <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('contributor')}>Continue as a demo creator</button>
-          <button className="secondary" type="button" disabled={busy} onClick={() => signInToPreview('maintainer')}>Continue as demo maintainer</button>
+          <button className="primary" type="button" disabled={busy} onClick={() => signInToPreview('user')}>User</button>
+          <button className="secondary" type="button" disabled={busy} onClick={() => signInToPreview('admin')}>Admin</button>
         </>}
       </div>
       {demoSignIn && <p>Local preview uses sample accounts. Submissions reset when the preview restarts.</p>}

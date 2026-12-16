@@ -89,7 +89,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
           <p>For verified exports, compare your edits with the original files. Supported upgrades download as a separate ZIP, leaving your local files untouched. If your README mentions <strong>Continue project</strong>, use the link below.</p>
           <a className="docs-action" href={routeHref('open')} onClick={onBrowse}>Troubleshoot or upgrade a project</a>
           <h3>Publishing a template update</h3>
-          <p>Open <strong>My templates</strong> in Community, choose your published repository and select <strong>Submit update</strong>. Enter the new GitHub commit SHA. The previous version stays available until a maintainer approves the update.</p>
+          <p>Open <strong>My templates</strong> in Community, choose your published repository and select <strong>Submit update</strong>. Enter the new GitHub commit SHA. The previous version stays available until an admin approves the update.</p>
         </section>
 
         <section className="docs-article" id="docs-handoff" aria-labelledby="docs-handoff-heading" tabIndex={-1}>

@@ -261,7 +261,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (!budget) fail(429, 'Too many requests. Wait a minute and retry.');
     }
     if (path === '/queue' && method === 'GET') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
         ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
@@ -269,7 +269,7 @@ export async function handleCommunity(request, env, user, signIn) {
     }
     const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
     if (unlist && method === 'POST') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       if (!idPattern.test(unlist[1])) missing();
       const row = await sql('UPDATE community_listings SET unlisted=1 WHERE id=? AND published_id IS NOT NULL RETURNING id', unlist[1]).first();
       if (!row) missing();
@@ -297,7 +297,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (method === 'PUT' && row.ownerId === user.id) return await saveAsset(sql, env.COMMUNITY_FILES, request, row, action);
     }
     if (action === 'review' && method === 'POST') {
-      if (!isReviewer) fail(403, 'Maintainer access is required.');
+      if (!isReviewer) fail(403, 'Admin access is required.');
       const decision = await readJson(request, decisionSchema, 'Check the review decision, ZIP checksum, and all quality ratings and evidence notes.');
       const now = Date.now();
       const qualityRecord = decision.quality

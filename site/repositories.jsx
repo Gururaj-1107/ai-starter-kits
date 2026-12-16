@@ -60,7 +60,7 @@ export default function Repositories(){
    post('submit',{...fields,rights:true,revision:edit.revision},edit.id);
  }}>
  <h3>{edit.id?'Update '+edit.data.title:'Submit a public GitHub commit'}</h3>
- {(edit.liveSha||edit.status==='published')&&<p>The current version stays available while a maintainer reviews your new commit.</p>}
+ {(edit.liveSha||edit.status==='published')&&<p>The current version stays available while an admin reviews your new commit.</p>}
  <p>Include README.md, AGENTS.md, an MIT license, a screenshot and starter-kit.json. Run your tests in GitHub Actions for the submitted commit. Remove credentials before publishing.</p>
  <details><summary>Example starter-kit.json</summary><pre>{JSON.stringify(sample,null,2)}</pre><p>Optionally include an HTTPS demo URL in the demo field.</p></details>
  <label>GitHub URL<input type="url" name="repository" required defaultValue={edit.repo?'https://github.com/'+edit.repo:''} readOnly={!!edit.repo}/></label>

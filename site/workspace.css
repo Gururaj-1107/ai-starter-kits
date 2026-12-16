@@ -78,18 +78,15 @@
 }
 .saved-intro p, .saved-device small { display: block; margin-top: .22rem; line-height: 1.5; }
 .saved-panel .auth-providers { gap: .45rem; }
+.saved-panel .saved-intro:has(+ .auth-providers:empty) { grid-column: 1/-1; }
 .saved-panel .google-login { min-height: 2.85rem; font-size: .93rem; }
 .saved-panel .auth-providers .local-google-note { font-size: .8rem; }
 .saved-panel summary { cursor: pointer; }
 .saved-panel .auth-options > :is(section, p) { grid-column: 1/-1; }
 .saved-panel .sample-logins { margin: 0; gap: .85rem; padding-top: 1.25rem; }
 .saved-panel .sample-logins strong { font-size: 1rem; }
-.saved-panel .sample-logins div { display: grid; gap: .7rem; grid-template-columns: repeat(3, 1fr); }
+.saved-panel .sample-logins div { display: grid; gap: .7rem; grid-template-columns: repeat(2, 1fr); }
 .saved-panel .sample-logins button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .55rem;
   padding: .85rem .45rem;
   font-size: .9rem;
   transition: border-color .2s, background-color .2s;
