@@ -21,6 +21,12 @@ The repository-reviewed catalog serves ZIPs as static files on both site variant
 
 From the repository root, run `npm run site:build`, then `npm --prefix worker run preview:community`. Open [Community on the local preview](http://127.0.0.1:4181/community/). Use the sample contributor to submit a template and the sample maintainer to review it. Both roles use the same local catalog, which starts with a downloadable Retail example. Sign out to switch roles. The preview listens on `127.0.0.1` and resets its in-memory data each time it starts.
 
+## Repository updates
+
+Apply D1 migration `0010_repository_updates.sql` after `0009_repositories.sql` before releasing the updated Worker. The local full preview applies both to a disposable database. The migration adds a private proposal to a listing and records the proposed commit in the revision history.
+
+Authors use **Community → My contributions → Submit update** to submit a new commit from the same repository. The author needs the same verified GitHub connection as for an initial submission. Maintainers review the proposed commit and confirm the matching successful Actions run. Public downloads keep using the last approved commit until approval replaces it. Withdrawing an update preserves the approved version.
+
 ## Stage Community templates
 
 1. Use the staging Worker and staging OAuth setup below. Create a private R2 Standard bucket for staging. In the ignored staging configuration, add an `r2_buckets` entry with binding `COMMUNITY_FILES` and the staging bucket name.

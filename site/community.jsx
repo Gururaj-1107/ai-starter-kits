@@ -2,7 +2,7 @@ import Repositories from './repositories.jsx';
 import {SignIn} from './login';
 import {logout,changed} from './session';
 import React, { useEffect, useRef, useState } from 'react';
-import { archiveBytes, communityCategories, screenshotBytes, screenshotType } from '../community/contract.mjs';
+import { archiveBytes, communityCategories, compareVersions, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
 import { evidenceNoteLength, qualityRubric } from '../community/quality.mjs';
 import { curatedQuality } from './template-quality.mjs';
@@ -43,7 +43,7 @@ async function readManifest(file) {
   return inspectCommunityPackage(new Uint8Array(await file.arrayBuffer()));
 }
 
-function ProjectForm({ detail, onUpload, busy }) {
+function ProjectForm({ detail, update, onUpload, busy }) {
   const existing = detail?.submission;
   const assets = new Set(detail?.assets.map(({ slot }) => slot));
   return <form className="community-form" onSubmit={(event) => {
@@ -52,11 +52,11 @@ function ProjectForm({ detail, onUpload, busy }) {
   }}>
     <fieldset disabled={busy}>
       {!existing && <>
-        <label>Template name<input name="title" required minLength={3} maxLength={100} /></label>
-        <label>Description<textarea name="description" required minLength={20} maxLength={2000} rows={4} /></label>
-        <label>Category<select name="category" required>{communityCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
-        <label>Live demo URL <small>Optional HTTPS link</small><input name="demoUrl" type="url" maxLength={500} /></label>
-        <label>Source URL <small>Optional HTTPS link</small><input name="sourceUrl" type="url" maxLength={500} /></label>
+        <label>Template name<input name="title" defaultValue={update?.title} required minLength={3} maxLength={100} /></label>
+        <label>Description<textarea name="description" defaultValue={update?.description} required minLength={20} maxLength={2000} rows={4} /></label>
+        <label>Category<select name="category" defaultValue={update?.category} required>{communityCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
+        <label>Live demo URL <small>Optional HTTPS link</small><input name="demoUrl" defaultValue={update?.demoUrl ?? ''} type="url" maxLength={500} /></label>
+        <label>Source URL <small>Optional HTTPS link</small><input name="sourceUrl" defaultValue={update?.sourceUrl ?? ''} type="url" maxLength={500} /></label>
       </>}
       {!assets.has('archive') && <label>Project ZIP <small>Up to 16 MiB</small><input name="archive" type="file" accept=".zip,application/zip" required /></label>}
       {!existing && <label>Screenshots <small>One to three PNG, JPEG, or WebP files, up to 2 MiB each</small>
@@ -288,6 +288,10 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       const file = form.get('archive');
       const known = draft?.submission;
       const manifest = file?.size ? await readManifest(file) : undefined;
+      const update = panel === 'submit' && detail?.submission;
+      if (update && (!manifest || manifest.slug !== update.slug || compareVersions(manifest.version, update.version) <= 0)) {
+        throw new Error('Keep the slug ' + update.slug + ' and use a version newer than ' + update.version + '.');
+      }
       let id = known?.id;
       if (known && manifest && (manifest.slug !== known.slug || manifest.version !== known.version)) {
         throw new Error('Choose the ZIP with the same slug and version as this draft.');
@@ -333,7 +337,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       {showBack && <a href={routeHref('community')} onClick={(event) => { navigate(event); if (event.defaultPrevented) { setPanel('catalog'); setError(''); setMessage(''); } }}>← Community catalog</a>}
       <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog'
         ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
-        : { submit: 'Submit a template', mine: 'My submissions', queue: 'Maintainer review', detail: detail?.submission.title }[panel]}</h1>
+        : { submit: detail ? 'Update ' + detail.submission.title : 'Submit a template', mine: 'My submissions', queue: 'Maintainer review', detail: detail?.submission.title }[panel]}</h1>
       {panel === 'catalog' && !isPublicDetail && <p>Browse reviewed projects, explore their source and share your own work.</p>}
     </header>
     {error && <p role="alert" className="community-message">{error}</p>}
@@ -402,8 +406,9 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       {panel === 'submit' && <>
         <p>Include a React, Node.js, and PostgreSQL project, Docker Compose, setup instructions, an npm lockfile, and an MIT license.</p>
         <p>Put <code>starterkit.json</code> at the root of the ZIP with this format.</p>
-        <pre>{'{ "schemaVersion": 1, "slug": "my-template", "version": "1.0.0", "license": "MIT" }'}</pre>
-        <ProjectForm busy={busy} onUpload={send} />
+        {detail ? <p>Keep the slug <code>{detail.submission.slug}</code> and use a version newer than <code>{detail.submission.version}</code>. The published version remains available during review.</p>
+          : <pre>{'{ "schemaVersion": 1, "slug": "my-template", "version": "1.0.0", "license": "MIT" }'}</pre>}
+        <ProjectForm key={detail?.submission.id ?? 'new'} update={detail?.submission} busy={busy} onUpload={send} />
       </>}
       {['mine', 'queue'].includes(panel) && <ul className="community-submissions">
         {!items.length && <li>No submissions yet.</li>}
@@ -415,7 +420,12 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           })}>{item.title} · v{item.version}</button>
           <span>{item.unlisted && item.status === 'published' ? 'Unlisted' : labels[item.status]}</span>
           {item.status === 'published' && <QualityBadge score={item.quality} />}
-          {panel === 'mine' && item.isPublic && <PublishedTemplateActions listingId={item.listingId} navigate={navigate} />}
+          {panel === 'mine' && item.isPublic && <>
+            <PublishedTemplateActions listingId={item.listingId} navigate={navigate} />
+            <button type="button" className="secondary" disabled={busy} onClick={() => {
+              setDetail({ submission: item }); setPanel('submit'); setError(''); setMessage('');
+            }}>Submit update</button>
+          </>}
         </li>)}
       </ul>}
       {panel === 'detail' && detail && <>

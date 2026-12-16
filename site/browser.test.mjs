@@ -48,6 +48,11 @@ function workspaceStatus(origin) {
   return 'GET ' + new URL('/api/v1/status', origin).href;
 }
 
+async function openProjectTools(page) {
+  await followHeader(page, 'Documentation');
+  await page.getByRole('link', { name: 'Troubleshoot or upgrade a project' }).click();
+}
+
 async function openWorkspaceTasks(page) {
   await followHeader(page, 'My workspace');
   const summary=page.locator('summary').filter({hasText:/^Project tasks for /});
@@ -250,22 +255,24 @@ test('project links stay in the desktop header and open from the mobile menu', {
   const open = header.getByRole('link', { name: 'Continue project', exact: true });
   const saved = header.getByRole('link', { name: 'My workspace', exact: true });
   const docs = header.getByRole('link', { name: 'Documentation', exact: true });
-  await open.waitFor();
+  await saved.waitFor();
+  assert.equal(await open.count(), 0);
   await page.evaluate(() => document.fonts.ready);
 
   for (const width of [1440, 1120, 1024, 900, 768]) {
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await menu.isVisible(), false, `Desktop menu at ${width}px`);
-    const [wordmark, openLink, savedLink, docsLink] = await Promise.all([brand, open, saved, docs].map((link) => link.boundingBox()));
-    assert.ok(Math.abs(wordmark.y + wordmark.height / 2 - openLink.y - openLink.height / 2) < 2, `Project links row at ${width}px`);
-    assert.ok(openLink.x + openLink.width <= savedLink.x && savedLink.x + savedLink.width <= width, `Project links fit at ${width}px`);
-    assert.ok(docsLink.x + docsLink.width <= openLink.x || docsLink.y >= openLink.y + openLink.height, `Nav clears project links at ${width}px`);
+    const [wordmark, savedLink, docsLink] = await Promise.all([brand, saved, docs].map((link) => link.boundingBox()));
+    assert.ok(Math.abs(wordmark.y + wordmark.height / 2 - savedLink.y - savedLink.height / 2) < 2, `Project links row at ${width}px`);
+    assert.ok(savedLink.x + savedLink.width <= width, `Project links fit at ${width}px`);
+    assert.ok(docsLink.x + docsLink.width <= savedLink.x || docsLink.y >= savedLink.y + savedLink.height, `Nav clears project links at ${width}px`);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [link, path, heading] of [[open, 'open/', 'Open existing project'], [saved, 'saved/', 'Saved projects']]) {
+  for (const [link, path, heading] of [[docs, 'docs/', 'Documentation'], [saved, 'saved/', 'Saved projects']]) {
     assert.equal(await link.isVisible(), false);
     await menu.click();
+    assert.equal(await open.count(), 0);
     await link.click();
     await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
     assert.equal(page.url(), new URL(path, origin).href);
@@ -613,7 +620,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const custom = await stampProject(baseline);
   custom.set('tracker/client.tsx', `${baseline.get('tracker/client.tsx')}\n// Keep this local edit\n`);
   custom.set('notes.md', 'Keep the team checklist scopes.');
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const importPanel = page.getByRole('region', { name: 'Open existing project' });
   await importPanel.getByLabel('Project ZIP').setInputFiles({ name: 'tracker.zip', mimeType: 'application/zip', buffer: Buffer.from(archiveProject(custom)) });
   await importPanel.getByText('added (1)', { exact: true }).click();
@@ -704,7 +711,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
     const content = Array.from({ length: 15 }, (_, index) => createHash('sha512').update(`${name}${index}`).digest('hex')).join('\n');
     await writeFile(join(root, `${name}.txt`), content);
   }
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const panel = page.getByRole('region', { name: 'Open existing project' });
   const folderPicker = await page.evaluate(() => {
     const input = document.createElement('input');
@@ -767,7 +774,7 @@ for (const forceZip of [false, true]) test(`download, edit, reopen a project, an
   await page.reload();
   await page.setViewportSize({ width: 1280, height: 800 });
   await writeFile(client, '// Changed after checkpoint\n' + strFromU8(files['tracker/client.tsx']));
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   await reopen();
   await panel.getByText('Resume checkpoint', { exact: true }).click();
   await panel.getByLabel('Open checkpoint').setInputFiles({ name: 'resume.json', mimeType: 'application/json', buffer: await readFile(checkpointPath) });
@@ -1067,7 +1074,7 @@ test('compare, customize, and resume a project checklist through the local ZIP',
   assert.match(plan, /Saturday study project[\s\S]*The next week is excluded/);
   assert.match(plan, /## Setup checklist[\s\S]*- \[ \] Have the required tools ready[\s\S]*npm ci[\s\S]*npm test/);
   assert.doesNotMatch(plan, /No Docker/);
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const inspector = page.getByRole('region', { name: 'Open existing project' });
   await inspector.getByLabel('Project ZIP').setInputFiles(path);
   await inspector.getByText('Project files match the verified starter baseline.').waitFor();
@@ -1604,7 +1611,7 @@ test('worker analysis recommends context, compares snapshots and stores decision
   const page=await browser.newPage({viewport:{width:390,height:844}});
   page.setDefaultTimeout(10000);
   await page.goto(origin);
-  await followHeader(page, 'Continue project');
+  await openProjectTools(page);
   const zip=value=>({name:'local.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([
     ['service.ts',"import './model'; export const service="+value],['model.ts','export const value=1;']
   ])))});

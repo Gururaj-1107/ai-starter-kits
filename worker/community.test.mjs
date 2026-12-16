@@ -414,8 +414,12 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await contributor.getByRole('button', { name: 'Copy template link', exact: true }).click();
   await contributor.getByText('Link copied.', { exact: true }).waitFor();
   assert.equal(await contributor.evaluate(() => navigator.clipboard.readText()), templateUrl);
+  await contributor.getByRole('button', { name: 'Submit update' }).click();
+  assert.equal(await contributor.getByLabel('Template name').inputValue(), 'Community retail pilot');
+  await contributor.getByText(/use a version newer than/).waitFor();
 
   const visitor = await pageFor(undefined, { blockClipboard: true });
+  assert.equal(await visitor.getByRole('button', { name: 'Submit update' }).count(), 0);
   await visitor.getByRole('link', { name: /Casey Creator/ }).click();
   await visitor.getByRole('heading', { name: /Casey Creator/ }).waitFor();
   assert.equal(visitor.url(), portfolioUrl);
@@ -532,6 +536,31 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  assert.equal(await page.locator('input[type=file]').count(),0);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.equal((await page.request.post(preview.origin+'/api/v1/community/submissions',{data:{}})).status(),404);
+ assert.equal(await page.locator('header a[href$="/open/"]').count(),0);
+ // Exercise the author controls without posting a real commit to GitHub.
+ const listing={id:'fixture',repo:'sample/portfolio',creator:'creator',sha:'a'.repeat(40),
+   revision:2,status:'published',requests:3,data:{title:'Portfolio',domain:'Design',screenshot:'preview.png'}};
+ let submitted;
+ await page.route('**/api/v1/community/repositories?*',route=>{
+   const request=route.request();
+   const query=new URL(request.url()).searchParams;
+   if(request.method()==='POST'){
+     submitted={id:query.get('id'),...request.postDataJSON()};
+     return route.fulfill({status:201,json:{id:listing.id}});
+   }
+   return route.fulfill({json:{entries:[listing],more:false,reviewer:false}});
+ });
+ await page.getByRole('button',{name:'Published',exact:true}).click();
+ await page.getByRole('heading',{name:'Portfolio',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Submit update'}).count(),0);
+ await page.getByRole('button',{name:'My contributions'}).click();
+ await page.getByRole('button',{name:'Submit update'}).click();
+ assert.equal(await page.getByLabel('GitHub URL').isEditable(),false);
+ await page.getByLabel('Full commit SHA').fill('f'.repeat(40));
+ await page.getByLabel(/I have rights/).check();
+ await page.getByRole('button',{name:'Submit for review'}).click();
+ await page.getByText('Sent for review.').waitFor();
+ assert.deepEqual(submitted,{id:listing.id,repository:'https://github.com/'+listing.repo,sha:'f'.repeat(40),revision:2,rights:true});
  const reviewer=await browser.newPage({viewport:{width:390,height:844}});
  reviewer.setDefaultTimeout(10000);
  await reviewer.goto(preview.origin+'/community/');

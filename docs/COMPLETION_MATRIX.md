@@ -195,3 +195,9 @@ Node 24.23.0 passed the site build, 76 root tests, benchmark check and 13 target
 ## Workspace task visibility on work/vaidy
 
 The workspace hides project tasks until a starter is opened. Mobile browser coverage checks a fresh workspace, selecting Task Tracker and reloading. The local version test verifies that restoring a project restores access to its tasks. All 13 targeted Phase 2 tests, 76 root tests, two worker project tests, the site build and the benchmark passed. See the [workspace handoff](context/2026-12-16-workspace-tasks.md).
+
+## Community template updates on work/vaidy
+
+The header links to workspace or dashboard. Documentation links to the existing local diagnostics and upgrade route. Owner updates preserve the approved GitHub listing and download until independent review of the proposed SHA. Direct ZIP mode checks for the same slug and a newer version.
+
+Node 24.23.0 passed the site build, benchmark, 76 root tests, 13 targeted Phase 2 tests, two Worker project tests and 11 local integration tests. The tests used Chrome, temporary databases and mocked GitHub responses. The Docker engine was unavailable for the full export suite. See the [release note](context/2026-12-16-template-updates.md).

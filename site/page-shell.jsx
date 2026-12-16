@@ -8,7 +8,6 @@ export const pageHeadings = {
 };
 
 const navigation = [['catalog', 'Catalog'], ['plan', 'Start a project'], ['community', 'Community'], ['docs', 'Documentation']];
-const tools = [['open', 'Continue project'], ['saved', 'My workspace']];
 
 import {useIdentity,logout} from './session';
 export function SiteHeader({ page, navigate }) {
@@ -28,7 +27,7 @@ export function SiteHeader({ page, navigate }) {
     </a>
     <nav id="site-navigation" aria-label="Main navigation">{links(navigation)}</nav>
     <div className="site-account-actions">
-      <div id="site-tools" className="site-actions"><Appearance/>{links(user?[tools[0],['dashboard','Dashboard']]:tools, 'secondary')}</div>
+      <div id="site-tools" className="site-actions"><Appearance/>{links([user ? ['dashboard', 'Dashboard'] : ['saved', 'My workspace']], 'secondary')}</div>
       {user?<details className="account-menu" onKeyDown={e=>{
         if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus()}
       }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>
