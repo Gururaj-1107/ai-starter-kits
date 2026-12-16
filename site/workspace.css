@@ -79,9 +79,8 @@
 .saved-intro p, .saved-device small { display: block; margin-top: .22rem; line-height: 1.5; }
 .saved-panel .auth-providers { gap: .45rem; }
 .saved-panel .google-login { min-height: 2.85rem; font-size: .93rem; }
-.saved-panel .local-google-note { font-size: .8rem; }
+.saved-panel .auth-providers .local-google-note { font-size: .8rem; }
 .saved-panel summary { cursor: pointer; }
-.saved-panel .local-google-note p { margin-top: .6rem; text-align: left; }
 .saved-panel .auth-options > :is(section, p) { grid-column: 1/-1; }
 .saved-panel .sample-logins { margin: 0; gap: .85rem; padding-top: 1.25rem; }
 .saved-panel .sample-logins strong { font-size: 1rem; }

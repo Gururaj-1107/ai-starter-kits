@@ -67,6 +67,7 @@ export function Workspace({ draft, readyToSave, exporting, onLocalExport, onOpen
       <div><h2>Cloud projects</h2>
         <p>{mode === 'ready'
           ? 'Saving uploads your brief and reviewed tasks to your private workspace.'
+          : identity.demo ? 'Try saving and reopening a draft.'
           : 'Sign in to save drafts and open them on any device.'}</p>
       </div>
     </div>;

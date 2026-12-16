@@ -209,3 +209,5 @@ Dashboard appears once in the signed-in profile dropdown. The build, four focuse
 ## Saved projects layout
 
 The site build, seven focused browser tests and both Worker project tests passed. See the [workspace handoff](context/2026-12-16-saved-layout.md).
+
+The follow-up removed Google setup instructions from preview screens. The site build, four focused browser tests including mobile sample logins and both Worker project tests passed.

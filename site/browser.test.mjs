@@ -2203,6 +2203,11 @@ test('saved projects aligns sign-in and local versions on desktop and mobile',as
  await page.goto(origin+'saved/');
  const buttons=page.getByRole('region',{name:'Local test accounts'}).getByRole('button');
  await buttons.first().waitFor();
+ const google=page.getByRole('button',{name:'Continue with Google'});
+ assert.ok(await google.isDisabled());
+ assert.equal(await google.evaluate(button=>document.getElementById(button.getAttribute('aria-describedby'))?.innerText),'Unavailable in this preview.');
+ assert.equal(await page.locator('.workspace-account details').count(),0);
+ assert.doesNotMatch(await page.locator('.workspace-account').textContent(),/\.dev\.vars|STUDIO_5/);
  const device=page.locator('summary').filter({hasText:'On this device'});
  for(const width of [1440,320]){
   await page.setViewportSize({width,height:800});

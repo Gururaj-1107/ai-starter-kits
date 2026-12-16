@@ -20,6 +20,7 @@ const sampleIcons = {
 
 export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  const {providers,demo,mode}=useIdentity();
+ const googleNoteId=React.useId();
  const localGoogle=demo&&location.origin==='http://127.0.0.1:4181'&&document.querySelector('[data-oauth-preview]');
  const [busy,set]=useState(false),[error,warn]=useState('');
  const [blocked,offer]=useState<Provider|null>(null);
@@ -37,10 +38,13 @@ export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  {intro}
  <div className="auth-providers">
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
- {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener">
+ {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener" aria-describedby={googleNoteId}>
    <GoogleMark/>Open Google sign-in</a>:
-   (providers.includes('google')||demo)&&<button type="button" className="google-login" disabled={busy||demo}
+   (providers.includes('google')||demo)&&<button type="button" className="google-login" disabled={busy||demo} aria-describedby={demo?googleNoteId:undefined}
    onClick={()=>login('google')}><GoogleMark/>Continue with Google</button>}
+ {demo&&<p id={googleNoteId} className="local-google-note">
+   {localGoogle?'Opens a separate workspace in a new tab.':'Unavailable in this preview.'}
+ </p>}
  {providers.includes('github')&&<button type="button" className="secondary" disabled={busy}
    onClick={()=>login('github')}>Continue with GitHub</button>}
  {error&&<p role="alert">{error}</p>}
@@ -50,10 +54,6 @@ export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
     Continue with {blocked==='google'?'Google':'GitHub'} in this tab
   </button>
  </>}
- {demo&&(localGoogle?<p className="local-google-note">Google opens a separate local workspace in a new tab.</p>:
-   <details className="local-google-note"><summary>Google setup required</summary>
-     <p>Use a dedicated Google web client on localhost. Save its JSON in worker/.dev.vars.google.json and restart the full preview. See docs/STUDIO_5.md.</p>
-   </details>)}
  </div>
  {demo&&
    <section className="sample-logins" aria-label="Local test accounts">
