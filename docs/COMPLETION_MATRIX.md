@@ -243,3 +243,7 @@ The site build, four focused browser tests and 237 screenshot layout checks pass
 ## Planner navigation
 
 The site build and desktop and mobile menu checks passed. See the [navigation handoff](context/2026-12-17-planner-navigation.md).
+
+## Community template gallery
+
+The build and three Community browser checks passed. See the [gallery handoff](context/2026-12-17-community-gallery.md).

@@ -1,3 +1,4 @@
+import CommunityCard from './community-card.jsx';
 import React,{useEffect,useState} from 'react';
 import {workspaceRequest as api,useIdentity} from './session';
 import {routeHref} from './routes.mjs';
@@ -72,8 +73,24 @@ export default function Repositories(){
  {msg&&<p role="status">{msg}</p>}
  {view==='public'&&<p>{published.length} published on this page / {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
  {!data.entries.length&&<p>No submissions in this view yet.</p>}
+ <div className={view==='public'?'catalog-gallery-grid':undefined}>
  {data.entries.map(row=>{
   const git='https://github.com/'+row.repo;
+  if(view==='public'){
+    const source=git+'/tree/'+row.sha;
+    const image='https://raw.githubusercontent.com/'+row.repo+'/'+row.sha+'/'+row.data.screenshot.split('/').map(encodeURIComponent).join('/');
+    return <CommunityCard key={row.id} title={row.data.title} image={image} href={source}
+      meta={[row.featured && 'Featured',row.data.domain,row.data.stack,'MIT'].filter(Boolean).join(' · ')}>
+      <p>{row.data.description}</p>
+      <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
+      <button className="secondary" disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>
+      <details><summary>Setup and handoff</summary><p>{row.data.features}</p>
+        <pre>{[row.data.install,row.data.check,row.data.handoff].join('\n')}</pre>
+        <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Full screenshot</a>
+        {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}
+      </details>
+    </CommunityCard>;
+  }
   const decide=(action,more={})=>{
     const note=prompt('Decision note for the creator');
     if(note?.trim())post('decision',{action,revision:row.revision,note,...(row.liveSha?{updateSha:row.sha}:{}),...more},row.id);
@@ -109,7 +126,7 @@ export default function Repositories(){
       <button disabled={busy} type="button" onClick={()=>decide('rejected')}>Reject</button>
     </form>}
   </article>
- })}
+ })}</div>
  <div className="arc-actions">{offset>0&&<button onClick={()=>page(offset-20)}>Previous page</button>}{data.more&&<button onClick={()=>page(offset+20)}>Next page</button>}</div>
  </section>
 }
