@@ -247,3 +247,7 @@ The site build and desktop and mobile menu checks passed. See the [navigation ha
 ## Community template gallery
 
 The build and three Community browser checks passed. See the [gallery handoff](context/2026-12-17-community-gallery.md).
+
+## Community layout
+
+Verified the responsive download card, repository panel, and existing submission workflow. See the [layout handoff](context/2026-12-17-community-layout.md).

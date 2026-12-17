@@ -347,11 +347,10 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         return <CommunityCard key={slug} title={title} image={screenshot && siteHref(screenshot)} href={archive} download
           score={curatedQuality(slug, version) ?? null} meta={`v${version} · MIT`}>
           <p>{description}</p>
-          <a href={archive} download>Download ZIP</a>
+          <a className="primary" href={archive} download>Download ZIP</a>
           <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
         </CommunityCard>;
       })}</div>
-      <p>To submit a public repository for review, sign in with GitHub or connect GitHub in Account settings. Downloads are open to everyone.</p>
     </section>}
     {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail
