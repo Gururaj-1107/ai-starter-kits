@@ -1,7 +1,7 @@
 import { inspectCommunityPackage } from '../community/package.mjs';
 import {
   archiveBytes, compareVersions, communityCategories, decisionSchema, idPattern,
-  screenshotBytes, screenshotType, sha256Pattern, submissionSchema,
+  screenshotBytes, screenshotType, sha256Pattern, submissionSchema, listingSchema,
 } from '../community/contract.mjs';
 import { qualityReport, qualityScore } from '../community/quality.mjs';
 import { json } from './projects.mjs';
@@ -318,7 +318,7 @@ export async function handleCommunity(request, env, user, signIn) {
       if (method === 'PUT' && row.ownerId === user.id) return await saveAsset(sql, env.COMMUNITY_FILES, request, row, action);
     }
     if (action === 'review' && method === 'POST') {
-      if (!isReviewer) fail(403, 'Admin access is required.');
+      if (!isReviewer || row.ownerId === user.id) fail(403, 'A different admin must review this submission.');
       const decision = await readJson(request, decisionSchema, 'Check the review decision, ZIP checksum, and all quality ratings and evidence notes.');
       const now = Date.now();
       const qualityRecord = decision.quality
@@ -344,9 +344,17 @@ export async function handleCommunity(request, env, user, signIn) {
     }
     if (row.ownerId !== user.id) fail(403, 'Only the creator can change this submission.');
     if (action === 'submit' && method === 'POST') {
-      const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?
-        WHERE id=? AND status='draft' AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1
-        RETURNING status`, Date.now(), id, id).first();
+      const edits = request.headers.has('content-type')
+        ? await readJson(request, listingSchema.required({guide:true}))
+        : null;
+      const listing = edits ?? submissionDetail(row);
+      const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?,
+        title=?,description=?,category=?,source_url=?,demo_url=?,stack=?,guide=?
+        WHERE id=? AND status='draft' AND updated_at=?
+          AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1
+        RETURNING status`, Date.now(), listing.title, listing.description, listing.category,
+        listing.sourceUrl ?? null, listing.demoUrl ?? null, JSON.stringify(listing.stack),
+        JSON.stringify(listing.guide), id, row.updatedAt, id).first();
       if (!updated) fail(409, 'Upload the ZIP and every screenshot before submitting.');
       return json(updated);
     }

@@ -140,9 +140,17 @@ test('community package checks the real starter and rejects unsafe and incomplet
 test('a creator can replace one rejected asset and resubmit the original draft', async t => {
   const { worker, owner, reviewer, stranger } = await setup(t);
   const call = client(worker);
-  const {id} = await call('/submissions', {method:'POST', session:owner, data:metadata(), status:201});
+  const manifest = {...fixtureManifest,schemaVersion:2};
+  const guide = {setup:'go run .',test:'go test ./...',example:'Print a sample',handoff:'Add a date'};
+  const data = {...metadata(manifest),stack:['Go'],guide};
+  const {id} = await call('/submissions', {method:'POST', session:owner, data, status:201});
   const path = '/submissions/' + id;
-  const archive = packageBytes(await project());
+  const files = new Map([
+    ['README.md',guide.setup], ['LICENSE',await read('LICENSE')], ['PROJECT.md',guide.example],
+    ['AGENTS.md',guide.test], ['prompts/task-1.md',guide.handoff], ['go.mod','module example.org/revision'],
+    ['main.go','package main\nfunc main() { println("sample") }'],
+  ]);
+  const archive = packageBytes(files,manifest);
   const send = (slot, bytes, status=201) => call(path+'/'+slot, {method:'PUT', session:owner, bytes, status});
   await send('archive', new Uint8Array([1,2,3]), 400);
   await send('archive', archive);
@@ -152,16 +160,19 @@ test('a creator can replace one rejected asset and resubmit the original draft',
   await call(path+'/review', {method:'POST',session:reviewer,data:{decision:'request_changes',note:'Revise setup.'}});
   await call(path+'/revise', {method:'POST',session:stranger,status:404});
   await call(path+'/revise', {method:'POST',session:owner});
-  const files = await project();
   files.set('README.md', 'Updated installation instructions');
-  const replacement = packageBytes(files);
+  const replacement = packageBytes(files,manifest);
   await send('archive', replacement, 409);
   await call(path+'/archive',{method:'PUT',session:owner,bytes:replacement,previousHash:sha(archive),status:201});
   const revision = await call(path, {session:owner});
   assert.equal(revision.assets.find(a=>a.slot==='archive').sha256, sha(replacement));
   assert.equal(revision.assets.find(a=>a.slot==='1').sha256, sha(screenshot));
-  await call(path+'/submit', {method:'POST',session:owner});
-  assert.equal((await call(path,{session:owner})).submission.status,'pending');
+  guide.example = 'Check that the program prints sample';
+  const { title, description, category, sourceUrl, stack } = data;
+  await call(path+'/submit', {method:'POST',session:owner,data:{title,description,category,sourceUrl,stack,guide}});
+  const corrected = await call(path,{session:owner});
+  assert.equal(corrected.submission.status,'pending');
+  assert.deepEqual(corrected.submission.guide,guide);
 });
 
 test('the bundled Worker isolates uploads and publishes only reviewed immutable versions', async (t) => {
@@ -439,7 +450,12 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await contributor.getByRole('button', { name: 'My submissions' }).click();
   await contributor.getByRole('button', { name: 'Community retail pilot · v1.0.0' }).click();
   await contributor.getByText('Add an operator example.').waitFor();
-  await submit();
+  await contributor.getByRole('button',{name:'Revise submission'}).click();
+  await contributor.getByLabel('Example workflow').fill('Place an order, then check the order total in the operator view.');
+  await contributor.getByRole('button',{name:'Choose stack and files'}).click();
+  await contributor.getByRole('button',{name:'Preview submission'}).click();
+  await contributor.getByRole('button',{name:'Submit for review'}).click();
+  await contributor.getByText('Template submitted for review.').waitFor();
   await review();
   await maintainer.getByLabel('Verified ZIP checksum').fill(sha(uploaded));
   await maintainer.getByLabel('I checked the archive', { exact: false }).check();
@@ -453,6 +469,7 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   const [listing] = (await client(worker)('/templates')).templates;
   const communityUrl = `${origin}${pagesPrefix}/community/`;
   const templateUrl = `${communityUrl}?template=${listing.id}`;
+  assert.match(listing.guide.example, /operator view/);
   const portfolioUrl = `${communityUrl}?creator=${listing.creator.id}`;
 
   await contributor.context().grantPermissions(['clipboard-read', 'clipboard-write']);

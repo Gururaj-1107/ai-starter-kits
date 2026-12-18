@@ -65,10 +65,10 @@ function readGuide(fields) {
   return Object.fromEntries(guideFields.map(([key]) => [key, fields.get(key).trim()]));
 }
 
-function ProjectForm({ detail, update, onUpload, busy }) {
+function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
   const existing = detail?.submission;
   const assets = new Set(detail?.assets.map(({slot}) => slot));
-  const [step, setStep] = useState(existing ? 1 : 0);
+  const [step, setStep] = useState(0);
   const [review, setReview] = useState(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -93,7 +93,7 @@ function ProjectForm({ detail, update, onUpload, busy }) {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
-    if (!existing && step === 0) {
+    if (step === 0) {
       if (guideFields.some(([key]) => !fields.get(key).trim())) {
         setError('Complete each setup and handoff field.');
         return;
@@ -101,7 +101,7 @@ function ProjectForm({ detail, update, onUpload, busy }) {
       move(1);
       return;
     }
-    if (!existing && step === 1) {
+    if (step === 1) {
       const count = fields.getAll('stack').length;
       if (count < 1 || count > 12) return setError('Choose between one and twelve technologies.');
       if (photos.length > 3 || photos.some(photo => photo.size > screenshotBytes))
@@ -115,9 +115,9 @@ function ProjectForm({ detail, update, onUpload, busy }) {
   }
 
   return <form className="community-form" onSubmit={submit}>
-    <h3 ref={heading} tabIndex={-1}>{existing ? 'Finish this draft' : ['Project details','Stack and files','Preview your listing'][step]}</h3>
+    <h3 ref={heading} tabIndex={-1}>{['Project details','Stack and files','Preview your listing'][step]}</h3>
     {error && <p role="alert">{error}</p>}
-    {!existing && <fieldset hidden={step !== 0} disabled={busy}>
+    <fieldset hidden={step !== 0} disabled={busy}>
       <label>Template name<input name="title" defaultValue={update?.title} required minLength={3} maxLength={100}/></label>
       <label>Description<textarea name="description" defaultValue={update?.description} required minLength={20} maxLength={2000} rows={4}/></label>
       <label>Category<select name="category" defaultValue={update?.category} required>{communityCategories.map(category => <option key={category}>{category}</option>)}</select></label>
@@ -127,9 +127,8 @@ function ProjectForm({ detail, update, onUpload, busy }) {
         <textarea rows={2} name={key} required maxLength={limit} defaultValue={update?.guide?.[key]}/>
       </label>)}
       <button type="submit" className="primary">Choose stack and files</button>
-    </fieldset>}
+    </fieldset>
     <fieldset hidden={step !== 1} disabled={busy || step === 0}>
-      {!existing && <>
         <label>Find a technology<input value={search} onChange={e => setSearch(e.target.value)}/></label>
         <fieldset className="stack-options"><legend>Select up to 12 technologies</legend>
           {technologies.map(name => <label key={name} hidden={!name.toLowerCase().includes(search.trim().toLowerCase())}>
@@ -137,7 +136,6 @@ function ProjectForm({ detail, update, onUpload, busy }) {
             <StackMarks stack={name}/>
           </label>)}
         </fieldset>
-      </>}
       <label>{assets.has('archive') ? 'Replace ZIP (optional)' : 'Project ZIP'} <small>Up to 16 MiB</small>
         <input name="archive" type="file" accept=".zip,application/zip" required={!assets.has('archive')}/>
       </label>
@@ -149,20 +147,20 @@ function ProjectForm({ detail, update, onUpload, busy }) {
       </select></label>}
       {existing && Array.from({length:existing.screenshotCount}, (_,i) => String(i+1))
         .map(slot => <label key={slot}>Screenshot {slot} {assets.has(slot) && '(optional replacement)'}
-          <input name={`screenshot-${slot}`} type="file" accept="image/png,image/jpeg,image/webp" required={!assets.has(slot)}/>
+          <input name={`screenshot-${slot}`} onChange={e => {if (slot === '1') setPhotos(Array.from(e.target.files));}} type="file" accept="image/png,image/jpeg,image/webp" required={!assets.has(slot)}/>
         </label>)}
       {!existing && <label className="community-checkbox"><input name="rights" type="checkbox" required/>
         I can publish this project under MIT and have included the required notices and example configuration.
       </label>}
       <div className="community-actions">
-        {!existing && <button type="button" className="secondary" onClick={() => move(0)}>Edit details</button>}
-        <button type="submit" className="primary">{existing ? 'Submit for review' : 'Preview submission'}</button>
+        <button type="button" className="secondary" onClick={() => move(0)}>Edit details</button>
+        <button type="submit" className="primary">Preview submission</button>
       </div>
     </fieldset>
     {step === 2 && review && <section className="community-curated">
-      <CommunityCard title={review.get('title')} image={thumbnail} download meta={review.get('category')+' · MIT'}>
+      <CommunityCard title={review.get('title')} image={thumbnail || (existing && base+'/submissions/'+existing.id+'/1')} download meta={review.get('category')+' · MIT'}>
         <p>{review.get('description')}</p><StackMarks stack={review.getAll('stack').join(' / ')}/>
-        <p>{review.get('archive').name}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
+        <p>{review.get('archive').name || 'Keep uploaded ZIP'}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
       </CommunityCard>
       <Guide guide={readGuide(review)}/>
       <div className="community-actions">
@@ -397,6 +395,11 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       if (known && manifest && (manifest.slug !== known.slug || manifest.version !== known.version)) {
         throw new Error('Choose the ZIP with the same slug and version as this draft.');
       }
+      const listing = {
+        guide: readGuide(form), stack: form.getAll('stack'), title: form.get('title'),
+        description: form.get('description'), category: form.get('category'),
+        demoUrl: form.get('demoUrl') || undefined, sourceUrl: form.get('sourceUrl'),
+      };
       const images = form.getAll('screenshots');
       const cover=Number(form.get('cover'));
       if(cover>0 && cover<images.length)images.unshift(...images.splice(cover,1));
@@ -404,11 +407,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         if (images.length < 1 || images.length > 3 || images.some((image) => image.size > screenshotBytes)) {
           throw new Error('Choose one to three screenshots of 2 MiB or less.');
         }
-        const data = {
-          manifest, guide:readGuide(form), stack:form.getAll('stack'), title: form.get('title'), description: form.get('description'), category: form.get('category'),
-          demoUrl: form.get('demoUrl') || undefined, sourceUrl: form.get('sourceUrl') || undefined,
-          screenshotCount: images.length, rightsConfirmed: form.has('rights'),
-        };
+        const data = { ...listing, manifest, screenshotCount: images.length, rightsConfirmed: form.has('rights') };
         ({ id } = await api('/submissions', { method: 'POST', data }));
       }
       try {
@@ -422,7 +421,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         } else {
           for (const [index, image] of images.entries()) await upload(id, String(index + 1), image);
         }
-        await api(`/submissions/${id}/submit`, { method: 'POST' });
+        await api(`/submissions/${id}/submit`, { method: 'POST', data: known ? listing : undefined });
       } catch (failure) {
         setDetail(await api(`/submissions/${id}`));
         setPanel('detail');

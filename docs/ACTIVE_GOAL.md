@@ -1,4 +1,8 @@
-# Accounts and release readiness
+# Cross-stack starters and contributor publishing
+
+Read the [December 18 handoff](context/2026-12-18-publication.md) first. Check PR #61 for the integrated result and keep live provider testing and publishing deferred.
+
+## Earlier account work
 
 PR #59 merged at bd31928 including work/vaidy through 7bffc09. See the [latest account handoff](context/2026-12-15-accounts.md). Follow [account release gates](ACCOUNT_RELEASE.md). The owner confirmed real Google sign-in reached the local workspace. Verify returning login and two-provider linking before staging. Run npm run check:release-accounts for the remaining blockers. Do not publish or migrate on merge.
 

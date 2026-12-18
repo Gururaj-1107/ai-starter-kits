@@ -77,6 +77,7 @@ try {
   const revision = await restore.json();
   assert.equal(revision.version, 3);
   assert.equal(revision.draft.brief, firstBrief);
+  await secondDevice.page.getByLabel('Profile', {exact:true}).click();
   const [signOut] = await Promise.all([
     secondDevice.page.waitForResponse((item) => new URL(item.url()).pathname === '/api/auth/sign-out'),
     secondDevice.page.getByRole('button', { name: 'Sign out', exact: true }).click(),

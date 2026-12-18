@@ -23,8 +23,7 @@ const https = z.string().trim().max(500).refine((value) => {
   } catch { return false; }
 }, 'Use an HTTPS link.');
 
-export const submissionSchema = z.strictObject({
-  manifest: manifestSchema,
+export const listingSchema = z.strictObject({
   title: z.string().trim().min(3).max(100),
   description: z.string().trim().min(20).max(2000),
   category: z.enum(communityCategories),
@@ -37,6 +36,10 @@ export const submissionSchema = z.strictObject({
     test: z.string().trim().min(1).max(300),
     handoff: z.string().trim().min(1).max(500),
   }).optional(),
+});
+
+export const submissionSchema = listingSchema.extend({
+  manifest: manifestSchema,
   screenshotCount: z.int().min(1).max(3),
   rightsConfirmed: z.literal(true),
 }).refine(input => input.manifest.schemaVersion === 1 || Boolean(input.guide));
