@@ -243,3 +243,14 @@ The site build, four focused browser tests and 237 screenshot layout checks pass
 ## Cross-stack exports and submission revisions
 
 See [preview and integration evidence](context/2026-12-16-community-exports.md).
+## Planner navigation
+
+The site build and desktop and mobile menu checks passed. See the [navigation handoff](context/2026-12-17-planner-navigation.md).
+
+## Community template gallery
+
+The build and three Community browser checks passed. See the [gallery handoff](context/2026-12-17-community-gallery.md).
+
+## Community layout
+
+Verified the responsive download card, repository panel, and existing submission workflow. See the [layout handoff](context/2026-12-17-community-layout.md).

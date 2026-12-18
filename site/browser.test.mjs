@@ -993,7 +993,7 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   assert.equal(page.url(), new URL('catalog/', origin).href);
 });
 
-test('audience shelves, reviewed brief, exact handoff, and repository downloads work without a live API', { timeout: 50_000 }, async (t) => {
+test('audience shelves, reviewed brief, and exact handoff work without a live API', { timeout: 50_000 }, async (t) => {
   const origin = await previewOrigin(t, '/ai-starter-kits/');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
   t.after(() => browser.close());
@@ -1055,10 +1055,19 @@ test('audience shelves, reviewed brief, exact handoff, and repository downloads 
   assert.equal(strFromU8(files['PROJECT.md']),overview);
   assert.doesNotMatch(prompt, /PRIVATE UNCLASSIFIED NOTE|assignment deadlines/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await followHeader(page, 'Community');
+});
+
+test('community gallery shows the reviewed screenshot and downloads the verified ZIP without an API', async (t) => {
+  const origin = await previewOrigin(t, '/ai-starter-kits/');
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await page.route('**/api/v1/community/status', route => route.fulfill({ status: 503 }));
+  await page.goto(new URL('community/', origin).href);
   await page.getByText(/Direct uploads are unavailable/).waitFor();
   const reviewed = page.getByRole('region', { name: 'Repository-reviewed downloads' });
-  assert.match(await reviewed.locator('.quality-badge').innerText(), /^Quality score \u00b7 \d+(?:\.\d)?\/100$/);
+  await reviewed.locator('.catalog-gallery-frame img').evaluate(img => img.decode());
+  assert.match(await reviewed.locator('.thumbnail-rating').getAttribute('title'), /^Quality score \u00b7 \d+(?:\.\d)?\/100 /);
   assert.equal(await reviewed.getByText('View breakdown', { exact: true }).count(), 0);
   const expected = (await reviewed.locator('code').textContent()).trim();
   const [curated] = await Promise.all([page.waitForEvent('download'), reviewed.getByRole('link', { name: 'Download ZIP' }).click()]);

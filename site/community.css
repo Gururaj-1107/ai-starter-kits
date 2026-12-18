@@ -76,7 +76,7 @@
 .community-description, .community-message { white-space: pre-wrap; }
 .community-description { font-size: 1.04rem; }
 .community-actions, .community-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
-.community-actions:empty, .community-grid:empty { display: none; }
+.community-actions:empty { display: none; }
 .community :is(.primary, .secondary) { text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .community > :is(.primary, .secondary) { justify-self: start; }
 
@@ -98,35 +98,7 @@
 .community-filters > label { flex: 0 1 12rem; }
 .community-filters > button { min-height: 2.65rem; }
 
-.community-grid, .community-previews { display: grid; gap: clamp(.85rem, 2.25vw, 1.4rem); }
-.community-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.75rem), 1fr)); }
-.community-previews { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
-
-.community-grid article {
-  position: relative;
-  display: grid;
-  align-content: start;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--panel);
-}
-
-.community-grid article:is(:hover, :focus-within) { border-color: #ac98e1; }
-.community-grid article:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
-.community-grid article > div { display: grid; gap: .4rem; padding: .85rem 1rem 1rem; }
-.community-card-title {
-  font: 690 1.35rem/1.12 var(--display, Geist, sans-serif);
-  letter-spacing: -.035em;
-  overflow-wrap: anywhere;
-}
-
-.community-card-title a { color: var(--text); text-decoration: none; }
-.community-grid article:is(:hover, :focus-within) .community-card-title a { color: var(--accent); }
-.community-card-title a::after { position: absolute; inset: 0; content: ''; }
-.community-card-title a:focus-visible { outline: none; }
-.community-grid .community-byline { position: relative; z-index: 1; }
+.community-previews { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
 
 .community-screenshot {
   display: block;
@@ -221,20 +193,79 @@
   background: #252136;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .community-grid article {
-    transition: border-color .2s var(--ease, ease), box-shadow .2s var(--ease, ease), transform .2s var(--ease, ease);
-  }
-  @media (hover: hover) {
-    .community-grid article:hover { transform: translateY(-3px); box-shadow: 0 .6rem 1.5rem #29203a15; }
-  }
-}
-
 @media (max-width: 36rem) {
   .community-filters > label, .community-filters > label:first-child { flex: 1 1 100%; }
   .community-hero::after { width: 73%; }
 }
-.community-curated { margin: 1.2rem 0; }
-.community-curated ul { padding: 0; list-style: none; }
-.community-curated li { margin-block: .75rem; border: 1px solid var(--line, #ddd); border-radius: .7rem; padding: 1rem; }
-.community-curated details code { overflow-wrap: anywhere; }
+
+.community-hero[data-gallery="true"] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+}
+.community-hero[data-gallery="true"]::after { display: none; }
+.community-hero[data-gallery="true"] p { color: var(--muted); }
+.community-curated { display: grid; gap: 1rem; }
+.community-template { overflow-wrap: anywhere; }
+.community-template .standalone-card { display: grid; gap: .75rem; }
+.community-template p, .community-template details { font-size: .9rem; }
+.community-template > :is(a:not(.standalone-card), button) { justify-self: start; }
+.community-template summary { cursor: pointer; }
+.community-template details code { overflow-wrap: anywhere; }
+
+.community-curated > h2, .community-repositories .community-repo-heading h2 {
+  margin: 0;
+  font: 675 clamp(1.3rem, 2vw, 1.65rem)/1.2 var(--display);
+  letter-spacing: -.035em;
+}
+.community-curated > .catalog-gallery-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+}
+.community-download-card {
+  display: grid;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(.85rem, 2.3vw, 1.75rem);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  min-width: 0;
+}
+.community-download-card .catalog-gallery-media {
+  --tile: #c4d7cb;
+  --tile-glow: #edf2df;
+  aspect-ratio: 1.9;
+  padding: 4% 7%;
+}
+.community-download-card .catalog-gallery-frame { height: 100%; width: auto; max-width: 100%; }
+.community-download-body { display: grid; justify-items: start; gap: .65rem; overflow-wrap: anywhere; min-width: 0; }
+.community-download-body h3 { font: 675 clamp(1.45rem, 2.4vw, 2.15rem)/1.1 var(--display); letter-spacing: -.035em; }
+.community-download-body > p { max-width: 52ch; }
+.community-download-body .primary { margin-block: .3rem; }
+.community-download-body details { font-size: .85rem; color: var(--muted); max-width: 100%; }
+.community-download-body summary, .community-repo-signin summary { cursor: pointer; }
+.community-download-body code { display: block; margin-top: .4rem; }
+@media (min-width: 44rem) {
+  .community-download-card:only-child { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .community-download-card:only-child .catalog-gallery-media { grid-column: 1; }
+}
+.community .community-repositories {
+  display: grid;
+  gap: 1rem;
+  margin: .75rem 0 0;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  max-width: none;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--panel);
+}
+.community-repo-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.community-repo-heading p { color: var(--muted); margin: .35rem 0 0; }
+.community-repo-heading .arc-actions { margin: 0; }
+.community-repositories :is(.arc-actions, .catalog-gallery-grid):empty { display: none; }
+.community-repo-signin { max-width: 100%; }
+.community-repositories .community-repo-signin summary { color: var(--accent); margin: 0; }
+.community-repo-empty { color: var(--muted); padding-block-start: 1rem; border-top: 1px solid var(--line); }

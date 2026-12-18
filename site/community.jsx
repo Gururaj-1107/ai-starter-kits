@@ -1,5 +1,6 @@
 import { technologies } from '../community/stack.mjs';
 import {StackMarks} from './stack-marks';
+import CommunityCard from './community-card.jsx';
 import Repositories from './repositories.jsx';
 import {SignIn} from './login';
 import {logout,changed} from './session';
@@ -135,16 +136,12 @@ function CreatorByline({ template, navigate }) {
 }
 
 function TemplateGrid({ templates, navigate, showCreator = true }) {
-  const Title = showCreator ? 'h2' : 'h3';
-  return <div className="community-grid">{templates.map((item) => <article key={item.id}>
-    <Screenshot src={item.screenshots[0]} alt={`${item.title} preview`} />
-    <div>
-      <p className="community-meta">{item.category} · v{item.version}</p>
-      <Title className="community-card-title"><a href={routeHref('community', { template: item.id })} onClick={navigate}>{item.title}</a></Title>
-      {showCreator && <p className="community-meta">By <CreatorByline template={item} navigate={navigate} /></p>}
-      <QualityBadge score={item.quality} />
-    </div>
-  </article>)}</div>;
+  return <div className="catalog-gallery-grid">{templates.map(item =>
+    <CommunityCard key={item.id} title={item.title} image={item.screenshots[0]}
+      href={routeHref('community', { template: item.id })} navigate={navigate}
+      heading={showCreator ? 'h2' : 'h3'} score={item.quality ?? null}
+      meta={<>{item.category} · v{item.version}{showCreator && <> · <CreatorByline template={item} navigate={navigate} /></>}</>} />
+  )}</div>;
 }
 
 function PublishedTemplateActions({ listingId, navigate }) {
@@ -366,7 +363,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
   const portfolioHref = creator ? routeHref('community', { creator: creator.id }) : null;
   const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
   return <section className="community" aria-labelledby="community-title">
-    <header className="community-hero" data-portfolio={Boolean(creatorId && panel === 'catalog')}>
+    <header className="community-hero" data-gallery={panel === 'catalog' && !isPublicDetail} data-portfolio={Boolean(creatorId && panel === 'catalog')}>
       {showBack && <a href={routeHref('community')} onClick={(event) => { navigate(event); if (event.defaultPrevented) { setPanel('catalog'); setError(''); setMessage(''); } }}>← Community catalog</a>}
       <h1 id="community-title" ref={heading} tabIndex={-1}>{panel === 'catalog'
         ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
@@ -378,14 +375,15 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
     {capability === null && <p role="status">Checking availability…</p>}
     {panel === 'catalog' && !isPublicDetail && <section className="community-curated" aria-labelledby="curated-title">
       <h2 id="curated-title">Repository-reviewed downloads</h2>
-      <ul>{curated.map(({ slug, title, description, version, sha256 }) => <li key={slug}>
-        <h3>{title}</h3>
-        <p>{description}</p>
-        <p><a href={siteHref(`community/${slug}-${version}.zip`)} download>Download ZIP</a> · v{version} · MIT</p>
-        <QualityBadge score={curatedQuality(slug, version)} />
-        <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
-      </li>)}</ul>
-      <p>To submit a public repository for review, sign in with GitHub or connect GitHub in Account settings. Downloads are open to everyone.</p>
+      <div className="catalog-gallery-grid">{curated.map(({ slug, title, description, screenshot, version, sha256 }) => {
+        const archive = siteHref(`community/${slug}-${version}.zip`);
+        return <CommunityCard key={slug} title={title} image={screenshot && siteHref(screenshot)} href={archive} download
+          score={curatedQuality(slug, version) ?? null} meta={`v${version} · MIT`}>
+          <p>{description}</p>
+          <a className="primary" href={archive} download>Download ZIP</a>
+          <details><summary>SHA-256 checksum</summary><code>{sha256}</code></details>
+        </CommunityCard>;
+      })}</div>
     </section>}
     {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
     {capability === false && (isPublicDetail

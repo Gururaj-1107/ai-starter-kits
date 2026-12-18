@@ -578,7 +578,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  await reviewer.getByText('Sign in to submit your work').click();
  await reviewer.getByText('Admin',{exact:true}).click();
  await reviewer.getByText('Review repositories').click();
- await reviewer.getByText('No submissions in this view yet.').waitFor();
+ await reviewer.getByText('The review queue is empty.').waitFor();
  assert.equal((await reviewer.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),200);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

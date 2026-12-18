@@ -1,3 +1,4 @@
+import CommunityCard from './community-card.jsx';
 import React,{useEffect,useState} from 'react';
 import {workspaceRequest as api,useIdentity} from './session';
 import {routeHref} from './routes.mjs';
@@ -44,16 +45,20 @@ export default function Repositories(){
  if(data===false)return <p>Public repository submissions are unavailable on this copy.</p>;
  if(!data)return <p role="status">Checking repository listings...</p>;
  const published=data.entries.filter(r=>r.status==='published');
- return <section className="architect">
+ return <section className="architect community-repositories">
+ <header className="community-repo-heading">
+ <div>
  <h2>{author&&view==='public'?'Creator portfolio':'Community repositories'}</h2>
- <p>Share a tested project, earn a reviewed listing and link directly to your source. Published work gets a shareable portfolio. ZIP request counts measure clicks, not installations.</p>
+ <p>{author && view==='public' ? 'Published projects from this creator.' : 'Explore reviewed GitHub projects or submit your own.'}</p>
+ </div>
  <div className="arc-actions">
- {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
+ {author?<a href={routeHref('community')}>All repositories</a>:user&&<button aria-pressed={view==='public'} onClick={()=>change('public')}>Published</button>}
  {user&&<><button onClick={()=>change('mine')}>My templates</button>
  {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
- {!user&&mode!=='checking'&&<details><summary>Sign in to submit your work</summary><SignIn/></details>}
+ {!user&&mode!=='checking'&&<details className="community-repo-signin"><summary>Sign in to submit your work</summary><SignIn/></details>}
+ </header>
  {user&&!demo&&github===false&&<p>Submitting your work requires GitHub with the same verified email. {providers.includes('github')?<a href={routeHref('login')}>Connect GitHub in Account settings</a>:'GitHub connections are unavailable here.'}</p>}
  {canSubmit&&edit&&<form className="arc-block" key={edit.id||'new'} onSubmit={e=>{
    e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));
@@ -70,10 +75,26 @@ export default function Repositories(){
  <button type="button" disabled={busy} onClick={()=>revise(null)}>Cancel</button>
  </form>}
  {msg&&<p role="status">{msg}</p>}
- {view==='public'&&<p>{published.length} published on this page / {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
- {!data.entries.length&&<p>No submissions in this view yet.</p>}
+ {view==='public'&&published.length>0&&<p className="community-meta">{published.length} published on this page · {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
+ {!data.entries.length&&!edit&&<p className="community-repo-empty">{view==='public'?'No repositories published yet.':view==='queue'?'The review queue is empty.':'Your submitted repositories will appear here.'}</p>}
+ <div className={view==='public'?'catalog-gallery-grid':undefined}>
  {data.entries.map(row=>{
   const git='https://github.com/'+row.repo;
+  if(view==='public'){
+    const source=git+'/tree/'+row.sha;
+    const image='https://raw.githubusercontent.com/'+row.repo+'/'+row.sha+'/'+row.data.screenshot.split('/').map(encodeURIComponent).join('/');
+    return <CommunityCard key={row.id} title={row.data.title} image={image} href={source}
+      meta={[row.featured && 'Featured',row.data.domain,row.data.stack,'MIT'].filter(Boolean).join(' · ')}>
+      <p>{row.data.description}</p>
+      <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
+      <button className="secondary" disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>
+      <details><summary>Setup and handoff</summary><p>{row.data.features}</p>
+        <pre>{[row.data.install,row.data.check,row.data.handoff].join('\n')}</pre>
+        <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Full screenshot</a>
+        {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}
+      </details>
+    </CommunityCard>;
+  }
   const decide=(action,more={})=>{
     const note=prompt('Decision note for the creator');
     if(note?.trim())post('decision',{action,revision:row.revision,note,...(row.liveSha?{updateSha:row.sha}:{}),...more},row.id);
@@ -110,7 +131,7 @@ export default function Repositories(){
       <button disabled={busy} type="button" onClick={()=>decide('rejected')}>Reject</button>
     </form>}
   </article>
- })}
+ })}</div>
  <div className="arc-actions">{offset>0&&<button onClick={()=>page(offset-20)}>Previous page</button>}{data.more&&<button onClick={()=>page(offset+20)}>Next page</button>}</div>
  </section>
 }

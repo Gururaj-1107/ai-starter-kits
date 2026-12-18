@@ -131,7 +131,7 @@
 }
 :root[data-mode="night"] :is(.quality-review-fields fieldset, .arc-block fieldset, .intelligence, .intelligence article,
   .architect button:not(.primary,.arc-progress button)) { border-color: var(--control-line); }
-:root[data-mode="night"] :is(.community-grid article:is(:hover, :focus-within), .configuration-presets button[aria-pressed=true]) {
+:root[data-mode="night"] .configuration-presets button[aria-pressed=true] {
   border-color: var(--brand-fill);
 }
 :root[data-mode="night"] :is(.community-message, .docs-callout, .community .quality-badge[data-reviewed=true]) {
