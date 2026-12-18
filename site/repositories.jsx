@@ -8,7 +8,7 @@ import './plan.css';
 const endpoint='v1/community/repositories?';
 const sample={title:'Campus calendar',domain:'Education',stack:'React, SQLite',license:'MIT',description:'Plan campus events',features:'Shared calendar',screenshot:'docs/preview.png',install:'npm ci',check:'npm test',handoff:'Start with AGENTS.md'};
 const statuses={pending:'In review',published:'Published',withdrawn:'Withdrawn',rejected:'Rejected',changes_requested:'Changes requested',suspended:'Suspended'};
-export default function Repositories(){
+export default function Repositories({showSignIn=true}){
  const {user,mode,demo,providers}=useIdentity();
  const [github,connected]=useState(null);
  useEffect(()=>{
@@ -57,7 +57,7 @@ export default function Repositories(){
  {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
- {!user&&mode!=='checking'&&<details className="community-repo-signin"><summary>Sign in to submit your work</summary><SignIn/></details>}
+ {showSignIn&&!user&&mode!=='checking'&&<details className="community-repo-signin"><summary>Sign in to submit your work</summary><SignIn/></details>}
  </header>
  {user&&!demo&&github===false&&<p>Submitting your work requires GitHub with the same verified email. {providers.includes('github')?<a href={routeHref('login')}>Connect GitHub in Account settings</a>:'GitHub connections are unavailable here.'}</p>}
  {canSubmit&&edit&&<form className="arc-block" key={edit.id||'new'} onSubmit={e=>{
@@ -86,6 +86,7 @@ export default function Repositories(){
     return <CommunityCard key={row.id} title={row.data.title} image={image} href={source}
       meta={[row.featured && 'Featured',row.data.domain,row.data.stack,'MIT'].filter(Boolean).join(' · ')}>
       <p>{row.data.description}</p>
+      <a href={git} rel="noreferrer">Star on GitHub</a>
       <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
       <button className="secondary" disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>
       <details><summary>Setup and handoff</summary><p>{row.data.features}</p>

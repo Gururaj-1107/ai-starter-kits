@@ -17,7 +17,7 @@ export const advancedKits = [
     tasks:[['Add a status filter','Filter both the displayed rows and the downloaded report. Preserve the full report by default.','app.py, reconcile.py, test_reconcile.py']]
   },
   {
-    id:'verify',example:'verify sample manifest.json ? All release files match.',name:'Release Artifact Verifier',stack:'Go / SHA-256 / JSON',genre:'Developer Tools',domain:'Release engineering',workflow:'Artifact integrity',keywords:'release build drift filesystem checksum audit manifest cli',
+    id:'verify',example:'verify sample manifest.json → All release files match.',name:'Release Artifact Verifier',stack:'Go / SHA-256 / JSON',genre:'Developer Tools',domain:'Release engineering',workflow:'Artifact integrity',keywords:'release build drift filesystem checksum audit manifest cli',
     description:'Snapshot release files and detect changed, extra or missing artifacts in a second copy.',runtime:'Go 1.22 or later',port:0,storage:'manifest.json',
     files:['go.mod','main.go','main_test.go','sample/release.txt'],test:'go test ./...',run:'go run . create sample manifest.json\ngo run . verify sample manifest.json',
     sample:'Create a manifest, edit sample/release.txt, then repeat the verify command. It should report the changed file and exit unsuccessfully.',

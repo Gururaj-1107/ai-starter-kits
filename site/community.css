@@ -202,7 +202,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: transparent;
+  background: var(--page);
   color: var(--text);
 }
 .community-hero[data-gallery="true"]::after { display: none; }
@@ -269,3 +269,21 @@
 .community-repo-signin { max-width: 100%; }
 .community-repositories .community-repo-signin summary { color: var(--accent); margin: 0; }
 .community-repo-empty { color: var(--muted); padding-block-start: 1rem; border-top: 1px solid var(--line); }
+
+.community-form [hidden] { display: none !important; }
+.community-form .stack-options { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: .5rem; }
+.community .community-form .stack-options label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  cursor: pointer;
+}
+.stack-options label:has(:checked) { background: var(--accent-soft); }
+.community .stack-options input { min-height: 1rem; width: 1rem; accent-color: var(--accent); }
+.community-guide { display: grid; gap: 1rem; overflow-wrap: anywhere; }
+.community-guide dt { font-weight: 650; }
+.community-guide dd { margin: .35rem 0 0; white-space: pre-wrap; }
+.community-form h3 { margin: 0 0 1rem; }

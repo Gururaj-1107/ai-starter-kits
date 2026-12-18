@@ -29,11 +29,17 @@ export const submissionSchema = z.strictObject({
   description: z.string().trim().min(20).max(2000),
   category: z.enum(communityCategories),
   demoUrl: https.optional(),
-  sourceUrl: https.refine(value => /^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(value), 'Enter a GitHub repository URL.'),
+  sourceUrl: https.refine(value => /^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(value) && new URL(value).pathname.split('/').filter(Boolean).length === 2, 'Enter a GitHub repository URL.'),
   stack: z.array(z.enum(technologies)).min(1).max(12),
+  guide: z.strictObject({
+    setup: z.string().trim().min(1).max(500),
+    example: z.string().trim().min(1).max(500),
+    test: z.string().trim().min(1).max(300),
+    handoff: z.string().trim().min(1).max(500),
+  }).optional(),
   screenshotCount: z.int().min(1).max(3),
   rightsConfirmed: z.literal(true),
-});
+}).refine(input => input.manifest.schemaVersion === 1 || Boolean(input.guide));
 
 export const decisionSchema = z.discriminatedUnion('decision', [
   z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),

@@ -336,7 +336,10 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
             href={routeHref('starter', { id: kit.id })} aria-label={'Details for ' + kit.name}
             aria-describedby={'summary-' + kit.id}>
             <span className="catalog-gallery-media" data-starter={kit.id}>
-              <span className="catalog-gallery-frame">{kit.example ? <span className="arc-block">{kit.example}</span> : <img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" />}</span>
+              <span className="catalog-gallery-frame">{kit.example ? <span className="kit-result">
+                <strong>{kit.workflow}</strong>
+                <span>{kit.example}</span>
+              </span> : <img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" />}</span>
               <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
             </span>
             <span className="catalog-gallery-title">{kit.name}</span>

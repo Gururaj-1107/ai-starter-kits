@@ -403,3 +403,35 @@ a.catalog-gallery-title:is(:hover, :focus-visible) { color: var(--accent); text-
 .kit-stack>span {padding:.3rem .6rem;border:1px solid var(--line);border-radius:.7rem;background:var(--panel)}
 .kit-stack svg,.kit-stack b {width:1.4rem;height:1.4rem;flex:none}
 .kit-stack b {display:grid;place-items:center;border-radius:.35rem;font:600 .68rem var(--mono);background:var(--accent-soft);color:var(--accent)}
+
+.catalog-gallery-media[data-starter='booking'] { --tile:#98c5c0; --tile-glow:#e6f7e6; }
+.catalog-gallery-media[data-starter='reconcile'] { --tile:#edb690; --tile-glow:#fff3ca; }
+.catalog-gallery-media[data-starter='verify'] { --tile:#a4b5e9; --tile-glow:#efe9ff; }
+.catalog-gallery-frame:has(.kit-result) { container-type:inline-size; }
+.kit-result {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  gap: 5cqw;
+  padding: 8cqw;
+  background: #fbfbfd;
+  color: #172b33;
+  font-size: 6cqw;
+  text-align: left;
+}
+.kit-result > span {
+  border-top: 1px solid #ccd9db;
+  padding-top: 5cqw;
+  font: 500 5cqw/1.45 var(--mono);
+}
+[data-starter="verify"] .kit-result { background: #172438; color: #cbf7ed; }
+.kit-example {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow-wrap: anywhere;
+}
+.kit-example code { font-size: 1.1rem; color: var(--accent); white-space: normal; }

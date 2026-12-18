@@ -254,3 +254,7 @@ The build and three Community browser checks passed. See the [gallery handoff](c
 ## Community layout
 
 Verified the responsive download card, repository panel, and existing submission workflow. See the [layout handoff](context/2026-12-17-community-layout.md).
+
+## Community and standalone integration
+
+The local Worker, isolated revision tests and focused browser checks passed. See the [December 18 handoff](context/2026-12-18-publication.md) and PR #61 for the current cross-platform results.

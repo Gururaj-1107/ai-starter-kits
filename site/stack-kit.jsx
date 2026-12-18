@@ -60,7 +60,7 @@ export default function StackKit({kit,navigate}){
         <StackSample id={kit.id} source={source}/>
       </div>
       <figure className="template-preview">
-        {kit.example ? <div className="arc-block"><strong>Example result</strong><p>{kit.example}</p><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
+        {kit.example ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
       </figure>
     </div>
     <section id="kit-options" className="configuration-steps kit-steps">

@@ -83,12 +83,17 @@ async function setup(t, { legacy = false } = {}) {
     await applyMigration(db, '0004_community_creators.sql');
     await applyMigration(db, '0005_community_quality.sql');
     await applyMigration(db, '0011_submission_stack.sql');
+    await applyMigration(db, '0012_submission_guide.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
   const signIn = async (id, name) => {
-    const user = await fixture.saveUser(fixture.createUser({ id, email: `${id}@example.test`, name }));
+    const user = await fixture.saveUser(fixture.createUser({ id, emailVerified:true, email: `${id}@example.test`, name }));
     assert.equal(user.id, id);
+    if (id !== reviewerId) {
+      await db.prepare(`INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt)
+        VALUES(?,?,'github',?,?,?)`).bind(id,id,id,Date.now(),Date.now()).run();
+    }
     return fixture.getAuthHeaders({ userId: user.id });
   };
   return { worker, db, owner: await signIn('fixture-owner', 'Casey Creator'),
@@ -101,6 +106,7 @@ function client(worker) {
     headers.set('Origin', options.origin ?? origin);
     const method = options.method ?? 'GET';
     let body;
+    if (options.previousHash) headers.set('If-Match', '"'+options.previousHash+'"');
     if (options.bytes) {
       body = options.bytes;
       headers.set('Content-Type', options.type ?? 'application/zip');
@@ -131,6 +137,33 @@ test('community package checks the real starter and rejects unsafe and incomplet
   assert.throws(() => inspectCommunityPackage(archiveProject(new Map([['README.md', 'Incomplete project']]))), /starterkit.json/);
 });
 
+test('a creator can replace one rejected asset and resubmit the original draft', async t => {
+  const { worker, owner, reviewer, stranger } = await setup(t);
+  const call = client(worker);
+  const {id} = await call('/submissions', {method:'POST', session:owner, data:metadata(), status:201});
+  const path = '/submissions/' + id;
+  const archive = packageBytes(await project());
+  const send = (slot, bytes, status=201) => call(path+'/'+slot, {method:'PUT', session:owner, bytes, status});
+  await send('archive', new Uint8Array([1,2,3]), 400);
+  await send('archive', archive);
+  await send('1', screenshot);
+  await call(path+'/submit', {method:'POST',session:owner});
+  await send('archive',archive,409);
+  await call(path+'/review', {method:'POST',session:reviewer,data:{decision:'request_changes',note:'Revise setup.'}});
+  await call(path+'/revise', {method:'POST',session:stranger,status:404});
+  await call(path+'/revise', {method:'POST',session:owner});
+  const files = await project();
+  files.set('README.md', 'Updated installation instructions');
+  const replacement = packageBytes(files);
+  await send('archive', replacement, 409);
+  await call(path+'/archive',{method:'PUT',session:owner,bytes:replacement,previousHash:sha(archive),status:201});
+  const revision = await call(path, {session:owner});
+  assert.equal(revision.assets.find(a=>a.slot==='archive').sha256, sha(replacement));
+  assert.equal(revision.assets.find(a=>a.slot==='1').sha256, sha(screenshot));
+  await call(path+'/submit', {method:'POST',session:owner});
+  assert.equal((await call(path,{session:owner})).submission.status,'pending');
+});
+
 test('the bundled Worker isolates uploads and publishes only reviewed immutable versions', async (t) => {
   const { worker, db, owner, stranger, reviewer } = await setup(t);
   const call = client(worker);
@@ -148,8 +181,9 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
 
   assert.deepEqual(await call('/status'), { enabled: true });
   assert.deepEqual(await call('/session', { session: reviewer }), {
-    signedIn: true, reviewer: true, githubSignIn: true, demoSignIn: false,
+    signedIn: true, reviewer: true, canPublish: false, githubSignIn: true, demoSignIn: false,
   });
+  await post('/submissions',reviewer,metadata(),403);
   const github = await worker.dispatchFetch(`${origin}/api/auth/sign-in/social`, {
     method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider: 'github', callbackURL: `${origin}/?view=community` }),
@@ -179,13 +213,6 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post(`/submissions/${first}/review`, reviewer, { decision: 'request_changes', note: 'Add a setup example.' });
   assert.equal((await call(`/submissions/${first}`, { session: owner })).submission.reviewNote, 'Add a setup example.');
 
-  await post(`/submissions/${first}/revise`,owner);
-  await call(`/submissions/${first}/archive`,{session:owner,method:'DELETE'});
-  const revision=await call(`/submissions/${first}`,{session:owner});
-  assert.deepEqual(revision.assets.map(asset=>asset.slot),['1']);
-  await put(first,'archive',bytes);
-  await post(`/submissions/${first}/submit`,owner);
-  await post(`/submissions/${first}/review`,reviewer,{decision:'request_changes',note:'Adjust setup instructions.'});
   const second = await draft();
   await filesFor(second, bytes);
   const { submission } = await call(`/submissions/${second}`, { session: reviewer });
@@ -196,6 +223,8 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: score() });
   const page = await call('/templates?q=retail&category=Retail');
   assert.equal(page.templates.length, 1);
+  assert.equal((await call('/templates?stack=React')).templates.length,1);
+  assert.equal((await call('/templates?stack=Go')).templates.length,0);
   assert.deepEqual((await call('/templates?category=Education')).templates, []);
   const [listing] = page.templates;
   const { creator } = listing;
@@ -285,6 +314,7 @@ test('the creator migration backfills separate public portfolios and paginates a
   await applyMigration(db, '0004_community_creators.sql');
   await applyMigration(db, '0005_community_quality.sql');
     await applyMigration(db, '0011_submission_stack.sql');
+    await applyMigration(db, '0012_submission_guide.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
@@ -303,7 +333,7 @@ test('the creator migration backfills separate public portfolios and paginates a
   for (const template of firstPage.templates) {
     assert.deepEqual(template.creator, first.creator);
     assert.deepEqual(Object.keys(template).sort(), [
-      'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'id', 'license',
+      'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'guide', 'id', 'license',
       'quality', 'screenshots', 'sourceUrl', 'stack', 'title', 'version',
     ]);
   }
@@ -382,11 +412,18 @@ test('a contributor shares an approved template and an anonymous visitor opens i
     await contributor.getByLabel('Category').selectOption('Retail');
     await contributor.getByLabel('Live demo URL').fill(metadata().demoUrl);
     await contributor.getByLabel('Source URL').fill(metadata().sourceUrl);
+    await contributor.getByLabel('Setup and run commands').fill('npm ci && npm start');
+    await contributor.getByLabel('Example workflow').fill('Create an order and check its total.');
+    await contributor.getByLabel('Test command').fill('npm test');
+    await contributor.getByLabel('First AI task').fill('Add a receipt with the order total.');
+    await contributor.getByRole('button',{name:'Choose stack and files'}).click();
     await contributor.locator('[name=stack][value=React]').check();
     await contributor.getByLabel('Project ZIP').setInputFiles({ name: 'project.zip', mimeType: 'application/zip', buffer: Buffer.from(uploaded) });
     await contributor.getByLabel('Screenshots').setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: screenshot });
     await contributor.getByLabel('I can publish this project', { exact: false }).check();
     await contributor.getByRole('button', { name: 'Preview submission' }).click();
+    await contributor.getByRole('button',{name:'Edit submission'}).click();
+    await contributor.getByRole('button',{name:'Preview submission'}).click();
     await contributor.getByRole('button', { name: 'Submit for review' }).click();
     await contributor.getByText('Template submitted for review.').waitFor();
   }

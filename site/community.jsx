@@ -3,7 +3,7 @@ import {StackMarks} from './stack-marks';
 import CommunityCard from './community-card.jsx';
 import Repositories from './repositories.jsx';
 import {SignIn} from './login';
-import {logout,changed} from './session';
+import {logout,changed,useIdentity} from './session';
 import React, { useEffect, useRef, useState } from 'react';
 import { archiveBytes, communityCategories, compareVersions, screenshotBytes, screenshotType } from '../community/contract.mjs';
 import curated from '../community/curated.json';
@@ -26,7 +26,7 @@ async function api(path, { method = 'GET', data, file, headers } = {}) {
   return value;
 }
 
-async function upload(id, slot, file) {
+async function upload(id, slot, file, previousHash) {
   if (!file.size || file.size > (slot === 'archive' ? archiveBytes : screenshotBytes)) {
     throw new Error('Use a ZIP up to 16 MiB and screenshots up to 2 MiB each.');
   }
@@ -36,6 +36,7 @@ async function upload(id, slot, file) {
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     (byte) => byte.toString(16).padStart(2, '0')).join('');
   await api(`/submissions/${id}/${slot}`, { method: 'PUT', file, headers: {
+    ...(previousHash ? {'If-Match': '"'+previousHash+'"'} : {}),
     'Content-Type': type, 'X-Upload-Length': String(file.size), 'X-Upload-Sha256': hash,
   } });
 }
@@ -46,61 +47,129 @@ async function readManifest(file) {
   return inspectCommunityPackage(new Uint8Array(await file.arrayBuffer()));
 }
 
+const guideFields = [
+  ['setup', 'Setup and run commands', 500],
+  ['example', 'Example workflow and expected result', 500],
+  ['test', 'Test command', 300],
+  ['handoff', 'First AI task and acceptance check', 500],
+];
+
+function Guide({guide}) {
+  if (!guide) return null;
+  return <dl className="community-guide">{guideFields.map(([key,label]) =>
+    <div key={key}><dt>{label}</dt><dd>{guide[key]}</dd></div>
+  )}</dl>;
+}
+
+function readGuide(fields) {
+  return Object.fromEntries(guideFields.map(([key]) => [key, fields.get(key).trim()]));
+}
+
 function ProjectForm({ detail, update, onUpload, busy }) {
-  const [review,setReview]=useState(null);
-  const [stackError,setStackError]=useState('');
-  const [search,setSearch]=useState('');
-  const [photos,setPhotos]=useState([]);
-  const [cover,setCover]=useState(0);
-  const [thumbnail,setThumbnail]=useState('');
-  useEffect(()=>{
-    if(!photos[cover]) {setThumbnail('');return;}
-    const url=URL.createObjectURL(photos[cover]);
-    setThumbnail(url);
-    return ()=>URL.revokeObjectURL(url);
-  },[photos,cover]);
   const existing = detail?.submission;
-  const assets = new Set(detail?.assets.map(({ slot }) => slot));
-  return <form className="community-form" onSubmit={(event) => {
+  const assets = new Set(detail?.assets.map(({slot}) => slot));
+  const [step, setStep] = useState(existing ? 1 : 0);
+  const [review, setReview] = useState(null);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [cover, setCover] = useState(0);
+  const [thumbnail, setThumbnail] = useState('');
+  const heading = useRef(null);
+  useEffect(() => {
+    if (!photos[cover]) { setThumbnail(''); return; }
+    const url = URL.createObjectURL(photos[cover]);
+    setThumbnail(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photos,cover]);
+
+  function move(next) {
+    setError('');
+    setStep(next);
+    heading.current?.focus();
+  }
+
+  function submit(event) {
     event.preventDefault();
-    const fields=new FormData(event.currentTarget);
-    if(!existing && !review){
-      if(!fields.getAll('stack').length){setStackError('Select at least one technology.');return;}
-      setStackError('');
-      setReview(fields);return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    if (!existing && step === 0) {
+      if (guideFields.some(([key]) => !fields.get(key).trim())) {
+        setError('Complete each setup and handoff field.');
+        return;
+      }
+      move(1);
+      return;
     }
-    fields.set('cover',String(cover));
+    if (!existing && step === 1) {
+      const count = fields.getAll('stack').length;
+      if (count < 1 || count > 12) return setError('Choose between one and twelve technologies.');
+      if (photos.length > 3 || photos.some(photo => photo.size > screenshotBytes))
+        return setError('Choose one to three screenshots of 2 MiB or less.');
+      setReview(fields);
+      move(2);
+      return;
+    }
+    fields.set('cover', String(cover));
     onUpload(fields, detail);
-  }}>
-    <fieldset disabled={busy} hidden={!!review}>
+  }
+
+  return <form className="community-form" onSubmit={submit}>
+    <h3 ref={heading} tabIndex={-1}>{existing ? 'Finish this draft' : ['Project details','Stack and files','Preview your listing'][step]}</h3>
+    {error && <p role="alert">{error}</p>}
+    {!existing && <fieldset hidden={step !== 0} disabled={busy}>
+      <label>Template name<input name="title" defaultValue={update?.title} required minLength={3} maxLength={100}/></label>
+      <label>Description<textarea name="description" defaultValue={update?.description} required minLength={20} maxLength={2000} rows={4}/></label>
+      <label>Category<select name="category" defaultValue={update?.category} required>{communityCategories.map(category => <option key={category}>{category}</option>)}</select></label>
+      <label>Live demo URL <small>Optional HTTPS link</small><input name="demoUrl" pattern="https://.+" defaultValue={update?.demoUrl ?? ''} type="url" maxLength={500}/></label>
+      <label>Source URL <small>Public GitHub repository</small><input name="sourceUrl" required pattern="https://github[.]com/[^/]+/[^/]+/?" placeholder="https://github.com/owner/project" defaultValue={update?.sourceUrl ?? ''} type="url" maxLength={500}/></label>
+      {guideFields.map(([key,label,limit]) => <label key={key}>{label}
+        <textarea rows={2} name={key} required maxLength={limit} defaultValue={update?.guide?.[key]}/>
+      </label>)}
+      <button type="submit" className="primary">Choose stack and files</button>
+    </fieldset>}
+    <fieldset hidden={step !== 1} disabled={busy || step === 0}>
       {!existing && <>
-        <h3>Project details</h3><label>Template name<input name="title" defaultValue={update?.title} required minLength={3} maxLength={100} /></label>
-        <label>Description<textarea name="description" defaultValue={update?.description} required minLength={20} maxLength={2000} rows={4} /></label>
-        <label>Category<select name="category" defaultValue={update?.category} required>{communityCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
-        <label>Live demo URL <small>Optional HTTPS link</small><input name="demoUrl" defaultValue={update?.demoUrl ?? ''} type="url" maxLength={500} /></label>
-        <label>Source URL <small>Public GitHub repository</small><input name="sourceUrl" required pattern="https://github[.]com/.+/.+" defaultValue={update?.sourceUrl ?? ''} type="url" maxLength={500} /></label>
+        <label>Find a technology<input value={search} onChange={e => setSearch(e.target.value)}/></label>
+        <fieldset className="stack-options"><legend>Select up to 12 technologies</legend>
+          {technologies.map(name => <label key={name} hidden={!name.toLowerCase().includes(search.trim().toLowerCase())}>
+            <input type="checkbox" name="stack" value={name} defaultChecked={update?.stack?.includes(name)}/>
+            <StackMarks stack={name}/>
+          </label>)}
+        </fieldset>
       </>}
-      {!existing && <><h3>Stack and files</h3><label>Find a technology<input value={search} onChange={e=>setSearch(e.target.value)}/></label>
-      {stackError&&<p role="alert">{stackError}</p>}<fieldset><legend>Select at least one technology</legend>{technologies.map(name=><label key={name} hidden={!name.toLowerCase().includes(search.toLowerCase())}><input type="checkbox" name="stack" value={name} defaultChecked={update?.stack?.includes(name)}/><StackMarks stack={name}/></label>)}</fieldset></>}
-      {!assets.has('archive') && <label>Project ZIP <small>Up to 16 MiB</small><input name="archive" type="file" accept=".zip,application/zip" required /></label>}
+      <label>{assets.has('archive') ? 'Replace ZIP (optional)' : 'Project ZIP'} <small>Up to 16 MiB</small>
+        <input name="archive" type="file" accept=".zip,application/zip" required={!assets.has('archive')}/>
+      </label>
       {!existing && <label>Screenshots <small>One to three PNG, JPEG, or WebP files, up to 2 MiB each</small>
-        <input name="screenshots" onChange={e=>{setPhotos(Array.from(e.target.files));setCover(0)}} type="file" accept="image/png,image/jpeg,image/webp" required multiple />
+        <input name="screenshots" onChange={e => { setPhotos(Array.from(e.target.files)); setCover(0); }} type="file" accept="image/png,image/jpeg,image/webp" required multiple/>
       </label>}
-      {photos.length>1 && <label>Cover thumbnail<select value={cover} onChange={e=>setCover(Number(e.target.value))}>{photos.map((photo,i)=><option key={i} value={i}>{photo.name}</option>)}</select></label>}
-      {existing && Array.from({ length: existing.screenshotCount }, (_, index) => String(index + 1))
-        .filter((slot) => !assets.has(slot)).map((slot) => <label key={slot}>Screenshot {slot}
-          <input name={`screenshot-${slot}`} type="file" accept="image/png,image/jpeg,image/webp" required />
+      {photos.length > 1 && <label>Cover thumbnail<select value={cover} onChange={e => setCover(Number(e.target.value))}>
+        {photos.map((photo,i) => <option key={i} value={i}>{photo.name}</option>)}
+      </select></label>}
+      {existing && Array.from({length:existing.screenshotCount}, (_,i) => String(i+1))
+        .map(slot => <label key={slot}>Screenshot {slot} {assets.has(slot) && '(optional replacement)'}
+          <input name={`screenshot-${slot}`} type="file" accept="image/png,image/jpeg,image/webp" required={!assets.has(slot)}/>
         </label>)}
-      {!existing && <label className="community-checkbox"><input name="rights" type="checkbox" required />
+      {!existing && <label className="community-checkbox"><input name="rights" type="checkbox" required/>
         I can publish this project under MIT and have included the required notices and example configuration.
       </label>}
-      <button type="submit" className="primary">{busy ? 'Uploading…' : existing?'Submit for review':'Preview submission'}</button>
+      <div className="community-actions">
+        {!existing && <button type="button" className="secondary" onClick={() => move(0)}>Edit details</button>}
+        <button type="submit" className="primary">{existing ? 'Submit for review' : 'Preview submission'}</button>
+      </div>
     </fieldset>
-    {review&&<section><h3>{review.get('title')}</h3>{thumbnail&&<Screenshot src={thumbnail} alt="Selected cover"/>}
-      <p>{review.get('description')}</p><StackMarks stack={review.getAll('stack').join(' / ')}/>
-      <p>{review.get('category')} ? MIT ? {review.get('archive').name}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
-      <button type="button" disabled={busy} onClick={()=>setReview(null)}>Edit submission</button>
-      <button type="submit" disabled={busy}>Submit for review</button></section>}
+    {step === 2 && review && <section className="community-curated">
+      <CommunityCard title={review.get('title')} image={thumbnail} download meta={review.get('category')+' · MIT'}>
+        <p>{review.get('description')}</p><StackMarks stack={review.getAll('stack').join(' / ')}/>
+        <p>{review.get('archive').name}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
+      </CommunityCard>
+      <Guide guide={readGuide(review)}/>
+      <div className="community-actions">
+        <button type="button" className="secondary" disabled={busy} onClick={() => move(1)}>Edit submission</button>
+        <button type="submit" className="primary" disabled={busy}>Submit for review</button>
+      </div>
+    </section>}
   </form>;
 }
 
@@ -167,7 +236,7 @@ function Listing({ template, navigate }) {
       <ShareLink key={href} href={href} label="Copy template link" />
     </div>
     <div className="community-previews">{template.screenshots.map((src, index) => <Screenshot src={src} key={src} alt={`${template.title} preview ${index + 1}`} />)}</div>
-    <p className="community-meta">{template.stack?.join(" / ") || "React / Node.js / PostgreSQL"}</p>
+    <Guide guide={template.guide}/>
     <p className="community-meta">ZIP checksum <code>{template.sha256}</code></p>
   </>;
 }
@@ -193,6 +262,8 @@ function Review({ detail, busy, onDecision, backfill = false }) {
   }
   return <>
     <p className="community-description">{detail.submission.description}</p>
+    <Guide guide={detail.submission.guide}/>
+    {detail.submission.sourceUrl && <a href={detail.submission.sourceUrl} rel="noreferrer">Verify public repository and MIT license</a>}
     <a className="secondary" href={assetUrl('archive')}>Download submission ZIP</a>
     <div className="community-previews">{detail.assets.filter(({ slot }) => slot !== 'archive').map(({ slot }) =>
       <Screenshot key={slot} src={assetUrl(slot)} alt={`Submitted screenshot ${slot}`} />)}</div>
@@ -201,7 +272,7 @@ function Review({ detail, busy, onDecision, backfill = false }) {
       <fieldset disabled={busy}>
         <label>Verified ZIP checksum<input value={digest} onChange={(event) => setDigest(event.target.value)} required pattern="[0-9a-fA-F]{64}" maxLength={64} /></label>
         <label className="community-checkbox"><input type="checkbox" checked={verified} onChange={(event) => setVerified(event.target.checked)} required />
-          I checked the archive, licensing, screenshots, and Docker setup in an isolated environment.
+          I checked the archive, the public repository, licensing, screenshots, and setup in an isolated environment.
         </label>
         <label>Tested configuration<input name="configuration" maxLength={120} placeholder="Docker Compose, seeded PostgreSQL" required /></label>
         <h2>Quality score</h2>
@@ -232,6 +303,7 @@ function Review({ detail, busy, onDecision, backfill = false }) {
 export default function Community({ listingId, creatorId: requestedCreatorId, navigate }) {
   const creatorId = listingId ? null : requestedCreatorId;
   const isPublicDetail = Boolean(listingId || creatorId);
+  const {user} = useIdentity();
   const [capability, setCapability] = useState(null);
   const [session, setSession] = useState(null);
   const [panel, setPanel] = useState('catalog');
@@ -239,6 +311,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
   const [publicPage, setPublicPage] = useState(null);
   const [detail, setDetail] = useState(null);
   const [search, setSearch] = useState('');
+  const [stack, setStack] = useState('');
   const [category, setCategory] = useState('');
   const [filters, setFilters] = useState({ q: '', category: '', offset: 0 });
   const [creatorPage, setCreatorPage] = useState(null);
@@ -273,7 +346,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       });
     }).catch(() => { if (active) setCapability(false); });
     return () => { active = false; };
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!capability || panel !== 'catalog') return;
@@ -332,18 +405,19 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           throw new Error('Choose one to three screenshots of 2 MiB or less.');
         }
         const data = {
-          manifest, stack:form.getAll('stack'), title: form.get('title'), description: form.get('description'), category: form.get('category'),
+          manifest, guide:readGuide(form), stack:form.getAll('stack'), title: form.get('title'), description: form.get('description'), category: form.get('category'),
           demoUrl: form.get('demoUrl') || undefined, sourceUrl: form.get('sourceUrl') || undefined,
           screenshotCount: images.length, rightsConfirmed: form.has('rights'),
         };
         ({ id } = await api('/submissions', { method: 'POST', data }));
       }
       try {
-        if (file?.size) await upload(id, 'archive', file);
+        const previousHash = slot => draft?.assets.find(asset => asset.slot === slot)?.sha256;
+        if (file?.size) await upload(id, 'archive', file, previousHash('archive'));
         if (known) {
           for (let slot = 1; slot <= known.screenshotCount; slot++) {
             const image = form.get(`screenshot-${slot}`);
-            if (image?.size) await upload(id, String(slot), image);
+            if (image?.size) await upload(id, String(slot), image, previousHash(String(slot)));
           }
         } else {
           for (const [index, image] of images.entries()) await upload(id, String(index + 1), image);
@@ -385,14 +459,16 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         </CommunityCard>;
       })}</div>
     </section>}
-    {panel==="catalog"&&!isPublicDetail&&<Repositories/>}
+    {panel==="catalog"&&!isPublicDetail&&<Repositories showSignIn={!capability}/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
       : <p>Direct uploads are unavailable here. Use a public GitHub repository for admin review.</p>)}
     {capability && <>
       <div className="community-actions">
         {session?.signedIn ? <>
-          <button className="primary" type="button" disabled={busy} onClick={() => { setPanel('submit'); setDetail(null); setError(''); setMessage(''); }}>Submit a template</button>
+          {session.canPublish === false
+            ? <a href={routeHref('login')}>Connect GitHub to submit a template</a>
+            : <button className="primary" type="button" disabled={busy} onClick={() => { setPanel('submit'); setDetail(null); setError(''); setMessage(''); }}>Submit a template</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('mine'))}>My submissions</button>
           {session.reviewer && <button className="secondary" type="button" disabled={busy} onClick={() => perform(() => openPanel('queue'))}>Admin queue</button>}
           <button className="secondary" type="button" disabled={busy} onClick={() => perform(async () => {
@@ -408,10 +484,13 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       {demoSignIn && <p>Local preview uses sample accounts. Submissions reset when the preview restarts.</p>}
       {session && !session.signedIn && !session.githubSignIn && !session.googleSignIn && !demoSignIn && <p>GitHub sign-in is unavailable on this instance.</p>}
       {panel === 'catalog' && <>
-        {!isPublicDetail && <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, offset: 0 }); }}>
+        {!isPublicDetail && <form className="community-filters" onSubmit={(event) => { event.preventDefault(); setFilters({ q: search, category, stack, offset: 0 }); }}>
           <label>Search templates<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
           <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>
             <option value="">All categories</option>{communityCategories.map((entry) => <option key={entry}>{entry}</option>)}
+          </select></label>
+          <label>Technology<select value={stack} onChange={e => setStack(e.target.value)}>
+            <option value="">All technologies</option>{technologies.map(name => <option key={name}>{name}</option>)}
           </select></label>
           <button type="submit" className="secondary">Search</button>
         </form>}
@@ -470,10 +549,6 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           const path='/submissions/'+detail.submission.id;
           await api(path+'/revise',{method:'POST'});setDetail(await api(path));
         })}>Revise submission</button>}
-        {!detail.reviewing && detail.submission.status === 'draft' && detail.assets.map(({slot})=><button key={slot} disabled={busy} onClick={()=>perform(async()=>{
-          const path='/submissions/'+detail.submission.id;
-          await api(path+'/'+slot,{method:'DELETE'});setDetail(await api(path));
-        })}>Replace {slot==='archive'?'ZIP':'screenshot '+slot}</button>)}
         {!detail.reviewing && detail.submission.status === 'draft' && <ProjectForm detail={detail} busy={busy} onUpload={send} />}
         {!detail.reviewing && ['draft', 'pending', 'changes_requested'].includes(detail.submission.status) &&
           <button type="button" className="secondary" disabled={busy} onClick={() => perform(async () => {

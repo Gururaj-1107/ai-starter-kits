@@ -16,17 +16,18 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   if (!change.trim()||!check.trim()||[change,check].some(v=>v.length>450||/[\p{Cc}\p{Cf}]/u.test(v))) throw Error('Use one short line each for the change and acceptance check.');
   const files=new Map(kit.files.map(file=>[file,read(kit.id+'/'+file)]));
   const put=(file,lines)=>files.set(file,lines.join('\n')+'\n');
-  if(kit.example)put('starterkit.json',[JSON.stringify({schemaVersion:2,slug:kit.id,version:'1.0.0',license:'MIT'},null,2)]);
+  if(kit.files.some(file=>['requirements.txt','go.mod','pom.xml'].includes(file)))put('starterkit.json',[JSON.stringify({schemaVersion:2,slug:kit.id,version:'1.0.0',license:'MIT'},null,2)]);
   files.set('LICENSE',read('LICENSE'));
-  put('.gitignore',[kit.storage,kit.storage+'.*','*.class','.venv/','__pycache__/','station-*.tmp','.env']);
+  const ignored=kit.id==='booking'?['target/']:kit.id==='reconcile'?['*.parquet']:[kit.storage,kit.storage+'.*'];
+  put('.gitignore',[...ignored,'*.class','.venv/','__pycache__/','station-*.tmp','.env']);
   put('README.md',['# '+title,'',kit.description,'','## Run locally','',kit.runtime+' is required. Open a terminal in the extracted folder. Run the lines in order and stop if a check fails.',
     ...[true,false].flatMap(win=>['',win?'### Windows PowerShell':'### macOS and Linux','','~~~',commands(kit,win),'~~~']),
     '',kit.port?'Open http://127.0.0.1:'+kit.port+'/ and stop with Ctrl+C.':'Read the verification result in your terminal.',
     '',kit.sample,'','Use synthetic data. Storage: '+kit.storage+'. Stop before resetting local files. If setup fails check the runtime version and retry in a clean folder.',
-    'Single local operator only. No account system. Keep the server on loopback. No hosted services or paid keys needed.',
+    kit.port?'Single local operator only. Keep the server on loopback. No hosted services or paid keys needed.':'Store the manifest in a trusted location. Recreate it only after reviewing the changes.',
     '',kit.id==='charge'? 'Use unique anonymous tags of up to 16 letters, digits or hyphens. The station holds 100 tickets including active ones. Use a local filesystem supporting atomic moves.':kit.id==='solar'?'CSV uses UTF-8 and the sample header. Limit 5,000 rows and 256 KB. A new batch updates matching day and array pairs. Dependencies in requirements.txt retain their own licenses.':kit.design,
     '','## AI handoff','',launch]);
-  put('PROJECT.md',['# '+title,'',kit.stack,'','Objective: '+goal,'',kit.description,'',kit.design,'','Setup and checks are in README.md.','',kit.sample,'','Next task: prompts/task-1.md']);
+  put('PROJECT.md',['# '+title,'',kit.stack,'','Objective: '+goal,'',kit.description,'',kit.design,'','## Run and verify',kit.runtime+' — see README.md for setup and checks.', '', '## Files for this task',paths,'',kit.sample,'','Next task: prompts/task-1.md']);
   put('AGENTS.md',['# Working rules','Read PROJECT.md first. Keep the prebuilt workflows and tests. Treat imported data as untrusted. Do not read local data files or secrets. Work on the reviewed task only.','Follow README.md to run the tests. Report any unverified behavior.']);
   put('prompts/task-1.md',['# Requested change',change,'','## Start here',paths,'','## Acceptance check',check,'',kit.sample,'','Follow the test commands in README.md and add regression coverage.']);
   put('FIRST_PROMPT.md',[launch]);

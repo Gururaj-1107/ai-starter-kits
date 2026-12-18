@@ -1,4 +1,4 @@
-export const genres = ['AI Tools', 'Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community'];
+export const genres = ['AI Tools', 'Education', 'Data & Reporting', 'Commerce', 'Operations', 'Team Tools', 'Events & Community', 'Developer Tools'];
 export const audiences = ['Students', 'Hackathons', 'Independent Developers', 'Small Teams'];
 export const shareableFilters = { genre: genres, audience: audiences };
 export function catalogLinkFilters(params: URLSearchParams) {

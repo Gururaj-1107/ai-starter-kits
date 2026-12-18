@@ -14,14 +14,19 @@ type LandingProps = {
 };
 
 export function Landing({ featured, count, onSelectFeatured, navigate }: LandingProps) {
-  return <div className="landing-hero">
+  function highlight(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' || !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const area = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--highlight', (event.clientX - area.left) + 'px ' + (event.clientY - area.top) + 'px');
+  }
+  return <div className="landing-hero" onPointerMove={highlight}>
     <div className="landing-copy">
       <h1 id="page-title" tabIndex={-1}>Give your app a <em>head start.
         <svg viewBox="0 0 336 22" preserveAspectRatio="none" aria-hidden="true">
           <path d="M4 17C82 1 237 0 331 11C269 7 145 6 62 16" />
         </svg>
       </em></h1>
-      <p>Explore {count} full-stack projects. Try a live demo, then download the source code and database setup.</p>
+      <p>Explore {count} starter projects. Download the source, run it locally and give your AI one focused task.</p>
       <div className="landing-actions">
         <a href={routeHref('catalog')} className="landing-cta" onClick={navigate}>
           Browse starters <span aria-hidden="true">→</span>
