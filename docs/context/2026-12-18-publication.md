@@ -14,4 +14,6 @@ The 76-test base suite and 12 Worker and database tests passed locally. The latt
 
 The sample workspace smoke now opens Profile before signing out. Its isolation, revision, sync and sign-out checks passed. The local 375-pixel Chrome check downloaded and inspected all three new packages. A sample submission preserved the selected second thumbnail and stayed private. The offline benchmark verified a 97.5% median reduction in supplied context versus full starter context on its existing fixtures. It excludes agent output and tool traffic.
 
+The two catalog journeys passed in local Chrome after following the recommendation through the button's accessible description and checking the new workspace outage message. They still verify the exported files, including a local recovery ZIP during an API outage. Local Docker was unavailable. Use the Linux CI jobs for container evidence.
+
 Confirm the merge and final CI outcomes from PR #61. Rebuild the preview after branch synchronization and check its banner before sharing the URL.

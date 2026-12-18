@@ -413,6 +413,16 @@ test('screenshots fit the viewport and keep the toolbar visible while zoomed', {
   }
 });
 
+// The recommendation belongs to the whole gallery entry, beside its linked title.
+async function assertRecommended(button) {
+  const describedBy = await button.getAttribute('aria-describedby');
+  const match = describedBy?.split(' ').find(id => id.startsWith('match-'));
+  assert.ok(match, 'Missing recommendation description');
+  const reason = button.locator('..').locator('#' + match);
+  assert.ok(await reason.isVisible(), 'Recommendation is hidden');
+  assert.match(await reason.innerText(), /Recommended/);
+}
+
 test('browser ranks starters, explains compatibility, and downloads matching projects', { timeout: 90_000 }, async (t) => {
   const origin = await previewOrigin(t);
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
@@ -470,7 +480,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
     await page.getByRole('button', { name: 'Find starters' }).click();
     const card = page.getByRole('button', { name: expected });
-    assert.match(await card.innerText(), /Recommended/);
+    await assertRecommended(card);
     await card.click();
     await waitForConfigurationFocus();
     if (incompatible === null) {
@@ -652,7 +662,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
     status: 503, json: { error: 'Saved projects are temporarily unavailable.' },
   }));
   await followHeader(page, 'My workspace');
-  await page.getByText('You can build and download projects in this browser.', { exact: false }).waitFor();
+  await page.getByText('Cloud projects are unavailable here. You can still save and download projects in this browser.', { exact: false }).waitFor();
   const [offlineDownload] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download work locally' }).click()]);
   assert.equal(offlineDownload.suggestedFilename(), 'incidents-local-auth.zip');
   assert.deepEqual(unzipSync(await readFile(await offlineDownload.path())), incidentFiles);
@@ -1017,7 +1027,7 @@ test('audience shelves, reviewed brief, and exact handoff work without a live AP
   await brief.fill('A study planner for assignment deadlines\nAdd a printable weekly view\nPRIVATE UNCLASSIFIED NOTE');
   await find.click();
   const starter = catalog.getByRole('button', { name: 'Study Planner' });
-  assert.match(await starter.innerText(), /Recommended/);
+  await assertRecommended(starter);
   assert.match(await starter.getAttribute('aria-describedby'), /score-study-planner/);
   assert.match(await page.locator('#score-study-planner').getAttribute('title'), /Quality score · \d+(?:\.\d)?\/100/);
   await starter.click();

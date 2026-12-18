@@ -257,4 +257,4 @@ Verified the responsive download card, repository panel, and existing submission
 
 ## Community and standalone integration
 
-The local Worker, isolated revision tests and focused browser checks passed. See the [December 18 handoff](context/2026-12-18-publication.md) and PR #61 for the current cross-platform results.
+The local Worker, isolated revision tests, focused browser checks and both catalog journeys including offline ZIP recovery passed. See the [December 18 handoff](context/2026-12-18-publication.md) and PR #61 for the current cross-platform results.

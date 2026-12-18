@@ -9,4 +9,3 @@ class Review(unittest.TestCase):
     def test_duplicate(self):
         with self.assertRaises(ValueError):
             load(BytesIO(b"id,cents\nA,1\nA,2"))
-
