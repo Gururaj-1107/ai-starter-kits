@@ -9,7 +9,7 @@ import {ScreenshotPreview} from './screenshot-preview.jsx';
 import './catalog-gallery.css';
 import './setup-panel.css';
 
-const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java}',{query:'?raw',import:'default'});
+const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java,xml,yaml,properties,sql,go,mod}',{query:'?raw',import:'default'});
 
 export default function StackKit({kit,navigate}){
   const [source,setSource]=useState(null);
@@ -60,7 +60,7 @@ export default function StackKit({kit,navigate}){
         <StackSample id={kit.id} source={source}/>
       </div>
       <figure className="template-preview">
-        <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>
+        {kit.example ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
       </figure>
     </div>
     <section id="kit-options" className="configuration-steps kit-steps">
@@ -99,7 +99,7 @@ export default function StackKit({kit,navigate}){
           <button onClick={()=>clipboard(steps)} aria-label="Copy commands">Copy</button>
           <span role="status">{copy.text===steps && copy.message}</span>
         </div>
-        <p>Open <code>http://127.0.0.1:{kit.port}/</code> in your browser. Stop with Ctrl+C.</p>
+        {kit.port ? <p>Open <code>http://127.0.0.1:{kit.port}/</code> in your browser. Stop with Ctrl+C.</p> : <p>Read the verification result in your terminal.</p>}
       </div>
       <details className="kit-notes">
         <summary>Sample workflow and storage</summary>

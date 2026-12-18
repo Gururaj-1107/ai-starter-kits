@@ -8,7 +8,7 @@ const sample=target.protocol==='http:'&&target.hostname==='127.0.0.1';
 assert.ok(sample||target.protocol==='https:', 'Pass the HTTPS staging or loopback preview origin.');
 const provider=process.argv[3]||'GitHub';
 assert.ok(['GitHub','Google'].includes(provider));
-const signInName=sample?'Try as developer':'Continue with '+provider;
+const signInName=sample?'User':'Continue with '+provider;
 assert.equal(target.href, `${target.origin}/`, 'Use the staging origin without a path or query.');
 const browser = await chromium.launch({ headless: sample, channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || undefined });
 const title = `Staging smoke ${randomUUID().slice(0, 8)}`;
@@ -22,7 +22,7 @@ async function signIn(instructions, other=false) {
   const page = await context.newPage();
   await page.goto(new URL('/saved/',target).href);
   if(!sample)console.log(instructions);
-  await page.getByRole('button',{name:sample&&other?'Try as contributor':signInName,exact:true}).click();
+  await page.getByRole('button',{name:sample&&other?'Admin':signInName,exact:true}).click();
   try {
     await page.getByRole('button', { name: 'Save current draft', exact: true }).waitFor({ timeout: 300_000 });
   } catch (error) {
@@ -77,6 +77,7 @@ try {
   const revision = await restore.json();
   assert.equal(revision.version, 3);
   assert.equal(revision.draft.brief, firstBrief);
+  await secondDevice.page.getByLabel('Profile', {exact:true}).click();
   const [signOut] = await Promise.all([
     secondDevice.page.waitForResponse((item) => new URL(item.url()).pathname === '/api/auth/sign-out'),
     secondDevice.page.getByRole('button', { name: 'Sign out', exact: true }).click(),

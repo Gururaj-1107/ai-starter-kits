@@ -1,3 +1,4 @@
+import CommunityCard from './community-card.jsx';
 import React,{useEffect,useState} from 'react';
 import {workspaceRequest as api,useIdentity} from './session';
 import {routeHref} from './routes.mjs';
@@ -7,7 +8,7 @@ import './plan.css';
 const endpoint='v1/community/repositories?';
 const sample={title:'Campus calendar',domain:'Education',stack:'React, SQLite',license:'MIT',description:'Plan campus events',features:'Shared calendar',screenshot:'docs/preview.png',install:'npm ci',check:'npm test',handoff:'Start with AGENTS.md'};
 const statuses={pending:'In review',published:'Published',withdrawn:'Withdrawn',rejected:'Rejected',changes_requested:'Changes requested',suspended:'Suspended'};
-export default function Repositories(){
+export default function Repositories({showSignIn=true}){
  const {user,mode,demo,providers}=useIdentity();
  const [github,connected]=useState(null);
  useEffect(()=>{
@@ -44,43 +45,68 @@ export default function Repositories(){
  if(data===false)return <p>Public repository submissions are unavailable on this copy.</p>;
  if(!data)return <p role="status">Checking repository listings...</p>;
  const published=data.entries.filter(r=>r.status==='published');
- return <section className="architect">
+ return <section className="architect community-repositories">
+ <header className="community-repo-heading">
+ <div>
  <h2>{author&&view==='public'?'Creator portfolio':'Community repositories'}</h2>
- <p>Share a tested project, earn a reviewed listing and link directly to your source. Published work gets a shareable portfolio. ZIP request counts measure clicks, not installations.</p>
+ <p>{author && view==='public' ? 'Published projects from this creator.' : 'Explore reviewed GitHub projects or submit your own.'}</p>
+ </div>
  <div className="arc-actions">
- {author?<a href={routeHref('community')}>All repositories</a>:<button onClick={()=>change('public')}>Published</button>}
- {user&&<><button onClick={()=>change('mine')}>My contributions</button>
+ {author?<a href={routeHref('community')}>All repositories</a>:user&&<button aria-pressed={view==='public'} onClick={()=>change('public')}>Published</button>}
+ {user&&<><button onClick={()=>change('mine')}>My templates</button>
  {canSubmit&&<button onClick={()=>{change('mine');revise({})}}>Submit repository</button>}</>}
  {data.reviewer&&<button onClick={()=>change('queue')}>Review repositories</button>}
  </div>
- {!user&&mode!=='checking'&&<details><summary>Sign in to submit your work</summary><SignIn/></details>}
+ {showSignIn&&!user&&mode!=='checking'&&<details className="community-repo-signin"><summary>Sign in to submit your work</summary><SignIn/></details>}
+ </header>
  {user&&!demo&&github===false&&<p>Submitting your work requires GitHub with the same verified email. {providers.includes('github')?<a href={routeHref('login')}>Connect GitHub in Account settings</a>:'GitHub connections are unavailable here.'}</p>}
- {canSubmit&&edit&&<form className="arc-block" onSubmit={e=>{
+ {canSubmit&&edit&&<form className="arc-block" key={edit.id||'new'} onSubmit={e=>{
    e.preventDefault();const fields=Object.fromEntries(new FormData(e.currentTarget));
    post('submit',{...fields,rights:true,revision:edit.revision},edit.id);
  }}>
- <h3>Submit a public GitHub commit</h3>
+ <h3>{edit.id?'Update '+edit.data.title:'Submit a public GitHub commit'}</h3>
+ {(edit.liveSha||edit.status==='published')&&<p>The current version stays available while an admin reviews your new commit.</p>}
  <p>Include README.md, AGENTS.md, an MIT license, a screenshot and starter-kit.json. Run your tests in GitHub Actions for the submitted commit. Remove credentials before publishing.</p>
  <details><summary>Example starter-kit.json</summary><pre>{JSON.stringify(sample,null,2)}</pre><p>Optionally include an HTTPS demo URL in the demo field.</p></details>
  <label>GitHub URL<input type="url" name="repository" required defaultValue={edit.repo?'https://github.com/'+edit.repo:''} readOnly={!!edit.repo}/></label>
- <label>Full commit SHA<input name="sha" pattern="[a-f0-9]{40}" required/></label>
+ <label>Full commit SHA<input autoFocus={!!edit.id} name="sha" pattern="[a-f0-9]{40}" required/></label>
  <label className="arc-line"><input type="checkbox" required/>I have rights to submit this code and publish the listed information.</label>
  <button disabled={busy}>Submit for review</button>
+ <button type="button" disabled={busy} onClick={()=>revise(null)}>Cancel</button>
  </form>}
  {msg&&<p role="status">{msg}</p>}
- {view==='public'&&<p>{published.length} published on this page / {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
- {!data.entries.length&&<p>No submissions in this view yet.</p>}
+ {view==='public'&&published.length>0&&<p className="community-meta">{published.length} published on this page · {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
+ {!data.entries.length&&!edit&&<p className="community-repo-empty">{view==='public'?'No repositories published yet.':view==='queue'?'The review queue is empty.':'Your submitted repositories will appear here.'}</p>}
+ <div className={view==='public'?'catalog-gallery-grid':undefined}>
  {data.entries.map(row=>{
   const git='https://github.com/'+row.repo;
+  if(view==='public'){
+    const source=git+'/tree/'+row.sha;
+    const image='https://raw.githubusercontent.com/'+row.repo+'/'+row.sha+'/'+row.data.screenshot.split('/').map(encodeURIComponent).join('/');
+    return <CommunityCard key={row.id} title={row.data.title} image={image} href={source}
+      meta={[row.featured && 'Featured',row.data.domain,row.data.stack,'MIT'].filter(Boolean).join(' · ')}>
+      <p>{row.data.description}</p>
+      <a href={git} rel="noreferrer">Star on GitHub</a>
+      <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
+      <button className="secondary" disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>
+      <details><summary>Setup and handoff</summary><p>{row.data.features}</p>
+        <pre>{[row.data.install,row.data.check,row.data.handoff].join('\n')}</pre>
+        <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Full screenshot</a>
+        {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}
+      </details>
+    </CommunityCard>;
+  }
   const decide=(action,more={})=>{
-    const note=prompt('Decision note for the contributor');
-    if(note?.trim())post('decision',{action,revision:row.revision,note,...more},row.id);
+    const note=prompt('Decision note for the creator');
+    if(note?.trim())post('decision',{action,revision:row.revision,note,...(row.liveSha?{updateSha:row.sha}:{}),...more},row.id);
   };
   return <article className="arc-block" key={row.id}>
     <div className="arc-kicker">{row.featured?'Featured / ':''}{statuses[row.status]} / {row.data.domain} / {row.requests} ZIP requests</div>
     <h3>{row.data.title}</h3><p>{row.data.description}</p>
+    {row.liveSha&&<p>Proposed update to <a href={git+'/tree/'+row.liveSha}>published commit {row.liveSha.slice(0,8)}</a></p>}
     <p>{row.data.stack} / MIT / {row.data.features}</p>
     <div className="arc-actions">
+    <a href={git} rel="noreferrer">Star on GitHub</a>
     <a href={git+'/tree/'+row.sha} rel="noreferrer">{row.repo} @ {row.sha.slice(0,8)}</a>
     <a href={git+'/blob/'+row.sha+'/'+row.data.screenshot} rel="noreferrer">Screenshot</a>
     <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
@@ -90,10 +116,11 @@ export default function Repositories(){
     {row.data.demo&&<a href={row.data.demo} rel="noreferrer">External demo</a>}</details>
     {row.note&&<p>Reviewer notes / {row.note}</p>}
     {view==='mine'&&<div className="arc-actions">
-      {canSubmit&&row.status==='changes_requested'&&<button onClick={()=>revise(row)}>Submit revision</button>}
-      {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>Withdraw</button>}
+      {canSubmit&&['published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>revise(row)}>{row.status==='published'?'Submit update':'Submit revision'}</button>}
+      {['pending','published','changes_requested'].includes(row.status)&&<button disabled={busy} onClick={()=>decide('withdrawn')}>{row.liveSha?'Withdraw update':'Withdraw'}</button>}
     </div>}
-    {view==='queue'&&(row.status==='published'?<button disabled={busy} onClick={()=>decide('suspended')}>Suspend</button>:<form onSubmit={e=>{
+    {view==='queue'&&(row.status==='published'||row.liveSha)&&<button disabled={busy} onClick={()=>decide('suspended')}>Suspend listing</button>}
+    {view==='queue'&&row.status==='pending'&&<form onSubmit={e=>{
       e.preventDefault();const fields=new FormData(e.currentTarget);
       decide('published',{verified:true,featured:fields.has('featured'),run:fields.get('run')})
     }}>
@@ -103,9 +130,9 @@ export default function Repositories(){
       <button disabled={busy}>Approve and publish</button>
       <button disabled={busy} type="button" onClick={()=>decide('changes_requested')}>Request changes</button>
       <button disabled={busy} type="button" onClick={()=>decide('rejected')}>Reject</button>
-    </form>)}
+    </form>}
   </article>
- })}
+ })}</div>
  <div className="arc-actions">{offset>0&&<button onClick={()=>page(offset-20)}>Previous page</button>}{data.more&&<button onClick={()=>page(offset+20)}>Next page</button>}</div>
  </section>
 }

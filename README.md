@@ -8,7 +8,7 @@ After building the site, run node site/stack-check.mjs with Python 3.13 in an ac
 
 Starter Kits is a browser-first catalog for working full-stack projects. Browse starters or enter a brief for recommendations, choose a compatible configuration, and download a ZIP. The editor keeps the brief in the current tab and builds the archive locally.
 
-Run `npm run preview:full` after installing the locked root, site and worker dependencies. Open [the local preview](http://127.0.0.1:4181/) for temporary developer, contributor and maintainer accounts. See [Studio 4](docs/STUDIO_4.md) for the walkthrough and provider limits.
+Run `npm run preview:full` after installing the locked root, site and worker dependencies. Open [the local preview](http://127.0.0.1:4181/) for temporary User and Admin accounts. See [Studio 4](docs/STUDIO_4.md) for the walkthrough and provider limits.
 
 [Studio 5 guide](docs/STUDIO_5.md) covers local Google testing, PROJECT.md, one-task prompts and resuming from a ZIP.
 
@@ -56,7 +56,7 @@ Browse 74 starters with 123 configurations. Filter by genre and audience to shar
 
 Compare compatible presets against your required setup, then customize the selected starter and export a `PROJECT_PLAN.md` checklist. Reopen the ZIP to recover that checklist and prepare the next AI task. The browser can inspect an ordinary project ZIP as well. Verified Starter Kits baselines enable change detection, and the supported upgrade pilots add a reviewed upgrade path.
 
-Open Compare to check the required tools, environment variables, and accounts. The ZIP includes a setup checklist in `PROJECT_PLAN.md`. Mark completed steps with `[x]` in that file. To review progress later, open the updated ZIP in Continue project. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
+Open Compare to check the required tools, environment variables, and accounts. The ZIP includes a setup checklist in `PROJECT_PLAN.md`. Mark completed steps with `[x]` in that file. To review progress later, open the updated ZIP from **Documentation → Troubleshooting & upgrades**. Study Planner, Classroom Quiz, and Content Publishing Desk offer interactive sample walkthroughs in the browser.
 
 ### AI Tools
 
@@ -120,7 +120,7 @@ The offline fixtures report a concise scratch prompt, the full starter context, 
 
 ## Continue a project
 
-Choose **Continue project** and open a local folder or ZIP. Try **Analyze project** after describing the next task. A browser worker parses eligible JS and TS files with Babel, highlights changed dependencies, and recommends up to one, two, or three excerpts in Minimal, Balanced, or Extended mode. Custom leaves the choices to you. Review every excerpt and the final token count. Static analysis cannot follow every runtime import or resolve arbitrary aliases. A file hit does not guarantee the exact lines you need.
+Choose **Documentation → Troubleshooting & upgrades → Troubleshoot or upgrade a project** and open a local folder or ZIP. Try **Analyze project** after describing the next task. A browser worker parses eligible JS and TS files with Babel, highlights changed dependencies, and recommends up to one, two, or three excerpts in Minimal, Balanced, or Extended mode. Custom leaves the choices to you. Review every excerpt and the final token count. Static analysis cannot follow every runtime import or resolve arbitrary aliases. A file hit does not guarantee the exact lines you need.
 
 Compare a second ZIP for a path-level snapshot diff. Save decisions in a portable v3 checkpoint. Prior v1 and v2 checkpoints remain readable. Recent project history stores only explicitly remembered configuration IDs in IndexedDB.
 
@@ -195,7 +195,7 @@ You can use an installed Chrome by setting `PLAYWRIGHT_CHROMIUM_CHANNEL=chrome` 
 
 Start with Browse starters or import a local brief in Plan. Select a tested configuration, review the remaining requirements and download the starter. Extend local practice, construction or roadmap projects with a record diagram and joined tables. Download a time-boxed sprint plan for team assignments. In My workspace, explicitly save local versions and back them up before clearing browser storage.
 
-All 74 starters have interactive samples. These resettable demos use simulated identities and disposable browser storage. Test the actual database and permissions in the exported app. Five coordinator starters use local SQLite for one operator. They do not offer public sign-up. Continue project supports troubleshooting from log categories and a focused handoff from selected files. Open a copy of your ZIP and keep a backup before merging upgrades.
+All 74 starters have interactive samples. These resettable demos use simulated identities and disposable browser storage. Test the actual database and permissions in the exported app. Five coordinator starters use local SQLite for one operator. They do not offer public sign-up. The troubleshooting tools in Documentation support diagnosis from log categories and a focused handoff from selected files. Open a copy of your ZIP and keep a backup before merging upgrades.
 
 
 Use **Compare token usage** in the footer to filter the synthetic context benchmark and inspect missed files. To compare real runs, download the blank CSV and follow the [measurement procedure](docs/USER_TRIALS.md). The file stays in your browser. A shorter prompt alone cannot establish total agent savings.

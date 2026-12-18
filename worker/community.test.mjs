@@ -24,7 +24,7 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 const fixtureManifest = { schemaVersion: 1, slug: 'community-retail', version: '1.0.0', license: 'MIT' };
 const metadata = (manifest = fixtureManifest) => ({ manifest, title: 'Community retail pilot',
   description: 'A complete demonstration storefront with inventory and order fulfillment.', category: 'Retail',
-  demoUrl: 'https://example.test/retail', sourceUrl: 'https://example.test/retail-source', screenshotCount: 1, rightsConfirmed: true });
+  demoUrl: 'https://example.test/retail', sourceUrl: 'https://github.com/example/retail', stack:['React'], screenshotCount: 1, rightsConfirmed: true });
 const score = (rating = 4) => ({ rubricVersion: 1, testedConfiguration: 'Fixture Docker Compose',
   factors: Object.fromEntries(qualityRubric.map(({ id }) => [id, { rating, note: 'Fixture evidence.' }])) });
 
@@ -82,12 +82,18 @@ async function setup(t, { legacy = false } = {}) {
   if (!legacy) {
     await applyMigration(db, '0004_community_creators.sql');
     await applyMigration(db, '0005_community_quality.sql');
+    await applyMigration(db, '0011_submission_stack.sql');
+    await applyMigration(db, '0012_submission_guide.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
   const signIn = async (id, name) => {
-    const user = await fixture.saveUser(fixture.createUser({ id, email: `${id}@example.test`, name }));
+    const user = await fixture.saveUser(fixture.createUser({ id, emailVerified:true, email: `${id}@example.test`, name }));
     assert.equal(user.id, id);
+    if (id !== reviewerId) {
+      await db.prepare(`INSERT INTO account(id,accountId,providerId,userId,createdAt,updatedAt)
+        VALUES(?,?,'github',?,?,?)`).bind(id,id,id,Date.now(),Date.now()).run();
+    }
     return fixture.getAuthHeaders({ userId: user.id });
   };
   return { worker, db, owner: await signIn('fixture-owner', 'Casey Creator'),
@@ -100,6 +106,7 @@ function client(worker) {
     headers.set('Origin', options.origin ?? origin);
     const method = options.method ?? 'GET';
     let body;
+    if (options.previousHash) headers.set('If-Match', '"'+options.previousHash+'"');
     if (options.bytes) {
       body = options.bytes;
       headers.set('Content-Type', options.type ?? 'application/zip');
@@ -130,6 +137,44 @@ test('community package checks the real starter and rejects unsafe and incomplet
   assert.throws(() => inspectCommunityPackage(archiveProject(new Map([['README.md', 'Incomplete project']]))), /starterkit.json/);
 });
 
+test('a creator can replace one rejected asset and resubmit the original draft', async t => {
+  const { worker, owner, reviewer, stranger } = await setup(t);
+  const call = client(worker);
+  const manifest = {...fixtureManifest,schemaVersion:2};
+  const guide = {setup:'go run .',test:'go test ./...',example:'Print a sample',handoff:'Add a date'};
+  const data = {...metadata(manifest),stack:['Go'],guide};
+  const {id} = await call('/submissions', {method:'POST', session:owner, data, status:201});
+  const path = '/submissions/' + id;
+  const files = new Map([
+    ['README.md',guide.setup], ['LICENSE',await read('LICENSE')], ['PROJECT.md',guide.example],
+    ['AGENTS.md',guide.test], ['prompts/task-1.md',guide.handoff], ['go.mod','module example.org/revision'],
+    ['main.go','package main\nfunc main() { println("sample") }'],
+  ]);
+  const archive = packageBytes(files,manifest);
+  const send = (slot, bytes, status=201) => call(path+'/'+slot, {method:'PUT', session:owner, bytes, status});
+  await send('archive', new Uint8Array([1,2,3]), 400);
+  await send('archive', archive);
+  await send('1', screenshot);
+  await call(path+'/submit', {method:'POST',session:owner});
+  await send('archive',archive,409);
+  await call(path+'/review', {method:'POST',session:reviewer,data:{decision:'request_changes',note:'Revise setup.'}});
+  await call(path+'/revise', {method:'POST',session:stranger,status:404});
+  await call(path+'/revise', {method:'POST',session:owner});
+  files.set('README.md', 'Updated installation instructions');
+  const replacement = packageBytes(files,manifest);
+  await send('archive', replacement, 409);
+  await call(path+'/archive',{method:'PUT',session:owner,bytes:replacement,previousHash:sha(archive),status:201});
+  const revision = await call(path, {session:owner});
+  assert.equal(revision.assets.find(a=>a.slot==='archive').sha256, sha(replacement));
+  assert.equal(revision.assets.find(a=>a.slot==='1').sha256, sha(screenshot));
+  guide.example = 'Check that the program prints sample';
+  const { title, description, category, sourceUrl, stack } = data;
+  await call(path+'/submit', {method:'POST',session:owner,data:{title,description,category,sourceUrl,stack,guide}});
+  const corrected = await call(path,{session:owner});
+  assert.equal(corrected.submission.status,'pending');
+  assert.deepEqual(corrected.submission.guide,guide);
+});
+
 test('the bundled Worker isolates uploads and publishes only reviewed immutable versions', async (t) => {
   const { worker, db, owner, stranger, reviewer } = await setup(t);
   const call = client(worker);
@@ -147,8 +192,9 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
 
   assert.deepEqual(await call('/status'), { enabled: true });
   assert.deepEqual(await call('/session', { session: reviewer }), {
-    signedIn: true, reviewer: true, githubSignIn: true, demoSignIn: false,
+    signedIn: true, reviewer: true, canPublish: false, githubSignIn: true, demoSignIn: false,
   });
+  await post('/submissions',reviewer,metadata(),403);
   const github = await worker.dispatchFetch(`${origin}/api/auth/sign-in/social`, {
     method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider: 'github', callbackURL: `${origin}/?view=community` }),
@@ -188,6 +234,8 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: score() });
   const page = await call('/templates?q=retail&category=Retail');
   assert.equal(page.templates.length, 1);
+  assert.equal((await call('/templates?stack=React')).templates.length,1);
+  assert.equal((await call('/templates?stack=Go')).templates.length,0);
   assert.deepEqual((await call('/templates?category=Education')).templates, []);
   const [listing] = page.templates;
   const { creator } = listing;
@@ -276,6 +324,8 @@ test('the creator migration backfills separate public portfolios and paginates a
   await db.batch([...published, other, hidden, pending].flatMap(({ statements }) => statements));
   await applyMigration(db, '0004_community_creators.sql');
   await applyMigration(db, '0005_community_quality.sql');
+    await applyMigration(db, '0011_submission_stack.sql');
+    await applyMigration(db, '0012_submission_guide.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
@@ -294,8 +344,8 @@ test('the creator migration backfills separate public portfolios and paginates a
   for (const template of firstPage.templates) {
     assert.deepEqual(template.creator, first.creator);
     assert.deepEqual(Object.keys(template).sort(), [
-      'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'id', 'license',
-      'quality', 'screenshots', 'sourceUrl', 'title', 'version',
+      'archiveUrl', 'author', 'category', 'creator', 'demoUrl', 'description', 'guide', 'id', 'license',
+      'quality', 'screenshots', 'sourceUrl', 'stack', 'title', 'version',
     ]);
   }
   const nextPage = await call(`${path}?offset=${firstPage.nextOffset}`);
@@ -373,25 +423,39 @@ test('a contributor shares an approved template and an anonymous visitor opens i
     await contributor.getByLabel('Category').selectOption('Retail');
     await contributor.getByLabel('Live demo URL').fill(metadata().demoUrl);
     await contributor.getByLabel('Source URL').fill(metadata().sourceUrl);
+    await contributor.getByLabel('Setup and run commands').fill('npm ci && npm start');
+    await contributor.getByLabel('Example workflow').fill('Create an order and check its total.');
+    await contributor.getByLabel('Test command').fill('npm test');
+    await contributor.getByLabel('First AI task').fill('Add a receipt with the order total.');
+    await contributor.getByRole('button',{name:'Choose stack and files'}).click();
+    await contributor.locator('[name=stack][value=React]').check();
     await contributor.getByLabel('Project ZIP').setInputFiles({ name: 'project.zip', mimeType: 'application/zip', buffer: Buffer.from(uploaded) });
     await contributor.getByLabel('Screenshots').setInputFiles({ name: 'preview.png', mimeType: 'image/png', buffer: screenshot });
     await contributor.getByLabel('I can publish this project', { exact: false }).check();
+    await contributor.getByRole('button', { name: 'Preview submission' }).click();
+    await contributor.getByRole('button',{name:'Edit submission'}).click();
+    await contributor.getByRole('button',{name:'Preview submission'}).click();
     await contributor.getByRole('button', { name: 'Submit for review' }).click();
     await contributor.getByText('Template submitted for review.').waitFor();
   }
   async function review() {
-    await maintainer.getByRole('button', { name: 'Maintainer queue' }).click();
+    await maintainer.getByRole('button', { name: 'Admin queue' }).click();
     await maintainer.getByRole('button', { name: 'Community retail pilot · v1.0.0' }).click();
   }
   await submit();
   await review();
   await maintainer.getByLabel('Review feedback').fill('Add an operator example.');
   await maintainer.getByRole('button', { name: 'Request changes' }).click();
-  await maintainer.getByText('Feedback sent to the contributor.').waitFor();
+  await maintainer.getByText('Feedback sent to the creator.').waitFor();
   await contributor.getByRole('button', { name: 'My submissions' }).click();
   await contributor.getByRole('button', { name: 'Community retail pilot · v1.0.0' }).click();
   await contributor.getByText('Add an operator example.').waitFor();
-  await submit();
+  await contributor.getByRole('button',{name:'Revise submission'}).click();
+  await contributor.getByLabel('Example workflow').fill('Place an order, then check the order total in the operator view.');
+  await contributor.getByRole('button',{name:'Choose stack and files'}).click();
+  await contributor.getByRole('button',{name:'Preview submission'}).click();
+  await contributor.getByRole('button',{name:'Submit for review'}).click();
+  await contributor.getByText('Template submitted for review.').waitFor();
   await review();
   await maintainer.getByLabel('Verified ZIP checksum').fill(sha(uploaded));
   await maintainer.getByLabel('I checked the archive', { exact: false }).check();
@@ -405,6 +469,7 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   const [listing] = (await client(worker)('/templates')).templates;
   const communityUrl = `${origin}${pagesPrefix}/community/`;
   const templateUrl = `${communityUrl}?template=${listing.id}`;
+  assert.match(listing.guide.example, /operator view/);
   const portfolioUrl = `${communityUrl}?creator=${listing.creator.id}`;
 
   await contributor.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -414,8 +479,12 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   await contributor.getByRole('button', { name: 'Copy template link', exact: true }).click();
   await contributor.getByText('Link copied.', { exact: true }).waitFor();
   assert.equal(await contributor.evaluate(() => navigator.clipboard.readText()), templateUrl);
+  await contributor.getByRole('button', { name: 'Submit update' }).click();
+  assert.equal(await contributor.getByLabel('Template name').inputValue(), 'Community retail pilot');
+  await contributor.getByText(/use a version newer than/).waitFor();
 
   const visitor = await pageFor(undefined, { blockClipboard: true });
+  assert.equal(await visitor.getByRole('button', { name: 'Submit update' }).count(), 0);
   await visitor.getByRole('link', { name: /Casey Creator/ }).click();
   await visitor.getByRole('heading', { name: /Casey Creator/ }).waitFor();
   assert.equal(visitor.url(), portfolioUrl);
@@ -450,7 +519,7 @@ test('the loopback Community preview signs in with sample roles and signs out', 
   const { origin } = preview;
   const session = `${origin}/api/v1/community-preview/session`;
   assert.equal((await fetch(session, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://outside.test' },
-    body: JSON.stringify({ role: 'maintainer' }) })).status, 403);
+    body: JSON.stringify({ role: 'admin' }) })).status, 403);
   assert.equal((await fetch(`${origin}/api/auth/sign-in/social`, { method: 'POST' })).status, 503);
 
   const { chromium } = await import('../site/node_modules/playwright/index.mjs');
@@ -459,9 +528,9 @@ test('the loopback Community preview signs in with sample roles and signs out', 
   const page = await browser.newPage();
   await page.goto(`${origin}/?view=community`);
   await page.getByRole('link', { name: 'Alder & Orbit sample storefront' }).waitFor();
-  const contributor = page.getByRole('button', { name: 'Continue as demo contributor' });
-  const maintainer = page.getByRole('button', { name: 'Continue as demo maintainer' });
-  const queue = page.getByRole('button', { name: 'Maintainer queue' });
+  const contributor = page.getByRole('button', { name: 'User', exact: true });
+  const maintainer = page.getByRole('button', { name: 'Admin', exact: true });
+  const queue = page.getByRole('button', { name: 'Admin queue' });
   const signOut = page.getByRole('button', { name: 'Sign out' });
   await contributor.click();
   await page.getByRole('button', { name: 'Submit a template' }).waitFor();
@@ -470,7 +539,7 @@ test('the loopback Community preview signs in with sample roles and signs out', 
   await signOut.click();
   await maintainer.click();
   await queue.click();
-  await page.getByRole('heading', { name: 'Maintainer review' }).waitFor();
+  await page.getByRole('heading', { name: 'Admin review' }).waitFor();
   await signOut.click();
   await contributor.waitFor();
   assert.equal((await page.request.get(`${origin}/api/v1/community/queue`)).status(), 401);
@@ -488,7 +557,7 @@ test('developer dashboard saves progress, exports a focused task and isolates co
  page.setDefaultTimeout(10000);
  const origin=preview.origin;
  await page.goto(origin+'/login/');
- await page.getByText('Try as developer').click();
+ await page.getByText('User',{exact:true}).click();
  await page.getByText('My projects',{exact:true}).waitFor();
  const draft={schemaVersion:1,configuration:'tracker-local',brief:'Track issues',tasks:[{text:'Add weekly totals',checks:['Check totals']}]};
  const response=await page.request.post(origin+'/api/v1/projects',{headers:{Origin:origin},data:{title:'Campus kit',draft}});
@@ -509,7 +578,7 @@ test('developer dashboard saves progress, exports a focused task and isolates co
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const other=await browser.newPage();
  await other.goto(origin+'/login/');
- await other.getByText('Try as contributor').click();
+ await other.getByText('Admin',{exact:true}).click();
  await other.getByText('No projects in this view.').waitFor();
  assert.deepEqual((await (await other.request.get(origin+'/api/v1/collections')).json()).items,{});
 });
@@ -526,19 +595,44 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  await page.getByText(/Local preview .* Test accounts and temporary data/).waitFor();
  await page.getByText('Community repositories',{exact:true}).waitFor();
  await page.getByText('Sign in to submit your work').click();
- await page.getByText('Try as contributor').click();
+ await page.getByText('User',{exact:true}).click();
  await page.getByText('Submit repository',{exact:true}).click();
  await page.getByLabel('GitHub URL').waitFor();
  assert.equal(await page.locator('input[type=file]').count(),0);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.equal((await page.request.post(preview.origin+'/api/v1/community/submissions',{data:{}})).status(),404);
+ assert.equal(await page.locator('header a[href$="/open/"]').count(),0);
+ // Exercise the author controls without posting a real commit to GitHub.
+ const listing={id:'fixture',repo:'sample/portfolio',creator:'creator',sha:'a'.repeat(40),
+   revision:2,status:'published',requests:3,data:{title:'Portfolio',domain:'Design',screenshot:'preview.png'}};
+ let submitted;
+ await page.route('**/api/v1/community/repositories?*',route=>{
+   const request=route.request();
+   const query=new URL(request.url()).searchParams;
+   if(request.method()==='POST'){
+     submitted={id:query.get('id'),...request.postDataJSON()};
+     return route.fulfill({status:201,json:{id:listing.id}});
+   }
+   return route.fulfill({json:{entries:[listing],more:false,reviewer:false}});
+ });
+ await page.getByRole('button',{name:'Published',exact:true}).click();
+ await page.getByRole('heading',{name:'Portfolio',exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Submit update'}).count(),0);
+ await page.getByRole('button',{name:'My templates'}).click();
+ await page.getByRole('button',{name:'Submit update'}).click();
+ assert.equal(await page.getByLabel('GitHub URL').isEditable(),false);
+ await page.getByLabel('Full commit SHA').fill('f'.repeat(40));
+ await page.getByLabel(/I have rights/).check();
+ await page.getByRole('button',{name:'Submit for review'}).click();
+ await page.getByText('Sent for review.').waitFor();
+ assert.deepEqual(submitted,{id:listing.id,repository:'https://github.com/'+listing.repo,sha:'f'.repeat(40),revision:2,rights:true});
  const reviewer=await browser.newPage({viewport:{width:390,height:844}});
  reviewer.setDefaultTimeout(10000);
  await reviewer.goto(preview.origin+'/community/');
  await reviewer.getByText('Sign in to submit your work').click();
- await reviewer.getByText('Try as maintainer').click();
+ await reviewer.getByText('Admin',{exact:true}).click();
  await reviewer.getByText('Review repositories').click();
- await reviewer.getByText('No submissions in this view yet.').waitFor();
+ await reviewer.getByText('The review queue is empty.').waitFor();
  assert.equal((await reviewer.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),200);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.ok(await reviewer.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -557,7 +651,7 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  const preview=await startCommunityPreview({port,repositories:true,oauth:localCredentials(web)});
  t.after(()=>preview.close());
  const post=(path,body)=>fetch(preview.origin+path,{method:'POST',headers:{origin:preview.origin,'content-type':'application/json'},body:JSON.stringify(body)});
- assert.equal((await post('/api/v1/community-preview/session',{role:'maintainer'})).status,404);
+ assert.equal((await post('/api/v1/community-preview/session',{role:'admin'})).status,404);
  const status=await (await fetch(preview.origin+'/api/v1/status')).json();
  assert.deepEqual(status.providers,['google']);assert.equal(status.demo,false);
  const start=await post('/api/auth/sign-in/social',{provider:'google',callbackURL:preview.origin+'/login/',errorCallbackURL:preview.origin+'/login/?failed=1',disableRedirect:true});
@@ -570,31 +664,32 @@ test('local OAuth origin is separate from sample accounts',async t=>{
  assert.equal(new URL(url).searchParams.get('redirect_uri'),preview.origin+'/api/auth/callback/google');
 });
 
-test('mobile login puts Google above the three isolated temporary roles', {timeout:45000},async t=>{
+test('mobile login separates Google from the User and Admin sample accounts', {timeout:45000},async t=>{
  const preview=await startCommunityPreview({port:await availablePort(),repositories:true});
  t.after(()=>preview.close());
  const {chromium}=await import('../site/node_modules/playwright/index.mjs');
  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
  t.after(()=>browser.close());
  const ids=new Set();
- for(const role of ['developer','contributor','maintainer']){
+ for(const label of ['User','Admin']){
+   const role=label.toLowerCase();
    const page=await browser.newPage({viewport:{width:360,height:820}});
    page.setDefaultTimeout(8000);
    await page.goto(preview.origin+'/login/');
-   const first=page.locator('.auth-options button').first();
-   await first.waitFor();
-   assert.equal(await first.innerText(),'Continue with Google');
-   assert.ok(await first.isDisabled());
    const roles=page.getByRole('region',{name:'Local test accounts'});
-   assert.equal(await roles.getByRole('button').count(),3);
-   assert.ok((await first.boundingBox()).y<(await roles.boundingBox()).y);
+   await roles.waitFor();
+   assert.deepEqual(await roles.getByRole('button').allInnerTexts(),['User','Admin']);
+   const google=page.getByRole('button',{name:'Continue with Google'});
+   assert.ok(await google.isDisabled());
+   assert.ok((await google.boundingBox()).y<(await roles.boundingBox()).y);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-   await roles.getByRole('button',{name:'Try as '+role}).click();
+   await roles.getByRole('button',{name:label,exact:true}).click();
    await page.getByText('My projects',{exact:true}).waitFor();
    const session=await (await page.request.get(preview.origin+'/api/auth/get-session')).json();
-   assert.ok(session.user.id);
+   assert.equal(session.user.id,'sample-'+role);
+   assert.equal(session.user.name,'Sample '+role);
    ids.add(session.user.id);
    await page.close();
  }
- assert.equal(ids.size,3);
+ assert.equal(ids.size,2);
 });

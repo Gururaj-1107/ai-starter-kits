@@ -12,9 +12,16 @@ export default function Appearance(){
   const [mode,change]=useState(preference);
   useLayoutEffect(()=>{
     document.documentElement.dataset.mode=mode;
-    const sync=e=>{if(e.key==='site-mode')change(preference())};
+    const theme=document.querySelector('meta[name="theme-color"]');
+    if(theme)theme.content=getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+    const system=matchMedia('(prefers-color-scheme: dark)');
+    const sync=e=>{if(e.type==='change'||e.key==='site-mode'||e.key===null)change(preference())};
+    system.addEventListener('change',sync);
     window.addEventListener('storage',sync);
-    return ()=>window.removeEventListener('storage',sync);
+    return ()=>{
+      system.removeEventListener('change',sync);
+      window.removeEventListener('storage',sync);
+    };
   },[mode]);
   const dark=mode==='night';
   return <button className="secondary theme-switch" type="button" aria-label="Dark theme"

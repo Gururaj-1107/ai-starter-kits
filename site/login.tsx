@@ -12,8 +12,14 @@ function GoogleMark(){
  </svg>
 }
 
-export function SignIn({done}:{done?:()=>void}){
+const sampleAccounts = [
+ {role:'user', label:'User', path:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'},
+ {role:'admin', label:'Admin', path:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-3.5 10 2.5 2.5 4.5-5'},
+];
+
+export function SignIn({done,intro}:{done?:()=>void;intro?:React.ReactNode}){
  const {providers,demo,mode}=useIdentity();
+ const googleNoteId=React.useId();
  const localGoogle=demo&&location.origin==='http://127.0.0.1:4181'&&document.querySelector('[data-oauth-preview]');
  const [busy,set]=useState(false),[error,warn]=useState('');
  const [blocked,offer]=useState<Provider|null>(null);
@@ -28,12 +34,18 @@ export function SignIn({done}:{done?:()=>void}){
   try{await action();done?.()}catch(e){warn((e as Error).message)}finally{set(false)}
  }
  return <div className="auth-options">
+ {intro}
+ <div className="auth-providers">
  {mode==='checking'&&<p role="status">Checking sign-in availability...</p>}
- {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener">
+ {localGoogle?<a className="google-login" href="http://localhost:4182/login/" target="_blank" rel="noopener" aria-describedby={googleNoteId}>
    <GoogleMark/>Open Google sign-in</a>:
-   (providers.includes('google')||demo)&&<button type="button" className="google-login" disabled={busy||demo}
+   (demo||providers.includes('google'))&&<button type="button" className="google-login" disabled={busy||demo}
+   aria-describedby={demo?googleNoteId:undefined}
    onClick={()=>login('google')}><GoogleMark/>Continue with Google</button>}
- {providers.includes('github')&&<button type="button" className="secondary" disabled={busy}
+ {demo&&<p id={googleNoteId} className="local-google-note">
+   {localGoogle?'Opens a separate workspace in a new tab.':'Google sign-in is unavailable in this local preview.'}
+ </p>}
+ {!demo&&providers.includes('github')&&<button type="button" className="secondary" disabled={busy}
    onClick={()=>login('github')}>Continue with GitHub</button>}
  {error&&<p role="alert">{error}</p>}
  {blocked&&providers.includes(blocked)&&<>
@@ -42,20 +54,18 @@ export function SignIn({done}:{done?:()=>void}){
     Continue with {blocked==='google'?'Google':'GitHub'} in this tab
   </button>
  </>}
- {demo&&<>
-   {localGoogle?<p className="local-google-note">Google opens a separate local workspace in a new tab.</p>:
-   <details className="local-google-note"><summary>Google setup required for this preview</summary>
-     <p>Use a dedicated Google web client on localhost. Save its JSON in worker/.dev.vars.google.json and restart the full preview. See docs/STUDIO_5.md.</p>
-   </details>}
+ </div>
+ {demo&&
    <section className="sample-logins" aria-label="Local test accounts">
     <strong>Try a sample account</strong>
-    <div>{['developer','contributor','maintainer'].map(role=>
-     <button key={role} type="button" aria-label={'Try as '+role} disabled={busy}
+    <div>{sampleAccounts.map(({role,label,path})=>
+     <button key={role} type="button" disabled={busy}
       onClick={()=>run(async()=>{await api('v1/community-preview/session','POST',{role});await changed()})}>
-      {'Try as '+role}</button>)}</div>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d={path}/></svg>
+      {label}</button>)}</div>
     <p>Sample data resets when the preview stops.</p>
    </section>
- </>}
+ }
  {busy&&<p role="status">Waiting for sign-in...</p>}
  {mode==='unavailable'&&<><p>Cloud accounts are unavailable on this copy.</p>
  {location.hostname.endsWith('.github.io')||location.hostname==='127.0.0.1'||location.hostname==='localhost'?<a href="https://starter-kits.starter-kits-worker.workers.dev/login/">Log in on hosted Starter Kits</a>:null}</>}
@@ -107,8 +117,8 @@ function Settings(){
  </section>}
  <p role="status">{busy?'Updating your account...':message}</p>
  {loaded&&!demo&&<section>
-   <h2>Contribute a starter</h2>
-   {github&&user?.emailVerified?<><p>GitHub connected. Submit a public commit for maintainer review.</p>
+   <h2>Share a template</h2>
+   {github&&user?.emailVerified?<><p>GitHub connected. Submit a public commit for admin review.</p>
     <a href={routeHref('community')}>Open community submissions</a></>:
     <p>{github?'Verify your email with your provider first.':providers.includes('github')?'Connect GitHub above to submit a public repository.':'GitHub is unavailable on this preview.'} You can still download and save projects.</p>}
  </section>}
@@ -138,7 +148,7 @@ export function LoginPage({navigate,onSuccess}:{navigate:React.MouseEventHandler
  {complete&&<p>Return to your original tab to continue.</p>}
  {(query.has('failed')||query.has('error'))&&<p role="alert">Sign-in was cancelled or could not finish. If you already have an account, use the original provider and connect another from settings.</p>}
  {mode==='checking'?<p role="status">Checking your session...</p>:user?<Settings key={user.id}/>:<>
- <p>{demo?'Explore a temporary workspace with a sample account. Real sign-in uses a separate preview.':'Your first sign-in creates a workspace. Use the same sign-in method next time to access saved projects.'}</p>
+ <p>{demo?'Choose User to explore and share apps or Admin to review submissions.':'Your first sign-in creates a workspace. Use the same sign-in method next time to access saved projects.'}</p>
  <SignIn done={onSuccess}/>
  {!demo&&mode==='anonymous'&&<p>{providers.includes('google')&&'Google is enough for saving projects. '}Submitting a repository requires GitHub. {providers.includes('github')?'Sign in with GitHub or connect it later in Account settings.':'GitHub is unavailable on this copy.'} Matching emails alone never join accounts.</p>}
  <a className="login-guest-link" href={routeHref('catalog')} onClick={navigate}>Browse as a guest</a>

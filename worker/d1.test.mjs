@@ -182,6 +182,10 @@ test('bundled Worker isolates authenticated D1 projects and revisions', async (t
   assert.deepEqual((await call(favorites,{session:stranger})).items,[]);
   assert.deepEqual((await call(favorites,{session:second})).items,['tracker']);
   const projects = '/api/v1/projects';
+  const expired = await fixture.getAuthHeaders({userId:owner.id});
+  const expiredId = (await call('/api/auth/get-session', {session:expired})).session.id;
+  await db.prepare('UPDATE session SET expiresAt=? WHERE id=?').bind('2000-01-01T00:00:00.000Z',expiredId).run();
+  await call(projects,{session:expired,status:401});
   assert.equal((await call('/api/auth/get-session', { session: first })).user.id, owner.id);
   await call(projects, { status: 401 });
   const draft = { schemaVersion: 1, configuration: 'tracker-local', brief: 'Private browser draft', tasks: [] };

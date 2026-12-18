@@ -1,4 +1,4 @@
-.auth-options{display:grid;gap:.7rem;width:100%}
+.auth-options,.auth-providers{display:grid;gap:.7rem;width:100%;min-width:0}
 .auth-options button.secondary{width:100%;justify-content:center;padding:1rem;font-weight:650}
 .account-eyebrow{font:600 .78rem var(--mono);letter-spacing:.1em;color:var(--accent)}
 .login-panel{overflow-wrap:anywhere;box-shadow:0 18px 55px #271f4810}
@@ -18,9 +18,11 @@
 .sample-logins strong{font-size:.9rem}
 .sample-logins div{display:flex;flex-wrap:wrap;gap:.45rem}
 .sample-logins button{
+ display:flex;align-items:center;justify-content:center;gap:.55rem;
  flex:1; border-radius:.65rem; padding:.65rem .4rem; background:var(--surface); border:1px solid var(--line);
  color:var(--text); font-weight:550; font-size:.82rem; line-height:1.35; min-height:44px;
 }
+.sample-logins svg{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sample-logins button:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
 .auth-options [role=alert]{color:var(--text);padding:.7rem;background:var(--surface);border-left:3px solid var(--accent)}
 

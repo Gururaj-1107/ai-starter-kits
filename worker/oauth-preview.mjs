@@ -49,15 +49,23 @@ if(import.meta.main){
         console.log('Local OAuth login at '+preview.origin+'/login/');
       }catch(error){
         if(!full)throw error;
-        console.warn('Google preview unavailable. Run npm run check:oauth and check port 4182.');
+        console.warn('Using sample accounts. The optional local OAuth preview is unavailable.');
       }
     }
     if(full){
-      const sample=await startCommunityPreview({port:4181,repositories:true,googleAvailable:previews.length>0});
+      const sample=await startCommunityPreview({port:4181,repositories:true,uploads:true,googleAvailable:previews.length>0});
       previews.push(sample);
+      for (const path of ['/', '/api/auth/get-session']) {
+        const response=await fetch(sample.origin+path,{signal:AbortSignal.timeout(5000)});
+        if(!response.ok)throw Error('Preview startup failed for '+path+' ('+response.status+')');
+      }
       console.log('Local full-stack preview at '+sample.origin+'/');
     }
     await new Promise(resolve=>process.once('SIGINT',resolve));
+  }catch(error){
+    if(error.code!=='EADDRINUSE')throw error;
+    console.error('Preview port '+error.port+' is already in use. Close the previous preview before restarting.');
+    process.exitCode=1;
   }finally{
     await Promise.all(previews.map(server=>server.close()));
   }

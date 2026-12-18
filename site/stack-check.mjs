@@ -13,7 +13,7 @@ import {kits} from '../kits/catalog.mjs';
 async function serve(program,args,cwd,visit){
   const port=await availablePort();
   const url='http://127.0.0.1:'+port+'/';
-  const server=spawn(program,args.map(a=>a==='PORT'?String(port):a),{
+  const server=spawn(program,args.map(a=>a.replace(/(^|=)PORT$/, (_,prefix)=>prefix+port)),{
     cwd,stdio:'inherit',env:{...process.env,PORT:String(port),SOLAR_DB:'yield.duckdb'}
   });
   try{
@@ -43,15 +43,19 @@ async function verify(browser,origin,kit,cwd){
   await page.goto(origin+'catalog/');
   await page.locator('.catalog-gallery-search input').fill(kit.name);
   const card=page.locator('.catalog-gallery-grid').getByRole('link',{name:'Details for '+kit.name});
-  await card.locator('img').evaluate(img=>img.decode());
-  assert.ok(await card.locator('img').isVisible(),'mobile thumbnail missing');
+  if(!kit.example){
+    await card.locator('img').evaluate(img=>img.decode());
+    assert.ok(await card.locator('img').isVisible(),'mobile thumbnail missing');
+  }
   await card.click();
   await page.getByRole('heading',{name:kit.name,exact:true}).waitFor();
   await page.reload();
   await page.locator('.configuration-summary .kit-stack svg').waitFor();
   assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
-  await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
-  await page.getByText('Close screenshot').click();
+  if(!kit.example){
+    await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
+    await page.getByRole('button',{name:'Close screenshot'}).click();
+  }else await page.getByText(kit.example,{exact:true}).waitFor();
   if(['solar','charge'].includes(kit.id)){
     const sample=page.locator('.stack-sample');
     await sample.locator('summary').click();
@@ -83,7 +87,13 @@ async function verify(browser,origin,kit,cwd){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow');
   const pending=page.waitForEvent('download');
   await download.click();
-  const archive=unzipSync(await readFile(await (await pending).path()));
+  const bytes=await readFile(await (await pending).path());
+  const archive=unzipSync(bytes);
+  if(kit.example){
+    const {inspectCommunityPackage}=await import('../community/package.mjs');
+    assert.equal(inspectCommunityPackage(bytes).slug,kit.id);
+    for(const path of kit.tasks[0][2].split(', '))assert.ok(archive[path]?.length,path);
+  }
   assert.match(strFromU8(archive['PROJECT.md']),/^# Workshop build[\s\S]*Show operational results/);
   for(const path of ['TASKS.md','FIRST_PROMPT.md','README.md','AGENTS.md'])assert.ok(archive[path]?.length,path);
   assert.match(strFromU8(archive['prompts/task-1.md']),/Restore it on restart/);
@@ -94,6 +104,35 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
+  if(kit.id==='verify'){
+    run('go','test','./...');
+    run('go','run','.','create','sample','manifest.json');
+    run('go','run','.','verify','sample','manifest.json');
+    await page.close();return;
+  }
+  if(kit.id==='booking'){
+    if(process.platform==='win32'){
+      run('cmd.exe','/d','/c','mvn.cmd','-q','package');
+    }else{
+      run('docker','compose','up','-d','--wait');
+      try{
+        run('mvn','-q','package');
+        await serve('java',['-jar','target/inspection-desk-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          await page.goto(url);
+          await page.getByLabel('Day',{exact:true}).fill('2027-04-13');
+          await page.getByLabel('Inspection reference').fill('SITE-77');
+          await page.getByRole('button',{name:'Reserve',exact:true}).click();
+          await page.getByText('2027-04-13 — SITE-77',{exact:true}).waitFor();
+          await page.getByRole('button',{name:'Cancel booking'}).click();
+          await page.getByText('Booking cancelled.',{exact:true}).waitFor();
+          const slot=url+'slots/2027-04-12?reference=SITE-42';
+          for(const [method,status] of [['POST',201],['POST',409],['DELETE',204],['POST',201]])
+            assert.equal((await fetch(slot,{method})).status,status);
+        });
+      }finally{run('docker','compose','down','-v')}
+    }
+    await page.close();return;
+  }
   const solar=kit.id==='solar';
   const isPython=kit.runtime.startsWith('Python');
   if(isPython){
@@ -103,6 +142,16 @@ async function verify(browser,origin,kit,cwd){
     }
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'-m','unittest','-v');
+    if(kit.id==='reconcile'){
+      await serve(python,['-m','streamlit','run','app.py','--server.headless','true','--server.port','PORT','--server.address','127.0.0.1'],cwd,async url=>{
+        await page.goto(url);
+        const download=page.waitForEvent('download');
+        await page.getByText('Download discrepancies',{exact:true}).click();
+        const parquet=await readFile(await (await download).path());
+        assert.equal(parquet.subarray(0,4).toString(),'PAR1');
+      });
+      await page.close();return;
+    }
   }else{
     run('javac','--release','17','ChargeQueue.java','QueueTest.java');
     run('java','QueueTest');

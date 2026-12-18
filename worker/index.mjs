@@ -28,7 +28,7 @@ export default {
     if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
       const review=env.REPOSITORIES_ENABLED==='true'&&communityPath==='/repositories'&&community;
-      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review)return json({enabled:false},communityPath==='/status'?200:404);
+      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review&&env.COMMUNITY_ENABLED!=='true')return json({enabled:false},communityPath==='/status'?200:404);
       if (!review && community && (communityPublic(request, communityPath) || !available)) {
         return await handleCommunity(request, env, null, signIn);
       }
@@ -54,15 +54,20 @@ export default {
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
-      if(review){
-        // Only loopback sample sessions may exercise the form without a real identity.
-        if(!demoSignIn && session && request.method==='POST' && url.searchParams.get('view')==='submit'){
-          const linked=await env.DB.prepare("SELECT 1 FROM account WHERE userId=? AND providerId='github' LIMIT 1")
-            .bind(session.user.id).first();
-          if(!linked||!session.user.emailVerified)return json({error:'Connect GitHub with a verified matching email in Account settings before submitting.'},403);
+      const publishing = community && (
+        (review && url.searchParams.get('view') === 'submit') ||
+        /^\/submissions(?:\/[^/]+\/(?:submit|revise|archive|[123]))?$/.test(communityPath)
+      ) && request.method !== 'GET';
+      if (session && !demoSignIn && (publishing || (community && communityPath === '/session'))) {
+        const linked = await env.DB.prepare("SELECT 1 FROM account WHERE userId=? AND providerId='github' LIMIT 1")
+          .bind(session.user.id).first();
+        const canPublish = Boolean(linked && session.user.emailVerified);
+        if (publishing && !canPublish) {
+          return json({error:'Connect GitHub with a verified matching email in Account settings before submitting.'},403);
         }
-        return await repositories(request,env,session?.user);
+        signIn.canPublish = canPublish;
       }
+      if (review) return await repositories(request,env,session?.user);
       const kind=/^\/api\/v1\/(favorites|collections|me)$/.exec(url.pathname)?.[1];
       if(kind)return await library(request,env.DB,session?.user,kind,ids);
       if (community) return await handleCommunity(request, env, session?.user, signIn);

@@ -14,7 +14,7 @@ import { qualityRubric } from '../community/quality.mjs';
 import { archiveProject } from '../site/archive.mjs';
 
 const host = '127.0.0.1';
-const reviewerId = 'sample-maintainer';
+const reviewerId = 'sample-admin';
 const read = (path, encoding) => readFile(new URL(`../${path}`, import.meta.url), encoding);
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const contentTypes = { wasm:'application/wasm', json:'application/json', data:'application/octet-stream', html: 'text/html', css: 'text/css', js: 'text/javascript', txt: 'text/plain', svg: 'image/svg+xml',
@@ -48,7 +48,7 @@ async function seedListing(worker, origin, contributor, maintainer) {
   const { id } = await call('/submissions', contributor, { data: {
     manifest, title: 'Alder & Orbit sample storefront', category: 'Retail',
     description: 'A runnable retail project with a searchable catalog, a shopper cart, and a merchant fulfillment workspace.',
-    screenshotCount: 1, rightsConfirmed: true,
+    sourceUrl:'https://github.com/Gururaj-1107/ai-starter-kits', stack:['React','SQLite'], screenshotCount: 1, rightsConfirmed: true,
   } });
   await call(`/submissions/${id}/archive`, contributor, { method: 'PUT', body: archive, type: 'application/zip' });
   await call(`/submissions/${id}/1`, contributor, { method: 'PUT', body: photo, type: 'image/png' });
@@ -77,7 +77,7 @@ async function requestBody(request, maxBytes) {
   return Buffer.concat(chunks, length);
 }
 
-export async function startCommunityPreview({ port = 4181, repositories = false, oauth = null, googleAvailable = false } = {}) {
+export async function startCommunityPreview({ port = 4181, repositories = false, uploads = !repositories, oauth = null, googleAvailable = false } = {}) {
   let revision='local';
   if(repositories){
     try{
@@ -93,22 +93,22 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
     compatibilityDate: '2026-12-09', compatibilityFlags: ['nodejs_compat'],
     d1Databases: { DB: 'community-preview' }, r2Buckets: { COMMUNITY_FILES: 'community-preview' },
     bindings: { BETTER_AUTH_URL: origin, BETTER_AUTH_SECRET: secret, ...oauth, COMMUNITY_LOCAL_PREVIEW: String(!oauth),
-      REPOSITORIES_ENABLED:String(repositories), COMMUNITY_ENABLED: 'true', COMMUNITY_REVIEWER_IDS: oauth ? '' : reviewerId },
+      REPOSITORIES_ENABLED:String(repositories), COMMUNITY_ENABLED: String(uploads), COMMUNITY_REVIEWER_IDS: oauth ? '' : reviewerId },
   }));
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql','0009_repositories.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql','0009_repositories.sql','0010_repository_updates.sql','0011_submission_stack.sql','0012_submission_guide.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
       await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT|DROP)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }
     const auth = oauth ? null : betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
     const accounts = auth && (await auth.$context).test;
-    const roles = new Map([['developer','sample-developer'],['contributor', 'sample-contributor'], ['maintainer', reviewerId]]);
+    const roles = new Map([['user', 'sample-user'], ['admin', reviewerId]]);
     if(accounts)for (const [role, id] of roles) {
       await accounts.saveUser(accounts.createUser({ id, name: `Sample ${role}`, email: `${id}@example.test` }));
     }
-    if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('contributor') }),
+    if(accounts&&!repositories)await seedListing(worker, origin, await accounts.getAuthHeaders({ userId: roles.get('user') }),
       await accounts.getAuthHeaders({ userId: reviewerId }));
 
     const server = createServer(async (request, response) => {

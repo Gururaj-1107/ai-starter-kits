@@ -391,3 +391,18 @@
   .walkthrough-caption p { font-size: .8rem; }
   .walkthrough-caption span { font-size: .69rem; line-height: 1.75; }
 }
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .landing-hero { position: relative; isolation: isolate; }
+  .landing-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at var(--highlight,50% 50%), var(--accent) 0%, transparent 38%);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+  .landing-hero:hover::before { opacity: .08; }
+}
