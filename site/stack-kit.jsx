@@ -112,7 +112,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
           </>}
         </details>
         {!paths.length&&<p role="status">No clear file match. Review the source list before asking your agent.</p>}
-        {files&&<Sources files={files} paths={paths} select={select} context={['FIRST_PROMPT.md','AGENTS.md','PROJECT.md','prompts/task-1.md'].map(path=>files.get(path)).join('\n')}/>}
+        {files&&<Sources objective={task.slice(0,2).join(' ')} files={files} paths={paths} select={select} context={['FIRST_PROMPT.md','AGENTS.md','PROJECT.md','prompts/task-1.md'].map(path=>files.get(path)).join('\n')}/>}
         {source===false&&<button onClick={()=>{setSource(null);reload(retry+1)}}>Retry loading</button>}
         {error && <p role={source===null?'status':'alert'}>{error}</p>}
         <div className="action-row download-actions">
@@ -148,7 +148,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
             <li>Short build-from-scratch brief without code · {estimate.scratch}</li>
             <li>Handoff plus all eligible source · {estimate.full}</li>
             <li>Handoff with file references only · {estimate.focused}</li>
-            <li>Handoff plus selected files in full · {estimate.selected}</li>
+            <li>Handoff plus selected files in full · {estimate.selected}</li><li>Handoff plus balanced excerpts · {estimate.sections} ({estimate.sectionReduction}% reduction vs all eligible source)</li>
           </ul></>:<p>{estimate===false?'Benchmark unavailable. Reopen to retry.':'Loading example…'}</p>}
           <a href={siteHref('standalone-benchmark.json')}>All standalone benchmark results</a>
         </details>

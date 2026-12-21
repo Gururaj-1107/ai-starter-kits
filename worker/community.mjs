@@ -1,3 +1,4 @@
+import {z} from 'zod';
 import { inspectCommunityPackage } from '../community/package.mjs';
 import {
   archiveBytes, compareVersions, communityCategories, decisionSchema, idPattern,
@@ -252,12 +253,12 @@ export async function handleCommunity(request, env, user, signIn) {
       const [, id, revision, slot] = publicMatch;
       if (!id) return await browse(sql, url);
       if (!idPattern.test(id) || (revision && !idPattern.test(revision))) missing();
-      const row = await sql(`SELECT ${publicFields}, a.sha256 ${withCreator}
+      const row = await sql(`SELECT ${publicFields}, s.updated_at AS reviewedAt, a.sha256 ${withCreator}
         JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
         WHERE l.id=? AND l.unlisted=0 AND s.status='published' AND s.id=COALESCE(?,l.published_id)`, id, revision ?? null).first();
       if (!row) missing();
       if (slot) return await sendAsset(row, slot, true);
-      return json({ template: { ...publicDetail(row), sha256: row.sha256, quality: qualityReport(JSON.parse(row.qualityRecord)) } });
+      return json({ template: { ...publicDetail(row), revision:row.id, reviewedAt:row.reviewedAt, sha256: row.sha256, quality: qualityReport(JSON.parse(row.qualityRecord)) } });
     }
     if (path === '/session' && method === 'GET') return json({ signedIn: Boolean(user), reviewer: isReviewer, ...signIn });
     if (!user) fail(401, 'Sign in to continue.');
@@ -268,6 +269,34 @@ export async function handleCommunity(request, env, user, signIn) {
         ON CONFLICT(owner_id) DO UPDATE SET requests=CASE WHEN minute=excluded.minute THEN requests+1 ELSE 1 END,
           minute=excluded.minute WHERE minute!=excluded.minute OR requests<20 RETURNING requests`, user.id, minute).first();
       if (!budget) fail(429, 'Too many requests. Wait a minute and retry.');
+    }
+    if (path === '/reports' && method === 'POST') {
+      const data=await readJson(request,z.strictObject({
+        revision:z.string().regex(idPattern),category:z.enum(['setup','workflow','documentation','other']),
+        note:z.string().trim().min(5).max(500)
+      }),'Check the report category and length.');
+      const result=await sql(`INSERT INTO community_reports(id,submission_id,reporter,category,note,created_at)
+        SELECT ?,s.id,?,?,?,? ${joined} WHERE s.id=? AND ${currentlyPublic}
+        ON CONFLICT(submission_id,reporter) DO NOTHING RETURNING id`,
+        crypto.randomUUID(),user.id,data.category,data.note,Date.now(),data.revision).first();
+      if(!result)fail(409,'Already reported or a newer version is available.');
+      return json({submitted:true},201);
+    }
+    if(path==='/reports' && method==='GET'){
+      const {results}=await sql(`SELECT r.id,r.category,r.note,r.created_at AS createdAt,
+        r.resolved_at AS resolvedAt,s.title,s.version FROM community_reports r
+        JOIN community_submissions s ON s.id=r.submission_id JOIN community_listings l ON s.listing_id=l.id
+        WHERE ?=1 OR l.owner_id=? ORDER BY r.resolved_at IS NULL DESC,r.created_at DESC LIMIT 100`,
+        Number(isReviewer),user.id).all();
+      return json({reports:results});
+    }
+    const resolution=/^\/reports\/([^/]+)\/resolve$/.exec(path);
+    if(resolution && method==='POST'){
+      if(!isReviewer)fail(403,'Admin access is required.');
+      const result=await sql('UPDATE community_reports SET resolved_at=?,resolved_by=? WHERE id=? AND resolved_at IS NULL RETURNING id',
+        Date.now(),user.id,resolution[1]).first();
+      if(!result)conflict();
+      return json({resolved:true});
     }
     if (path === '/queue' && method === 'GET') {
       if (!isReviewer) fail(403, 'Admin access is required.');

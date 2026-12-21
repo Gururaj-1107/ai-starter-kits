@@ -83,6 +83,7 @@ export default defineConfig({
     },
     generateBundle() {
       const licenses = ['react', 'react-dom', 'scheduler', 'zod'].map((name) => [name, `node_modules/${name}/LICENSE`]);
+      for(const name of ['python','java','go','lr','common','highlight'])licenses.push(['@lezer/'+name,'site/node_modules/@lezer/'+name+'/LICENSE']);
       licenses.push(['PGlite','site/node_modules/@electric-sql/pglite/LICENSE'], ['sql.js','site/node_modules/sql.js/LICENSE'],
         ['PDF.js','site/node_modules/pdfjs-dist/LICENSE'], ['@babel/parser','site/node_modules/@babel/parser/LICENSE'], ['vite', 'node_modules/vite/LICENSE.md'], ['fflate', 'site/node_modules/fflate/LICENSE'],
         ['base64-js', 'site/node_modules/base64-js/LICENSE'], ['js-tiktoken', 'site/licenses/js-tiktoken.txt'],

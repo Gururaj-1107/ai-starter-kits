@@ -1,3 +1,4 @@
+import {verificationScript} from './verify-script.mjs';
 export const launch = 'Open PROJECT.md and AGENTS.md. Implement only prompts/task-1.md. Run the listed checks and record actual results in PROJECT_MEMORY.md.';
 
 export function commands(kit, windows) {
@@ -17,16 +18,17 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   const files=new Map(kit.files.map(file=>[file,read(kit.id+'/'+file)]));
   const put=(file,lines)=>files.set(file,lines.join('\n')+'\n');
   if(kit.files.some(file=>['requirements.txt','go.mod','pom.xml'].includes(file)))put('starterkit.json',[JSON.stringify({schemaVersion:2,slug:kit.id,version:'1.0.0',license:'MIT'},null,2)]);
+  files.set('verify.py',verificationScript(kit));
   files.set('LICENSE',read('LICENSE'));
-  const ignored=['seatflow','booking'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
-  put('.gitignore',[...ignored,'*.class','.venv/','__pycache__/','station-*.tmp','.env']);
+  const ignored=['seatflow','booking','returns'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
+  put('.gitignore',[...ignored,'verification.json','*.class','.venv/','__pycache__/','station-*.tmp','.env']);
   put('README.md',['# '+title,'',kit.description,'','## Run locally','',kit.runtime+' is required. Open a terminal in the extracted folder. Run the lines in order and stop if a check fails.',
     ...[true,false].flatMap(win=>['',win?'### Windows PowerShell':'### macOS and Linux','','~~~',commands(kit,win),'~~~']),
     '',kit.port?'Open http://127.0.0.1:'+kit.port+'/ and stop with Ctrl+C.':'Read the verification result in your terminal.',
     '',kit.sample,'','Use synthetic data. Storage: '+kit.storage+'. Stop before resetting local files. If setup fails check the runtime version and retry in a clean folder.',
     kit.port?'Single local operator only. Keep the server on loopback. No hosted services or paid keys needed.':'Store the manifest in a trusted location. Recreate it only after reviewing the changes.',
     '',kit.id==='charge'? 'Use unique anonymous tags of up to 16 letters, digits or hyphens. The station holds 100 tickets including active ones. Use a local filesystem supporting atomic moves.':kit.id==='solar'?'CSV uses UTF-8 and the sample header. Limit 5,000 rows and 256 KB. A new batch updates matching day and array pairs. Dependencies in requirements.txt retain their own licenses.':kit.design,
-    '','## AI handoff','',launch]);
+    '','## Optional local report','After setup, run python verify.py using Python 3.13 (inside the virtual environment for Python projects). Reopen the ZIP with verification.json to review the recorded checks. This runs local tests or builds only. Check the sample workflow separately. Never run untrusted code.', '', '## AI handoff','',launch]);
   put('PROJECT.md',['# '+title,'',kit.stack,'','Objective: '+goal,'',kit.description,'',kit.design,'','## Run and verify',kit.runtime+' — see README.md for setup and checks.', '', '## Files for this task',paths,'',kit.sample,'','Next task: prompts/task-1.md']);
   put('AGENTS.md',['# Working rules','Read PROJECT.md first. Keep the prebuilt workflows and tests. Treat imported data as untrusted. Do not read local data files or secrets. Work on the reviewed task only.','Follow README.md to run the tests. Report any unverified behavior.']);
   put('prompts/task-1.md',['# Requested change',change,'','## Start here',paths,'','## Acceptance check',check,'',kit.sample,'','Follow the test commands in README.md and add regression coverage.']);

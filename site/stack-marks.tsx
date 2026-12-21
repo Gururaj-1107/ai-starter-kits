@@ -13,7 +13,7 @@ function Mark({name}:{name:string}){
     <path stroke="#e46028" d="M10 10C3 6 16 5 12 1M14 10c-4-3 3-4 3-6"/>
     <path stroke="#498cc4" d="M4 12q7 2 13 0l-1 5q-5 4-11 0zm13 1c6-4 6 4 0 4M2 20q8 4 18 0"/>
   </svg>;
-  const badges: Record<string,string> = {JavaScript:'JS',TypeScript:'TS',PostgreSQL:'PG',SQLite:'SQL',Cloudflare:'CF',DuckDB:'DB',Streamlit:'ST',Spring:'SB',Docker:'DK',React:'RE',Parquet:'PQ',Polars:'PL'};
+  const badges: Record<string,string> = {'OR-Tools':'OR',Plotly:'PY',FastAPI:'FA',HTTP:'HT',JavaScript:'JS',TypeScript:'TS',PostgreSQL:'PG',SQLite:'SQL',Cloudflare:'CF',DuckDB:'DB',Streamlit:'ST',Spring:'SB',Docker:'DK',React:'RE',Parquet:'PQ',Polars:'PL'};
   return <b aria-hidden="true">{badges[key] ?? key.slice(0,2).toUpperCase()}</b>;
 }
 

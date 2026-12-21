@@ -1,4 +1,5 @@
 import {constrained} from './fit.mjs';
+const Requirements=lazy(()=>import('./requirements.jsx').then(m=>({default:m.Requirements})));
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java,pom.xml,go.mod}',{query:'?raw'})).length;
@@ -103,6 +104,7 @@ function App() {
   const [requirements, setRequirements] = useState([]);
   const [matchSetup, setMatchSetup] = useState({});
   const [projectName, setProjectName] = useState('');
+  const selectionGuide=useRef([]);
   const [searchRevision, setSearchRevision] = useState(0);
   const [selection, setSelection] = useState(() => {
     const configuration = initialRoute.url.searchParams.get('configuration');
@@ -273,6 +275,7 @@ function App() {
   }
 
   function submitBrief(value) {
+    if(!value)selectionGuide.current=[];
     const parsed = parseProjectBrief(value);
     setRequirements(parsed.requirements);
     setMatchSetup(parsed.setup);
@@ -428,13 +431,15 @@ function App() {
           onFiltersChange={(filters) => go(routeHref('catalog', filters), true)}>
           <form className="brief-form" onSubmit={(event) => {
             event.preventDefault();
-            submitBrief(brief.trim());
+            selectionGuide.current=new FormData(event.currentTarget).getAll('constraint');
+            submitBrief([brief.trim(),...selectionGuide.current].filter(Boolean).join('. '));
             revealSection('browse-heading');
           }}>
             <div className="brief-label"><label htmlFor="brief">Project brief</label>
               <p id="brief-note">Find from my brief. Stays in this tab unless you save it.</p></div>
             <textarea id="brief" aria-describedby="brief-note" maxLength={1500} rows={2} value={brief} onChange={(event) => setBrief(event.target.value)}
               placeholder="A campus help desk with searchable articles?" />
+            <Suspense fallback={null}><Requirements guide={selectionGuide}/></Suspense>
             <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
             {submittedBrief && <div className="brief-results">
               {constrained(submittedBrief) ? <button type="button" className="text-button" onClick={()=>{setBrief('');submitBrief('')}}>Clear stack requirements and brief</button> : <>

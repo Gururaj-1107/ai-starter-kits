@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TransitLens</title>
+<style>body{font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:840px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a,textarea{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:90%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}textarea{font:14px monospace;width:95%}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}</style>
+<small>LOCAL WORKSPACE</small><h1>TransitLens</h1><p>Count departures by service hour. Paste three GTFS tables for one service day. Import replaces the local timetable.</p><main><script src="/plot.js"></script>
+<label>stops.txt<textarea id="stops" rows="3">stop_id,stop_name
+A,Central
+B,Park</textarea></label>
+<label>trips.txt<textarea id="trips" rows="3">trip_id,route_id
+T1,Blue
+T2,Blue</textarea></label>
+<label>stop_times.txt<textarea id="times" rows="4">trip_id,stop_id,departure_time
+T1,A,23:20:00
+T2,A,23:35:00
+T1,B,24:05:00</textarea></label>
+<button id="import">Import timetable</button><a href="/report" download="schedule.json">Export JSON</a><div id="chart"></div><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check input and try again.');
+ return response.json();
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function show(rows){
+ $('notice').textContent=rows.map(([route,stop,h,n])=>route+' · '+stop+' · '+h+':00 — '+n).join('\n');
+ const hours={};
+ for(const [,,hour,n] of rows)hours[hour]=(hours[hour]||0)+n;
+ if(rows.length)Plotly.react('chart',[{type:'bar',x:Object.keys(hours),y:Object.values(hours)}],{xaxis:{title:{text:'Service hour'}}},{responsive:true});
+}
+$('import').onclick=async()=>show(await request('/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stops:$('stops').value,trips:$('trips').value,times:$('times').value})}));
+request('/report').then(show);
+</script></html>

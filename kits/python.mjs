@@ -1,6 +1,6 @@
 const make=(id,name,port,stack,domain,workflow,description,design,sample,tasks)=>({
   id,name,port,stack:'Python / '+stack,domain,workflow,description,design,sample,
-  genre:id==='route'?'Operations':'Data & Reporting', keywords:(domain+' '+workflow+' '+stack).toLowerCase(),
+  genre:id==='route'?'Operations':'Data & Reporting', keywords:({route:'fleet optimization delivery vehicles routing ',demand:'forecast sales inventory prediction ',forge:'PDF pages split merge '}[id]||'')+(domain+' '+workflow+' '+stack).toLowerCase(),
   runtime:'Python 3.13',storage:id==='forge'?'memory only':'workspace.duckdb',
   files:['app.py','layout.py','requirements.txt','tests/__init__.py','tests/test_app.py',
     ...(id==='forge'?['samples/create.py']:['dashboard.py','samples/example.csv'])],

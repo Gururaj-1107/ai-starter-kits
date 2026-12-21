@@ -232,7 +232,69 @@ function PublishedTemplateActions({ listingId, navigate }) {
   </div>;
 }
 
-function Listing({ template, navigate }) {
+function bookmarks(){
+ try{
+  const entries=JSON.parse(localStorage.getItem('community-bookmarks')||'[]');
+  if(Array.isArray(entries))return entries.filter(x=>typeof x?.id==='string'&&typeof x.title==='string').slice(0,100);
+ }catch{}
+ return [];
+}
+
+function Reports({reviewer}){
+ const [reports,set]=useState([]),[status,say]=useState('');
+ async function load(id){
+  try{
+   if(id)await api('/reports/'+id+'/resolve',{method:'POST'});
+   const data=await api('/reports');
+   set(data.reports);
+   say(data.reports.length?'':'No reports to review.');
+  }catch(error){say(error.message)}
+ }
+ return <details onToggle={e=>{if(e.currentTarget.open)load()}}>
+   <summary>{reviewer?'Moderate template reports':'Reports on my templates'}</summary>
+   <p role="status">{status}</p>
+   {reports.map(r=><article key={r.id}><strong>{r.title} · {r.version} · {r.category}</strong>
+    <p style={{overflowWrap:'anywhere'}}>{r.note}</p>
+    {r.resolvedAt?'Resolved':reviewer?<button className="secondary" onClick={()=>load(r.id)}>Mark resolved</button>:'Open'}
+   </article>)}
+ </details>
+}
+
+function Feedback({template,signedIn}){
+ const [saved,toggle]=useState(()=>bookmarks().some(x=>x.id===template.id));
+ const [status,say]=useState('');
+ function bookmark(){
+  try{
+   const next=bookmarks().filter(x=>x.id!==template.id);
+   if(!saved)next.unshift({id:template.id,title:template.title});
+   localStorage.setItem('community-bookmarks',JSON.stringify(next.slice(0,100)));
+   toggle(!saved);say('');
+  }catch{say('Local storage unavailable. Copy the template link instead.')}
+ }
+ async function send(e){
+  e.preventDefault();
+  const form=e.currentTarget;
+  try{
+   await api('/reports',{method:'POST',data:{revision:template.revision,...Object.fromEntries(new FormData(form))}});
+   form.reset();say('Report shared with the creator and reviewers.');
+  }catch(error){say(error.message)}
+ }
+ return <>
+  <button className="secondary" onClick={bookmark}>{saved?'Remove bookmark':'Bookmark on this device'}</button>
+  {template.reviewedAt&&<p>Reviewed {new Date(template.reviewedAt).toLocaleDateString()}
+   {Date.now()-template.reviewedAt>90*86400000?' · Check dependencies again before use.':''}</p>}
+  {template.revision&&<details><summary>Report a problem</summary>
+   {signedIn?<form onSubmit={send}>
+    <p>The creator and reviewers can read your note. Omit personal data, secrets and raw logs. One report per version.</p>
+    <label>Problem<select name="category">{['setup','workflow','documentation','other'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label>Steps to reproduce<textarea required name="note" minLength={5} maxLength={500}/></label>
+    <button className="primary">Send report</button>
+   </form>:<p>Sign in to send a report.</p>}
+  </details>}<p role="status">{status}</p>
+ </>
+}
+
+function Listing({ template, navigate, signedIn }) {
   const href = routeHref('community', { template: template.id });
   return <>
     <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
@@ -248,6 +310,7 @@ function Listing({ template, navigate }) {
     </div>
     <div className="community-previews">{template.screenshots.map((src, index) => <Screenshot src={src} key={src} alt={`${template.title} preview ${index + 1}`} />)}</div>
     <Guide guide={template.guide}/>
+    <Feedback key={template.id} template={template} signedIn={signedIn}/>
     <p className="community-meta">ZIP checksum <code>{template.sha256}</code></p>
   </>;
 }
@@ -475,6 +538,10 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         </CommunityCard>;
       })}</div>
     </section>}
+    {panel==='catalog'&&!isPublicDetail&&bookmarks().length>0&&<details><summary>Bookmarked community projects</summary>
+      {bookmarks().map(b=><p key={b.id}><a href={routeHref('community',{template:b.id})} onClick={navigate}>{b.title}</a></p>)}
+    </details>}
+    {session?.signedIn&&<Reports reviewer={session.reviewer}/>}
     {panel==="catalog"&&!isPublicDetail&&<Repositories showSignIn={!capability}/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
@@ -511,7 +578,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           <button type="submit" className="secondary">Search</button>
         </form>}
         {!page && !error && <p role="status">Loading community templates…</p>}
-        {template && <Listing template={template} navigate={navigate} />}
+        {template && <Listing signedIn={session?.signedIn} template={template} navigate={navigate} />}
         {creator && <section className="community-portfolio" aria-labelledby="published-templates-heading">
           <div className="community-portfolio-heading">
             <h2 id="published-templates-heading">Published templates</h2>

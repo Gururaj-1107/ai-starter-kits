@@ -6,6 +6,9 @@
   "dependencies": {
     "@babel/parser": "7.28.5",
     "@electric-sql/pglite": "0.6.3",
+    "@lezer/go": "1.0.3",
+    "@lezer/java": "1.2.4",
+    "@lezer/python": "1.1.22",
     "fflate": "0.8.4",
     "js-tiktoken": "1.0.21",
     "pdfjs-dist": "6.5.438",

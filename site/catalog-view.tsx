@@ -209,7 +209,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
   // Rank only the shortlist. Keep the rest in the existing discovery order.
   const best=hasBrief?pool.flatMap(entry=>{
     const item=itemOf(entry);
-    const score=fit(brief,item).score+('kit' in entry?0:recommendedConfigurations[item.id]?6:0);
+    const score=fit(brief,item).score+('kit' in entry?0:recommendedConfigurations[item.id]?12:0);
     return score>0?[{entry,score}]:[];
   }).sort((a,b)=>b.score-a.score).slice(0,3).map(row=>row.entry):[];
   const combined=[...best,...pool.filter(entry=>!best.includes(entry))];
@@ -342,7 +342,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
         const item=itemOf(entry), match=fit(brief,item);
         return <article key={item.id}><strong>{item.name}</strong><p>{item.description}</p>
           <p>Matched on {match.hits.join(', ')||item.stack}</p>
-          {match.gaps.length>0&&<p>Check before building · {match.gaps.join(', ')}</p>}
+          {match.gaps.length>0&&<p>Confirm or add · {match.gaps.join(', ')}. {/(hackathon|6 hours|12 hours|solo)/i.test(brief)?'Defer extras until your demo works.':'Review these before committing to scope.'}</p>}
           <a href={routeHref('starter','kit' in entry?{id:item.id}:{id:item.id,preset:entry.preset.id})} onClick={navigate}>Review {item.name}</a>
         </article>;
       })}</div>

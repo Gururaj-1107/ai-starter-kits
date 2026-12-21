@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ReturnFlow</title>
+<style>body{font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:840px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a,textarea{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:90%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}textarea{font:14px monospace;width:95%}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}</style>
+<small>LOCAL WORKSPACE</small><h1>ReturnFlow</h1><p>Review returns for order BLUE. Approving restocks units and records a simulated refund. Rejecting releases the reservation.</p><main><label>Units <input id="qty" type="number" min="1" max="10" value="1"></label><button id="new">Request return</button><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check input and try again.');
+ return response.json();
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+async function post(path){
+ const res=await fetch(path,{method:'POST'});
+ if(!res.ok)throw Error('Review available stock and pending requests.');
+ await refresh();
+}
+async function refresh(){
+ const {orders,tickets,events}=await request('/desk');
+ const order=orders.find(o=>o.code==='BLUE');
+ $('notice').textContent=order.remaining+' eligible · '+order.restocked+' restocked';
+ $('rows').replaceChildren();
+ for(const t of tickets.filter(t=>t.code==='BLUE')){
+  const row=document.createElement('article');
+  row.textContent=t.qty+' units · '+t.status+' · $'+(t.refund/100).toFixed(2)+' · '+events.filter(e=>e.ticket===t.id).length+' events ';
+  if(t.status==='pending')for(const approve of [true,false]){
+   const b=document.createElement('button');
+   b.textContent=approve?'Approve':'Reject';
+   b.onclick=()=>post('/tickets/'+t.id+'?approve='+approve);
+   row.append(b);
+  }
+  $('rows').append(row);
+ }
+}
+$('new').onclick=()=>post('/tickets?code=BLUE&qty='+encodeURIComponent($('qty').value));
+refresh();
+</script></html>

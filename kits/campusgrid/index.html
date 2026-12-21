@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CampusGrid</title>
+<style>body{font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:840px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a,textarea{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:90%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}textarea{font:14px monospace;width:95%}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}</style>
+<small>LOCAL WORKSPACE</small><h1>CampusGrid</h1><p>Assign one class per room and teacher per slot. A successful solve replaces the last schedule.</p><main><label>Course, teacher, room, enrollment, capacity, available slots (1–40), optional locked slot
+<textarea rows="6" id="courses">Math,Ada,Hall,24,30,1 2,2
+Art,Ada,Studio,15,20,1 2,
+Music,Ray,Hall,12,30,2 3,</textarea></label>
+<button id="solve">Solve timetable</button><a href="/export" download="schedule.csv">Export CSV</a><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check input and try again.');
+ return response.json();
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function show(rows){
+ $('notice').textContent=rows.map(([course,teacher,room,n])=>'Slot '+n+' · '+course+' · '+teacher+' / '+room).join('\n');
+}
+$('solve').onclick=async()=>show(await request('/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({courses:$('courses').value})}));
+request('/schedule').then(show);
+</script></html>
