@@ -8,6 +8,7 @@ export const kits: {
   keywords: string;
   description: string;
   runtime: string;
+  preview?:boolean;
   example?: string;
   port: number;
   storage: string;

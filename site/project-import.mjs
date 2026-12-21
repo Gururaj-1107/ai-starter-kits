@@ -8,8 +8,8 @@ const entryLimit = 1000;
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
 export function privateProjectPath(path) {
-  return /(?:^|\/)(?:\.env[^/]*|\.git|\.ssh|\.aws|\.npmrc|\.netrc|node_modules|dist|build|coverage|data|\.next|\.verify)(?:\/|$)/i.test(path)
-    || /(?:^|[/._-])(?:credentials?|secrets?|tokens?|passwords?|id_rsa|id_ed25519)(?:[/._-]|$)|\.(?:db|sqlite3?|pem|key|p12|pfx)(?:-(?:wal|shm|journal))?$/i.test(path);
+  return /(?:^|\/)(?:\.env[^/]*|\.git|\.ssh|\.aws|\.npmrc|\.netrc|node_modules|\.venv|__pycache__|target|dist|build|coverage|data|\.next|\.verify)(?:\/|$)/i.test(path)
+    || /(?:^|[/._-])(?:credentials?|secrets?|tokens?|passwords?|id_rsa|id_ed25519)(?:[/._-]|$)|\.(?:duckdb|parquet|class|db|sqlite3?|pem|key|p12|pfx)(?:-(?:wal|shm|journal))?$/i.test(path);
 }
 
 export async function inspectFolder(items) {

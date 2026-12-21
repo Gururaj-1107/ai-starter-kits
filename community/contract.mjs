@@ -47,6 +47,7 @@ export const submissionSchema = listingSchema.extend({
 export const decisionSchema = z.discriminatedUnion('decision', [
   z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
   z.strictObject({ decision: z.literal('score_published'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
+  z.strictObject({ decision: z.literal('reject'), note: z.string().trim().min(1).max(2000) }),
   z.strictObject({ decision: z.literal('request_changes'), note: z.string().trim().min(1).max(2000) }),
 ]);
 

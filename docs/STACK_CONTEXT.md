@@ -19,7 +19,7 @@ Run `npm run site:build` and `node site/stack-check.mjs` with Chrome, Python 3.1
 
 ## Python collection
 
-Five Python 3.13 exports, two Java exports and one Go CLI. kits/python.mjs defines demand, route and forge. Shared layout.py and dashboard.py come from kits/common and are flattened into downloaded projects. Run tests from extracted folders. The two FastAPI starters replace a single local dataset. DocumentForge keeps no archive. Online maps request third-party assets. Keep the offline plot usable.
+Seven Python 3.13 exports, three Java exports and two Go projects. kits/python.mjs defines demand, route and forge. Shared layout.py and dashboard.py come from kits/common and are flattened into downloaded projects. Run tests from extracted folders. The two FastAPI starters replace a single local dataset. DocumentForge keeps no archive. Online maps request third-party assets. Keep the offline plot usable.
 
 Without KIT_PYTHON each Python download now installs in a separate temporary virtual environment. With KIT_PYTHON the caller provides all installed dependencies. Run the standalone checks before changing verification claims.
 
@@ -28,3 +28,6 @@ Every standalone card uses StackMarks. Provide the language first and separate t
 ## Cross-stack downloads
 
 The three entries in kits/advanced.mjs are booking, reconcile and verify. A zero port identifies the CLI. The catalog shows an example result for each. Test a single downloaded project with `node site/stack-check.mjs reconcile` or substitute its ID. Each package includes a v2 starterkit.json for review. A contributor must check source rights, use a distinct slug and supply a public GitHub repository.
+
+## Studio 6
+See [cross-stack evidence and follow-up](context/2026-12-21-studio.md). Verify the final PR checks and browser version before sharing. The twelve portable ZIPs have a separate continuation path. Check the review history migration 0013 locally before any release.

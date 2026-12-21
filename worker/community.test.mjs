@@ -84,6 +84,7 @@ async function setup(t, { legacy = false } = {}) {
     await applyMigration(db, '0005_community_quality.sql');
     await applyMigration(db, '0011_submission_stack.sql');
     await applyMigration(db, '0012_submission_guide.sql');
+    await applyMigration(db, '0013_review_history.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
@@ -173,6 +174,14 @@ test('a creator can replace one rejected asset and resubmit the original draft',
   const corrected = await call(path,{session:owner});
   assert.equal(corrected.submission.status,'pending');
   assert.deepEqual(corrected.submission.guide,guide);
+  assert.equal(corrected.history[0].note,'Revise setup.');
+  const reject={method:'POST',session:reviewer,data:{decision:'reject',note:'Cannot confirm rights.'}};
+  await call(path+'/review',{...reject,session:owner,status:403});
+  await call(path+'/review',reject);
+  const closed=await call(path,{session:owner});
+  assert.equal(closed.submission.status,'rejected');
+  assert.equal(closed.history.length,2);
+  await call(path+'/revise',{method:'POST',session:owner,status:409});
 });
 
 test('the bundled Worker isolates uploads and publishes only reviewed immutable versions', async (t) => {
@@ -326,6 +335,7 @@ test('the creator migration backfills separate public portfolios and paginates a
   await applyMigration(db, '0005_community_quality.sql');
     await applyMigration(db, '0011_submission_stack.sql');
     await applyMigration(db, '0012_submission_guide.sql');
+    await applyMigration(db, '0013_review_history.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;

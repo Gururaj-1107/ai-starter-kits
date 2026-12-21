@@ -2728,3 +2728,30 @@ test('account page shows verified identity and protects the remaining login on m
  assert.equal(await page.getByText('Open community submissions').count(),0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
+
+test('standalone discovery, favorites, comparison, export and local continuation', {timeout:60000},async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+  await page.goto(origin+'catalog/');
+  await page.getByLabel('Project brief',{exact:true}).fill('Python survey ratings in DuckDB');
+  await page.getByRole('button',{name:'Find starters'}).click();
+  await page.getByRole('link',{name:'Review SurveyLab',exact:true}).click();
+  await page.getByRole('button',{name:'Favorite',exact:true}).click();
+  await page.getByRole('button',{name:'Compare',exact:true}).click();
+  await page.locator('.starter-overview .back-to-catalog').click();
+  await page.getByRole('link',{name:'Open SurveyLab',exact:true}).click();
+  await page.getByRole('button',{name:'Remove favorite'}).waitFor();
+  const [zip]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download project ZIP'}).click()]);
+  await openProjectTools(page);
+  const region=page.getByRole('region',{name:'Open existing project'});
+  await region.getByLabel('Project ZIP').setInputFiles({name:'survey.zip',mimeType:'application/zip',buffer:await readFile(await zip.path())});
+  await region.getByText('No file changes detected.').waitFor();
+  await region.getByLabel('Next change').fill('Display survey group sizes');
+  await region.getByLabel('Expected result').fill('Show one count per group');
+  const [packet]=await Promise.all([page.waitForEvent('download'),region.getByRole('button',{name:'Download next task'}).click()]);
+  const files=unzipSync(await readFile(await packet.path()));
+  assert.deepEqual(Object.keys(files),['NEXT_TASK.md']);
+  assert.match(strFromU8(files['NEXT_TASK.md']),/Show one count per group/);
+});

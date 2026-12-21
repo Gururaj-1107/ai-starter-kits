@@ -14,7 +14,7 @@ import { routeHref, siteHref } from './routes.mjs';
 import './community.css';
 
 const base = '/api/v1/community';
-const labels = { draft: 'Draft', pending: 'In review', changes_requested: 'Changes requested', published: 'Published', withdrawn: 'Withdrawn' };
+const labels = { rejected:'Rejected', draft: 'Draft', pending: 'In review', changes_requested: 'Changes requested', published: 'Published', withdrawn: 'Withdrawn' };
 
 async function api(path, { method = 'GET', data, file, headers } = {}) {
   const response = await fetch(path.startsWith('/api/') ? path : base + path, {
@@ -89,7 +89,7 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
     heading.current?.focus();
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -106,6 +106,15 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
       if (count < 1 || count > 12) return setError('Choose between one and twelve technologies.');
       if (photos.length > 3 || photos.some(photo => photo.size > screenshotBytes))
         return setError('Choose one to three screenshots of 2 MiB or less.');
+      try {
+        const archive=fields.get('archive');
+        if(archive?.size || !assets.has('archive'))await readManifest(archive);
+        for(const [key,file] of fields){
+          if(!key.startsWith('screenshot')||!file.name)continue;
+          if(!file.size||file.size>screenshotBytes||!screenshotType(new Uint8Array(await file.slice(0,12).arrayBuffer())))
+            throw Error('Choose valid PNG, JPEG or WebP files up to 2 MiB.');
+        }
+      }catch(err){return setError(err.message)}
       setReview(fields);
       move(2);
       return;
@@ -162,6 +171,10 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
         <p>{review.get('description')}</p><StackMarks stack={review.getAll('stack').join(' / ')}/>
         <p>{review.get('archive').name || 'Keep uploaded ZIP'}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
       </CommunityCard>
+      <h4>Ready for review</h4>
+      <ul><li>ZIP structure, required documentation and MIT text checked or previously uploaded</li>
+        <li>Technology choices and screenshot formats checked</li><li>Run, test and AI handoff instructions provided</li></ul>
+      <p>A maintainer still needs to verify repository rights and run the project in isolation.</p>
       <Guide guide={readGuide(review)}/>
       <div className="community-actions">
         <button type="button" className="secondary" disabled={busy} onClick={() => move(1)}>Edit submission</button>
@@ -292,7 +305,11 @@ function Review({ detail, busy, onDecision, backfill = false }) {
     {!backfill && <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'request_changes', note }); }}>
       <fieldset disabled={busy}>
         <label>Review feedback<textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={3} required /></label>
+        <p>Include feedback on functionality, documentation, security and reproducibility. Request changes for fixable issues.</p>
         <button type="submit" className="secondary">Request changes</button>
+        <button type="button" className="secondary" disabled={!note.trim()} onClick={()=>{
+          if(window.confirm('Reject this revision permanently? The creator will receive your feedback.'))onDecision({decision:'reject',note});
+        }}>Reject revision</button>
       </fieldset>
     </form>}
   </>;
@@ -519,6 +536,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           : <pre>{'{ "schemaVersion": 2, "slug": "my-template", "version": "1.0.0", "license": "MIT" }'}</pre>}
         <ProjectForm key={detail?.submission.id ?? 'new'} update={detail?.submission} busy={busy} onUpload={send} />
       </>}
+      {panel==='mine'&&items.length>0&&<p className="community-meta">{Object.entries(labels).map(([key,label])=>[label,items.filter(item=>item.status===key).length]).filter(([,n])=>n).map(row=>row.join(' · ')).join('  /  ')}</p>}
       {['mine', 'queue'].includes(panel) && <ul className="community-submissions">
         {!items.length && <li>No submissions yet.</li>}
         {items.map((item) => <li key={item.id}>
@@ -539,6 +557,9 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       </ul>}
       {panel === 'detail' && detail && <>
         <p className="community-meta">v{detail.submission.version} · {labels[detail.submission.status]}</p>
+        {!!detail.history?.length&&<details><summary>Review history</summary>
+          {detail.history.map((row,i)=><p key={i}>{new Date(row.time).toLocaleDateString()} · {labels[row.outcome]}{row.note!==detail.submission.reviewNote&&row.note?' · '+row.note:''}</p>)}
+        </details>}
         {detail.submission.reviewNote && <p className="community-message">{detail.submission.reviewNote}</p>}
         {detail.submission.status === 'published' &&
           <QualityBadge score={detail.submission.quality} />}
@@ -558,7 +579,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           <Review key={detail.submission.id} detail={detail} busy={busy} backfill={detail.submission.isPublic} onDecision={(data) => perform(async () => {
             await api(`/submissions/${detail.submission.id}/review`, { method: 'POST', data });
             await openPanel('queue');
-            const messages = { approve: 'Template and quality score published.', score_published: 'Quality score published.', request_changes: 'Feedback sent to the creator.' };
+            const messages = { reject:'Revision rejected.', approve: 'Template and quality score published.', score_published: 'Quality score published.', request_changes: 'Feedback sent to the creator.' };
             setMessage(messages[data.decision]);
           })} />}
         {detail.reviewing && detail.submission.status === 'published' &&

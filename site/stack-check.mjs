@@ -43,7 +43,7 @@ async function verify(browser,origin,kit,cwd){
   await page.goto(origin+'catalog/');
   await page.locator('.catalog-gallery-search input').fill(kit.name);
   const card=page.locator('.catalog-gallery-grid').getByRole('link',{name:'Details for '+kit.name});
-  if(!kit.example){
+  if(!kit.example||kit.preview){
     await card.locator('img').evaluate(img=>img.decode());
     assert.ok(await card.locator('img').isVisible(),'mobile thumbnail missing');
   }
@@ -52,7 +52,7 @@ async function verify(browser,origin,kit,cwd){
   await page.reload();
   await page.locator('.configuration-summary .kit-stack svg').waitFor();
   assert.equal(await page.locator('.kit-stack > span').count(),kit.stack.split(' / ').length);
-  if(!kit.example){
+  if(!kit.example||kit.preview){
     await page.getByRole('button',{name:'Open full screenshot of '+kit.name}).click();
     await page.getByRole('button',{name:'Close screenshot'}).click();
   }else await page.getByText(kit.example,{exact:true}).waitFor();
@@ -89,6 +89,7 @@ async function verify(browser,origin,kit,cwd){
   await download.click();
   const bytes=await readFile(await (await pending).path());
   const archive=unzipSync(bytes);
+  assert.equal(JSON.parse(strFromU8(archive['STARTER_BASELINE.json'])).kit,kit.id);
   if(kit.example){
     const {inspectCommunityPackage}=await import('../community/package.mjs');
     assert.equal(inspectCommunityPackage(bytes).slug,kit.id);
@@ -104,21 +105,42 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
+  if(kit.id==='hooks'){
+    run('go','test','./...');
+    const binary=join(cwd,'hooks'+(process.platform==='win32'?'.exe':''));
+    run('go','build','-o',binary,'.');
+    await serve(binary,[],cwd,async url=>{
+      await page.goto(url);
+      await page.getByText('Send sample').click();
+      await page.getByText('1 events',{exact:true}).waitFor();
+      await page.getByText('Replay sample locally').click();
+      await page.getByText('2 events',{exact:true}).waitFor();
+    });
+    await page.close();return;
+  }
   if(kit.id==='verify'){
     run('go','test','./...');
     run('go','run','.','create','sample','manifest.json');
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(kit.id==='booking'){
+  if(['booking','seatflow'].includes(kit.id)){
     if(process.platform==='win32'){
       run('cmd.exe','/d','/c','mvn.cmd','-q','package');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         run('mvn','-q','package');
-        await serve('java',['-jar','target/inspection-desk-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+        await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/seatflow-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
           await page.goto(url);
+          if(kit.id==='seatflow'){
+            run('python','check.py',new URL(url).port);
+            await page.getByRole('button',{name:'A1',exact:true}).click();
+            await page.getByText('Confirm',{exact:true}).click();
+            await page.getByText('A1 · Confirmed').waitFor();
+            await page.getByText('Release',{exact:true}).click();
+            return;
+          }
           await page.getByLabel('Day',{exact:true}).fill('2027-04-13');
           await page.getByLabel('Inspection reference').fill('SITE-77');
           await page.getByRole('button',{name:'Reserve',exact:true}).click();
@@ -142,10 +164,36 @@ async function verify(browser,origin,kit,cwd){
     }
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'-m','unittest','-v');
-    if(kit.id==='reconcile'){
+    if(kit.id==='survey'){
+      const check=async url=>{
+        await page.goto(url);
+        await page.getByText('Day · Mean 4 / 5',{exact:false}).waitFor();
+      };
+      await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        await page.getByText('Load sample').click();
+        await page.getByText('2 groups').waitFor();
+      });
+      await serve(python,['app.py'],cwd,check);
+      await page.close();return;
+    }
+    if(['logscope','reconcile'].includes(kit.id)){
       await serve(python,['-m','streamlit','run','app.py','--server.headless','true','--server.port','PORT','--server.address','127.0.0.1'],cwd,async url=>{
         await page.goto(url);
         const download=page.waitForEvent('download');
+        if(kit.id==='logscope'){
+          await page.getByText('Download patterns',{exact:true}).click();
+          const rows=JSON.parse(await readFile(await (await download).path(),'utf8'));
+          assert.equal(rows[0].events,2);
+          if(process.argv.includes('--capture')){
+            await page.setViewportSize({width:1200,height:850});
+            await page.waitForTimeout(800);
+            const cdp=await page.context().newCDPSession(page);
+            const {data}=await cdp.send('Page.captureScreenshot',{format:'webp',quality:86});
+            await writeFile('site/public/previews/logscope.webp',Buffer.from(data,'base64'));
+          }
+          return;
+        }
         await page.getByText('Download discrepancies',{exact:true}).click();
         const parquet=await readFile(await (await download).path());
         assert.equal(parquet.subarray(0,4).toString(),'PAR1');

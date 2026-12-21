@@ -82,6 +82,7 @@ jobs:
       - run: node site/resume-benchmark.mjs --check && node --test site/project-import.test.mjs site/delivery-plan.test.mjs
       - run: node catalog/starter.mjs validate > starter-validation.json
       - run: node site/context-benchmark.mjs
+      - run: node site/studio-check.mjs
       - run: npm run site:build
       - run: node site/performance.mjs
       - run: npx wrangler d1 migrations apply DB --local && npm run test:d1
