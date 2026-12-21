@@ -1,6 +1,7 @@
 import csv
 import io
 import os
+from threading import RLock
 import duckdb
 import uvicorn
 from fastapi import FastAPI, HTTPException, UploadFile
@@ -8,6 +9,8 @@ from fastapi.responses import FileResponse
 
 app = FastAPI()
 DB = "responses.duckdb"
+# The local server runs one process with concurrent FastAPI request threads.
+database_lock = RLock()
 
 
 def replace(raw, db=DB):
@@ -23,7 +26,7 @@ def replace(raw, db=DB):
         rows.append((group.strip(), int(score)))
     if not rows or len(rows) > 10000:
         raise ValueError()
-    with duckdb.connect(db) as con:
+    with database_lock, duckdb.connect(db) as con:
         con.begin()
         con.execute("create or replace table responses(cohort varchar, rating integer)")
         con.executemany("insert into responses values (?,?)", rows)
@@ -31,7 +34,7 @@ def replace(raw, db=DB):
 
 
 def summary(db=DB):
-    with duckdb.connect(db) as con:
+    with database_lock, duckdb.connect(db) as con:
         con.execute("create table if not exists responses(cohort varchar, rating integer)")
         return [{"group": g, "count": n, "mean": m, "distribution": d}
                 for g,n,m,d in con.execute("select cohort,count(*),round(avg(rating),2),histogram(rating) from responses group by cohort order by cohort").fetchall()]
@@ -50,10 +53,12 @@ def report():
 @app.post("/import")
 def upload(file: UploadFile):
     try:
-        replace(file.file.read(1_000_001))
+        raw = file.file.read(1_000_001)
+        with database_lock:
+            replace(raw)
+            return summary()
     except (ValueError, csv.Error):
         raise HTTPException(422, "Expected group,score with ratings 1–5. Limit 1 MB and 10,000 responses.")
-    return summary()
 
 
 if __name__ == "__main__":

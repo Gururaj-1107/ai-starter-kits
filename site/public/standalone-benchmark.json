@@ -1,6 +1,6 @@
 {
   "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. No agent execution.",
-  "median": 82.5,
+  "median": 83,
   "rows": [
     {
       "id": "logscope",
@@ -13,10 +13,10 @@
     {
       "id": "survey",
       "scratch": 83,
-      "full": 1549,
+      "full": 1788,
       "focused": 269,
-      "selected": 1549,
-      "reduction": 83
+      "selected": 1788,
+      "reduction": 85
     },
     {
       "id": "seatflow",

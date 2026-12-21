@@ -13,11 +13,17 @@ async function request(path,options){
 }
 window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
 
+let revision=0;
 async function show(file){
+ const current=++revision;
+ $('load').disabled=$('example').disabled=true;
+ try {
  const form=new FormData();
  if(file)form.append('file',file);
  const r=file?await fetch('/import',{method:'POST',body:form}):await request('/report');
+ if(r.status>=500)throw Error('Could not access the database. Close any other SurveyLab instance and retry.');
  const data=await r.json();
+ if(current!==revision)return;
  if(!r.ok){$('notice').textContent=data.detail;return}
  $('notice').textContent=data.length+' groups';
  $('rows').replaceChildren(...data.map(g=>{
@@ -27,6 +33,9 @@ async function show(file){
   dist.textContent=[1,2,3,4,5].map(i=>i+'★ × '+(g.distribution[i]||0)).join('  •  ');
   row.append(dist);return row;
  }));
+ }finally{
+   if(current===revision)$('load').disabled=$('example').disabled=false;
+ }
 }
 $('load').onclick=()=>{if($('csv').files.length)show($('csv').files[0]);else $('notice').textContent='Select a CSV first.'};
 $('example').onclick=()=>show(new File(['group,score\nDay,3\nDay,5\nNight,2'],'sample.csv'));
