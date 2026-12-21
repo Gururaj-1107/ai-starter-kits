@@ -78,3 +78,7 @@ Local OAuth accepts optional ignored .dev.vars.github.json alongside the Google 
 ## Studio 7
 
 See [workspace handoff](context/2026-12-21-workspace.md) and [validation](context/studio7-tests.md). The catalog totals 90 starters. Test migration 0014 locally. Do not infer live OAuth or deployment from CI.
+
+## Studio 8
+
+See [the new handoff](context/2026-12-21-studio8.md), [implementation boundaries](context/studio8-design.md) and [evidence](context/studio8-tests.md). 94 starters, including 20 standalone exports. Local migration 0015 supports workflow retests. Keep releases, provider consent and observed trials separate.

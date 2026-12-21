@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TraceBatch</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f1f4f5;color:#162c37;margin:0}header{background:#763d19;color:#fff;padding:3rem max(5vw,calc((100% - 850px)/2)) 5rem}
+main{background:white;width:min(90%,850px);margin:-3rem auto 3rem;padding:clamp(16px,4vw,36px);border-radius:18px;box-shadow:0 20px 60px #11263510}
+h1{font-size:clamp(32px,7vw,60px);letter-spacing:-.05em;margin:0;line-height:1.2}small{letter-spacing:.14em;text-transform:uppercase;font-weight:bold;opacity:.84}
+label,output{display:block}button,input,select,textarea,a{border-radius:9px;padding:10px 15px;margin:6px 4px 6px 0;font:inherit;border:1px solid #cad6dd;max-width:100%}
+textarea{width:100%;font:14px/1.5 monospace}button,a{display:inline-block;background:#763d19;color:white;cursor:pointer;text-decoration:none}button:hover,a:hover{filter:brightness(1.25)}article,output{overflow-wrap:anywhere;white-space:pre-wrap;border-top:1px solid #e0e6ed;padding:14px 0}output{font-weight:650;margin-top:12px}button:disabled{opacity:.6}
+</style>
+<header><small>Supply chain / Simulation</small><h1>TraceBatch</h1><p>Register a batch, record each destination once and simulate a recall. Recalled batches cannot ship.</p></header>
+<main><label>Batch ID <input id="code" value="LOT-42"></label>
+<label>Supplier <select id="supplier"><option value="N">North Mills</option><option value="W">West Co-op</option></select></label>
+<label>Product <input id="product" value="Oats"></label><button id="add">Register batch</button>
+<label>Destination <input id="site" value="City Store"></label><label>Units <input id="units" type="number" value="20" min="1"></label><button id="ship">Record shipment</button>
+<label>Reason <input id="reason" value="Label review"></label><button id="hold">Simulate recall</button><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(url,data){
+ const res=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!res.ok)throw Error('Could not save. Check your inputs or reload the latest data. ('+res.status+')');
+ return res.json();
+}
+function row(text){
+ const element=document.createElement('article');
+ element.textContent=text;
+ $('rows').append(element);
+ return element;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function render({lots,shipments}){
+ $('rows').replaceChildren();
+ $('notice').textContent=lots.length+' batches';
+ for(const l of lots){
+  const routes=shipments.filter(s=>s.lot===l.code).map(s=>s.site+' × '+s.units);
+  row([l.code,l.name,l.product,l.recall?'Recalled · '+l.recall:'Open'].join(' / ')+'\n'+routes.join(', '));
+ }
+}
+async function send(path,fields){
+ render(await request('/lots'+path,Object.fromEntries(['code',...fields].map(id=>[id,$(id).value.trim()]))));
+}
+$('add').onclick=()=>send('',['supplier','product']);
+$('ship').onclick=()=>send('/ship',['site','units']);
+$('hold').onclick=()=>send('/recall',['reason']);
+request('/lots').then(render);
+</script></html>

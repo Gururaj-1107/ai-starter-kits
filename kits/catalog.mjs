@@ -2,7 +2,8 @@ import {pythonKits} from './python.mjs';
 import {advancedKits} from './advanced.mjs';
 import {studioKits} from './studio.mjs';
 import {lab} from './lab.mjs';
-export const kits = [ ...lab, ...studioKits, ...pythonKits, ...advancedKits,
+import {studio8} from './studio8.mjs';
+export const kits = [ ...lab, ...studio8, ...studioKits, ...pythonKits, ...advancedKits,
   {
     id:'solar', name:'Solar Yield Lab', stack:'Python / Flask / DuckDB', genre:'Data & Reporting',
     domain:'Renewable energy', workflow:'Solar performance', keywords:'solar energy panels kwh photovoltaic csv analytics generation power plant',

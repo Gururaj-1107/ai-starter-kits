@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RecallDeck</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f1f4f5;color:#162c37;margin:0}header{background:#523890;color:#fff;padding:3rem max(5vw,calc((100% - 850px)/2)) 5rem}
+main{background:white;width:min(90%,850px);margin:-3rem auto 3rem;padding:clamp(16px,4vw,36px);border-radius:18px;box-shadow:0 20px 60px #11263510}
+h1{font-size:clamp(32px,7vw,60px);letter-spacing:-.05em;margin:0;line-height:1.2}small{letter-spacing:.14em;text-transform:uppercase;font-weight:bold;opacity:.84}
+label,output{display:block}button,input,select,textarea,a{border-radius:9px;padding:10px 15px;margin:6px 4px 6px 0;font:inherit;border:1px solid #cad6dd;max-width:100%}
+textarea{width:100%;font:14px/1.5 monospace}button,a{display:inline-block;background:#523890;color:white;cursor:pointer;text-decoration:none}button:hover,a:hover{filter:brightness(1.25)}article,output{overflow-wrap:anywhere;white-space:pre-wrap;border-top:1px solid #e0e6ed;padding:14px 0}output{font-weight:650;margin-top:12px}button:disabled{opacity:.6}
+</style>
+<header><small>Learning / Daily review</small><h1>RecallDeck</h1><p>Reveal the answer, then rate your recall. Missed cards return tomorrow. Remembered cards return in 2–90 days.</p></header>
+<main><label>Question <input id="front" maxlength="300" value="Capital of Japan?"></label>
+<label>Answer <input id="back" maxlength="300" value="Tokyo"></label><button id="add">Add card</button><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(url,data){
+ const res=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!res.ok)throw Error('Could not save. Check your inputs or reload the latest data. ('+res.status+')');
+ return res.json();
+}
+function row(text){
+ const element=document.createElement('article');
+ element.textContent=text;
+ $('rows').append(element);
+ return element;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function display(state){
+ $('notice').textContent=state.cards+' cards · '+state.attempts+' reviews · '+state.correct+' remembered';
+ $('rows').replaceChildren();
+ const card=state.next;
+ if(!card)return row('No cards due today.');
+ row(card.front);
+ const show=document.createElement('button');
+ show.textContent='Reveal answer';
+ $('rows').append(show);
+ show.onclick=()=>{
+  show.remove();row(card.back);
+  for(const hit of [false,true]){
+   const button=document.createElement('button');
+   button.textContent=hit?'Remembered':'Missed';
+   button.onclick=async()=>display(await request('/review/'+card.id,{attempts:card.attempts,remembered:hit}));
+   $('rows').append(button);
+  }
+ };
+}
+$('add').onclick=async()=>{display(await request('/cards',{front:$('front').value,back:$('back').value}));$('front').value='';$('back').value=''};
+request('/cards').then(display);
+</script></html>

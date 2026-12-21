@@ -36,6 +36,6 @@ export function SectionPicker({files,paths,task,context,limit}){
  <details><summary>Review excerpts and dependencies</summary>
  <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{data.packet+'\n'+data.links.flatMap(l=>l.imports).join('\n')}</pre></details>
  <p>Check for secrets before sharing. Unresolved imports may require additional files.</p>
- <button disabled={!data.packet||data.count>limit} className="secondary" type="button" onClick={exportContext}>Download AI context</button>
+ <button disabled={!context.trim()||!data.packet||data.count>limit} className="secondary" type="button" onClick={exportContext}>Download AI context</button>
  </>}</section>
 }

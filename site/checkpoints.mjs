@@ -8,11 +8,12 @@ export const checkpoint=z.strictObject({
  version:z.literal(1),key:z.string().min(1).max(120),time:z.number().int().nonnegative(),
  name:z.string().min(1).max(80),fingerprint:digest,progress:note,decisions:note,issues:note,next:note,
  mode:z.enum(['Hackathon','Academic','Portfolio']),hours:z.enum(['6','12','24','48']),
- team:note,verification:z.enum(['Unverified','Failed','Passed','Stale'])
+ team:note,verification:z.enum(['Unverified','Failed','Passed','Stale','Invalid'])
 });
 
 export async function fingerprint(files){
- const entries=await Promise.all(eligible(files).sort().map(async p=>[p,await sha256(files.get(p))]));
+ const extra=[...files.keys()].filter(p=>/^(?:requirements\.txt|go\.sum|package(?:-lock)?\.json|verify\.py|Dockerfile)$/.test(p));
+ const entries=await Promise.all([...eligible(files),...extra].sort().map(async p=>[p,await sha256(files.get(p))]));
  return sha256(JSON.stringify(entries));
 }
 
@@ -25,13 +26,13 @@ export async function readChecks(kit,files,bytes){
  }).parse(JSON.parse(new TextDecoder().decode(bytes)));
  const expected=kit.test.split('\n').filter(cmd=>!cmd.startsWith('docker '));
  if(report.checks.some((x,i)=>x.name!==expected[i]))throw Error('Unexpected checks.');
- if(report.checks.some(x=>!x.passed))return 'Failed';
- if(report.checks.length!==expected.length)return 'Unverified';
+
  for(const path of kit.files){
   if(!files.has(path)||await sha256(files.get(path))!==report.hashes[path])return 'Stale';
  }
  if(eligible(files).some(path=>!kit.files.includes(path)))return 'Stale';
- return 'Passed';
+ if(report.checks.some(x=>!x.passed))return 'Failed';
+ return report.checks.length===expected.length?'Passed':'Unverified';
 }
 
 // Explicit device-local snapshots. Each transaction reads the latest list before replacing it.

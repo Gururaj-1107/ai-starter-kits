@@ -81,6 +81,16 @@ test('generated verification runs in a separate trusted project and imports with
   const baseline=await describeBaseline(files);
   const evidence=await verifyEvidence({project:baseline.project,files:stamped,baseline,changes:[]},report);
   assert.equal(evidence.stale,false);
+  const {assess}=await import('./project-evidence.mjs');
+  const opened={project:baseline.project,files:stamped,baseline,changes:[]};
+  const bytes=new TextEncoder().encode(report);
+  assert.equal((await assess(opened,bytes)).status,'Passed');
+  assert.equal((await assess(opened)).status,'Unverified');
+  assert.equal((await assess(opened,bytes.slice(0,12))).status,'Invalid');
+  assert.equal((await assess({...opened,changes:[{status:'added',path:'extra.ts'}]},bytes)).status,'Stale');
+  const failed=JSON.parse(report);
+  failed.checks.test='fail';
+  assert.equal((await assess(opened,new TextEncoder().encode(JSON.stringify(failed)))).status,'Failed');
   assert.equal(evidence.checks.test,'pass');
   assert.ok(!report.includes('12345"'));
 });

@@ -5,21 +5,25 @@ import {parse} from '@babel/parser';
 import {inputTokens} from './tokenizer.mjs';
 import {eligible} from './portable.mjs';
 
-const words=s=>new Set(s.toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','add','with','from','that','show','test','this','app'].includes(w)));
+const words=s=>new Set(s.toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','add','with','from','that','show','test','this','app','return','only','keep','using','out','ins'].includes(w)));
 const unsafe=/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|AKIA)[A-Za-z0-9_]{12,}|(?:password|secret|token|api[_-]?key)\s*[:=]\s*['"][^'"]{4,}/i;
 
 function symbols(path,text){
  const blocks=[];
  const add=(from,to)=>blocks.push({from,to,label:text.slice(from,to).split('\n')[0].trim().slice(0,100)});
  if(path.endsWith('.html')&&!/{{|{%/.test(text)){
-  for(const match of text.matchAll(/<script>([\s\S]*?)<\/script>/gi))add(match.index,match.index+match[0].length);
+  for(const match of text.matchAll(/<script>([\s\S]*?)<\/script>/gi)){
+   const start=match.index+8;
+   const body=parse(match[1],{sourceType:'script'}).program.body;
+   for(const n of body)if(/FunctionDeclaration|ExpressionStatement/.test(n.type))add(start+n.start,start+n.end);
+  }
  }
  const parser=({py:python,go,java})[path.split('.').pop()];
  if(parser){
   let invalid=false;
   parser.parse(text).iterate({enter(n){
    if(n.type.isError)invalid=true;
-   if(/^(FunctionDefinition|FunctionDeclaration|MethodDeclaration|ConstructorDeclaration|FunctionDecl|MethodDecl)$/.test(n.name))add(n.from,n.to);
+   if(/^(FunctionDefinition|FunctionDeclaration|MethodDeclaration|ConstructorDeclaration|FunctionDecl|MethodDecl)$/.test(n.name)){add(n.from,n.to);return false;}
   }});
   if(invalid)return [];
  }else if(/\.[cm]?[jt]sx?$/.test(path)){
@@ -50,13 +54,15 @@ export function analyzeSections(files,paths,task,context,mode='Balanced',manual=
    const terms=[...query].filter(w=>body.toLowerCase().includes(w));
    return {...b,terms,score:terms.length+[...terms].filter(w=>b.label.toLowerCase().includes(w)).length*2};
   }).sort((a,b)=>b.score-a.score);
-  const fallback=(!rows[0]?.score&&!(rows.length&&path.endsWith('.html')))||mode==='Extended';
+  const fallback=!rows[0]?.score||mode==='Extended';
   const options=fallback?[{from:0,to:text.length,label:'Full file',terms:[]}]:rows;
-  const selected=new Set(options.filter(b=>fallback||b.score||path.endsWith('.html')).slice(0,mode==='Minimal'?1:2));
+  const matches=options.filter(b=>fallback||b.score);
+  const concise=mode==='Minimal'||/test|check\.py/.test(path)||matches[1]?.score<matches[0]?.score*0.65;
+  const selected=new Set(matches.slice(0,concise?1:2));
   if(mode==='Balanced')for(const row of options){
    // Include direct helpers called by a chosen method, bounded to one hop.
    const symbol=row.label.match(/(?:def |func |function |\s)([A-Za-z_$][\w$]{3,})\(/)?.[1];
-   if(symbol&&row.to-row.from<=350&&[...selected].slice(0,2).some(b=>text.slice(b.from,b.to).includes(symbol+'(')))selected.add(row);
+   if(symbol&&row.to-row.from<=240&&[...selected].slice(0,2).some(b=>text.slice(b.from,b.to).includes(symbol+'(')))selected.add(row);
   }
   for(const block of options){
    const id=path+'#'+block.from;

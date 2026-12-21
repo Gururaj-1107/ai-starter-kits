@@ -1,3 +1,4 @@
+import {Scope} from './journey.jsx';
 import React, { useRef, useState, useMemo } from 'react';
 import { siteHref, routeHref } from './routes.mjs';
 import { ThumbnailRating } from './quality-score';
@@ -341,13 +342,14 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       <h3>Closest matches</h3><div>{best.map(entry=>{
         const item=itemOf(entry), match=fit(brief,item);
         return <article key={item.id}><strong>{item.name}</strong><p>{item.description}</p>
+          <Scope item={item} brief={brief} preset={'kit' in entry?null:entry.preset.id}/>
           <p>Matched on {match.hits.join(', ')||item.stack}</p>
           {match.gaps.length>0&&<p>Confirm or add · {match.gaps.join(', ')}. {/(hackathon|6 hours|12 hours|solo)/i.test(brief)?'Defer extras until your demo works.':'Review these before committing to scope.'}</p>}
           <a href={routeHref('starter','kit' in entry?{id:item.id}:{id:item.id,preset:entry.preset.id})} onClick={navigate}>Review {item.name}</a>
         </article>;
       })}</div>
     </section>}
-    {hasBrief && !combined.length && <p>Try removing one stack requirement or clearing the filters. No unsupported combination was selected.</p>}
+    {hasBrief && !combined.length && <p>No tested combination matches these constraints. Check for conflicting requirements. Try Python with DuckDB for analysis, Go with SQLite for local tools, or Java with PostgreSQL and Docker for a transactional app. Clear filters before retrying.</p>}
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && !other.length && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}

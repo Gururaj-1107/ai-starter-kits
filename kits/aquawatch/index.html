@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AquaWatch</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f1f4f5;color:#162c37;margin:0}header{background:#105672;color:#fff;padding:3rem max(5vw,calc((100% - 850px)/2)) 5rem}
+main{background:white;width:min(90%,850px);margin:-3rem auto 3rem;padding:clamp(16px,4vw,36px);border-radius:18px;box-shadow:0 20px 60px #11263510}
+h1{font-size:clamp(32px,7vw,60px);letter-spacing:-.05em;margin:0;line-height:1.2}small{letter-spacing:.14em;text-transform:uppercase;font-weight:bold;opacity:.84}
+label,output{display:block}button,input,select,textarea,a{border-radius:9px;padding:10px 15px;margin:6px 4px 6px 0;font:inherit;border:1px solid #cad6dd;max-width:100%}
+textarea{width:100%;font:14px/1.5 monospace}button,a{display:inline-block;background:#105672;color:white;cursor:pointer;text-decoration:none}button:hover,a:hover{filter:brightness(1.25)}article,output{overflow-wrap:anywhere;white-space:pre-wrap;border-top:1px solid #e0e6ed;padding:14px 0}output{font-weight:650;margin-top:12px}button:disabled{opacity:.6}
+</style>
+<header><small>Utilities / Daily consumption</small><h1>AquaWatch</h1><p>Review unusual water usage. A flag means over 150% of the prior 3–7 readings for that meter.</p></header>
+<main><script src="/plot.js"></script><label>Daily readings · a matching day and meter updates the record
+<textarea id="data" rows="6">meter,day,litres
+North,2026-06-01,120
+North,2026-06-02,105
+North,2026-06-03,115
+North,2026-06-04,195</textarea></label><button id="import">Import readings</button><a href="/report" download="water.json">Export report</a><div id="chart"></div><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(url,data){
+ const res=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!res.ok)throw Error('Could not save. Check your inputs or reload the latest data. ('+res.status+')');
+ return res.json();
+}
+function row(text){
+ const element=document.createElement('article');
+ element.textContent=text;
+ $('rows').append(element);
+ return element;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function render(rows){
+ $('rows').replaceChildren();
+ $('notice').textContent=rows.length+' readings · '+rows.filter(r=>r.flag).length+' flagged';
+ for(const r of rows.filter(r=>r.flag))row(r.meter+' · '+r.day+' · '+r.litres+' L');
+ if(rows.length)Plotly.react('chart',[{type:'bar',x:rows.map(r=>r.day+' / '+r.meter),y:rows.map(r=>r.litres),marker:{color:rows.map(r=>r.flag?'#d96432':'#167797')}}],{height:240,margin:{t:10}},{responsive:true});
+}
+$('import').onclick=async()=>render(await request('/readings',{data:$('data').value}));
+request('/report').then(render);
+</script></html>

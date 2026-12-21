@@ -1,0 +1,7 @@
+# Studio 8 decisions
+Keep brief analysis, project source, verification and recovery on device. Download remains available without accounts. The public community history exposes only published releases. Tools and reports never certify a safe project.
+
+- Use the existing React v1 / standalone v2 validators through site/project-evidence.mjs. Only user-selected local files enter the planner. Older baselines remain readable. Checkpoint hashes include dependency manifests. A previous checkpoint may appear stale after the expanded hash coverage.
+- Community GET /api/v1/community/releases/{listing} lists published revisions only. POST /api/v1/community/retests/{revision} requires a non-owner reviewer, matching SHA-256, environment and outcome. Only the most recent workflow result for that revision is public. Review notes and account IDs stay private.
+- Local migration 0015 adds community_retests. Keep writes disabled on older schemas. Before any separately approved release, test the migration with a disposable copy and verify rollback using the previous Worker bundle. Preserve the additive table during rollback and confirm downloads, login and D1 access. Check provider settings separately. No remote action is authorized in this cycle.
+- Build-time deflate packs the catalog using Node zlib. The bundled fflate reader expands it before existing schema validation. No hosted service or extra runtime request. Test with node site/performance.mjs.

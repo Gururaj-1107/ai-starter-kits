@@ -432,7 +432,10 @@ function App() {
           <form className="brief-form" onSubmit={(event) => {
             event.preventDefault();
             selectionGuide.current=new FormData(event.currentTarget).getAll('constraint');
-            submitBrief([brief.trim(),...selectionGuide.current].filter(Boolean).join('. '));
+            const values=selectionGuide.current;
+            const exclusions=(values[8]||'').split(',').map(v=>v.trim()).filter(Boolean).map(v=>'Exclude '+v);
+            submitBrief([brief.trim(),...values.slice(0,7),...exclusions].filter(Boolean).join('. ')+
+              (values[7]?' · Required '+values[7]:'')+(values[9]?' · Optional '+values[9]:''));
             revealSection('browse-heading');
           }}>
             <div className="brief-label"><label htmlFor="brief">Project brief</label>

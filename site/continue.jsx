@@ -2,7 +2,7 @@ import {projectHealth} from './health.mjs';
 import {downloadArchive as saveHealth} from './archive.mjs';
 import {recommendFiles} from './ranking.mjs';
 import React,{useEffect,useRef,useState} from 'react';
-import {remember,verifyEvidence} from './workspace-review.mjs';
+import {remember} from './workspace-review.mjs';
 
 export function History({configuration}){
   const [items,setItems]=useState([]);
@@ -21,8 +21,8 @@ export function History({configuration}){
   </details>;
 }
 
-export function Evidence({opened,evidence,task}){
-  const [report,setReport]=useState();
+export function Evidence({verification,opened,evidence,task}){
+  const {report}=verification;
   const health=projectHealth(opened,report);
   return <details className="repair-tools" id="local-checks">
     <summary>Verification and project health</summary>
@@ -31,10 +31,7 @@ export function Evidence({opened,evidence,task}){
     <label>Verification report<input type="file" accept=".json" onChange={async event=>{
       const f=event.target.files?.[0];if(!f)return;
       event.target.value='';
-      try{
-        if(f.size>131072)throw Error();
-        setReport(await verifyEvidence(opened,await f.text()));
-      }catch{setReport(null);}
+      await verification.load(f);
     }}/></label>
     {report===null?<p role="alert">Invalid or mismatched report.</p>:report?<div role="status">
       <p>Locally reported at {report.time} / {report.stale?'Stale or incomplete fingerprints':'Tracked files match'}</p>

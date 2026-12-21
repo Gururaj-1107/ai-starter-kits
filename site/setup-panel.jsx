@@ -1,3 +1,4 @@
+import {CommandSteps} from './journey.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import nodeVersion from '../.nvmrc?raw';
 import { Diagnostics } from './diagnostics.jsx';
@@ -72,7 +73,7 @@ export function SetupPanel({ setup, resolved, navigate }) {
         <li>Extract the ZIP and open {setup.environment.length ? 'PowerShell or Terminal' : 'a terminal'} in the project folder.</li>
         {setup.environment.length > 0 && <EnvironmentStep variables={setup.environment} />}
         <li>{docker || postgres ? 'Start Docker, then run the following.' : 'Install dependencies, build and start the app.'}
-          <Commands commands={setup.startup.join('\n')} />
+          <><Commands commands={setup.startup.join('\n')} /><CommandSteps commands={setup.startup.join('\n')} /></>
         </li>
         <li>Open <code>http://127.0.0.1:3000</code> in your browser.</li>
       </ol>
