@@ -1,3 +1,4 @@
+import {Checkpoints} from './checkpoints.jsx';
 import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
 import LogReview from './log-review.jsx';
@@ -138,6 +139,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     <LogReview/>
+    {opened&&(opened.known||opened.standalone)&&<Checkpoints key={'progress'+session} opened={opened}/>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}

@@ -14,7 +14,7 @@ Use `npm run preview:full` on the pinned Node runtime. Restarting drops temporar
 
 Google access needs a dedicated local client. See [setup](STUDIO_5.md). Never put secrets into Git or chat. Sample roles, simulated callbacks and real provider consent are separate checks. Use the last confirmed result only.
 
-Verify all twelve standalone exports in both standalone jobs. Confirm seven Python results in the catalog. Leave OAuth and deployment separate.
+Verify all sixteen standalone exports in both standalone jobs. Confirm nine Python results in the catalog. Leave OAuth and deployment separate.
 
 Use [ACCOUNT_RELEASE.md](ACCOUNT_RELEASE.md) for real consent, repository access, staging and production checks. Keep Cloudflare changes separate from PR merges.
 
@@ -24,3 +24,7 @@ Run npm run check:release-accounts before staging. Resolve missing bindings, rev
 
 ## Studio 6
 See [cross-stack evidence and follow-up](context/2026-12-21-studio.md). Verify the final PR checks and browser version before sharing. The twelve portable ZIPs have a separate continuation path. Check the review history migration 0013 locally before any release.
+
+## Studio 7
+
+See [workspace handoff](context/2026-12-21-workspace.md) and [validation](context/studio7-tests.md). The catalog totals 90 starters. Test migration 0014 locally. Do not infer live OAuth or deployment from CI.

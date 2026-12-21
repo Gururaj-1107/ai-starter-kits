@@ -38,7 +38,9 @@ function CommandBlock({ title, commands }: { title: string; commands: string }) 
 }
 
 export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLAnchorElement> }) {
-  return <section className="docs-page" id="documentation" aria-labelledby="docs-title">
+  const [query,search]=useState('');
+  const matches=sections.filter(([,label])=>label.toLowerCase().includes(query.toLowerCase().trim()));
+  return <section className="docs-page"  id="documentation" aria-labelledby="docs-title">
     <header className="docs-hero">
       <h1 id="docs-title" tabIndex={-1}>Documentation</h1>
       <p>Get a starter running, review what shipped in the ZIP, and hand off your next task.</p>
@@ -47,7 +49,9 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
     <div className="docs-layout">
       <nav className="docs-sidebar" aria-label="Documentation sections">
         <p>On this page</p>
-        <ul>{sections.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+        <label>Filter topics<input type="search" value={query} onChange={e=>search(e.target.value)} style={{width:'100%'}}/></label>
+        {!matches.length&&<p>No matching headings.</p>}
+        <ul>{matches.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
       </nav>
 
       <div className="docs-articles">

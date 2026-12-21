@@ -5,7 +5,7 @@ import {privateProjectPath} from './project-import.mjs';
 const manifest='STARTER_BASELINE.json';
 export async function stampKit(kit,files){
   const hashes=Object.fromEntries(await Promise.all([...files].map(async ([path,text])=>[path,await sha256(text)])));
-  return new Map(files).set(manifest,JSON.stringify({version:1,kit:kit.id,release:'6.0',runtime:kit.runtime,hashes},null,2));
+  return new Map(files).set(manifest,JSON.stringify({version:1,kit:kit.id,release:'7.0',runtime:kit.runtime,hashes},null,2));
 }
 
 export async function inspectKit(files){
@@ -19,12 +19,12 @@ export async function inspectKit(files){
   const kit=kits.find(k=>k.id===(info?.kit??index?.kit));
   if(!kit)return null;
   const hashes=info?.hashes;
-  if(!info||info.version!==1||info.release!=='6.0'||!hashes||typeof hashes!=='object'||
+  if(!info||info.version!==1||!['6.0','7.0'].includes(info.release)||!hashes||typeof hashes!=='object'||
     !kit.files.every(p=>Object.hasOwn(hashes,p))||!Object.values(hashes).every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)))
     return {kit,legacy:true};
   const changes=[];
   for(const path of new Set([...files.keys(),...Object.keys(hashes)])){
-    if(path===manifest||privateProjectPath(path))continue;
+    if(path===manifest||path==='verification.json'||privateProjectPath(path))continue;
     const kind=!files.has(path)?'Removed':!Object.hasOwn(hashes,path)?'Added':
       await sha256(files.get(path))!==hashes[path]?'Modified':null;
     if(kind)changes.push({path,kind});
@@ -33,7 +33,7 @@ export async function inspectKit(files){
 }
 
 export function eligible(files){
-  return [...files.keys()].filter(p=>!privateProjectPath(p)&&/\.(go|py|java|html|css|sql|xml|js|tsx?|jsx|properties|mod|yaml)$/i.test(p));
+  return [...files.keys()].filter(p=>!privateProjectPath(p)&&p!=='verify.py'&&/\.(go|py|java|html|css|sql|xml|m?js|tsx?|jsx|properties|mod|yaml)$/i.test(p));
 }
 
 export function suggest(files,text){

@@ -1,3 +1,6 @@
+import {readChecks,fingerprint,checkpoint,documentation} from './checkpoints.mjs';
+import {sha256} from './project-version.mjs';
+import {analyzeSections} from './sections.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {kits} from '../kits/catalog.mjs';
@@ -26,26 +29,70 @@ const cases=read('tests/fit-cases.txt').trim().split('\n').concat([
  'seatflow|Spring seat reservations',
  'hooks|local webhook payloads'
 ]);
+const scenarios={
+ transit:['bus departures after midnight','GTFS stops','rail timetable frequency'],
+ campusgrid:['college room capacity','class teacher conflicts','timetable solver'],
+ returns:['retail refunds','restock merchandise','approve returns'],
+ queueforge:['background jobs','retry worker','queue backoff'],
+ survey:['survey ratings','questionnaire responses','cohort distribution'],
+ logscope:['logs by service','error severity','timeout patterns'],
+ demand:['forecast demand','sales forecasting','inventory prediction'],
+ route:['delivery routes','vehicle routing','fleet optimization'],
+ forge:['PDF merge','document pages','PDF split'],
+ reconcile:['bank statements','ledger reconcile','transaction matching'],
+ solar:['solar panels','solar yield','solar energy'],
+ seatflow:['seat holds','concert venue','theatre reservations'],
+ booking:['inspection desk','inspection slots','inspection bookings'],
+ charge:['charging station','EV queue','charging tickets'],
+ hooks:['webhook replay','event receiver','webhook payloads'],
+ verify:['artifact integrity','release checksums','verify manifest']
+};
+for(const [id,topics] of Object.entries(scenarios)){
+ const kit=kits.find(k=>k.id===id);
+ const language=kit.stack.split(' ')[0];
+ const other=language==='Python'?'Go':'Python';
+ for(const topic of topics){
+  cases.push(id+'|'+topic+' in '+language+' without '+other,
+             id+'|'+language+' or '+other+' for '+topic+' at a hackathon');
+ }
+}
+assert.ok(cases.length>=300);
 const misses=[];
 for(const row of cases){
  const [id,brief]=row.split('|');
  const {requirements,setup}=parseProjectBrief(brief);
  const preferred=recommendProject(catalog,requirements,setup).suggestions.map(s=>s.template);
- const ranked=[...preferred,...kits].map(t=>({id:t.id,...fit(brief,t)}))
-  .filter(t=>t.allowed).map(t=>({...t,score:t.score+(preferred.some(x=>x.id===t.id)?6:0)}))
+ const ranked=[...preferred,...catalog.templates.filter(t=>!preferred.includes(t)),...kits].map(t=>({id:t.id,...fit(brief,t)}))
+  .filter(t=>t.allowed&&(t.score||preferred.some(x=>x.id===t.id))).map(t=>({...t,score:t.score+(preferred.some(x=>x.id===t.id)?12:0)}))
   .sort((a,b)=>b.score-a.score).slice(0,3);
  if(!ranked.some(t=>t.id===id))misses.push(id);
 }
 console.log('Top three',cases.length-misses.length,'/',cases.length,misses);
-assert.ok(misses.length<=cases.length*.1);
+assert.ok(misses.length<=cases.length*.05);
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
+const anchors={transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+ logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
+ route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
+const missing=[];
+const unsafe=new Map([['secret.py','password="redacted"'],['.env','hidden'],['demo.py','api_key="sensitive"']]);
+assert.equal(analyzeSections(unsafe,[...unsafe.keys()],'key','').blocked.length,3);
 const rows=[];
 for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
+ const hashes=Object.fromEntries(await Promise.all(kit.files.map(async path=>[path,await sha256(base.get(path))])));
+ const checks=kit.test.split('\n').filter(name=>!name.startsWith('docker ')).map(name=>({name,passed:true}));
+ const proof=new TextEncoder().encode(JSON.stringify({version:2,kit:kit.id,checks,hashes}));
+ assert.equal(await readChecks(kit,base,proof),'Passed');
+ const changed=new Map(base).set(kit.files[0],'changed');
+ assert.equal(await readChecks(kit,changed,proof),'Stale');
+ assert.notEqual(await fingerprint(base),await fingerprint(changed));
+ const entry=checkpoint.parse({name:kit.name,version:1,key:kit.id,time:1,fingerprint:await fingerprint(base),progress:'',issues:'',decisions:'',next:'',team:'Solo',hours:'12',mode:'Academic',verification:'Unverified'});
+ assert.equal(checkpoint.safeParse({...entry,source:'hidden'}).success,false);
+ assert.equal(inspectArchive(archiveProject(documentation(entry,kit,base))).size,4);
  const archive=inspectArchive(archiveProject(folder));
  assert.deepEqual((await inspectKit(archive)).changes,[]);
  assert.equal((await inspectKit(base)).legacy,true);
@@ -67,13 +114,24 @@ for(const kit of kits){
  const full=inputTokens([focus,...eligible(base).map(p=>base.get(p))].join('\n'));
  const focused=inputTokens(focus);
  const selected=inputTokens([focus,...task[2].split(', ').map(p=>base.get(p))].join('\n'));
- rows.push({id:kit.id,scratch,full,focused,selected,reduction:Math.round(100*(1-focused/full))});
+ const analysis=analyzeSections(base,task[2].split(', '),task.slice(0,2).join(' '),focus);
+ if(!analysis.packet.includes(anchors[kit.id]))missing.push(kit.id);
+ const sections=analysis.count;
+ const sectionReduction=Math.round(100*(1-sections/full));
+ assert.ok(!analysis.blocked.length,kit.id);
+ rows.push({id:kit.id,scratch,full,focused,selected,sections,sectionReduction,reduction:Math.round(100*(1-focused/full))});
 }
+assert.equal(fit('go to a classroom',kits.find(k=>k.id==='campusgrid')).allowed,true);
+assert.equal(fit('Go or Java without Docker',kits.find(k=>k.id==='queueforge')).allowed,true);
+assert.equal(fit('avoid Go',kits.find(k=>k.id==='hooks')).allowed,false);
+assert.equal(fit('Python without SQLite',kits.find(k=>k.id==='campusgrid')).allowed,false);
 const sorted=rows.map(row=>row.reduction).sort((a,b)=>a-b);
 const median=(sorted[Math.floor((rows.length-1)/2)]+sorted[Math.floor(rows.length/2)])/2;
-const report={scope:'o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. No agent execution.',median,rows};
+const original=rows.filter(r=>!['transit','returns','queueforge','campusgrid'].includes(r.id)).map(r=>r.sectionReduction).sort((a,b)=>a-b);
+const sectionMedian=(original[5]+original[6])/2;
+const report={sectionMedian,scope:'o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.',median,rows};
 const path='site/public/standalone-benchmark.json';
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(report,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),report);
-console.log(report);
+console.log({median,sectionMedian});console.log({missing});assert.ok(missing.length<=kits.length*.05);assert.ok(sectionMedian>=40);
 assert.ok(median>=70);

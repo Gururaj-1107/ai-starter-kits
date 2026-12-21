@@ -1,13 +1,56 @@
 {
-  "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. No agent execution.",
-  "median": 83,
+  "sectionMedian": 42.5,
+  "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.",
+  "median": 84,
   "rows": [
+    {
+      "id": "transit",
+      "scratch": 122,
+      "full": 1943,
+      "focused": 313,
+      "selected": 1943,
+      "sections": 876,
+      "sectionReduction": 55,
+      "reduction": 84
+    },
+    {
+      "id": "campusgrid",
+      "scratch": 110,
+      "full": 1771,
+      "focused": 299,
+      "selected": 1174,
+      "sections": 978,
+      "sectionReduction": 45,
+      "reduction": 83
+    },
+    {
+      "id": "returns",
+      "scratch": 113,
+      "full": 2440,
+      "focused": 347,
+      "selected": 1313,
+      "sections": 1103,
+      "sectionReduction": 55,
+      "reduction": 86
+    },
+    {
+      "id": "queueforge",
+      "scratch": 115,
+      "full": 2370,
+      "focused": 308,
+      "selected": 1648,
+      "sections": 858,
+      "sectionReduction": 64,
+      "reduction": 87
+    },
     {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,
       "focused": 275,
       "selected": 1023,
+      "sections": 943,
+      "sectionReduction": 8,
       "reduction": 73
     },
     {
@@ -16,6 +59,8 @@
       "full": 1788,
       "focused": 269,
       "selected": 1788,
+      "sections": 1221,
+      "sectionReduction": 32,
       "reduction": 85
     },
     {
@@ -24,6 +69,8 @@
       "full": 2151,
       "focused": 326,
       "selected": 1268,
+      "sections": 783,
+      "sectionReduction": 64,
       "reduction": 85
     },
     {
@@ -32,6 +79,8 @@
       "full": 1465,
       "focused": 277,
       "selected": 925,
+      "sections": 573,
+      "sectionReduction": 61,
       "reduction": 81
     },
     {
@@ -40,6 +89,8 @@
       "full": 1886,
       "focused": 296,
       "selected": 1004,
+      "sections": 909,
+      "sectionReduction": 52,
       "reduction": 84
     },
     {
@@ -48,6 +99,8 @@
       "full": 2594,
       "focused": 294,
       "selected": 1712,
+      "sections": 1450,
+      "sectionReduction": 44,
       "reduction": 89
     },
     {
@@ -56,6 +109,8 @@
       "full": 1790,
       "focused": 321,
       "selected": 1391,
+      "sections": 1056,
+      "sectionReduction": 41,
       "reduction": 82
     },
     {
@@ -64,6 +119,8 @@
       "full": 1908,
       "focused": 335,
       "selected": 1450,
+      "sections": 1001,
+      "sectionReduction": 48,
       "reduction": 82
     },
     {
@@ -72,6 +129,8 @@
       "full": 845,
       "focused": 320,
       "selected": 845,
+      "sections": 672,
+      "sectionReduction": 20,
       "reduction": 62
     },
     {
@@ -80,6 +139,8 @@
       "full": 1328,
       "focused": 307,
       "selected": 1314,
+      "sections": 990,
+      "sectionReduction": 25,
       "reduction": 77
     },
     {
@@ -88,6 +149,8 @@
       "full": 3216,
       "focused": 328,
       "selected": 3216,
+      "sections": 2196,
+      "sectionReduction": 32,
       "reduction": 90
     },
     {
@@ -96,6 +159,8 @@
       "full": 2883,
       "focused": 356,
       "selected": 2883,
+      "sections": 1267,
+      "sectionReduction": 56,
       "reduction": 88
     }
   ]

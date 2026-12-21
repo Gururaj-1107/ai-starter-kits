@@ -9,7 +9,7 @@ export const advancedKits = [
     tasks:[['Filter the booking list by month','Return only slots in the selected calendar month and preserve chronological order.','src/main/java/desk/Desk.java, src/main/resources/static/index.html']]
   },
   {
-    id:'reconcile',example:'B / 900 vs 950 cents / Amount mismatch',name:'Import Reconciliation Desk',stack:'Python / Streamlit / Polars / Parquet',genre:'Data & Reporting',domain:'Data operations',workflow:'Ledger reconciliation',keywords:'batch import accounting data quality audit transactions csv',
+    id:'reconcile',example:'B / 900 vs 950 cents / Amount mismatch',name:'Import Reconciliation Desk',stack:'Python / Streamlit / Polars / Parquet',genre:'Data & Reporting',domain:'Data operations',workflow:'Ledger reconciliation',keywords:'batch import accounting data quality audit transactions csv ledger transaction matching bank statements reconcile',
     description:'Match two transaction ledgers by ID and export amount differences and missing records.',runtime:'Python 3.13',port:8501,storage:'downloaded Parquet report',
     files:['app.py','reconcile.py','test_reconcile.py','requirements.txt','ledger.csv','import.csv'],test:'python -m unittest -v',run:'python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501',
     sample:'Open the sample comparison. B differs by 50 cents, C is missing and D exists only in the import. Download the three-row Parquet report.',

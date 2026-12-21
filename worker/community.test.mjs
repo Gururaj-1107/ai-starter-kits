@@ -85,6 +85,7 @@ async function setup(t, { legacy = false } = {}) {
     await applyMigration(db, '0011_submission_stack.sql');
     await applyMigration(db, '0012_submission_guide.sql');
     await applyMigration(db, '0013_review_history.sql');
+    await applyMigration(db, '0014_template_reports.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
@@ -255,6 +256,18 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   assert.equal((await call(`/submissions/${second}`, { session: owner })).submission.isPublic, true);
   const portfolio = await call(`/creators/${creator.id}`);
   assert.deepEqual(portfolio, { creator, templates: [listing], nextOffset: null });
+  const issue={revision:second,category:'setup',note:'Setup instructions need a port.'};
+  await call('/reports',{status:401});
+  await post('/reports',stranger,{...issue,category:'invalid'},400);
+  await post('/reports',stranger,issue,201);
+  await post('/reports',stranger,issue,409);
+  assert.equal((await call('/reports',{session:stranger})).reports.length,0);
+  const [report]=(await call('/reports',{session:owner})).reports;
+  assert.equal(report.note,issue.note);
+  assert.equal(report.reporter,undefined);
+  await post('/reports/'+report.id+'/resolve',stranger,{},403);
+  await post('/reports/'+report.id+'/resolve',reviewer,{});
+  assert.ok((await call('/reports',{session:reviewer})).reports[0].resolvedAt);
   const published = await call(`/templates/${listing.id}/${second}/archive`, { download: true });
   assert.deepEqual(published.bytes, Buffer.from(bytes));
   assert.match(published.response.headers.get('Content-Disposition'), /^attachment;/);
@@ -336,6 +349,7 @@ test('the creator migration backfills separate public portfolios and paginates a
     await applyMigration(db, '0011_submission_stack.sql');
     await applyMigration(db, '0012_submission_guide.sql');
     await applyMigration(db, '0013_review_history.sql');
+    await applyMigration(db, '0014_template_reports.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;

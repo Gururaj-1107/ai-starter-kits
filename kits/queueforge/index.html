@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QueueForge</title>
+<style>body{font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:840px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a,textarea{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:90%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}textarea{font:14px monospace;width:95%}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}</style>
+<small>LOCAL WORKSPACE</small><h1>QueueForge</h1><p>One local worker. Each key identifies one request. Simulated failures retry twice before stopping.</p><main><label>Key <input id="key" value="demo-1"></label><label>Text <input id="payload" value="hello"></label>
+<select aria-label="Task" id="task"><option>uppercase</option><option>simulate-failure</option></select><button id="add">Queue job</button><p>Latest 100 jobs</p><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check input and try again.');
+ return response.json();
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+async function refresh(){
+ const {jobs,counts}=await request('/jobs');
+ $('rows').replaceChildren();
+ for(const j of jobs){
+  const row=document.createElement('article');
+  row.textContent=[j.Key,j.State,j.Attempts+' attempts',j.Result].join(' · ');
+  if(j.State==='queued'){
+   const button=document.createElement('button');
+   button.textContent='Cancel';
+   button.onclick=async()=>{await request('/jobs/'+j.Key,{method:'DELETE'});await refresh()};
+   row.append(button);
+  }
+  $('rows').append(row);
+ }
+ $('rows').prepend(Object.entries(counts).map(([k,n])=>k+' '+n).join(' / '));
+}
+$('add').onclick=async()=>{
+ await request('/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Key:$('key').value,Task:$('task').value,Payload:$('payload').value})});
+ $('notice').textContent='';
+ await refresh();
+};
+refresh();
+setInterval(refresh,1500);
+</script></html>

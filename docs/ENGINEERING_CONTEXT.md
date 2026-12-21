@@ -74,3 +74,7 @@ The Python expansion uses lazy raw files and shared source helpers. See STACK_CO
 Google and GitHub logins share one workspace only after explicit matching-email linking. Disconnect uses the internal account row id. The Worker checks the GitHub connection on each repository submission or revision. Only isolated loopback sample roles may bypass it. See ACCOUNT_RELEASE.md. The site-mode preference moves with the header and syncs across tabs.
 
 Local OAuth accepts optional ignored .dev.vars.github.json alongside the Google Web client. Use npm run check:oauth before restarting. Preserve active preview sessions while awaiting real consent checks.
+
+## Studio 7
+
+See [workspace handoff](context/2026-12-21-workspace.md) and [validation](context/studio7-tests.md). The catalog totals 90 starters. Test migration 0014 locally. Do not infer live OAuth or deployment from CI.

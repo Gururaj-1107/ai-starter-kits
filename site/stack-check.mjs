@@ -96,7 +96,7 @@ async function verify(browser,origin,kit,cwd){
     for(const path of kit.tasks[0][2].split(', '))assert.ok(archive[path]?.length,path);
   }
   assert.match(strFromU8(archive['PROJECT.md']),/^# Workshop build[\s\S]*Show operational results/);
-  for(const path of ['TASKS.md','FIRST_PROMPT.md','README.md','AGENTS.md'])assert.ok(archive[path]?.length,path);
+  for(const path of ['verify.py','TASKS.md','FIRST_PROMPT.md','README.md','AGENTS.md'])assert.ok(archive[path]?.length,path);
   assert.match(strFromU8(archive['prompts/task-1.md']),/Restore it on restart/);
   for(const [file,data] of Object.entries(archive)){
     assert.ok(resolve(cwd,file).startsWith(cwd+(process.platform==='win32'?'\\':'/')));
@@ -105,6 +105,18 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
+  if(kit.id==='queueforge'){
+    run('go','mod','tidy');
+    run('go','test','./...');
+    const binary=join(cwd,'queueforge'+(process.platform==='win32'?'.exe':''));
+    run('go','build','-o',binary,'.');
+    await serve(binary,[],cwd,async url=>{
+      await page.goto(url);
+      await page.getByText('Queue job').click();
+      await page.getByText(/demo-1.*HELLO/).waitFor();
+    });
+    await page.close();return;
+  }
   if(kit.id==='hooks'){
     run('go','test','./...');
     const binary=join(cwd,'hooks'+(process.platform==='win32'?'.exe':''));
@@ -124,15 +136,22 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow'].includes(kit.id)){
+  if(['booking','seatflow','returns'].includes(kit.id)){
     if(process.platform==='win32'){
       run('cmd.exe','/d','/c','mvn.cmd','-q','package');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         run('mvn','-q','package');
-        await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/seatflow-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+        await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/'+kit.id+'-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
           await page.goto(url);
+          if(kit.id==='returns'){
+            run('python','check.py',new URL(url).port);
+            await page.getByText('Request return').click();
+            await page.getByText('Approve',{exact:true}).click();
+            await page.getByText(/approved.*12[.]50/).waitFor();
+            return;
+          }
           if(kit.id==='seatflow'){
             run('python','check.py',new URL(url).port);
             await page.getByRole('button',{name:'A1',exact:true}).click();
@@ -163,7 +182,17 @@ async function verify(browser,origin,kit,cwd){
       python=join(cwd,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
     }
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
-    run(python,'-m','unittest','-v');
+    run(python,'verify.py');
+    assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['transit','campusgrid'].includes(kit.id)){
+      const transit=kit.id==='transit';
+      for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText(transit?'Import timetable':'Solve timetable').click();
+        await page.getByText(transit?/Park.*24:00/:/Slot 2.*Math/).waitFor();
+      });
+      await page.close();return;
+    }
     if(kit.id==='survey'){
       const check=async url=>{
         await page.goto(url);

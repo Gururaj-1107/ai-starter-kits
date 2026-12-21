@@ -261,3 +261,7 @@ The local Worker, isolated revision tests, focused browser checks and both catal
 
 ## Studio 6
 See [cross-stack evidence and follow-up](context/2026-12-21-studio.md). Verify the final PR checks and browser version before sharing. The twelve portable ZIPs have a separate continuation path. Check the review history migration 0013 locally before any release.
+
+## Studio 7
+
+See [workspace handoff](context/2026-12-21-workspace.md) and [validation](context/studio7-tests.md). The catalog totals 90 starters. Test migration 0014 locally. Do not infer live OAuth or deployment from CI.

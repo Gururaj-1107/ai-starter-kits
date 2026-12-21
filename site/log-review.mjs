@@ -1,5 +1,8 @@
 // Only reviewed catalog strings reach the prompt. Never interpolate pasted output.
 export const rules=[
+ ['Python',/ModuleNotFoundError|No matching distribution|requires a different python|No module named|externally-managed-environment/i,'requirements.txt','Use the documented virtual environment and install its pinned requirements.','python -m pip check'],
+ ['Java',/JAVA_HOME|UnsupportedClassVersionError|release version .* not supported|Could not resolve dependencies for project|invalid target release/i,'pom.xml or README.md','Match the documented JDK and check Maven dependencies if used.','javac -version'],
+ ['Go',/go\.mod file not found|missing go\.sum|go: requires go|no required module provides|go: updates to go\.mod/i,'go.mod','Check the module directory and Go version. Follow the documented setup.','go version'],
  ['Runtime',/EBADENGINE|unsupported engine|requires Node|node version mismatch|NODE_MODULE_VERSION/i,'.nvmrc and package.json','Match the declared Node version before reinstalling.','node --version'],
  ['Dependency',/ERESOLVE|cannot find module|ERR_MODULE_NOT_FOUND|cannot find package|missing peer/i,'package.json and package-lock.json','Check the dependency name and locked version. Use npm ci in a clean checkout.','npm ls --depth=0'],
  ['Port',/EADDRINUSE|address already in use|port is occupied|port is already allocated|bind failed/i,'.env.example','Choose a free port and update the local app origin.','npm start'],
@@ -12,7 +15,8 @@ export const rules=[
  ['Storage',/ENOSPC|EACCES|SQLITE_READONLY|read-only file system|permission denied/i,'runtime data directory','Check free space and write permissions for the configured data directory.','npm test']
 ];
 export function diagnose(log){
- return rules.filter(([,pattern])=>pattern.test(log.slice(0,32000))).map(([title,,files,action,check])=>({
+ const language=rules.slice(0,3).find(([,pattern])=>pattern.test(log.slice(0,32000)));
+ return (language?[language]:rules).filter(([,pattern])=>pattern.test(log.slice(0,32000))).map(([title,,files,action,check])=>({
  title,files,action,check,prompt:'Investigate a possible '+title.toLowerCase()+' failure. Inspect '+files+' first. '+action+' Preserve user data. Verify in an isolated copy with '+check+' if available and report remaining uncertainties.'
  }));
 }
