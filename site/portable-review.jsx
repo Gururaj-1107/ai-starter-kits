@@ -19,7 +19,7 @@ export function Sources({files,paths,select,context}){
    },350);
    return ()=>{active=false;clearTimeout(timer)};
  },[text]);
- return <details className="source-budget"><summary>Review AI context · {paths.length} files</summary>
+ return <details className="source-budget"><summary>Review AI context · {paths.length} files{count>limit?' · Over budget':count<0?' · Estimate unavailable':''}</summary>
    <p>Only file paths appear in the prompt. The estimate includes the handoff and selected source if read in full.</p>
    {eligible(files).map(p=><label key={p} style={{display:'block',overflowWrap:'anywhere'}}>
      <input type="checkbox" style={{width:'auto'}} checked={paths.includes(p)}

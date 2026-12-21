@@ -14,6 +14,14 @@ import './setup-panel.css';
 const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java,xml,yaml,properties,sql,go,mod}',{query:'?raw',import:'default'});
 
 export default function StackKit({kit,navigate,saved,setSaved,compared,setCompared}){
+  const [estimate,showEstimate]=useState(null);
+  async function loadEstimate(event){
+    if(!event.currentTarget.open||estimate)return;
+    try{
+      const report=await (await fetch(siteHref('standalone-benchmark.json'))).json();
+      showEstimate(report.rows.find(row=>row.id===kit.id)??false);
+    }catch{showEstimate(false)}
+  }
   const [retry,reload]=useState(0);
   const [manual,select]=useState(null);
   const favorite=saved.includes(kit.id);
@@ -133,7 +141,17 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
       </details>
       <div className="starter-prompt">
         <h3>Starter prompt</h3>
-        <a href={siteHref('standalone-benchmark.json')}>Compare estimated input tokens</a>
+        <details onToggle={loadEstimate}>
+          <summary>Compare estimated input tokens</summary>
+          {estimate?<><p>Example for “{kit.tasks[0][0]}” using o200k_base. These are input sizes for the default example. Total agent usage depends on what the agent reads and generates.</p>
+          <ul>
+            <li>Short build-from-scratch brief without code · {estimate.scratch}</li>
+            <li>Handoff plus all eligible source · {estimate.full}</li>
+            <li>Handoff with file references only · {estimate.focused}</li>
+            <li>Handoff plus selected files in full · {estimate.selected}</li>
+          </ul></>:<p>{estimate===false?'Benchmark unavailable. Reopen to retry.':'Loading example…'}</p>}
+          <a href={siteHref('standalone-benchmark.json')}>All standalone benchmark results</a>
+        </details>
         <p>{launch}</p>
         <div className="action-row">
           <button className="primary" disabled={!files} onClick={()=>clipboard(launch)}>Copy prompt</button>

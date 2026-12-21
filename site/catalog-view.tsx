@@ -204,11 +204,15 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
   const split = hasBrief
     ? results.filter(({ template }) => recommendedConfigurations[template.id]).length
     : Math.max(pageSize / 2, pageSize - other.length);
-  const combined = [...results.slice(0, split), ...other.map(kit => ({ kit })), ...results.slice(split)];
-  const itemOf=(entry: typeof combined[number])=>'kit' in entry?entry.kit:entry.template;
-  const rank=(entry: typeof combined[number])=>fit(brief,itemOf(entry)).score+('kit' in entry?0:recommendedConfigurations[entry.template.id]?6:0);
-  if(hasBrief)combined.sort((a,b)=>rank(b)-rank(a));
-  const best=hasBrief?combined.filter(entry=>rank(entry)>0).slice(0,3):[];
+  const pool = [...results.slice(0, split), ...other.map(kit => ({ kit })), ...results.slice(split)];
+  const itemOf=(entry: typeof pool[number])=>'kit' in entry?entry.kit:entry.template;
+  // Rank only the shortlist. Keep the rest in the existing discovery order.
+  const best=hasBrief?pool.flatMap(entry=>{
+    const item=itemOf(entry);
+    const score=fit(brief,item).score+('kit' in entry?0:recommendedConfigurations[item.id]?6:0);
+    return score>0?[{entry,score}]:[];
+  }).sort((a,b)=>b.score-a.score).slice(0,3).map(row=>row.entry):[];
+  const combined=[...best,...pool.filter(entry=>!best.includes(entry))];
   const pageCount = Math.max(1, Math.ceil(combined.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const shown = combined.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
