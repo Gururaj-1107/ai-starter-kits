@@ -186,6 +186,22 @@ async function verify(browser,origin,kit,cwd){
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
     if(['transit','campusgrid'].includes(kit.id)){
       const transit=kit.id==='transit';
+      if(transit){
+        await page.goto(origin+'open/');
+        await page.locator('input[accept*=".zip"]').first().setInputFiles({
+          name:'starter.zip',mimeType:'application/zip',buffer:bytes
+        });
+        await page.getByText('Progress, verification and presentation',{exact:true}).click();
+        await page.getByLabel('Load verification.json').setInputFiles(join(cwd,'verification.json'));
+        await page.getByText(/Local checks .* Passed/).waitFor();
+        await page.getByLabel('Design decisions').fill('Keep source private');
+        await page.getByText('Save checkpoint',{exact:true}).click();
+        await page.getByText('Checkpoint saved on this device.').waitFor();
+        await page.getByLabel('Design decisions').fill('');
+        await page.getByText('Restore',{exact:true}).click();
+        assert.equal(await page.getByLabel('Design decisions').inputValue(),'Keep source private');
+        await page.getByText('Delete',{exact:true}).click();
+      }
       for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
         await page.goto(url);
         if(initial)await page.getByText(transit?'Import timetable':'Solve timetable').click();

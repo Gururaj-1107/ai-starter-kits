@@ -123,6 +123,9 @@ for(const kit of kits){
 }
 assert.equal(fit('go to a classroom',kits.find(k=>k.id==='campusgrid')).allowed,true);
 assert.equal(fit('Go or Java without Docker',kits.find(k=>k.id==='queueforge')).allowed,true);
+assert.equal(fit('Exclude SQLite',kits.find(k=>k.id==='campusgrid')).allowed,false);
+assert.equal(fit('exclude Docker',kits.find(k=>k.id==='returns')).allowed,false);
+assert.equal(fit('without Java or go',kits.find(k=>k.id==='hooks')).allowed,false);
 assert.equal(fit('avoid Go',kits.find(k=>k.id==='hooks')).allowed,false);
 assert.equal(fit('Python without SQLite',kits.find(k=>k.id==='campusgrid')).allowed,false);
 const sorted=rows.map(row=>row.reduction).sort((a,b)=>a-b);
