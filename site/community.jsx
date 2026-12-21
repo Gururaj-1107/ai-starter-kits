@@ -253,6 +253,7 @@ function Reports({reviewer}){
  return <details onToggle={e=>{if(e.currentTarget.open)load()}}>
    <summary>{reviewer?'Moderate template reports':'Reports on my templates'}</summary>
    <p role="status">{status}</p>
+   {reports.length>0&&<p>{reports.filter(r=>!r.resolvedAt).length} unresolved in the latest {reports.length} reports</p>}
    {reports.map(r=><article key={r.id}><strong>{r.title} · {r.version} · {r.category}</strong>
     <p style={{overflowWrap:'anywhere'}}>{r.note}</p>
     {r.resolvedAt?'Resolved':reviewer?<button className="secondary" onClick={()=>load(r.id)}>Mark resolved</button>:'Open'}
@@ -266,7 +267,7 @@ function Feedback({template,signedIn}){
  function bookmark(){
   try{
    const next=bookmarks().filter(x=>x.id!==template.id);
-   if(!saved)next.unshift({id:template.id,title:template.title});
+   if(!saved)next.unshift({id:template.id,title:template.title,revision:template.revision,version:template.version});
    localStorage.setItem('community-bookmarks',JSON.stringify(next.slice(0,100)));
    toggle(!saved);say('');
   }catch{say('Local storage unavailable. Copy the template link instead.')}
@@ -294,7 +295,50 @@ function Feedback({template,signedIn}){
  </>
 }
 
-function Listing({ template, navigate, signedIn }) {
+function Releases({template,reviewer}){
+ const [items,set]=useState([]);
+ const [message,say]=useState('');
+ const [busy,wait]=useState(false);
+ const bookmark=bookmarks().find(b=>b.id===template.id);
+ async function refresh(id,data){
+  wait(true);
+  try{
+   if(id)await api('/retests/'+id,{method:'POST',data});
+   const result=await api('/releases/'+template.id);
+   set(result.releases);
+   say(id?'Retest recorded.':'');
+  }catch(e){say(e.message)}
+  finally{wait(false)}
+ }
+ return <>
+  {bookmark?.revision&&bookmark.revision!==template.revision&&<p role="status">
+    A newer version is available. You bookmarked v{bookmark.version}. Compare revisions before replacing your files.
+  </p>}
+  <details onToggle={e=>{if(e.currentTarget.open&&!items.length)refresh()}}>
+   <summary>Release history and compatibility</summary>
+   <p role="status">{busy?'Checking revisions…':message}</p>
+   {items.map(item=><article key={item.revision}>
+    <h3>v{item.version} {item.current?'· Current':''}</h3>
+    <p>Reviewed {new Date(item.reviewedAt).toLocaleDateString()} · {item.stack.join(' / ')}</p>
+    <p>{item.testedAt?'Latest workflow retest · '+item.environment+' · '+item.outcome+' · '+new Date(item.testedAt).toLocaleDateString():'No workflow retest recorded.'}</p>
+    <a href={base+'/templates/'+template.id+'/'+item.revision+'/archive'}>Download v{item.version}</a>
+    <p style={{overflowWrap:'anywhere'}}>SHA-256 · <code>{item.sha256}</code></p>
+    {reviewer&&<form onSubmit={e=>{
+      e.preventDefault();
+      refresh(item.revision,Object.fromEntries(new FormData(e.currentTarget)));
+    }}>
+     <p>Test the actual sample workflow in an isolated environment. Record only this version.</p>
+     <label>Test system<select name="environment">{['Linux','Windows','macOS'].map(os=><option key={os}>{os}</option>)}</select></label>
+     <label>Tested ZIP checksum<input required pattern="[a-f0-9]{64}" name="sha256"/></label>
+     <label>Workflow outcome<select name="outcome" required defaultValue=""><option value="">Choose result</option><option value="passed">Passed</option><option value="failed">Failed</option></select></label>
+     <button className="secondary" disabled={busy}>Record retest</button>
+    </form>}
+   </article>)}
+  </details>
+ </>
+}
+
+function Listing({ template, navigate, signedIn, reviewer }) {
   const href = routeHref('community', { template: template.id });
   return <>
     <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
@@ -310,6 +354,7 @@ function Listing({ template, navigate, signedIn }) {
     </div>
     <div className="community-previews">{template.screenshots.map((src, index) => <Screenshot src={src} key={src} alt={`${template.title} preview ${index + 1}`} />)}</div>
     <Guide guide={template.guide}/>
+    {template.revision&&<Releases key={template.revision} template={template} reviewer={reviewer}/>}
     <Feedback key={template.id} template={template} signedIn={signedIn}/>
     <p className="community-meta">ZIP checksum <code>{template.sha256}</code></p>
   </>;
@@ -541,7 +586,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
     {panel==='catalog'&&!isPublicDetail&&bookmarks().length>0&&<details><summary>Bookmarked community projects</summary>
       {bookmarks().map(b=><p key={b.id}><a href={routeHref('community',{template:b.id})} onClick={navigate}>{b.title}</a></p>)}
     </details>}
-    {session?.signedIn&&<Reports reviewer={session.reviewer}/>}
+    {session?.signedIn&&<Reports key={panel} reviewer={session.reviewer}/>}
     {panel==="catalog"&&!isPublicDetail&&<Repositories showSignIn={!capability}/>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
@@ -578,7 +623,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           <button type="submit" className="secondary">Search</button>
         </form>}
         {!page && !error && <p role="status">Loading community templates…</p>}
-        {template && <Listing signedIn={session?.signedIn} template={template} navigate={navigate} />}
+        {template && <Listing reviewer={session?.reviewer} signedIn={session?.signedIn} template={template} navigate={navigate} />}
         {creator && <section className="community-portfolio" aria-labelledby="published-templates-heading">
           <div className="community-portfolio-heading">
             <h2 id="published-templates-heading">Published templates</h2>
@@ -603,6 +648,12 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
           : <pre>{'{ "schemaVersion": 2, "slug": "my-template", "version": "1.0.0", "license": "MIT" }'}</pre>}
         <ProjectForm key={detail?.submission.id ?? 'new'} update={detail?.submission} busy={busy} onUpload={send} />
       </>}
+      {panel==='mine'&&<section className="health-guide">
+        <h2>Contributor dashboard</h2>
+        <p>{items.filter(i=>i.isPublic).length} current releases · {items.filter(i=>i.status==='changes_requested').length} revisions need attention</p>
+        {items.filter(i=>i.status==='changes_requested').map(i=><p key={i.id}>{i.title} · {i.reviewNote||'Open the submission for feedback.'}</p>)}
+        <p>Review reports above and select a project to update its ZIP or respond to feedback.</p>
+      </section>}
       {panel==='mine'&&items.length>0&&<p className="community-meta">{Object.entries(labels).map(([key,label])=>[label,items.filter(item=>item.status===key).length]).filter(([,n])=>n).map(row=>row.join(' · ')).join('  /  ')}</p>}
       {['mine', 'queue'].includes(panel) && <ul className="community-submissions">
         {!items.length && <li>No submissions yet.</li>}

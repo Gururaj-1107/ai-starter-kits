@@ -1,3 +1,4 @@
+import {deflateRawSync} from 'node:zlib';
 import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,7 +69,10 @@ export default defineConfig({
       if(id!=='\0virtual:catalog')return;
       this.addWatchFile(manifestPath);
       const packed=packCatalog(JSON.parse(readFileSync(manifestPath,'utf8')));
-      return 'export default ('+unpackCatalog.toString()+')('+JSON.stringify(packed)+');';
+      const payload=deflateRawSync(JSON.stringify(packed),{level:9}).toString('base64');
+      return `import {inflateSync} from 'fflate';
+        const bytes=Uint8Array.from(atob('${payload}'), c=>c.charCodeAt(0));
+        export default (${unpackCatalog.toString()})(JSON.parse(new TextDecoder().decode(inflateSync(bytes))));`;
     },
   }, {
     name: 'production-site-metadata',

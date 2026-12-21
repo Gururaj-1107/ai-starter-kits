@@ -39,7 +39,8 @@ function CommandBlock({ title, commands }: { title: string; commands: string }) 
 
 export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLAnchorElement> }) {
   const [query,search]=useState('');
-  const matches=sections.filter(([,label])=>label.toLowerCase().includes(query.toLowerCase().trim()));
+  const terms=['download zip project brief template catalog','python java go node docker sqlite requirements environment install windows commands startup','verification.json report stale migration restore failure troubleshooting database checkpoint','tokens context budget prompt agents remaining work planner','account login oauth google github drafts workspace'];
+  const matches=sections.filter(([,label],i)=>query.trim().toLowerCase().split(/\s+/).every(word=>(label.toLowerCase()+' '+terms[i]).includes(word)));
   return <section className="docs-page"  id="documentation" aria-labelledby="docs-title">
     <header className="docs-hero">
       <h1 id="docs-title" tabIndex={-1}>Documentation</h1>
@@ -50,7 +51,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
       <nav className="docs-sidebar" aria-label="Documentation sections">
         <p>On this page</p>
         <label>Filter topics<input type="search" value={query} onChange={e=>search(e.target.value)} style={{width:'100%'}}/></label>
-        {!matches.length&&<p>No matching headings.</p>}
+        {!matches.length&&<p>No topics match. Try setup, verification or agent prompts.</p>}
         <ul>{matches.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
       </nav>
 
@@ -67,6 +68,10 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
 
         <section className="docs-article" id="docs-run" aria-labelledby="docs-run-heading" tabIndex={-1}>
           <h2 id="docs-run-heading">Configure &amp; run</h2>
+          <p>Standalone Python, Java and Go projects include a README with native commands, sample data and storage details. Use the selected operating system and run each step from the extracted folder.</p>
+          <p>For a trusted starter, run <code>npm run verify</code> when provided, or use Python 3.13 with <code>verify.py</code> after standalone setup. Open Continue project and load verification.json. A stale result needs a new run. Check the example manually before marking tasks complete.</p>
+          <p>The remaining work planner creates a separate review folder. Read the generated task and compare it with your edits before passing it to your agent.</p>
+
           <p>Run commands from the extracted project folder. Follow that ZIP’s <code>README.md</code> for its Node version, environment variables, and startup order.</p>
 
           <div className="docs-callout">

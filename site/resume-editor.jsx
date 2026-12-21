@@ -8,7 +8,7 @@ import { Intelligence, Evidence } from './continue.jsx';
 import { DeliveryPanel } from './delivery-panel.jsx';
 import { deliveryStatus } from './delivery-plan.mjs';
 
-export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
+export function ResumeEditor({ verification, opened, task, setTask, checks, setChecks, makeHandoff, areas }) {
   const [delivery, setDelivery] = useState(opened.delivery);
   const [area, setArea] = useState(areas.find(({ id }) => id === opened.delivery?.tasks.find((entry) => entry.text === task)?.area)?.id ?? areas[0]?.id ?? '');
   const [intent,setIntent]=useState('Implement');
@@ -23,7 +23,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const key = JSON.stringify([task, checks, area, budget, selected,intent,decisions,agent,delivery]);
+  const key = JSON.stringify([verification.status,task, checks, area, budget, selected,intent,decisions,agent,delivery]);
   const visible = preview?.key === key ? preview : null;
   const choices = reviewFiles(opened, areas.find(({ id }) => id === area));
   const currentChecks = () => checks.split('\n').map((line) => line.trim()).filter(Boolean);
@@ -65,7 +65,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
         files.set('AGENTS.md',files.get('AGENTS.md')+'\nSelected architecture areas: '+types.join(', ')+'. Excerpts show up to 1,600 characters each. Review the full file before editing.\n');
       }
       const directions={UI:'Keep component states, keyboard access and data contracts consistent.',Database:'Preserve data. Preview migrations and verify rollback before any changes.',API:'Check authorization, input validation and API compatibility.',Resume:'Verify prior changes and continue the next unfinished task.',Implement:'Implement only the remaining change.',Debug:'Reproduce, isolate the cause and add a failing regression before fixing it.',Test:'Cover the acceptance checks and report failing behavior before editing production code.',Refactor:'Preserve observable behavior and verify parity with existing tests.'};
-      files.set('AGENTS.md',files.get('AGENTS.md')+'\n'+directions[intent]+' Check existing project memory and verification before continuing.\n');
+      files.set('AGENTS.md',files.get('AGENTS.md')+'\n'+directions[intent]+' Local checks · '+verification.status+'. Check existing project memory and verification before continuing.\n');
       const { inputTokens, handoffInput } = await import('./tokenizer.mjs');
       const guide=agents[agent];
       const path='prompts/task-1.md';
@@ -88,7 +88,7 @@ export function ResumeEditor({ opened, task, setTask, checks, setChecks, makeHan
   const evidence = areas.find(({ id }) => id === (planned?.area ?? area))?.tests
     .filter((path) => opened.files.has(path)) ?? [];
   return <>
-    <Evidence opened={opened} task={task} evidence={evidence}/>
+    <Evidence verification={verification} opened={opened} task={task} evidence={evidence}/>
     <div id="continue-tasks"/>
     {opened.known && <DeliveryPanel configuration={filename} tasks={delivery?.tasks ?? []} selected={delivery?.selected}
       disabled={busy} evidence={evidence} areaLabels={areas}

@@ -1,0 +1,96 @@
+aquawatch|A water company wants daily consumption in Python
+aquawatch|Can our dorm see which meter has unusually high readings? DuckDB
+aquawatch|Graph litres by building with Plotly
+aquawatch|No Docker. Track water usage on campus
+aquawatch|Investigate a spike in water use with FastAPI
+aquawatch|Python tool for spotting anomalies in meter data
+aquawatch|Visualize water consumption for a hackathon using Python
+aquawatch|Our facilities team needs a daily meter report
+recalldeck|I want spaced repetition for vocabulary using Flask
+recalldeck|Flashcards on a laptop without Docker
+recalldeck|Practice recall questions in a SQLite application
+recalldeck|Create a deck of revision questions in Python
+recalldeck|Review language cards at increasing intervals in Flask
+recalldeck|Keep my own flashcards for a French class
+recalldeck|Learn Spanish vocabulary with spaced repetition
+recalldeck|Schedule daily flashcards in Python with SQLite
+bracketforge|Run an esports tournament in Go
+bracketforge|A knockout bracket for a sports club
+bracketforge|Use SQLite to remember playoff winners in Go
+bracketforge|A single elimination competition for 16 teams using Golang
+bracketforge|Build a bracket with rounds and matches, no Docker
+bracketforge|Create a school tournament where teams advance
+bracketforge|Knockout playoffs in a Go server
+bracketforge|Host chess matches in a tournament bracket
+tracebatch|Use Java to follow shipments from each supplier
+tracebatch|Which stores received a product batch before a recall?
+tracebatch|Spring supply chain traceability
+tracebatch|A PostgreSQL tool for tracing food lots to each destination
+tracebatch|Keep a batch registry and recall products using Java
+tracebatch|Require Docker for a supply chain shipment tracker
+tracebatch|Spring Boot application for product recall simulation
+tracebatch|Find all shipments affected by a lot recall
+queueforge|Golang background task retries without a broker
+queueforge|Jobs should recover after the worker restarts using SQLite
+queueforge|Queue with a backoff policy and cancellation
+queueforge|Run idempotent jobs on a Go server
+returns|Spring Boot retail return approvals
+returns|Refunds and merchandise restock in Java
+returns|A returns department handles rejected refund requests
+returns|PostgreSQL store for managing returns tickets
+transit|Chart GTFS frequency with Python
+transit|A FastAPI tool to count departures by stop
+transit|Count overnight bus departures on a railway timetable
+transit|A bus service timetable analyzer in DuckDB
+campusgrid|College scheduling app in Python with SQLite
+campusgrid|Allocate rooms to classes without teacher conflicts
+campusgrid|A university faculty timetable solver
+campusgrid|FastAPI room capacity and class schedule
+verify|Compare a release against a manifest in Go
+verify|Validate build artifact integrity from the command line
+verify|Check file drift in a Golang CLI
+verify|Compare release checksums locally in Go
+hooks|Capture a webhook sample in Go
+hooks|Replay incoming events from an HTTP receiver
+hooks|Golang JSON webhook debug server
+hooks|Developer tool to inspect webhook payloads locally
+seatflow|Postgres concert seat reservations using Java
+seatflow|Theatre ticketing with temporary holds
+seatflow|Reserve seats and confirm venue tickets in Spring
+seatflow|A booking page for concert seats
+booking|An inspector needs inspection scheduling in Spring
+booking|A Java inspection booking calendar
+booking|Reserve appointments for an inspector with Docker
+booking|A PostgreSQL inspection desk
+charge|Java electric vehicle charging without Docker
+charge|JDK station queue with charging tickets
+charge|EV charging queue for a local operator
+charge|Manage a charging station with a Java app
+logscope|Python analysis for repeated timeout patterns
+logscope|Find service errors by severity in Polars
+logscope|Analyze CSV logs with Streamlit
+logscope|Group log messages by service and severity
+survey|A research team wants survey response distributions
+survey|Aggregate questionnaire ratings in DuckDB
+survey|Compare satisfaction between survey cohorts in Python
+survey|Visualize feedback from anonymous survey groups
+reconcile|Check transaction matching using Polars
+reconcile|Compare bank statements and export discrepancies
+reconcile|Streamlit ledger reconciliation
+reconcile|Reconcile two transaction imports in Python
+solar|Analyze solar panel yield in Python
+solar|A daily solar energy performance dashboard
+solar|Monitor photovoltaic output and solar arrays
+solar|Track solar energy readings by array
+demand|Forecast weekly sales using Python
+demand|Use DuckDB to compare demand forecasts
+demand|Retail demand prediction and trend charts
+demand|A FastAPI app for sales forecasting
+route|Delivery vehicle capacity and route optimization
+route|Plan a delivery fleet with Python
+route|Use Python to optimize delivery routes
+route|Routing and capacity for a vehicle fleet
+forge|Combine pages from PDF files using Python
+forge|Split a PDF in a Flask app
+forge|Local document merge using Python
+forge|A PDF page organizer with no Docker

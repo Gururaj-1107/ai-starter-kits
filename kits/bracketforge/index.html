@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BracketForge</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui;background:#f1f4f5;color:#162c37;margin:0}header{background:#163f3a;color:#fff;padding:3rem max(5vw,calc((100% - 850px)/2)) 5rem}
+main{background:white;width:min(90%,850px);margin:-3rem auto 3rem;padding:clamp(16px,4vw,36px);border-radius:18px;box-shadow:0 20px 60px #11263510}
+h1{font-size:clamp(32px,7vw,60px);letter-spacing:-.05em;margin:0;line-height:1.2}small{letter-spacing:.14em;text-transform:uppercase;font-weight:bold;opacity:.84}
+label,output{display:block}button,input,select,textarea,a{border-radius:9px;padding:10px 15px;margin:6px 4px 6px 0;font:inherit;border:1px solid #cad6dd;max-width:100%}
+textarea{width:100%;font:14px/1.5 monospace}button,a{display:inline-block;background:#163f3a;color:white;cursor:pointer;text-decoration:none}button:hover,a:hover{filter:brightness(1.25)}article,output{overflow-wrap:anywhere;white-space:pre-wrap;border-top:1px solid #e0e6ed;padding:14px 0}output{font-weight:650;margin-top:12px}button:disabled{opacity:.6}
+</style>
+<header><small>Tournament / Knockout</small><h1>BracketForge</h1><p>Enter 2, 4, 8, 16 or 32 unique teams in seed order. Winners advance after the round ends. Results are final.</p></header>
+<main><div id="seed"><label>Teams, one per line<textarea id="teams" rows="4">Orbits
+Falcons
+Wolves
+Tigers</textarea></label><button id="start">Create bracket</button></div><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(url,data){
+ const res=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!res.ok)throw Error('Could not save. Check your inputs or reload the latest data. ('+res.status+')');
+ return res.json();
+}
+function row(text){
+ const element=document.createElement('article');
+ element.textContent=text;
+ $('rows').append(element);
+ return element;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+async function refresh(input){
+ if(input)await request('/matches',input);
+ const matches=await request('/matches');
+ $('seed').hidden=matches.length>0;
+ $('rows').replaceChildren();
+ const last=matches.at(-1);
+ $('notice').textContent=last?last.Winner&&matches.filter(m=>m.Round===last.Round).length===1?'Champion · '+last.Winner:'Choose each winner':'Ready to seed';
+ for(const m of matches){
+  const r=row('Round '+m.Round+' / '+m.A+' vs '+m.B+(m.Winner?' · Winner '+m.Winner:' '));
+  if(!m.Winner)for(const name of [m.A,m.B]){
+   const btn=document.createElement('button');
+   btn.textContent='Advance '+name;
+   btn.onclick=()=>refresh({ID:m.ID,Winner:name});
+   r.append(btn);
+  }
+ }
+}
+$('start').onclick=()=>refresh({Teams:$('teams').value.trim().split(/\r?\n/)});
+refresh();
+</script></html>

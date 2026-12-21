@@ -14,6 +14,7 @@ import {createCatalog} from '../catalog/engine.mjs';
 import {parseProjectBrief,recommendProject} from '../catalog/recommend-project.mjs';
 
 const read=p=>readFileSync(p,'utf8').replaceAll('\r\n','\n');
+import {assess} from './project-evidence.mjs';
 const catalog=createCatalog(JSON.parse(read('catalog/catalog.json')));
 const cases=read('tests/fit-cases.txt').trim().split('\n').concat([
  'survey|compare anonymous survey ratings by group in Python',
@@ -57,6 +58,8 @@ for(const [id,topics] of Object.entries(scenarios)){
  }
 }
 assert.ok(cases.length>=300);
+cases.push(...read('tests/studio8-briefs.txt').trim().split('\n'));
+assert.ok(cases.length>=400);
 const misses=[];
 for(const row of cases){
  const [id,brief]=row.split('|');
@@ -72,7 +75,7 @@ assert.ok(misses.length<=cases.length*.05);
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
-const anchors={transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+const anchors={aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
  logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
  route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
 const missing=[];
@@ -83,10 +86,21 @@ for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
+ for(const release of ['6.0','7.0']){
+  const prior=new Map(folder);
+  const info=JSON.parse(folder.get('STARTER_BASELINE.json'));
+  prior.set('STARTER_BASELINE.json',JSON.stringify({...info,release}));
+  assert.deepEqual((await inspectKit(prior)).changes,[]);
+ }
  const hashes=Object.fromEntries(await Promise.all(kit.files.map(async path=>[path,await sha256(base.get(path))])));
  const checks=kit.test.split('\n').filter(name=>!name.startsWith('docker ')).map(name=>({name,passed:true}));
  const proof=new TextEncoder().encode(JSON.stringify({version:2,kit:kit.id,checks,hashes}));
  assert.equal(await readChecks(kit,base,proof),'Passed');
+ const opened={files:base,standalone:{kit}};
+ assert.equal((await assess(opened,proof)).status,'Passed');
+ assert.equal((await assess(opened,proof.subarray(0,9))).status,'Invalid');
+ assert.equal((await assess(opened,new Uint8Array(150000))).status,'Invalid');
+ assert.equal((await assess({...opened,files:new Map(base).set('added.js','1')},proof)).status,'Stale');
  const changed=new Map(base).set(kit.files[0],'changed');
  assert.equal(await readChecks(kit,changed,proof),'Stale');
  assert.notEqual(await fingerprint(base),await fingerprint(changed));
@@ -116,6 +130,7 @@ for(const kit of kits){
  const selected=inputTokens([focus,...task[2].split(', ').map(p=>base.get(p))].join('\n'));
  const analysis=analyzeSections(base,task[2].split(', '),task.slice(0,2).join(' '),focus);
  if(!analysis.packet.includes(anchors[kit.id]))missing.push(kit.id);
+ if(process.env.TRACE_SELECTION)console.log(kit.id,analysis.result.filter(x=>x.checked).map(x=>x.label.slice(0,20)+':'+x.reason).join(' '));
  const sections=analysis.count;
  const sectionReduction=Math.round(100*(1-sections/full));
  assert.ok(!analysis.blocked.length,kit.id);
@@ -126,15 +141,18 @@ assert.equal(fit('Go or Java without Docker',kits.find(k=>k.id==='queueforge')).
 assert.equal(fit('Exclude SQLite',kits.find(k=>k.id==='campusgrid')).allowed,false);
 assert.equal(fit('exclude Docker',kits.find(k=>k.id==='returns')).allowed,false);
 assert.equal(fit('without Java or go',kits.find(k=>k.id==='hooks')).allowed,false);
+assert.ok(fit('Python · Optional Go',kits.find(k=>k.id==='aquawatch')).allowed);
+assert.ok(!fit('Java with Docker without Docker',kits.find(k=>k.id==='tracebatch')).allowed);
 assert.equal(fit('avoid Go',kits.find(k=>k.id==='hooks')).allowed,false);
 assert.equal(fit('Python without SQLite',kits.find(k=>k.id==='campusgrid')).allowed,false);
 const sorted=rows.map(row=>row.reduction).sort((a,b)=>a-b);
 const median=(sorted[Math.floor((rows.length-1)/2)]+sorted[Math.floor(rows.length/2)])/2;
-const original=rows.filter(r=>!['transit','returns','queueforge','campusgrid'].includes(r.id)).map(r=>r.sectionReduction).sort((a,b)=>a-b);
+const original=rows.filter(r=>['logscope','survey','seatflow','hooks','demand','route','forge','booking','reconcile','verify','solar','charge'].includes(r.id)).map(r=>r.sectionReduction).sort((a,b)=>a-b);
 const sectionMedian=(original[5]+original[6])/2;
 const report={sectionMedian,scope:'o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.',median,rows};
 const path='site/public/standalone-benchmark.json';
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(report,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),report);
-console.log({median,sectionMedian});console.log({missing});assert.ok(missing.length<=kits.length*.05);assert.ok(sectionMedian>=40);
+console.log({median,sectionMedian});console.log({missing});assert.ok(missing.length<=kits.length*.05);assert.ok(sectionMedian>=50);
 assert.ok(median>=70);
+assert.equal(original.length,12);

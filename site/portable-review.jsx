@@ -33,12 +33,13 @@ export function Sources({files,paths,select,context,objective=context}){
  </details>
 }
 
-export function ContinueKit({review,files}){
+export function ContinueKit({review,files,verification}){
  const {kit,changes,legacy}=review;
  const [task,setTask]=useState(''),[check,setCheck]=useState(''),[done,setDone]=useState('');
  const [manual,select]=useState(null);
  const paths=manual??suggest(files,task);
  const next=task.trim()&&check.trim()&&paths.length?followup(kit,done,task,check,paths):null;
+ if(next)next.set('NEXT_TASK.md',next.get('NEXT_TASK.md')+'\nReported local checks · '+verification.status+'\n');
  return <section><h3>{kit.name} · {kit.runtime}</h3>
  {legacy?<p>Inspection only. No compatible baseline. Use the general file review below.</p>:<>
  <p>Compared with the included baseline snapshot. This local comparison does not certify origin.</p>

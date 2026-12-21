@@ -22,6 +22,7 @@ const projectFields = `${templateFields}, CASE WHEN s.rejected_at IS NOT NULL TH
 const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
 const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner_id`;
 const publicPath = /^\/templates(?:\/([^/]+)(?:\/([^/]+)(?:\/(archive|1|2|3))?)?)?$/;
+const releasePath = /^\/releases\/([^/]+)$/;
 const creatorPath = /^\/creators\/([^/]+)$/;
 const creatorIdPattern = /^[a-f0-9]{32}$/;
 const submissionPath = /^\/submissions(?:\/([^/]+)(?:\/(submit|withdraw|revise|review|archive|1|2|3))?)?$/;
@@ -38,7 +39,7 @@ export function communityAvailable(env) {
 }
 
 export function communityPublic(request, path) {
-  return request.method === 'GET' && (path === '/status' || publicPath.test(path) || creatorPath.test(path));
+  return request.method === 'GET' && (path === '/status' || publicPath.test(path) || releasePath.test(path) || creatorPath.test(path));
 }
 
 async function readBytes(request, limit) {
@@ -246,6 +247,18 @@ export async function handleCommunity(request, env, user, signIn) {
   const isReviewer = Boolean(user && (env.COMMUNITY_REVIEWER_IDS ?? '').split(',').map((id) => id.trim()).includes(user.id));
   const sendAsset = attachments(env.COMMUNITY_FILES, sql);
   try {
+    const release=method==='GET' && releasePath.exec(path);
+    if(release){
+      if(!idPattern.test(release[1]))missing();
+      const {results}=await sql(`SELECT s.id AS revision, s.version, s.updated_at AS reviewedAt, s.stack,
+        a.sha256,(l.published_id=s.id) AS current,r.environment,r.outcome,r.tested_at AS testedAt
+        ${joined} JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
+        LEFT JOIN community_retests r ON r.submission_id=s.id AND r.digest=a.sha256
+        WHERE l.id=? AND l.unlisted=0 AND s.status='published'
+        ORDER BY s.version_rank DESC LIMIT 200`,release[1]).all();
+      if(!results.length)missing();
+      return json({releases:results.map(row=>({...row,stack:JSON.parse(row.stack),current:Boolean(row.current)}))});
+    }
     const creatorMatch = method === 'GET' && creatorPath.exec(path);
     if (creatorMatch) return await creatorPortfolio(sql, url, creatorMatch[1]);
     const publicMatch = method === 'GET' && publicPath.exec(path);
@@ -269,6 +282,24 @@ export async function handleCommunity(request, env, user, signIn) {
         ON CONFLICT(owner_id) DO UPDATE SET requests=CASE WHEN minute=excluded.minute THEN requests+1 ELSE 1 END,
           minute=excluded.minute WHERE minute!=excluded.minute OR requests<20 RETURNING requests`, user.id, minute).first();
       if (!budget) fail(429, 'Too many requests. Wait a minute and retry.');
+    }
+    const retest=/^\/retests\/([^/]+)$/.exec(path);
+    if(retest && method==='POST'){
+      if(!isReviewer)fail(403,'Admin access is required.');
+      if(!idPattern.test(retest[1]))missing();
+      const value=await readJson(request,z.strictObject({
+        sha256:z.string().regex(sha256Pattern),environment:z.enum(['Windows','Linux','macOS']),
+        outcome:z.enum(['passed','failed'])
+      }),'Select a system and provide the SHA-256 of the tested archive.');
+      const result=await sql(`INSERT INTO community_retests(submission_id,digest,environment,outcome,reviewer_id,tested_at)
+        SELECT s.id,a.sha256,?,?,?,? ${joined}
+        JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
+        WHERE s.id=? AND l.unlisted=0 AND s.status='published' AND a.sha256=? AND l.owner_id<>?
+        ON CONFLICT(submission_id) DO UPDATE SET digest=excluded.digest,environment=excluded.environment,
+         outcome=excluded.outcome,reviewer_id=excluded.reviewer_id,tested_at=excluded.tested_at RETURNING tested_at`,
+        value.environment,value.outcome,user.id,Date.now(),retest[1],value.sha256,user.id).first();
+      if(!result)conflict();
+      return json({recorded:true});
     }
     if (path === '/reports' && method === 'POST') {
       const data=await readJson(request,z.strictObject({

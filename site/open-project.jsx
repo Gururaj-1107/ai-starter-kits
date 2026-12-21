@@ -1,3 +1,5 @@
+import {WorkPlanner} from './work-planner.jsx';
+import {useEvidence,HealthSummary} from './evidence.jsx';
 import {Checkpoints} from './checkpoints.jsx';
 import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
@@ -41,6 +43,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     return input.webkitdirectory === true;
   });
   const [opened, setOpened] = useState(null);
+  const verification=useEvidence(opened);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [choices, setChoices] = useState(new Map());
@@ -139,11 +142,11 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     <LogReview/>
-    {opened&&(opened.known||opened.standalone)&&<Checkpoints key={'progress'+session} opened={opened}/>}
+    {opened&&(opened.known||opened.standalone)&&<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={'work'+session} opened={opened} verification={verification}/>}<Checkpoints verification={verification} key={'progress'+session} opened={opened}/></>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
-    {opened?.standalone&&<><ContinueKit key={session} review={opened.standalone} files={opened.files}/>
+    {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
     {opened && !opened.standalone?.changes && <div>
       <h3>{opened.title}</h3>
@@ -209,7 +212,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         <button type="button" className="primary" disabled={opened.upgrades.some(({ path, status }) => status === 'conflict' && !choices.get(path))}
           onClick={() => void exportProject(true)}>Download upgraded ZIP</button>
       </section>}
-      <ResumeEditor key={session} opened={opened} task={task} setTask={setTask} checks={checks} setChecks={setChecks} makeHandoff={makeHandoff}
+      <ResumeEditor verification={verification} key={session} opened={opened} task={task} setTask={setTask} checks={checks} setChecks={setChecks} makeHandoff={makeHandoff}
         areas={opened.baseline ? taskAreas(opened.project.configuration) : []} />
     </div>}
   </section>;

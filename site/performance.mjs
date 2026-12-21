@@ -22,4 +22,4 @@ for(const t of c.templates)for(const config of t.configurations){
   maxZipMs=Math.max(maxZipMs,performance.now()-start);
 }
 console.log({platform:platform(),arch:arch(),cpu:cpus()[0].model,runtime:process.version,initialBytes,galleryBytes,maxZipMs});
-assert.ok(initialBytes<=500_000,'Initial JS exceeds 500 KB');
+assert.ok(initialBytes<480_000,'Initial JS must stay under 480 KB');

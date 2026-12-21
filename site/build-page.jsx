@@ -1,3 +1,4 @@
+import {Journey,HealthGuide} from './journey.jsx';
 import { CopyPrompt } from './copy-prompt.jsx';
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { starterPrompt } from '../catalog/prompt-guidance.mjs';
@@ -125,7 +126,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         requestAnimationFrame(() => document.getElementById('try-walkthrough')?.focus());
       }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
     </Suspense>}
-    <section className="configuration-steps" id="export-heading" tabIndex={-1} aria-label="Download and setup">
+    <Journey name={template.name} summary={configuration.id}/>
+    <section className="configuration-steps"  id="export-heading" tabIndex={-1} aria-label="Download and setup">
       <div className="configuration-controls">
         <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>{configurable ? 'Customize configuration' : 'Tech Stack'}</h3>
           <button type="button" className="text-button" aria-label="Copy configuration link" onClick={copyConfiguration}>Copy link</button></div>
@@ -169,7 +171,11 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </div>}
         {template.id === 'tracker' && <p className="note">Docker Compose requires Better Auth.</p>}
         {template.id === 'help-desk' && <p className="note">Docker Compose requires Article Q&A.</p>}
-        <div className="export-summary" aria-live="polite">
+        <details><summary>Before you download</summary>
+          <p>{template.description} Includes the selected configuration, source, setup guide and tests. Preview the file tree below.</p>
+          <p>{tasks.length} reviewed tasks travel as instructions. You still need to set up, run and verify the application.</p>
+        </details>
+        <div className="export-summary"  aria-live="polite">
           <strong>In your ZIP</strong>
           <span>{configuration.id}.zip</span>
           <span>{resolved.features.length ? resolved.features.map(f=>f.label).join(' + ') : moduleName(configuration.modules.deployment)}
@@ -203,6 +209,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       </div>
       <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />
       <StarterPrompt key={'prompt-'+configuration.id} resolved={resolved} />
+      <HealthGuide/>
       <SetupHelp key={'help-'+configuration.id} setup={setup} resolved={resolved} />
     </section>
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}

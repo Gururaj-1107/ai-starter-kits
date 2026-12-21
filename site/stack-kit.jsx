@@ -1,3 +1,4 @@
+import {Journey,HealthGuide,CommandSteps} from './journey.jsx';
 import {Sources} from './portable-review.jsx';
 import {stampKit,suggest} from './portable.mjs';
 import React, {useState} from 'react';
@@ -93,7 +94,8 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
         {kit.example && !kit.preview ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
       </figure>
     </div>
-    <section id="kit-options" className="configuration-steps kit-steps">
+    <Journey standalone name={kit.name} summary={kit.runtime}/>
+    <section id="kit-options"  className="configuration-steps kit-steps">
       <div className="configuration-controls">
         <h3>Download project</h3>
         <label>Project name<input maxLength={80} value={name} placeholder={kit.name} onChange={e=>setName(e.target.value)}/></label>
@@ -115,6 +117,10 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
         {files&&<Sources objective={task.slice(0,2).join(' ')} files={files} paths={paths} select={select} context={['FIRST_PROMPT.md','AGENTS.md','PROJECT.md','prompts/task-1.md'].map(path=>files.get(path)).join('\n')}/>}
         {source===false&&<button onClick={()=>{setSource(null);reload(retry+1)}}>Retry loading</button>}
         {error && <p role={source===null?'status':'alert'}>{error}</p>}
+        {files&&<details><summary>Before you download</summary>
+          <p>{files.size} files · {kit.stack} · {kit.storage}</p>
+          <p>Included · {kit.description}</p><p>Still to build · {task[0]}</p><p>Check · {task[1]}</p>
+        </details>}
         <div className="action-row download-actions">
           <button className="primary download" disabled={!files} onClick={download}>Download project ZIP</button>
         </div>
@@ -122,7 +128,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
         {files && <details><summary>Included files ({files.size})</summary><pre className="guide">{[...files.keys()].join('\n')}</pre></details>}
       </div>
       <div className="export-panel run-commands">
-        <h3>Run locally</h3>
+        <h3 id="kit-run">Run locally</h3>
         <p>Install <strong>{kit.runtime}</strong> and extract the ZIP. Open a terminal in the project folder.</p>
         {kit.runtime.startsWith('Python') && <label>Operating system<select value={win?'windows':'unix'} onChange={e=>selectOS(e.target.value==='windows')}>
           <option value="windows">Windows PowerShell</option><option value="unix">macOS or Linux</option>
@@ -132,15 +138,17 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
           <button onClick={()=>clipboard(steps)} aria-label="Copy commands">Copy</button>
           <span role="status">{copy.text===steps && copy.message}</span>
         </div>
+        <CommandSteps commands={steps}/>
         {kit.port ? <p>Open <code>http://127.0.0.1:{kit.port}/</code> in your browser. Stop with Ctrl+C.</p> : <p>Read the verification result in your terminal.</p>}
       </div>
+      <HealthGuide kit={kit} command={kit.runtime.startsWith('Python')?(win?'.venv\\Scripts\\python.exe verify.py':'.venv/bin/python verify.py'):'python verify.py'}/>
       <details className="kit-notes">
         <summary>Sample workflow and storage</summary>
         <p>{kit.sample}</p><p>{kit.design}</p>
         <p>Storage: {kit.storage}. Use PROJECT_MEMORY.md to resume in your editor. Reopen your folder or ZIP in Continue project to compare files and prepare your next task.</p>
       </details>
       <div className="starter-prompt">
-        <h3>Starter prompt</h3>
+        <h3 id="kit-prompt">Starter prompt</h3>
         <details onToggle={loadEstimate}>
           <summary>Compare estimated input tokens</summary>
           {estimate?<><p>Example for “{kit.tasks[0][0]}” using o200k_base. These are input sizes for the default example. Total agent usage depends on what the agent reads and generates.</p>

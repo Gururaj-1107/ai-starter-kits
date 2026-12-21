@@ -105,13 +105,20 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(kit.id==='queueforge'){
+  if(['bracketforge','queueforge'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
-    const binary=join(cwd,'queueforge'+(process.platform==='win32'?'.exe':''));
+    const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
     await serve(binary,[],cwd,async url=>{
       await page.goto(url);
+      if(kit.id==='bracketforge'){
+        for(const name of ['Create bracket','Advance Orbits','Advance Wolves','Advance Orbits']){
+          await page.getByRole('button',{name,exact:true}).click();
+        }
+        await page.getByText('Champion · Orbits').waitFor();
+        return;
+      }
       await page.getByText('Queue job').click();
       await page.getByText(/demo-1.*HELLO/).waitFor();
     });
@@ -136,7 +143,7 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch'].includes(kit.id)){
     if(process.platform==='win32'){
       run('cmd.exe','/d','/c','mvn.cmd','-q','package');
     }else{
@@ -145,6 +152,16 @@ async function verify(browser,origin,kit,cwd){
         run('mvn','-q','package');
         await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/'+kit.id+'-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
           await page.goto(url);
+          if(kit.id==='tracebatch'){
+            run('python','check.py',new URL(url).port);
+            await page.getByText('Register batch').click();
+            await page.getByText(/LOT-42.*Open/).waitFor();
+            await page.getByText('Record shipment').click();
+            await page.getByText(/City Store × 20/).waitFor();
+            await page.getByText('Simulate recall').click();
+            await page.getByText(/LOT-42.*Recalled/).waitFor();
+            return;
+          }
           if(kit.id==='returns'){
             run('python','check.py',new URL(url).port);
             await page.getByText('Request return').click();
@@ -184,6 +201,18 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['aquawatch','recalldeck'].includes(kit.id)){
+      for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        const water=kit.id==='aquawatch';
+        if(initial)for(const name of (water?['Import readings']:['Add card','Reveal answer','Remembered'])){
+          await page.getByRole('button',{name,exact:true}).click();
+        }
+        await page.getByText(water?/4 readings .* 1 flagged/:/1 reviews .* 1 remembered/).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['transit','campusgrid'].includes(kit.id)){
       const transit=kit.id==='transit';
       if(transit){
@@ -193,7 +222,16 @@ async function verify(browser,origin,kit,cwd){
         });
         await page.getByText('Progress, verification and presentation',{exact:true}).click();
         await page.getByLabel('Load verification.json').setInputFiles(join(cwd,'verification.json'));
-        await page.getByText(/Local checks .* Passed/).waitFor();
+        await page.getByRole('heading',{name:/Local checks .* Passed/}).waitFor();
+        await page.getByText('Remaining work planner',{exact:true}).click();
+        await page.getByLabel('Start from a suggested change').selectOption('0');
+        await page.getByLabel('Type of change').selectOption('Testing');
+        const plan=page.waitForEvent('download');
+        await page.getByText('Download reviewed work',{exact:true}).click();
+        const docs=unzipSync(await readFile(await (await plan).path()));
+        assert.match(strFromU8(docs['review/NEXT_TASK.md']),/Testing/);
+        assert.equal(JSON.parse(strFromU8(docs['review/VERIFICATION_REPORT.json'])).status,'Passed');
+        assert.ok(Object.keys(docs).every(path=>path.startsWith('review/')));
         await page.getByLabel('Design decisions').fill('Keep source private');
         await page.getByText('Save checkpoint',{exact:true}).click();
         await page.getByText('Checkpoint saved on this device.').waitFor();

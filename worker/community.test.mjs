@@ -86,6 +86,7 @@ async function setup(t, { legacy = false } = {}) {
     await applyMigration(db, '0012_submission_guide.sql');
     await applyMigration(db, '0013_review_history.sql');
     await applyMigration(db, '0014_template_reports.sql');
+    await applyMigration(db, '0015_community_retests.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
@@ -296,7 +297,20 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   assert.equal((await call(`/creators/${creator.id}`)).templates[0].version, '1.1.0');
   const expectedAsset = await db.prepare('SELECT sha256 FROM community_assets WHERE submission_id=? AND slot=?').bind(third, 'archive').first();
   assert.equal(expectedAsset.sha256, sha(updated));
+  const releases='/releases/'+listing.id;
+  const retest='/retests/'+second;
+  const evidence={sha256:sha(bytes),environment:'Linux',outcome:'passed'};
+  await post(retest,stranger,evidence,403);
+  await post(retest,reviewer,{...evidence,sha256:sha(updated)},409);
+  await post(retest,reviewer,evidence);
+  const revisions=(await call(releases)).releases;
+  assert.deepEqual(revisions.map(r=>r.version),['1.1.0','1.0.0']);
+  assert.equal(revisions[1].outcome,'passed');
+  assert.equal(revisions[0].outcome,null);
+  assert.deepEqual(Object.keys(revisions[1]).sort(),['current','environment','outcome','reviewedAt','revision','sha256','stack','testedAt','version']);
   await post(`/listings/${listing.id}/unlist`, reviewer);
+  await call(releases,{status:404});
+  await post(retest,reviewer,evidence,409);
   await call(`/templates/${listing.id}`, { status: 404 });
   await call(`/templates/${listing.id}/${second}/archive`, { status: 404 });
   await call(`/creators/${creator.id}`, { status: 404 });
@@ -350,6 +364,7 @@ test('the creator migration backfills separate public portfolios and paginates a
     await applyMigration(db, '0012_submission_guide.sql');
     await applyMigration(db, '0013_review_history.sql');
     await applyMigration(db, '0014_template_reports.sql');
+    await applyMigration(db, '0015_community_retests.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
