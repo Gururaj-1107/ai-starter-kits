@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SurveyLab</title>
+<style>
+body{font:17px/1.5 system-ui;margin:7vh auto;padding:0 5%;max-width:820px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:95%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}
+</style>
+<small>LOCAL WORKSPACE</small><h1>SurveyLab</h1><p>Compare group averages and rating counts. Imports replace the last survey. Use group,score with ratings from 1 to 5.</p><main><input type=file id="csv" accept=".csv" aria-label="Survey CSV"><button id="load">Import CSV</button><button id="example">Load sample</button><a href="/report" download="survey.json">Export report</a><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check the input and try again.');
+ return response;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+async function show(file){
+ const form=new FormData();
+ if(file)form.append('file',file);
+ const r=file?await fetch('/import',{method:'POST',body:form}):await request('/report');
+ const data=await r.json();
+ if(!r.ok){$('notice').textContent=data.detail;return}
+ $('notice').textContent=data.length+' groups';
+ $('rows').replaceChildren(...data.map(g=>{
+  const row=document.createElement('article');
+  row.textContent=g.group+' · Mean '+g.mean+' / 5 ('+g.count+' responses)';
+  const dist=document.createElement('p');
+  dist.textContent=[1,2,3,4,5].map(i=>i+'★ × '+(g.distribution[i]||0)).join('  •  ');
+  row.append(dist);return row;
+ }));
+}
+$('load').onclick=()=>{if($('csv').files.length)show($('csv').files[0]);else $('notice').textContent='Select a CSV first.'};
+$('example').onclick=()=>show(new File(['group,score\nDay,3\nDay,5\nNight,2'],'sample.csv'));
+show();
+</script></html>

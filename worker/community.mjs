@@ -16,7 +16,7 @@ const templateFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
   s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
   s.stack, s.guide, s.screenshot_count AS screenshotCount, s.quality_record AS qualityRecord`;
 const publicFields = `${templateFields}, c.id AS creatorId, c.name AS creatorName`;
-const projectFields = `${templateFields}, s.status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
+const projectFields = `${templateFields}, CASE WHEN s.rejected_at IS NOT NULL THEN 'rejected' ELSE s.status END AS status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
   (${currentlyPublic}) AS isPublic`;
 const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
 const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner_id`;
@@ -299,7 +299,8 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!action && method === 'GET') {
       const { ownerId, ...submission } = row;
       const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
-      return json({ submission: submissionDetail(submission, qualityReport), assets: results });
+      const {results:history}=await sql('SELECT outcome,note,created_at AS time FROM community_reviews WHERE submission_id=? ORDER BY id DESC LIMIT 20',id).all();
+      return json({ submission: submissionDetail(submission, qualityReport), assets: results, history });
     }
     if(action==='revise' && method==='POST' && row.ownerId===user.id){
       const updated=await sql(`UPDATE community_submissions SET status='draft',updated_at=?
@@ -332,6 +333,12 @@ export async function handleCommunity(request, env, user, signIn) {
           RETURNING status`, qualityRecord, id, id, id, decision.sha256).first();
         if (!updated) conflict();
         return json(updated);
+      }
+      if(decision.decision==='reject'){
+        const closed=await sql(`UPDATE community_submissions SET status='withdrawn',rejected_at=?,updated_at=?,reviewed_by=?,review_note=?
+          WHERE id=? AND status='pending' RETURNING id`,now,now,user.id,decision.note,id).first();
+        if(!closed)conflict();
+        return json({status:'rejected'});
       }
       const next = decision.decision === 'approve' ? 'published' : 'changes_requested';
       const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?,quality_record=?

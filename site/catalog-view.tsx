@@ -3,6 +3,7 @@ import { siteHref, routeHref } from './routes.mjs';
 import { ThumbnailRating } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
 import {StackMarks} from './stack-marks';
+import {fit} from './fit.mjs';
 import {kits} from '../kits/catalog.mjs';
 import './catalog-gallery.css';
 
@@ -177,14 +178,15 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     return {...entry,words};
   }),[entries]);
   const portable = kits.map(kit=>({...kit,metadata:{
-    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:[kit.id==='booking'?'Docker Compose':'No Docker required'],audience:audiences
+    domain:[kit.domain],workflow:[kit.workflow],stack:[kit.stack,...kit.stack.split(' / ')],deployment:[kit.runtime.includes('Docker')?'Docker Compose':'No Docker required'],audience:audiences
   }}));
   const other = portable.filter(kit=>{
     const terms=normalize([kit.name,kit.stack,kit.domain,kit.workflow,kit.genre,kit.runtime,kit.description,kit.keywords].join(' '));
-    return !ability && (!difficulty||difficulty==='Intermediate') && (!genre||genre===kit.genre)
+    const suitability=fit(brief,kit);
+    return suitability.allowed && (!ability || (ability==='favorites' && saved.includes(kit.id))) && (!difficulty||difficulty===(kit.runtime.includes('Docker')?'Team':'Intermediate')) && (!genre||genre===kit.genre)
       && query.every(term=>terms.some(word=>word.includes(term)))
       && facets.every(({key})=>!filters[key]||kit.metadata[key].includes(filters[key]))
-      && (!brief || search.trim() || kit.metadata.stack.includes(filters.stack) || normalize(brief).some(word=>kit.keywords.split(' ').includes(word)));
+      && (!brief || search.trim() || kit.metadata.stack.includes(filters.stack) || suitability.hits.length || suitability.constrained);
   });
   const results = annotated.flatMap(entry => {
     const {template,metadata,words} = entry;
@@ -193,14 +195,20 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
       || !query.every(term => words.includes(term))
       || (genre && template.discovery?.genre !== genre)
       || facets.some(({key}) => filters[key] && !metadata[key].includes(filters[key]))) return [];
-    const preset = catalogConfiguration(template, filters.deployment, ability, recommendedConfigurations[template.id]);
+    const suitability=fit(brief,template);
+    if((suitability.requireDocker&&filters.deployment&&filters.deployment!=='Docker Compose') || !suitability.allowed || (suitability.noDocker && filters.deployment==='Docker Compose'))return [];
+    const preset = catalogConfiguration(template, suitability.requireDocker?'Docker Compose':suitability.noDocker?'No Docker required':filters.deployment, ability, recommendedConfigurations[template.id]);
     return preset ? [{...entry, preset}] : [];
   });
   // Share the first page with standalone kits while keeping ranked brief matches first.
   const split = hasBrief
     ? results.filter(({ template }) => recommendedConfigurations[template.id]).length
-    : Math.max(0, pageSize - other.length);
+    : Math.max(pageSize / 2, pageSize - other.length);
   const combined = [...results.slice(0, split), ...other.map(kit => ({ kit })), ...results.slice(split)];
+  const itemOf=(entry: typeof combined[number])=>'kit' in entry?entry.kit:entry.template;
+  const rank=(entry: typeof combined[number])=>fit(brief,itemOf(entry)).score+('kit' in entry?0:recommendedConfigurations[entry.template.id]?6:0);
+  if(hasBrief)combined.sort((a,b)=>rank(b)-rank(a));
+  const best=hasBrief?combined.filter(entry=>rank(entry)>0).slice(0,3):[];
   const pageCount = Math.max(1, Math.ceil(combined.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
   const shown = combined.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
@@ -313,15 +321,29 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     {compared.length>0&&<section aria-label="Starter comparison" className="catalog-comparison">
       <h3>Compare starters ({compared.length}/3)</h3>
       <div>{compared.map(({starter:t,preset})=><article key={t.id}><strong>{t.name}</strong>
-        <p>{stackLabel(t.stack)}</p><p>{t.description}</p>
+        {preset==='standalone'?<>
+        <p>{t.stack}</p><p>{t.description}</p><p>{kits.find(k=>k.id===t.id)?.runtime} · Local operator</p>
+        <a onClick={navigate} href={routeHref('starter',{id:t.id})}>Open {t.name}</a>
+        </>:<><p>{stackLabel(t.stack)}</p><p>{t.description}</p>
         <p>{t.configurations.length} presets / {t.configurations.some(c=>!c.modules.auth.startsWith('no-auth'))?'Sign-in available':'No sign-in'}</p>
         <p>{[...new Set(t.configurations.flatMap(c=>c.features?.map(ref=>ref.split('@')[0])??[]))].join(', ')||'Base workflow'}</p>
         <p>Selected preset <code>{preset}</code></p>
-        <button className="secondary" onClick={()=>onSelect(preset)}>Open {t.name}</button>
+        <button className="secondary" onClick={()=>onSelect(preset)}>Open {t.name}</button></>}
         <button className="text-button" onClick={()=>setCompared(compared.filter(item=>item.starter.id!==t.id))}>Remove {t.name}</button>
       </article>)}</div>
     </section>}
     {children}
+    {best.length>0 && <section className="catalog-comparison" aria-label="Closest matches">
+      <h3>Closest matches</h3><div>{best.map(entry=>{
+        const item=itemOf(entry), match=fit(brief,item);
+        return <article key={item.id}><strong>{item.name}</strong><p>{item.description}</p>
+          <p>Matched on {match.hits.join(', ')||item.stack}</p>
+          {match.gaps.length>0&&<p>Check before building · {match.gaps.join(', ')}</p>}
+          <a href={routeHref('starter','kit' in entry?{id:item.id}:{id:item.id,preset:entry.preset.id})} onClick={navigate}>Review {item.name}</a>
+        </article>;
+      })}</div>
+    </section>}
+    {hasBrief && !combined.length && <p>Try removing one stack requirement or clearing the filters. No unsupported combination was selected.</p>}
     {hasBrief && !other.length && !top.size && <p className="catalog-gallery-feedback" role="status">No strong match. Select any starter to see what it includes.</p>}
     {results.length === 0 && !other.length && <p className="catalog-gallery-feedback" role="status">No starters match this search. Clear a filter or try a broader term.</p>}
     {filters.deployment==='No Docker required' && <p className="catalog-gallery-feedback">Showing local SQLite presets and standalone projects. PostgreSQL needs Docker for its bundled database, even with host Node.</p>}
@@ -336,13 +358,14 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
             href={routeHref('starter', { id: kit.id })} aria-label={'Details for ' + kit.name}
             aria-describedby={'summary-' + kit.id}>
             <span className="catalog-gallery-media" data-starter={kit.id}>
-              <span className="catalog-gallery-frame">{kit.example ? <span className="kit-result">
+              <span className="catalog-gallery-frame">{kit.example && !kit.preview ? <span className="kit-result">
                 <strong>{kit.workflow}</strong>
                 <span>{kit.example}</span>
               </span> : <img src={siteHref('previews/' + kit.id + '.webp')} alt="" loading="lazy" decoding="async" />}</span>
               <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
             </span>
             <span className="catalog-gallery-title">{kit.name}</span>
+            {best.includes(entry)&&<span className="catalog-gallery-matches">Recommended · {kit.workflow}</span>}
             <span className="sr-only" id={'summary-' + kit.id}>{kit.stack}. {kit.description}</span>
           </a>;
         }

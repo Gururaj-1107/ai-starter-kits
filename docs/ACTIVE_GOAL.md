@@ -1,3 +1,7 @@
+# Studio 6
+
+Read [the current verification handoff](context/2026-12-21-studio.md) and check branch status before resuming.
+
 # Cross-stack starters and contributor publishing
 
 Read the [December 18 handoff](context/2026-12-18-publication.md) first. Check PR #61 for the integrated result and keep live provider testing and publishing deferred.

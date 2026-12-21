@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SeatFlow</title>
+<style>
+body{font:17px/1.5 system-ui;margin:7vh auto;padding:0 5%;max-width:820px;background:#f5f5ef;color:#142741}h1{font-size:clamp(36px,7vw,66px);margin:0;letter-spacing:-.06em}main{background:white;padding:5%;border-radius:20px;box-shadow:0 14px 32px #1439510c}button,input,select,a{padding:10px;margin:4px;border-radius:9px;font:inherit;max-width:95%;border:1px solid #bac7cf}button,a{background:#144b50;color:white;cursor:pointer;text-decoration:none;display:inline-block}pre,output{display:block;white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #eee;padding:12px 0}small{color:#17665d;font-weight:bold}
+</style>
+<small>LOCAL WORKSPACE</small><h1>SeatFlow</h1><p>Single-operator desk · Select a seat to hold it for five minutes. Confirm or release the reservation.</p><main><div id="seats"></div><button id="refresh">Refresh availability</button><output id="notice" role="status"></output><section id="rows"></section></main>
+<script>
+const $=id=>document.getElementById(id);
+async function request(path,options){
+ const response=await fetch(path,options);
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Check the input and try again.');
+ return response;
+}
+window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
+
+function button(text,path,method){
+ const b=document.createElement('button');b.textContent=text;
+ b.onclick=async()=>{const r=await fetch(path,{method});$('notice').textContent=r.ok?'Updated':'Seat changed. Check availability.';refresh()};
+ return b;
+}
+let revision=0;
+async function refresh(){
+ const current=++revision;
+ const data=await (await request('/seats')).json();
+ if(current!==revision)return;
+ $('seats').replaceChildren();$('rows').replaceChildren();
+ for(const row of 'ABC'){
+  const group=document.createElement('div');
+  for(let n=1;n<=8;n++){
+   const seat=row+n;
+   const b=button(seat,'/seats/'+seat,'POST');
+   b.disabled=data.some(s=>s.seat===seat);
+   if(b.disabled)b.style.opacity=.35;
+   group.append(b);
+  }
+  $('seats').append(group);
+ }
+ for(const s of data){
+  const row=document.createElement('article'),path='/tickets/'+s.ticket;
+  row.textContent=s.seat+(s.confirmed?' · Confirmed':' · Held until '+new Date(s.expires).toLocaleTimeString());
+  if(!s.confirmed)row.append(button('Confirm',path,'PUT'));
+  row.append(button('Release',path,'DELETE'));$('rows').append(row);
+ }
+}
+$('refresh').onclick=refresh;refresh();setInterval(refresh,15000);
+</script></html>

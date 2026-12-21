@@ -1,3 +1,5 @@
+import {ContinueKit} from './portable-review.jsx';
+import {inspectKit} from './portable.mjs';
 import LogReview from './log-review.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { siteHref } from './routes.mjs';
@@ -62,6 +64,13 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       if (!folder && input.size > 16 * 1024 * 1024) throw new Error('Choose a ZIP smaller than 16 MiB.');
       const { files, skipped, title } = folder ? await inspectFolder(input)
         : { files: inspectArchive(new Uint8Array(await input.arrayBuffer())), skipped: [], title: input.name };
+      const standalone=await inspectKit(files);
+      if(id!==request.current)return;
+      if(standalone&&!standalone.legacy){
+        setSession(id);
+        setOpened({standalone,files,title,skipped});
+        return;
+      }
       let project = null;
       try { project = readProjectManifest(files); } catch { /* An ordinary project ZIP can still be inspected. */ }
       const known = project && configurationIds.has(project.configuration);
@@ -99,7 +108,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         const changed=new Set(reviewed.changes.map(c=>c.path));
         const touched=delivery?.tasks.filter(t=>taskAreas(project.configuration).some(a=>
           a.id===t.area&&[...a.sources,...a.tests].some(p=>changed.has(p))))??[];
-        setOpened({ ...reviewed,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped });
+        setOpened({ ...reviewed,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped });
       }
     } catch (error) {
       if (id === request.current) setError(error instanceof Error ? error.message : 'Unable to open the ZIP.');
@@ -132,7 +141,9 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
-    {opened && <div>
+    {opened?.standalone&&<><ContinueKit key={session} review={opened.standalone} files={opened.files}/>
+      {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
+    {opened && !opened.standalone?.changes && <div>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>

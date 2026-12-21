@@ -80,7 +80,7 @@ export default function StarterPage({catalog,id,initialPreset,prepare,navigate,m
  const t=catalog.templates.find(x=>x.id===id);
  const [preset,choose]=useState(t?.configurations.find(c=>c.id===initialPreset)?.id??t?.defaultConfiguration);
  const kit=kits.find(item=>item.id===id);
- if(kit)return <StackKit key={kit.id} kit={kit} navigate={navigate}/>;
+ if(kit)return <StackKit key={kit.id} kit={kit} navigate={navigate} {...{saved,setSaved,compared,setCompared}}/>;
  if(!t)return <section><h1 id="starter-heading" tabIndex={-1}>Starter unavailable</h1><a href={routeHref('catalog')} onClick={navigate}>Browse starters</a></section>;
  const favorite=saved.includes(id);
  const comparing=compared.some(item=>item.starter.id===id);

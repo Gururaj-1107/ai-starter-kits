@@ -258,3 +258,6 @@ Verified the responsive download card, repository panel, and existing submission
 ## Community and standalone integration
 
 The local Worker, isolated revision tests, focused browser checks and both catalog journeys including offline ZIP recovery passed. See the [December 18 handoff](context/2026-12-18-publication.md) and PR #61 for the current cross-platform results.
+
+## Studio 6
+See [cross-stack evidence and follow-up](context/2026-12-21-studio.md). Verify the final PR checks and browser version before sharing. The twelve portable ZIPs have a separate continuation path. Check the review history migration 0013 locally before any release.

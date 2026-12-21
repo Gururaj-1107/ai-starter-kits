@@ -1,17 +1,28 @@
+import {Sources} from './portable-review.jsx';
+import {stampKit,suggest} from './portable.mjs';
 import React, {useState} from 'react';
 import {StackSample} from './stack-sample.jsx';
 import {StackMarks} from './stack-marks';
 import license from '../LICENSE?raw';
 import {buildKit,commands,launch} from '../kits/export.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
-import {routeHref} from './routes.mjs';
+import {siteHref,routeHref} from './routes.mjs';
 import {ScreenshotPreview} from './screenshot-preview.jsx';
 import './catalog-gallery.css';
 import './setup-panel.css';
 
 const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java,xml,yaml,properties,sql,go,mod}',{query:'?raw',import:'default'});
 
-export default function StackKit({kit,navigate}){
+export default function StackKit({kit,navigate,saved,setSaved,compared,setCompared}){
+  const [retry,reload]=useState(0);
+  const [manual,select]=useState(null);
+  const favorite=saved.includes(kit.id);
+  const comparing=compared.some(item=>item.starter.id===kit.id);
+  function toggle(){
+    const next=favorite?saved.filter(id=>id!==kit.id):[...saved,kit.id];
+    setSaved(next);
+    try{localStorage.setItem('starter-favorites',JSON.stringify(next))}catch{say('Saved for this tab only.')}
+  }
   const [source,setSource]=useState(null);
   const [objective,setObjective]=useState('');
   React.useEffect(()=>{
@@ -23,15 +34,17 @@ export default function StackKit({kit,navigate}){
     Promise.all(entries).then(rows=>{if(active)setSource(Object.fromEntries(rows));})
       .catch(()=>{if(active)setSource(false);});
     return ()=>{active=false;};
-  },[kit.id]);
-  const read=path=>path==='LICENSE'?license:source[path];
+  },[kit.id,retry]);
+  const read=path=>path==='LICENSE'?license:source?.[path];
   const [name,setName]=useState('');
   const [win,selectOS]=useState(()=>!/Mac|Linux/.test(navigator.platform));
   const [index,selectTask]=useState(0);
   const [custom,setCustom]=useState(['','']);
   const [notice,say]=useState('');
   const [copy,setCopy]=useState({});
-  const task=kit.tasks[index]??[custom[0],custom[1],kit.tasks[0][2]];
+  const available=new Map(kit.files.map(p=>[p,read(kit.id+'/'+p)??'']));
+  const paths=manual??(kit.tasks[index]?.[2].split(', ')??suggest(available,custom.join(' ')));
+  const task=manual===null&&kit.tasks[index]?kit.tasks[index]:[...(kit.tasks[index]??custom).slice(0,2),paths.join(', ')||'Review the source list before editing. No file was inferred.'];
   const steps=commands(kit,win);
   const presentation = {
     screenshot: 'previews/' + kit.id + '.webp',
@@ -40,9 +53,9 @@ export default function StackKit({kit,navigate}){
   };
   let files,error;
   if(source===null)error='Loading source files...';else if(!source)error='Files unavailable. Reload to retry.';else try{files=buildKit(kit,read,name,task,objective);}catch(e){error=e.message;}
-  function download(){
+  async function download(){
     try{
-      downloadArchive(archiveProject(files),kit.id+'-starter.zip');
+      downloadArchive(archiveProject(await stampKit(kit,files)),kit.id+'-starter.zip');
       say('Download started. Extract the ZIP and open README.md.');
     }catch{say('Could not create the ZIP. Please reload and retry.');}
   }
@@ -57,10 +70,19 @@ export default function StackKit({kit,navigate}){
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>
         <div className="template-meta"><StackMarks stack={kit.stack}/></div>
         <p className="template-summary">{kit.description}</p>
+        <div className="action-row">
+          <button className="secondary" aria-pressed={favorite} onClick={toggle}>{favorite?'Remove favorite':'Favorite'}</button>
+          <button className="secondary" aria-pressed={comparing} disabled={!comparing&&compared.length>=3}
+           onClick={()=>setCompared(comparing?compared.filter(item=>item.starter.id!==kit.id):[...compared,{starter:kit,preset:'standalone'}])}>{comparing?'Remove comparison':'Compare'}</button>
+        </div>
+        <details><summary>Architecture and requirements</summary>
+          <p>{kit.design}</p><p>{kit.port?'Local browser':'Terminal'} → {kit.stack} → {kit.storage}</p>
+          <p>{kit.runtime} · Single operator · No account required</p>
+        </details>
         <StackSample id={kit.id} source={source}/>
       </div>
       <figure className="template-preview">
-        {kit.example ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
+        {kit.example && !kit.preview ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
       </figure>
     </div>
     <section id="kit-options" className="configuration-steps kit-steps">
@@ -70,17 +92,20 @@ export default function StackKit({kit,navigate}){
         <details>
           <summary>Project goal and next task (optional)</summary>
           <label className="project-name">Project objective<input maxLength={240} placeholder={kit.description} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
-          <label>One task for your AI agent<select value={index} onChange={e=>selectTask(Number(e.target.value))}>
+          <label>One task for your AI agent<select value={index} onChange={e=>{select(null);selectTask(Number(e.target.value))}}>
             {kit.tasks.map(([text],i)=><option key={text} value={i}>{text}</option>)}
             <option value={kit.tasks.length}>Write my own task</option>
           </select></label>
           {!kit.tasks[index]&&['Requested change','Acceptance check'].map((label,i)=><label key={label}>{label}
-            <input maxLength={450} value={custom[i]} onChange={e=>setCustom(custom.map((v,j)=>i===j?e.target.value:v))}/></label>)}
+            <input maxLength={450} value={custom[i]} onChange={e=>{select(null);setCustom(custom.map((v,j)=>i===j?e.target.value:v))}}/></label>)}
           {files && <>
             <details><summary>Preview PROJECT.md</summary><pre className="guide">{files.get('PROJECT.md')}</pre></details>
             <details><summary>Review the remaining task</summary><pre className="guide">{files.get('prompts/task-1.md')}</pre></details>
           </>}
         </details>
+        {!paths.length&&<p role="status">No clear file match. Review the source list before asking your agent.</p>}
+        {files&&<Sources files={files} paths={paths} select={select} context={['FIRST_PROMPT.md','AGENTS.md','PROJECT.md','prompts/task-1.md'].map(path=>files.get(path)).join('\n')}/>}
+        {source===false&&<button onClick={()=>{setSource(null);reload(retry+1)}}>Retry loading</button>}
         {error && <p role={source===null?'status':'alert'}>{error}</p>}
         <div className="action-row download-actions">
           <button className="primary download" disabled={!files} onClick={download}>Download project ZIP</button>
@@ -104,10 +129,11 @@ export default function StackKit({kit,navigate}){
       <details className="kit-notes">
         <summary>Sample workflow and storage</summary>
         <p>{kit.sample}</p><p>{kit.design}</p>
-        <p>Storage: {kit.storage}. Use PROJECT_MEMORY.md to resume in your editor. Studio import is available for React projects only.</p>
+        <p>Storage: {kit.storage}. Use PROJECT_MEMORY.md to resume in your editor. Reopen your folder or ZIP in Continue project to compare files and prepare your next task.</p>
       </details>
       <div className="starter-prompt">
         <h3>Starter prompt</h3>
+        <a href={siteHref('standalone-benchmark.json')}>Compare estimated input tokens</a>
         <p>{launch}</p>
         <div className="action-row">
           <button className="primary" disabled={!files} onClick={()=>clipboard(launch)}>Copy prompt</button>

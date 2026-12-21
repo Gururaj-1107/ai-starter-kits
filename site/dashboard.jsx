@@ -128,14 +128,14 @@ export default function Dashboard({catalog,prepare,onOpen,navigate}){
      </article>
    })}
    <section className="arc-block" id="favorites"><h2>Favorites</h2>
-    <p>Device / {localStars.join(', ')||'None'}</p>
+    <p>Device / {favorites().join(', ')||'None'}</p>
     <p>Cloud / {stars.items.join(', ')||'None'}</p>
     {stars.items.map(id=><div className="arc-actions" key={id}><a href={routeHref('starter',{id})} onClick={navigate}>{idToStarter.get(id)?.name||id}</a>
       {act('Remove from cloud',async()=>saveStars(await api('v1/favorites','PUT',{version:stars.version,items:stars.items.filter(s=>s!==id)})))}</div>)}
     {act('Merge both lists',async()=>{
       const merged=[...new Set([...localStars,...stars.items])];
       const saved=await api('v1/favorites','PUT',{version:stars.version,items:merged});
-      saveStars(saved);localStorage.setItem('starter-favorites',JSON.stringify(merged));window.dispatchEvent(new Event('favorites-updated'));
+      saveStars(saved);localStorage.setItem('starter-favorites',JSON.stringify([...new Set([...favorites().filter(id=>!idToStarter.has(id)),...merged])]));window.dispatchEvent(new Event('favorites-updated'));
     })}
    </section>
    <section className="arc-block"><h2>Local versions</h2>

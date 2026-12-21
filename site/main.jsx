@@ -1,3 +1,4 @@
+import {constrained} from './fit.mjs';
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 const kitCount=Object.keys(import.meta.glob('../kits/*/{app.py,ChargeQueue.java,pom.xml,go.mod}',{query:'?raw'})).length;
@@ -82,7 +83,7 @@ function App() {
   const [saved,setSaved]=useState(()=>{
     try {
       const value=JSON.parse(localStorage.getItem('starter-favorites')??'[]');
-      return Array.isArray(value)?value.filter(id=>catalog.templates.some(t=>t.id===id)):[];
+      return Array.isArray(value)?value.filter(id=>typeof id==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(id)):[];
     } catch {return [];}
   });
   React.useEffect(()=>{
@@ -436,9 +437,11 @@ function App() {
               placeholder="A campus help desk with searchable articles?" />
             <button type="submit" className="primary">Find starters <span aria-hidden="true">→</span></button>
             {submittedBrief && <div className="brief-results">
+              {constrained(submittedBrief) ? <button type="button" className="text-button" onClick={()=>{setBrief('');submitBrief('')}}>Clear stack requirements and brief</button> : <>
               <p role="status">{matchResult.blockers.length ? 'No tested configuration meets the required setup.' :
                 `${matchResult.suggestions.length} suggested ${matchResult.suggestions.length === 1 ? 'starter' : 'starters'}`}</p>
               <button type="button" className="text-button" onClick={() => go(routeHref('compare', catalogFilters.current))}>Compare matches and requirements</button>
+              </>}
             </div>}
           </form>
         </CatalogView>

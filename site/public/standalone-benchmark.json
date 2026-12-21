@@ -1,0 +1,102 @@
+{
+  "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. No agent execution.",
+  "median": 82.5,
+  "rows": [
+    {
+      "id": "logscope",
+      "scratch": 87,
+      "full": 1023,
+      "focused": 275,
+      "selected": 1023,
+      "reduction": 73
+    },
+    {
+      "id": "survey",
+      "scratch": 83,
+      "full": 1549,
+      "focused": 269,
+      "selected": 1549,
+      "reduction": 83
+    },
+    {
+      "id": "seatflow",
+      "scratch": 110,
+      "full": 2151,
+      "focused": 326,
+      "selected": 1268,
+      "reduction": 85
+    },
+    {
+      "id": "hooks",
+      "scratch": 98,
+      "full": 1465,
+      "focused": 277,
+      "selected": 925,
+      "reduction": 81
+    },
+    {
+      "id": "demand",
+      "scratch": 108,
+      "full": 1886,
+      "focused": 296,
+      "selected": 1004,
+      "reduction": 84
+    },
+    {
+      "id": "route",
+      "scratch": 113,
+      "full": 2594,
+      "focused": 294,
+      "selected": 1712,
+      "reduction": 89
+    },
+    {
+      "id": "forge",
+      "scratch": 132,
+      "full": 1790,
+      "focused": 321,
+      "selected": 1391,
+      "reduction": 82
+    },
+    {
+      "id": "booking",
+      "scratch": 113,
+      "full": 1908,
+      "focused": 335,
+      "selected": 1450,
+      "reduction": 82
+    },
+    {
+      "id": "reconcile",
+      "scratch": 114,
+      "full": 845,
+      "focused": 320,
+      "selected": 845,
+      "reduction": 62
+    },
+    {
+      "id": "verify",
+      "scratch": 110,
+      "full": 1328,
+      "focused": 307,
+      "selected": 1314,
+      "reduction": 77
+    },
+    {
+      "id": "solar",
+      "scratch": 123,
+      "full": 3216,
+      "focused": 328,
+      "selected": 3216,
+      "reduction": 90
+    },
+    {
+      "id": "charge",
+      "scratch": 151,
+      "full": 2883,
+      "focused": 356,
+      "selected": 2883,
+      "reduction": 88
+    }
+  ]
+}
