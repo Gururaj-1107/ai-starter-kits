@@ -1,7 +1,7 @@
 {
   "sectionMedian": 56.5,
   "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.",
-  "median": 84.5,
+  "median": 85,
   "rows": [
     {
       "id": "transit",
@@ -86,12 +86,12 @@
     {
       "id": "datalens",
       "scratch": 140,
-      "full": 2189,
+      "full": 2348,
       "focused": 350,
-      "selected": 2189,
-      "sections": 1023,
-      "sectionReduction": 53,
-      "reduction": 84
+      "selected": 2348,
+      "sections": 1026,
+      "sectionReduction": 56,
+      "reduction": 85
     },
     {
       "id": "captionflow",

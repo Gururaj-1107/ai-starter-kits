@@ -39,6 +39,12 @@ by('file').onchange=()=>run(async()=>{
  if(f.size>100000)throw Error('Choose a CSV below 100 KB.');
  by('csv').value=await f.text();
 });
-document.querySelector('form').onsubmit=e=>{e.preventDefault();run(async()=>render(await api('/profile',{csv:by('csv').value})))};
-run(async()=>render(await api('/profile')));
+let latest=0;
+async function load(payload){
+ const ticket=++latest;
+ const data=await api('/profile',payload);
+ if(ticket===latest)render(data);
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(()=>load({csv:by('csv').value}))};
+run(()=>load());
 </script></body></html>

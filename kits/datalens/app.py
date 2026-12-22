@@ -1,4 +1,5 @@
 import os
+from threading import Lock
 import csv
 import io
 import json
@@ -12,6 +13,8 @@ from pydantic import BaseModel, Field
 
 app = FastAPI()
 DB = 'profiles.duckdb'
+# The local server has one process and multiple FastAPI request threads.
+profile_lock = Lock()
 
 
 class Upload(BaseModel):
@@ -40,7 +43,7 @@ def profile(text):
 
 def history(text=None, db=None):
     report = profile(text) if text is not None else None
-    with duckdb.connect(db or DB) as conn:
+    with profile_lock, duckdb.connect(db or DB) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, body VARCHAR)")
         conn.begin()
         previous = conn.execute("SELECT body FROM reports WHERE id=1").fetchone()
