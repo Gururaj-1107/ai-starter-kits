@@ -59,7 +59,11 @@ for(const [id,topics] of Object.entries(scenarios)){
 }
 assert.ok(cases.length>=300);
 cases.push(...read('tests/studio8-briefs.txt').trim().split('\n'));
-assert.ok(cases.length>=400);
+const originalCount=cases.length;
+const additional=read('tests/studio9-briefs.txt').trim().split('\n');
+assert.equal(new Set(additional).size,96);
+cases.push(...additional);
+assert.ok(cases.length>=500);
 const misses=[];
 for(const row of cases){
  const [id,brief]=row.split('|');
@@ -68,14 +72,18 @@ for(const row of cases){
  const ranked=[...preferred,...catalog.templates.filter(t=>!preferred.includes(t)),...kits].map(t=>({id:t.id,...fit(brief,t)}))
   .filter(t=>t.allowed&&(t.score||preferred.some(x=>x.id===t.id))).map(t=>({...t,score:t.score+(preferred.some(x=>x.id===t.id)?12:0)}))
   .sort((a,b)=>b.score-a.score).slice(0,3);
- if(!ranked.some(t=>t.id===id))misses.push(id);
+ if(!ranked.some(t=>t.id===id)){misses.push(id);if(process.env.SHOW_MISSES)console.log('Miss',row,ranked.map(t=>t.id))};
 }
 console.log('Top three',cases.length-misses.length,'/',cases.length,misses);
-assert.ok(misses.length<=cases.length*.05);
+assert.equal(originalCount,404);
+assert.ok(misses.length<=cases.length*.01);
+for(const query of ['Rust without Docker','Python without Python','Java with Docker without Docker','Ruby or PHP']){
+ assert.equal([...catalog.templates,...kits].filter(k=>fit(query,k).allowed).length,0,query);
+}
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
-const anchors={aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+const anchors={datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
  logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
  route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
 const missing=[];
@@ -86,7 +94,7 @@ for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
- for(const release of ['6.0','7.0']){
+ for(const release of ['6.0','7.0','8.0']){
   const prior=new Map(folder);
   const info=JSON.parse(folder.get('STARTER_BASELINE.json'));
   prior.set('STARTER_BASELINE.json',JSON.stringify({...info,release}));
@@ -153,6 +161,6 @@ const report={sectionMedian,scope:'o200k_base input only. Scratch is a short spe
 const path='site/public/standalone-benchmark.json';
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(report,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),report);
-console.log({median,sectionMedian});console.log({missing});assert.ok(missing.length<=kits.length*.05);assert.ok(sectionMedian>=50);
+console.log({median,sectionMedian});console.log({missing});assert.deepEqual(missing,[]);assert.ok(sectionMedian>=55);
 assert.ok(median>=70);
 assert.equal(original.length,12);

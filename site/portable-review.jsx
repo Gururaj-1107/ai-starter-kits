@@ -3,7 +3,7 @@ import React,{useState,useEffect} from 'react';
 import {eligible,suggest,followup} from './portable.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
 
-export function Sources({files,paths,select,context,objective=context}){
+export function Sources({files,paths,select,context,objective=context,changed=[],previous}){
  const [active,setActive]=useState(false);
  const [limit,setLimit]=useState(4000);
  const [count,setCount]=useState(null);
@@ -29,7 +29,7 @@ export function Sources({files,paths,select,context,objective=context}){
    <label>Input budget<select value={limit} onChange={e=>setLimit(Number(e.target.value))}>
     {[2000,4000,8000].map(n=><option key={n}>{n}</option>)}</select></label>
    <p role="status">{count===null?'Estimating…':count<0?'Estimate unavailable. Check file sizes before sharing.':count+' estimated input tokens'+(count>limit?' · Over budget. Review selected files. Nothing was dropped.':'')}</p>
- {active&&<SectionPicker files={files} paths={paths} task={objective} context={context} limit={limit}/>}
+ {active&&<SectionPicker previous={previous} changed={changed} files={files} paths={paths} task={objective} context={context} limit={limit}/>}
  </details>
 }
 

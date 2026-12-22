@@ -301,6 +301,20 @@ export async function handleCommunity(request, env, user, signIn) {
       if(!result)conflict();
       return json({recorded:true});
     }
+    if(path==='/contributor-summary'&&method==='GET'){
+      const offset=pageOffset(url);
+      const {results}=await sql(`SELECT s.id,s.title,s.version,s.stack,s.updated_at AS updatedAt,
+        CASE WHEN s.rejected_at IS NOT NULL THEN 'rejected' ELSE s.status END AS status,
+        (${currentlyPublic}) AS current, t.outcome, t.tested_at AS testedAt,
+        (SELECT COUNT(*) FROM community_reports r WHERE r.submission_id=s.id AND r.resolved_at IS NULL) AS unresolved
+        ${joined}
+        LEFT JOIN community_assets a ON a.submission_id=s.id AND a.slot='archive'
+        LEFT JOIN community_retests t ON t.submission_id=s.id AND t.digest=a.sha256
+        WHERE l.owner_id=? ORDER BY s.updated_at DESC,s.id LIMIT 13 OFFSET ?`,user.id,offset).all();
+      return json({items:results.slice(0,12).map(row=>({...row,stack:JSON.parse(row.stack),
+        current:Boolean(row.current),needsRetest:row.status==='published'&&row.outcome!=='passed'})),
+        next:results.length>12&&offset+12<=500?offset+12:null});
+    }
     if (path === '/reports' && method === 'POST') {
       const data=await readJson(request,z.strictObject({
         revision:z.string().regex(idPattern),category:z.enum(['setup','workflow','documentation','other']),

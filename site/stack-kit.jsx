@@ -85,7 +85,8 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
            onClick={()=>setCompared(comparing?compared.filter(item=>item.starter.id!==kit.id):[...compared,{starter:kit,preset:'standalone'}])}>{comparing?'Remove comparison':'Compare'}</button>
         </div>
         <details><summary>Architecture and requirements</summary>
-          <p>{kit.design}</p><p>{kit.port?'Local browser':'Terminal'} → {kit.stack} → {kit.storage}</p>
+          <p>{kit.design}</p><p>Included workflow · {kit.workflow}</p>
+          <p>Suggested additions · {kit.tasks.map(t=>t[0]).join(' · ')}</p><p>{kit.port?'Local browser':'Terminal'} → {kit.stack} → {kit.storage}</p>
           <p>{kit.runtime} · Single operator · No account required</p>
         </details>
         <StackSample id={kit.id} source={source}/>
@@ -98,6 +99,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
     <section id="kit-options"  className="configuration-steps kit-steps">
       <div className="configuration-controls">
         <h3>Download project</h3>
+        <p>Use the sample as it is or customize one task below. The ZIP includes your source, setup instructions and AI handoff.</p>
         <label>Project name<input maxLength={80} value={name} placeholder={kit.name} onChange={e=>setName(e.target.value)}/></label>
         <details>
           <summary>Project goal and next task (optional)</summary>

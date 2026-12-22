@@ -18,3 +18,11 @@
 .health-guide summary{cursor:pointer;font-weight:600}
 .health-guide pre{max-height:300px;overflow:auto;max-width:100%}
 .health-guide button{margin:4px 8px 4px 0}
+
+.studio-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.studio-links a{display:flex;align-items:center;min-height:44px;padding:.5rem .85rem;border:1px solid var(--line);border-radius:2rem;background:var(--surface);color:var(--text);font-weight:600;text-decoration:none}
+.studio-links a:is(:hover,:focus-visible){background:var(--accent-soft);color:var(--accent)}
+[id^=studio-]{scroll-margin-top:7rem}
+#studio-changes details{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#studio-changes fieldset,.health-guide input,.health-guide fieldset{min-width:0;max-width:100%}
+@media(max-width:480px){.health-guide{padding:12px}.health-guide button{max-width:100%;white-space:normal}}

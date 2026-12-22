@@ -1,0 +1,96 @@
+datalens|Find duplicate rows in a CSV and tally missing columns
+datalens|Profile tabular datasets with DuckDB and FastAPI
+datalens|Compare CSV headers across uploads
+datalens|Show null counts and missing values in a spreadsheet
+captionflow|Repair overlapping subtitle cues for a workshop
+captionflow|Convert WebVTT to SRT in Python
+captionflow|Check caption timestamps before exporting a video
+captionflow|Search subtitles and edit their timing offline
+flagdock|Switch feature flags by environment
+flagdock|Gradual rollout percentages with a Go server
+flagdock|Decide which users see an experiment using stable cohorts
+flagdock|Feature toggle history without Docker
+reservestock|Prevent overselling with simultaneous stock holds
+reservestock|Reserve inventory with PostgreSQL in Java
+reservestock|Cancel a temporary equipment reservation
+reservestock|Restore stock when a quantity hold expires
+solar|Estimate photovoltaic yield from a rooftop array
+solar|Compare solar panel targets with daily generation
+solar|Report solar kWh shortfalls by plant
+solar|Plot output for solar energy sites
+forge|Reorder PDF pages for a scholarship application
+forge|Join PDF files and export a single document
+forge|Extract a page range from a PDF offline
+forge|Rearrange scanned pages in a PDF
+transit|Schedule bus departures past midnight
+transit|Summarize GTFS stop times for a railway station
+transit|Calculate transit route frequency by stop
+transit|Read a GTFS timetable with DuckDB
+campusgrid|Avoid teacher conflicts when assigning class periods
+campusgrid|Solve a timetable for classrooms with capacity constraints
+campusgrid|Keep a class in a locked slot while scheduling teachers
+campusgrid|Generate a weekly timetable in Python
+returns|Approve a retail return before refunding a customer
+returns|Return merchandise and restock it using Java
+returns|Manage product returns and refunds
+returns|Decide whether to reject a refund
+queueforge|Retry a failed background job in Go
+queueforge|Retry queue with increasing backoff
+queueforge|Enqueue jobs and track worker failures
+queueforge|Manage queued jobs locally
+aquawatch|Find water consumption spikes for meters
+aquawatch|Daily litres by water meter
+aquawatch|Compare water readings for potential leaks
+aquawatch|Plot household water use in Python
+recalldeck|Study vocabulary using spaced repetition
+recalldeck|Review flashcards again tomorrow
+recalldeck|Schedule revision cards based on recall
+recalldeck|Memorize a deck of language cards
+bracketforge|Seed an esports tournament
+bracketforge|Advance winners through a knockout bracket
+bracketforge|Generate sports playoff rounds with Go
+bracketforge|Elimination matches to decide a champion
+tracebatch|Follow a supplier lot through shipments
+tracebatch|Block shipments after a product recall
+tracebatch|Track recalled batches to store destinations
+tracebatch|Trace a food batch using PostgreSQL
+survey|Summarize anonymous survey responses
+survey|Compare satisfaction ratings by cohort
+survey|Analyze a questionnaire with FastAPI
+survey|Inspect a survey rating distribution
+logscope|Group service logs by severity
+logscope|Compare timeout patterns from server logs
+logscope|Find errors in application logs using Streamlit
+logscope|Filter log records by service name
+demand|Forecast inventory demand from sales
+demand|Predict the next week of sales
+demand|Build a sales forecast in Python
+demand|Estimate demand across products
+route|Optimize vehicle routes under capacity constraints
+route|Map a delivery fleet route in Python
+route|Calculate efficient vehicle routing for multiple stops
+route|Plan a delivery route with limited vehicles
+reconcile|Match bank statements with ledger entries
+reconcile|Reconcile transactions and highlight differences
+reconcile|Show missing ledger records during reconciliation
+reconcile|Compare bank transactions in Python
+seatflow|Reserve a seat for a concert
+seatflow|Release an expired theatre seat hold
+seatflow|Choose available seats at a venue
+seatflow|Confirm concert seat reservations in Java
+booking|Inspection booking slots at a workshop
+booking|Reserve an inspection appointment and cancel it
+booking|Show open inspection slots by date
+booking|Check in for an inspection using Java
+charge|Assign EV drivers to charging stations
+charge|Queue electric vehicles while chargers are occupied
+charge|Issue a charging queue ticket
+charge|Simulate an EV station in Java without Docker
+hooks|Replay a webhook delivery locally
+hooks|Collect incoming webhook payloads
+hooks|Inspect webhook events in Go
+hooks|Receive callbacks and replay events
+verify|Check an artifact manifest for missing files
+verify|Compare release checksums before distribution
+verify|Verify artifact integrity from a Go CLI
+verify|Report unexpected files using a checksum manifest

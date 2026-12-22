@@ -7,7 +7,7 @@ export const pageHeadings = {
   open: 'open-project-heading', saved: 'saved-heading', login: 'login-heading', docs: 'docs-title', community: 'community-title', demo: 'demo-heading',
 };
 
-const navigation = [['catalog', 'Catalog'], ['community', 'Community'], ['docs', 'Documentation']];
+const navigation = [['catalog', 'Browse starters'], ['plan','Start a project'], ['open','Continue project'], ['community', 'Community'], ['docs', 'Documentation']];
 
 import {useIdentity,logout} from './session';
 export function SiteHeader({ page, navigate }) {

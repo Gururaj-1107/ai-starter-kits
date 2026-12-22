@@ -1,3 +1,4 @@
+import {ignored,source as coveredSource} from './coverage.mjs';
 import { isSafeProjectPath } from './schema.mjs';
 import {projectDocs} from './project-docs.mjs';
 import { createHandoff } from './handoff.mjs';
@@ -148,7 +149,7 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
       : `# ${item.key}=${item.default ?? item.placeholder ?? ''}`,
   ]);
   add('.env.example', `${envLines.join('\n')}\n`);
-  add('verify.mjs',source('catalog/verify.mjs'));
+  add('verify.mjs',source('catalog/verify.mjs').replace('__IGNORED__',()=>String(ignored)).replace('__SOURCE__',()=>String(coveredSource)));
   add('doctor.mjs',source('catalog/doctor.mjs').replace('/*REMEDIES*/{}',json(fixes).trim()));
   const setup = ['## Run locally', '', 'Use Node ' + pkg.engines.node + '.', ''];
   if (authenticated) setup.push('Copy `.env.example` to `.env` and set `BETTER_AUTH_SECRET` to a fresh random value of at least 32 characters.',

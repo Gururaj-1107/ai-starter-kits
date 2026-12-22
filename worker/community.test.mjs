@@ -264,6 +264,13 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post('/reports',stranger,issue,409);
   assert.equal((await call('/reports',{session:stranger})).reports.length,0);
   const [report]=(await call('/reports',{session:owner})).reports;
+  const summary='/contributor-summary';
+  await call(summary,{status:401});
+  await call(summary+'?offset=-1',{session:owner,status:400});
+  assert.deepEqual((await call(summary,{session:stranger})).items,[]);
+  const mine=(await call(summary,{session:owner})).items;
+  assert.ok(mine.some(x=>x.unresolved===1&&x.needsRetest));
+  assert.ok(mine.every(x=>!('ownerId' in x)&&!('note' in x)));
   assert.equal(report.note,issue.note);
   assert.equal(report.reporter,undefined);
   await post('/reports/'+report.id+'/resolve',stranger,{},403);
@@ -303,6 +310,9 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await post(retest,stranger,evidence,403);
   await post(retest,reviewer,{...evidence,sha256:sha(updated)},409);
   await post(retest,reviewer,evidence);
+  const tested=(await call(summary,{session:owner})).items.find(x=>x.id===second);
+  assert.equal(tested.unresolved,0);
+  assert.equal(tested.needsRetest,false);
   const revisions=(await call(releases)).releases;
   assert.deepEqual(revisions.map(r=>r.version),['1.1.0','1.0.0']);
   assert.equal(revisions[1].outcome,'passed');
@@ -640,7 +650,7 @@ test('repository preview disables direct uploads and checks maintainer roles',{t
  assert.equal(await page.locator('input[type=file]').count(),0);
  assert.equal((await page.request.get(preview.origin+'/api/v1/community/repositories?view=queue')).status(),403);
  assert.equal((await page.request.post(preview.origin+'/api/v1/community/submissions',{data:{}})).status(),404);
- assert.equal(await page.locator('header a[href$="/open/"]').count(),0);
+ assert.equal(await page.locator('header a[href$="/open/"]').count(),1);
  // Exercise the author controls without posting a real commit to GitHub.
  const listing={id:'fixture',repo:'sample/portfolio',creator:'creator',sha:'a'.repeat(40),
    revision:2,status:'published',requests:3,data:{title:'Portfolio',domain:'Design',screenshot:'preview.png'}};

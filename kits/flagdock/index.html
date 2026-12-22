@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlagDock</title>
+<style>
+*{box-sizing:border-box}body{--ink:#1840a2;background:#e9f0ff;font:16px/1.5 system-ui;color:#17212b;margin:auto;max-width:1020px;padding:4vw}header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);border-bottom:1px solid #26364833;padding-bottom:15px}header b{font-size:1.22rem;letter-spacing:-.06em}small{font:700 .7rem monospace;text-transform:uppercase;letter-spacing:.09em}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.08;margin: .65em 0 .5em}h2{font-size:1.25rem;letter-spacing:-.03em;margin-top:0}form,article{background:white;border-radius:18px;padding:clamp(14px,3vw,28px);border:1px solid #16252a19;margin-bottom:14px;min-width:0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}input,textarea,select,button{font:inherit;border-radius:9px;border:1px solid #abb8c5;padding:10px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 14px;background:#fafbfc}button{background:var(--ink);font-weight:600;color:white;border-color:transparent;cursor:pointer;margin:4px 4px 4px 0}label{font-size:.9rem;font-weight:600}p,output{overflow-wrap:anywhere;white-space:pre-wrap}output{display:block;background:#e9f0ff;border-left:4px solid var(--ink);border-radius:4px;padding:12px;margin-bottom:12px}output:empty{display:none}#error{color:#a11032;font-weight:bold}button:hover{filter:brightness(1.18)}@media(max-width:670px){section{display:block}}
+</style></head>
+<body><header><b>FlagDock</b><small>Release controls</small></header><main><h1>Roll out a feature.</h1><p id="error" role="alert"></p>
+<section><form><label>Flag key<input id="key" value="new_search" required pattern="[a-z][a-z0-9_\-]{0,39}"></label><label>Environment<select id="env"><option>test</option><option>production</option></select></label><label>Rollout percentage<input id="percent" type="number" min="0" max="100" value="100" required></label><button>Save rollout</button></form>
+<article><label>Sample user ID<input id="user" value="guest-01" maxlength="60"></label><button id="check">Evaluate flag</button><output id="result"></output><h2>Recent changes</h2><p id="history"></p></article></section>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function api(url,payload){
+ const response=await fetch(url,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!response.ok)throw Error('Check the values and try again. Request failed ('+response.status+').');
+ return response.json();
+}
+function run(action){
+ by('error').textContent='';
+ Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
+}
+async function evaluate(){
+ const query=new URLSearchParams({name:by('key').value,env:by('env').value,user:by('user').value});
+ const data=await api('/flags?'+query);
+ by('result').textContent=by('user').value+' · '+(data.enabled?'Enabled':'Disabled');
+ by('history').textContent=data.history?.join('\n')||'No rollout yet';
+}
+by('check').onclick=by('env').onchange=()=>run(evaluate);
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ await api('/flags',{name:by('key').value,env:by('env').value,percent:Number(by('percent').value)});
+ await evaluate();
+})};
+run(evaluate);
+</script></body></html>

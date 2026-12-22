@@ -25,8 +25,8 @@
       ],
       "auto": 1313,
       "manualTokens": 453,
-      "full": 15229,
-      "reduction": 91
+      "full": 15467,
+      "reduction": 92
     },
     {
       "id": "tracker-local-kanban",
@@ -49,7 +49,7 @@
       ],
       "auto": 1291,
       "manualTokens": 457,
-      "full": 15233,
+      "full": 15471,
       "reduction": 92
     },
     {
@@ -73,7 +73,7 @@
       ],
       "auto": 1319,
       "manualTokens": 459,
-      "full": 15235,
+      "full": 15473,
       "reduction": 91
     },
     {
@@ -97,7 +97,7 @@
       ],
       "auto": 1425,
       "manualTokens": 554,
-      "full": 11722,
+      "full": 11960,
       "reduction": 88
     },
     {
@@ -121,7 +121,7 @@
       ],
       "auto": 1676,
       "manualTokens": 551,
-      "full": 11721,
+      "full": 11959,
       "reduction": 86
     },
     {
@@ -145,7 +145,7 @@
       ],
       "auto": 1407,
       "manualTokens": 558,
-      "full": 11726,
+      "full": 11964,
       "reduction": 88
     },
     {
@@ -169,7 +169,7 @@
       ],
       "auto": 1431,
       "manualTokens": 560,
-      "full": 11728,
+      "full": 11966,
       "reduction": 88
     },
     {
@@ -193,7 +193,7 @@
       ],
       "auto": 1404,
       "manualTokens": 555,
-      "full": 11725,
+      "full": 11963,
       "reduction": 88
     },
     {
@@ -217,7 +217,7 @@
       ],
       "auto": 1555,
       "manualTokens": 557,
-      "full": 11727,
+      "full": 11965,
       "reduction": 87
     },
     {
@@ -241,7 +241,7 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 15706,
+      "full": 15944,
       "reduction": 92
     },
     {
@@ -265,7 +265,7 @@
       ],
       "auto": 1315,
       "manualTokens": 469,
-      "full": 15710,
+      "full": 15948,
       "reduction": 92
     },
     {
@@ -289,7 +289,7 @@
       ],
       "auto": 1317,
       "manualTokens": 471,
-      "full": 15712,
+      "full": 15950,
       "reduction": 92
     },
     {
@@ -313,7 +313,7 @@
       ],
       "auto": 1557,
       "manualTokens": 585,
-      "full": 16049,
+      "full": 16287,
       "reduction": 90
     },
     {
@@ -337,7 +337,7 @@
       ],
       "auto": 1412,
       "manualTokens": 589,
-      "full": 16053,
+      "full": 16291,
       "reduction": 91
     },
     {
@@ -361,7 +361,7 @@
       ],
       "auto": 1563,
       "manualTokens": 591,
-      "full": 16055,
+      "full": 16293,
       "reduction": 90
     },
     {
@@ -385,8 +385,8 @@
       ],
       "auto": 1665,
       "manualTokens": 540,
-      "full": 12233,
-      "reduction": 86
+      "full": 12471,
+      "reduction": 87
     },
     {
       "id": "csv-review-local",
@@ -409,7 +409,7 @@
       ],
       "auto": 1393,
       "manualTokens": 544,
-      "full": 12237,
+      "full": 12475,
       "reduction": 89
     },
     {
@@ -433,8 +433,8 @@
       ],
       "auto": 1547,
       "manualTokens": 546,
-      "full": 12239,
-      "reduction": 87
+      "full": 12477,
+      "reduction": 88
     },
     {
       "id": "reading-library-local",
@@ -457,8 +457,8 @@
       ],
       "auto": 1493,
       "manualTokens": 570,
-      "full": 11939,
-      "reduction": 87
+      "full": 12177,
+      "reduction": 88
     },
     {
       "id": "reading-library-local",
@@ -481,7 +481,7 @@
       ],
       "auto": 1475,
       "manualTokens": 574,
-      "full": 11943,
+      "full": 12181,
       "reduction": 88
     },
     {
@@ -505,8 +505,8 @@
       ],
       "auto": 1499,
       "manualTokens": 576,
-      "full": 11945,
-      "reduction": 87
+      "full": 12183,
+      "reduction": 88
     },
     {
       "id": "reading-library-local-filters",
@@ -529,7 +529,7 @@
       ],
       "auto": 1554,
       "manualTokens": 582,
-      "full": 15480,
+      "full": 15718,
       "reduction": 90
     },
     {
@@ -553,8 +553,8 @@
       ],
       "auto": 1487,
       "manualTokens": 586,
-      "full": 15484,
-      "reduction": 90
+      "full": 15722,
+      "reduction": 91
     },
     {
       "id": "reading-library-local-filters",
@@ -577,7 +577,7 @@
       ],
       "auto": 1560,
       "manualTokens": 588,
-      "full": 15486,
+      "full": 15724,
       "reduction": 90
     },
     {
@@ -601,7 +601,7 @@
       ],
       "auto": 1514,
       "manualTokens": 542,
-      "full": 12209,
+      "full": 12447,
       "reduction": 88
     },
     {
@@ -625,7 +625,7 @@
       ],
       "auto": 1447,
       "manualTokens": 546,
-      "full": 12213,
+      "full": 12451,
       "reduction": 88
     },
     {
@@ -649,7 +649,7 @@
       ],
       "auto": 1520,
       "manualTokens": 548,
-      "full": 12215,
+      "full": 12453,
       "reduction": 88
     },
     {
@@ -673,7 +673,7 @@
       ],
       "auto": 1205,
       "manualTokens": 552,
-      "full": 12122,
+      "full": 12360,
       "reduction": 90
     },
     {
@@ -697,7 +697,7 @@
       ],
       "auto": 1498,
       "manualTokens": 526,
-      "full": 12122,
+      "full": 12360,
       "reduction": 88
     },
     {
@@ -721,7 +721,7 @@
       ],
       "auto": 1457,
       "manualTokens": 556,
-      "full": 12126,
+      "full": 12364,
       "reduction": 88
     },
     {
@@ -745,7 +745,7 @@
       ],
       "auto": 1211,
       "manualTokens": 558,
-      "full": 12128,
+      "full": 12366,
       "reduction": 90
     },
     {
@@ -769,7 +769,7 @@
       ],
       "auto": 1431,
       "manualTokens": 530,
-      "full": 12126,
+      "full": 12364,
       "reduction": 88
     },
     {
@@ -793,7 +793,7 @@
       ],
       "auto": 1504,
       "manualTokens": 532,
-      "full": 12128,
+      "full": 12366,
       "reduction": 88
     },
     {
@@ -817,7 +817,7 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 15603,
+      "full": 15841,
       "reduction": 96
     },
     {
@@ -841,7 +841,7 @@
       ],
       "auto": 1056,
       "manualTokens": 155,
-      "full": 15607,
+      "full": 15845,
       "reduction": 93
     },
     {
@@ -865,7 +865,7 @@
       ],
       "auto": 593,
       "manualTokens": 157,
-      "full": 15609,
+      "full": 15847,
       "reduction": 96
     },
     {
@@ -889,7 +889,7 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 15996,
+      "full": 16234,
       "reduction": 93
     },
     {
@@ -913,8 +913,8 @@
       ],
       "auto": 1369,
       "manualTokens": 468,
-      "full": 16000,
-      "reduction": 91
+      "full": 16238,
+      "reduction": 92
     },
     {
       "id": "grant-tracker-local-calendar-activity",
@@ -937,7 +937,7 @@
       ],
       "auto": 1121,
       "manualTokens": 470,
-      "full": 16002,
+      "full": 16240,
       "reduction": 93
     },
     {
@@ -961,7 +961,7 @@
       ],
       "auto": 1387,
       "manualTokens": 535,
-      "full": 12548,
+      "full": 12786,
       "reduction": 89
     },
     {
@@ -985,7 +985,7 @@
       ],
       "auto": 1489,
       "manualTokens": 517,
-      "full": 12546,
+      "full": 12784,
       "reduction": 88
     },
     {
@@ -1009,7 +1009,7 @@
       ],
       "auto": 1369,
       "manualTokens": 539,
-      "full": 12552,
+      "full": 12790,
       "reduction": 89
     },
     {
@@ -1033,7 +1033,7 @@
       ],
       "auto": 1393,
       "manualTokens": 541,
-      "full": 12554,
+      "full": 12792,
       "reduction": 89
     },
     {
@@ -1057,7 +1057,7 @@
       ],
       "auto": 1351,
       "manualTokens": 521,
-      "full": 12550,
+      "full": 12788,
       "reduction": 89
     },
     {
@@ -1081,7 +1081,7 @@
       ],
       "auto": 1495,
       "manualTokens": 523,
-      "full": 12552,
+      "full": 12790,
       "reduction": 88
     },
     {
@@ -1105,7 +1105,7 @@
       ],
       "auto": 1399,
       "manualTokens": 547,
-      "full": 12932,
+      "full": 13170,
       "reduction": 89
     },
     {
@@ -1129,8 +1129,8 @@
       ],
       "auto": 1381,
       "manualTokens": 551,
-      "full": 12936,
-      "reduction": 89
+      "full": 13174,
+      "reduction": 90
     },
     {
       "id": "dataset-labeling-local",
@@ -1153,7 +1153,7 @@
       ],
       "auto": 1405,
       "manualTokens": 553,
-      "full": 12938,
+      "full": 13176,
       "reduction": 89
     },
     {
@@ -1177,7 +1177,7 @@
       ],
       "auto": 1461,
       "manualTokens": 563,
-      "full": 13355,
+      "full": 13593,
       "reduction": 89
     },
     {
@@ -1201,7 +1201,7 @@
       ],
       "auto": 1443,
       "manualTokens": 567,
-      "full": 13359,
+      "full": 13597,
       "reduction": 89
     },
     {
@@ -1225,7 +1225,7 @@
       ],
       "auto": 1467,
       "manualTokens": 569,
-      "full": 13361,
+      "full": 13599,
       "reduction": 89
     },
     {
@@ -1249,8 +1249,8 @@
       ],
       "auto": 1520,
       "manualTokens": 548,
-      "full": 13175,
-      "reduction": 88
+      "full": 13413,
+      "reduction": 89
     },
     {
       "id": "public-changelog-local",
@@ -1273,7 +1273,7 @@
       ],
       "auto": 1428,
       "manualTokens": 552,
-      "full": 13179,
+      "full": 13417,
       "reduction": 89
     },
     {
@@ -1297,8 +1297,8 @@
       ],
       "auto": 1526,
       "manualTokens": 554,
-      "full": 13181,
-      "reduction": 88
+      "full": 13419,
+      "reduction": 89
     },
     {
       "id": "hackathon-team-local",
@@ -1321,7 +1321,7 @@
       ],
       "auto": 1498,
       "manualTokens": 526,
-      "full": 13278,
+      "full": 13516,
       "reduction": 89
     },
     {
@@ -1345,8 +1345,8 @@
       ],
       "auto": 1406,
       "manualTokens": 530,
-      "full": 13282,
-      "reduction": 89
+      "full": 13520,
+      "reduction": 90
     },
     {
       "id": "hackathon-team-local",
@@ -1369,7 +1369,7 @@
       ],
       "auto": 1504,
       "manualTokens": 532,
-      "full": 13284,
+      "full": 13522,
       "reduction": 89
     },
     {
@@ -1393,7 +1393,7 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 16813,
+      "full": 17051,
       "reduction": 92
     },
     {
@@ -1417,7 +1417,7 @@
       ],
       "auto": 1289,
       "manualTokens": 413,
-      "full": 16817,
+      "full": 17055,
       "reduction": 92
     },
     {
@@ -1441,7 +1441,7 @@
       ],
       "auto": 1285,
       "manualTokens": 415,
-      "full": 16819,
+      "full": 17057,
       "reduction": 92
     },
     {
@@ -1465,7 +1465,7 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 16856,
+      "full": 17094,
       "reduction": 92
     },
     {
@@ -1489,7 +1489,7 @@
       ],
       "auto": 1330,
       "manualTokens": 454,
-      "full": 16860,
+      "full": 17098,
       "reduction": 92
     },
     {
@@ -1513,7 +1513,7 @@
       ],
       "auto": 1328,
       "manualTokens": 456,
-      "full": 16862,
+      "full": 17100,
       "reduction": 92
     },
     {
@@ -1537,7 +1537,7 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 17195,
+      "full": 17433,
       "reduction": 93
     },
     {
@@ -1561,7 +1561,7 @@
       ],
       "auto": 1288,
       "manualTokens": 412,
-      "full": 17199,
+      "full": 17437,
       "reduction": 93
     },
     {
@@ -1585,7 +1585,7 @@
       ],
       "auto": 1196,
       "manualTokens": 414,
-      "full": 17201,
+      "full": 17439,
       "reduction": 93
     },
     {
@@ -1609,7 +1609,7 @@
       ],
       "auto": 1325,
       "manualTokens": 513,
-      "full": 12980,
+      "full": 13218,
       "reduction": 90
     },
     {
@@ -1633,8 +1633,8 @@
       ],
       "auto": 1379,
       "manualTokens": 967,
-      "full": 12979,
-      "reduction": 89
+      "full": 13217,
+      "reduction": 90
     },
     {
       "id": "incident-status-local",
@@ -1657,7 +1657,7 @@
       ],
       "auto": 1393,
       "manualTokens": 517,
-      "full": 12984,
+      "full": 13222,
       "reduction": 89
     },
     {
@@ -1681,7 +1681,7 @@
       ],
       "auto": 1331,
       "manualTokens": 519,
-      "full": 12986,
+      "full": 13224,
       "reduction": 90
     },
     {
@@ -1705,8 +1705,8 @@
       ],
       "auto": 1383,
       "manualTokens": 971,
-      "full": 12983,
-      "reduction": 89
+      "full": 13221,
+      "reduction": 90
     },
     {
       "id": "incident-status-local",
@@ -1729,8 +1729,8 @@
       ],
       "auto": 1385,
       "manualTokens": 973,
-      "full": 12985,
-      "reduction": 89
+      "full": 13223,
+      "reduction": 90
     },
     {
       "id": "equipment-lending-docker-auth",
@@ -1753,7 +1753,7 @@
       ],
       "auto": 645,
       "manualTokens": 236,
-      "full": 23668,
+      "full": 23906,
       "reduction": 97
     },
     {
@@ -1780,7 +1780,7 @@
       ],
       "auto": 1357,
       "manualTokens": 240,
-      "full": 23672,
+      "full": 23910,
       "reduction": 94
     },
     {
@@ -1804,7 +1804,7 @@
       ],
       "auto": 651,
       "manualTokens": 242,
-      "full": 23674,
+      "full": 23912,
       "reduction": 97
     },
     {
@@ -1828,7 +1828,7 @@
       ],
       "auto": 1387,
       "manualTokens": 976,
-      "full": 23407,
+      "full": 23645,
       "reduction": 94
     },
     {
@@ -1857,7 +1857,7 @@
       ],
       "auto": 1358,
       "manualTokens": 980,
-      "full": 23411,
+      "full": 23649,
       "reduction": 94
     },
     {
@@ -1881,7 +1881,7 @@
       ],
       "auto": 1393,
       "manualTokens": 982,
-      "full": 23413,
+      "full": 23651,
       "reduction": 94
     },
     {
@@ -1905,7 +1905,7 @@
       ],
       "auto": 1496,
       "manualTokens": 524,
-      "full": 13040,
+      "full": 13278,
       "reduction": 89
     },
     {
@@ -1929,7 +1929,7 @@
       ],
       "auto": 1404,
       "manualTokens": 528,
-      "full": 13044,
+      "full": 13282,
       "reduction": 89
     },
     {
@@ -1953,8 +1953,8 @@
       ],
       "auto": 1502,
       "manualTokens": 530,
-      "full": 13046,
-      "reduction": 88
+      "full": 13284,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -1977,8 +1977,8 @@
       ],
       "auto": 1496,
       "manualTokens": 524,
-      "full": 12922,
-      "reduction": 88
+      "full": 13160,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -2001,7 +2001,7 @@
       ],
       "auto": 1424,
       "manualTokens": 526,
-      "full": 12922,
+      "full": 13160,
       "reduction": 89
     },
     {
@@ -2025,7 +2025,7 @@
       ],
       "auto": 1404,
       "manualTokens": 528,
-      "full": 12926,
+      "full": 13164,
       "reduction": 89
     },
     {
@@ -2049,8 +2049,8 @@
       ],
       "auto": 1502,
       "manualTokens": 530,
-      "full": 12928,
-      "reduction": 88
+      "full": 13166,
+      "reduction": 89
     },
     {
       "id": "experiment-tracker-local",
@@ -2073,7 +2073,7 @@
       ],
       "auto": 1406,
       "manualTokens": 530,
-      "full": 12926,
+      "full": 13164,
       "reduction": 89
     },
     {
@@ -2097,7 +2097,7 @@
       ],
       "auto": 1430,
       "manualTokens": 532,
-      "full": 12928,
+      "full": 13166,
       "reduction": 89
     },
     {
@@ -2121,7 +2121,7 @@
       ],
       "auto": 1167,
       "manualTokens": 1004,
-      "full": 23982,
+      "full": 24220,
       "reduction": 95
     },
     {
@@ -2148,7 +2148,7 @@
       ],
       "auto": 1374,
       "manualTokens": 1008,
-      "full": 23986,
+      "full": 24224,
       "reduction": 94
     },
     {
@@ -2172,7 +2172,7 @@
       ],
       "auto": 1173,
       "manualTokens": 1010,
-      "full": 23988,
+      "full": 24226,
       "reduction": 95
     },
     {
@@ -2196,7 +2196,7 @@
       ],
       "auto": 720,
       "manualTokens": 655,
-      "full": 23702,
+      "full": 23940,
       "reduction": 97
     },
     {
@@ -2225,7 +2225,7 @@
       ],
       "auto": 1358,
       "manualTokens": 659,
-      "full": 23706,
+      "full": 23944,
       "reduction": 94
     },
     {
@@ -2249,7 +2249,7 @@
       ],
       "auto": 726,
       "manualTokens": 661,
-      "full": 23708,
+      "full": 23946,
       "reduction": 97
     },
     {
@@ -2273,7 +2273,7 @@
       ],
       "auto": 1079,
       "manualTokens": 488,
-      "full": 27313,
+      "full": 27551,
       "reduction": 96
     },
     {
@@ -2300,7 +2300,7 @@
       ],
       "auto": 1371,
       "manualTokens": 492,
-      "full": 27317,
+      "full": 27555,
       "reduction": 95
     },
     {
@@ -2324,7 +2324,7 @@
       ],
       "auto": 1085,
       "manualTokens": 494,
-      "full": 27319,
+      "full": 27557,
       "reduction": 96
     },
     {
@@ -2348,7 +2348,7 @@
       ],
       "auto": 1471,
       "manualTokens": 499,
-      "full": 13358,
+      "full": 13596,
       "reduction": 89
     },
     {
@@ -2372,7 +2372,7 @@
       ],
       "auto": 1435,
       "manualTokens": 537,
-      "full": 13357,
+      "full": 13595,
       "reduction": 89
     },
     {
@@ -2396,7 +2396,7 @@
       ],
       "auto": 1472,
       "manualTokens": 500,
-      "full": 13359,
+      "full": 13597,
       "reduction": 89
     },
     {
@@ -2420,7 +2420,7 @@
       ],
       "auto": 1379,
       "manualTokens": 503,
-      "full": 13362,
+      "full": 13600,
       "reduction": 90
     },
     {
@@ -2444,7 +2444,7 @@
       ],
       "auto": 1477,
       "manualTokens": 505,
-      "full": 13364,
+      "full": 13602,
       "reduction": 89
     },
     {
@@ -2468,8 +2468,8 @@
       ],
       "auto": 1417,
       "manualTokens": 541,
-      "full": 13361,
-      "reduction": 89
+      "full": 13599,
+      "reduction": 90
     },
     {
       "id": "practice-local",
@@ -2492,7 +2492,7 @@
       ],
       "auto": 1441,
       "manualTokens": 543,
-      "full": 13363,
+      "full": 13601,
       "reduction": 89
     },
     {
@@ -2516,7 +2516,7 @@
       ],
       "auto": 1380,
       "manualTokens": 504,
-      "full": 13363,
+      "full": 13601,
       "reduction": 90
     },
     {
@@ -2540,7 +2540,7 @@
       ],
       "auto": 1478,
       "manualTokens": 506,
-      "full": 13365,
+      "full": 13603,
       "reduction": 89
     },
     {
@@ -2564,7 +2564,7 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 16898,
+      "full": 17136,
       "reduction": 92
     },
     {
@@ -2588,7 +2588,7 @@
       ],
       "auto": 1297,
       "manualTokens": 421,
-      "full": 16902,
+      "full": 17140,
       "reduction": 92
     },
     {
@@ -2612,7 +2612,7 @@
       ],
       "auto": 1299,
       "manualTokens": 423,
-      "full": 16904,
+      "full": 17142,
       "reduction": 92
     },
     {
@@ -2636,7 +2636,7 @@
       ],
       "auto": 1442,
       "manualTokens": 544,
-      "full": 13378,
+      "full": 13616,
       "reduction": 89
     },
     {
@@ -2660,7 +2660,7 @@
       ],
       "auto": 1493,
       "manualTokens": 521,
-      "full": 13377,
+      "full": 13615,
       "reduction": 89
     },
     {
@@ -2684,8 +2684,8 @@
       ],
       "auto": 1419,
       "manualTokens": 1007,
-      "full": 13377,
-      "reduction": 89
+      "full": 13615,
+      "reduction": 90
     },
     {
       "id": "construction-local",
@@ -2708,8 +2708,8 @@
       ],
       "auto": 1424,
       "manualTokens": 548,
-      "full": 13382,
-      "reduction": 89
+      "full": 13620,
+      "reduction": 90
     },
     {
       "id": "construction-local",
@@ -2732,7 +2732,7 @@
       ],
       "auto": 1448,
       "manualTokens": 550,
-      "full": 13384,
+      "full": 13622,
       "reduction": 89
     },
     {
@@ -2756,7 +2756,7 @@
       ],
       "auto": 1401,
       "manualTokens": 525,
-      "full": 13381,
+      "full": 13619,
       "reduction": 90
     },
     {
@@ -2780,7 +2780,7 @@
       ],
       "auto": 1499,
       "manualTokens": 527,
-      "full": 13383,
+      "full": 13621,
       "reduction": 89
     },
     {
@@ -2804,8 +2804,8 @@
       ],
       "auto": 1423,
       "manualTokens": 1011,
-      "full": 13381,
-      "reduction": 89
+      "full": 13619,
+      "reduction": 90
     },
     {
       "id": "construction-local",
@@ -2828,8 +2828,8 @@
       ],
       "auto": 1425,
       "manualTokens": 1013,
-      "full": 13383,
-      "reduction": 89
+      "full": 13621,
+      "reduction": 90
     },
     {
       "id": "recruitment-docker-auth",
@@ -2852,7 +2852,7 @@
       ],
       "auto": 694,
       "manualTokens": 267,
-      "full": 24179,
+      "full": 24417,
       "reduction": 97
     },
     {
@@ -2879,7 +2879,7 @@
       ],
       "auto": 1357,
       "manualTokens": 271,
-      "full": 24183,
+      "full": 24421,
       "reduction": 94
     },
     {
@@ -2903,7 +2903,7 @@
       ],
       "auto": 700,
       "manualTokens": 273,
-      "full": 24185,
+      "full": 24423,
       "reduction": 97
     },
     {
@@ -2927,7 +2927,7 @@
       ],
       "auto": 1397,
       "manualTokens": 582,
-      "full": 27792,
+      "full": 28030,
       "reduction": 95
     },
     {
@@ -2951,7 +2951,7 @@
       ],
       "auto": 1424,
       "manualTokens": 586,
-      "full": 27796,
+      "full": 28034,
       "reduction": 95
     },
     {
@@ -2975,7 +2975,7 @@
       ],
       "auto": 1403,
       "manualTokens": 588,
-      "full": 27798,
+      "full": 28036,
       "reduction": 95
     },
     {
@@ -2999,7 +2999,7 @@
       ],
       "auto": 705,
       "manualTokens": 275,
-      "full": 24237,
+      "full": 24475,
       "reduction": 97
     },
     {
@@ -3023,7 +3023,7 @@
       ],
       "auto": 1137,
       "manualTokens": 974,
-      "full": 24238,
+      "full": 24476,
       "reduction": 95
     },
     {
@@ -3050,7 +3050,7 @@
       ],
       "auto": 1356,
       "manualTokens": 279,
-      "full": 24241,
+      "full": 24479,
       "reduction": 94
     },
     {
@@ -3074,7 +3074,7 @@
       ],
       "auto": 711,
       "manualTokens": 281,
-      "full": 24243,
+      "full": 24481,
       "reduction": 97
     },
     {
@@ -3101,7 +3101,7 @@
       ],
       "auto": 1373,
       "manualTokens": 978,
-      "full": 24242,
+      "full": 24480,
       "reduction": 94
     },
     {
@@ -3125,7 +3125,7 @@
       ],
       "auto": 1143,
       "manualTokens": 980,
-      "full": 24244,
+      "full": 24482,
       "reduction": 95
     },
     {
@@ -3149,7 +3149,7 @@
       ],
       "auto": 1275,
       "manualTokens": 446,
-      "full": 24024,
+      "full": 24262,
       "reduction": 95
     },
     {
@@ -3173,7 +3173,7 @@
       ],
       "auto": 1288,
       "manualTokens": 450,
-      "full": 24028,
+      "full": 24266,
       "reduction": 95
     },
     {
@@ -3197,7 +3197,7 @@
       ],
       "auto": 1281,
       "manualTokens": 452,
-      "full": 24030,
+      "full": 24268,
       "reduction": 95
     },
     {
@@ -3221,7 +3221,7 @@
       ],
       "auto": 1064,
       "manualTokens": 901,
-      "full": 24081,
+      "full": 24319,
       "reduction": 96
     },
     {
@@ -3245,8 +3245,8 @@
       ],
       "auto": 1326,
       "manualTokens": 905,
-      "full": 24085,
-      "reduction": 94
+      "full": 24323,
+      "reduction": 95
     },
     {
       "id": "freelance-docker-auth",
@@ -3269,7 +3269,7 @@
       ],
       "auto": 1070,
       "manualTokens": 907,
-      "full": 24087,
+      "full": 24325,
       "reduction": 96
     },
     {
@@ -3293,7 +3293,7 @@
       ],
       "auto": 819,
       "manualTokens": 376,
-      "full": 24044,
+      "full": 24282,
       "reduction": 97
     },
     {
@@ -3320,7 +3320,7 @@
       ],
       "auto": 1356,
       "manualTokens": 380,
-      "full": 24048,
+      "full": 24286,
       "reduction": 94
     },
     {
@@ -3344,7 +3344,7 @@
       ],
       "auto": 825,
       "manualTokens": 382,
-      "full": 24050,
+      "full": 24288,
       "reduction": 97
     },
     {
@@ -3368,7 +3368,7 @@
       ],
       "auto": 1312,
       "manualTokens": 502,
-      "full": 24128,
+      "full": 24366,
       "reduction": 95
     },
     {
@@ -3392,7 +3392,7 @@
       ],
       "auto": 1344,
       "manualTokens": 506,
-      "full": 24132,
+      "full": 24370,
       "reduction": 94
     },
     {
@@ -3416,7 +3416,7 @@
       ],
       "auto": 1318,
       "manualTokens": 508,
-      "full": 24134,
+      "full": 24372,
       "reduction": 95
     },
     {
@@ -3440,7 +3440,7 @@
       ],
       "auto": 1436,
       "manualTokens": 538,
-      "full": 12805,
+      "full": 13043,
       "reduction": 89
     },
     {
@@ -3464,7 +3464,7 @@
       ],
       "auto": 1506,
       "manualTokens": 534,
-      "full": 12803,
+      "full": 13041,
       "reduction": 88
     },
     {
@@ -3488,7 +3488,7 @@
       ],
       "auto": 1435,
       "manualTokens": 537,
-      "full": 12804,
+      "full": 13042,
       "reduction": 89
     },
     {
@@ -3512,7 +3512,7 @@
       ],
       "auto": 1418,
       "manualTokens": 542,
-      "full": 12809,
+      "full": 13047,
       "reduction": 89
     },
     {
@@ -3536,7 +3536,7 @@
       ],
       "auto": 1442,
       "manualTokens": 544,
-      "full": 12811,
+      "full": 13049,
       "reduction": 89
     },
     {
@@ -3560,7 +3560,7 @@
       ],
       "auto": 1414,
       "manualTokens": 538,
-      "full": 12807,
+      "full": 13045,
       "reduction": 89
     },
     {
@@ -3584,7 +3584,7 @@
       ],
       "auto": 1512,
       "manualTokens": 540,
-      "full": 12809,
+      "full": 13047,
       "reduction": 88
     },
     {
@@ -3608,7 +3608,7 @@
       ],
       "auto": 1417,
       "manualTokens": 541,
-      "full": 12808,
+      "full": 13046,
       "reduction": 89
     },
     {
@@ -3632,7 +3632,7 @@
       ],
       "auto": 1441,
       "manualTokens": 543,
-      "full": 12810,
+      "full": 13048,
       "reduction": 89
     }
   ]

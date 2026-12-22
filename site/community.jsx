@@ -240,6 +240,34 @@ function bookmarks(){
  return [];
 }
 
+function Maintenance(){
+ const [page,set]=useState(null),[status,say]=useState('');
+ const [offset,move]=useState(0);
+ useEffect(()=>{
+  let active=true;
+  say('Checking releases…');
+  api('/contributor-summary?offset='+offset).then(result=>{
+   if(active){set(result);say('')}
+  }).catch(()=>{if(active)say('Summary unavailable. Open a submission below to review it.')});
+  return ()=>{active=false};
+ },[offset]);
+ return <section aria-label="Revision maintenance">
+   <h3>Revision maintenance</h3>
+   <p role="status">{status}</p>
+   {!status&&page&&<>
+    {page.items.length===0&&<p>Your first submission will appear here.</p>}
+    {page.items.map(item=><details key={item.id}>
+      <summary>{item.title} · v{item.version} · {item.current?'Current release':item.status} · {item.unresolved} unresolved {item.needsRetest?'· Retest needed':''}</summary>
+      <p>{item.stack.join(' / ')} · Updated {new Date(item.updatedAt).toLocaleDateString()}</p>
+      <p>{item.outcome?'Reviewer result · '+item.outcome+' on '+new Date(item.testedAt).toLocaleDateString():'No matching review run.'}</p>
+      <p>{item.unresolved?'Check reports above and address the feedback. ':''}{item.current?'Choose Submit update below to send a replacement through maintainer review.':'Select the submission below for its review history.'}</p>
+    </details>)}
+    {offset>0&&<button className="secondary" onClick={()=>move(offset-12)}>Previous revisions</button>}
+    {page.next!==null&&<button className="secondary" onClick={()=>move(page.next)}>More revisions</button>}
+   </>}
+ </section>
+}
+
 function Reports({reviewer}){
  const [reports,set]=useState([]),[status,say]=useState('');
  async function load(id){
@@ -649,7 +677,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         <ProjectForm key={detail?.submission.id ?? 'new'} update={detail?.submission} busy={busy} onUpload={send} />
       </>}
       {panel==='mine'&&<section className="health-guide">
-        <h2>Contributor dashboard</h2>
+        <h2>Contributor dashboard</h2><Maintenance/>
         <p>{items.filter(i=>i.isPublic).length} current releases · {items.filter(i=>i.status==='changes_requested').length} revisions need attention</p>
         {items.filter(i=>i.status==='changes_requested').map(i=><p key={i.id}>{i.title} · {i.reviewNote||'Open the submission for feedback.'}</p>)}
         <p>Review reports above and select a project to update its ZIP or respond to feedback.</p>

@@ -11,3 +11,5 @@ The catalog-3ed0689.json fingerprint inventory is the 85-preset tree before inte
 The e2c0d61 inventory preserves all 113 configurations before Studio 4 extended the shared role and workflow test files.
 
 The ec75754 inventory preserves 118 configurations from Studio 4 before the role and harness additions in Studio 5.
+
+The 49 additional fingerprints from 1c08944 cover the remaining Studio 8 configurations after excluding IDs already present in historical snapshots. Compose with normalized LF sources before changing verification.

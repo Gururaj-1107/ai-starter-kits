@@ -1,8 +1,10 @@
 # Starter Kits
 
+Browse 98 starters, download a working project and review your next AI-assisted change locally. [Studio 9 walkthrough](docs/context/studio9-review.md) covers project comparison, verification and task handoffs.
+
 ## Python and Java starters
 
-Search the catalog for DuckDB or Java 17. Solar Yield Lab imports daily photovoltaic measurements into DuckDB and renders target comparisons in Flask. Charge Queue uses the JDK HTTP server and a locally persisted waiting list. Both ZIPs include a sample workflow, tests, setup commands and a customizable AI task. They run locally for one operator. Studio import, module mixing and hosted drafts apply to the React collection.
+Search the catalog for DuckDB or Java 17. Solar Yield Lab imports daily photovoltaic measurements into DuckDB and renders target comparisons in Flask. Charge Queue uses the JDK HTTP server and a locally persisted waiting list. Both ZIPs include a sample workflow, tests, setup commands and a customizable AI task. They run locally for one operator. Continue Project accepts both collections. Module mixing and hosted drafts apply to the React collection.
 
 After building the site, run node site/stack-check.mjs with Python 3.13 in an activated virtual environment, JDK 17 and Chrome. This installs the Python starter requirements in that environment. Use --capture to refresh screenshots from the synthetic workflow.
 

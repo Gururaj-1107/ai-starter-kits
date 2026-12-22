@@ -1,3 +1,5 @@
+import {mismatches} from './coverage.mjs';
+import {inventory} from './task-review.mjs';
 import {z} from 'zod';
 import {sha256} from './project-version.mjs';
 import {eligible} from './portable.mjs';
@@ -5,7 +7,7 @@ import {eligible} from './portable.mjs';
 const note=z.string().max(800);
 const digest=z.string().regex(/^[a-f0-9]{64}$/);
 export const checkpoint=z.strictObject({
- version:z.literal(1),key:z.string().min(1).max(120),time:z.number().int().nonnegative(),
+ version:z.literal(1),hashes:inventory.optional(),key:z.string().min(1).max(120),time:z.number().int().nonnegative(),
  name:z.string().min(1).max(80),fingerprint:digest,progress:note,decisions:note,issues:note,next:note,
  mode:z.enum(['Hackathon','Academic','Portfolio']),hours:z.enum(['6','12','24','48']),
  team:note,verification:z.enum(['Unverified','Failed','Passed','Stale','Invalid'])
@@ -19,18 +21,22 @@ export async function fingerprint(files){
 
 export async function readChecks(kit,files,bytes){
  if(!kit||!bytes)return 'Unverified';
- if(bytes.length>32000)throw Error('Report too large.');
+ if(bytes.length>131072)throw Error('Report too large.');
  const report=z.strictObject({
-  version:z.literal(2),kit:z.literal(kit.id),hashes:z.record(z.string(),digest),
+  version:z.union([z.literal(2),z.literal(3)]),kit:z.literal(kit.id),hashes:z.record(z.string(),digest),
   checks:z.array(z.strictObject({name:z.string(),passed:z.boolean()})).min(1)
  }).parse(JSON.parse(new TextDecoder().decode(bytes)));
  const expected=kit.test.split('\n').filter(cmd=>!cmd.startsWith('docker '));
  if(report.checks.some((x,i)=>x.name!==expected[i]))throw Error('Unexpected checks.');
 
+ if(report.version===3){
+  if((await mismatches(files,report.hashes)).length)return 'Stale';
+ }else{
  for(const path of kit.files){
   if(!files.has(path)||await sha256(files.get(path))!==report.hashes[path])return 'Stale';
  }
  if(eligible(files).some(path=>!kit.files.includes(path)))return 'Stale';
+ }
  if(report.checks.some(x=>!x.passed))return 'Failed';
  return report.checks.length===expected.length?'Passed':'Unverified';
 }

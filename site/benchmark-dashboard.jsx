@@ -62,7 +62,7 @@ export default function Dashboard(){
     <ContextReport/>
     <section className="arc-block">
       <h2>Compare reported agent usage</h2>
-      <p>Run the same task from scratch, with a starter, with its focused handoff and with a resumed handoff. Include all turns, retries and prior work toward the task in each total. Keep model, tools, environment and checks fixed.</p>
+      <p>Run the same task from scratch, with a starter, with its focused handoff with a resumed handoff and with a failed check followed by repair. Use the same failure scenario for every repair run. Legacy four-mode groups still work separately. Include all turns, retries and prior work toward the task in each total. Keep model, tools, environment and checks fixed.</p>
       <p>Use one row per mode and one shared ID per group. Enter true for passed checks. Input includes cached tokens. Leave cached blank if unknown. Use whole numbers and omit commas inside fields. Use anonymous labels only.</p>
       <button onClick={()=>downloadArchive(worksheet,'usage-worksheet.csv','text/csv')}>Download blank worksheet</button>
       <label>Import usage CSV or JSON locally<input type="file" accept=".csv,.json" onChange={read}/></label>

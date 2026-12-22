@@ -551,7 +551,7 @@ footer a { color: var(--muted); }
 .project-versions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
 .project-versions > div { min-width: 0; }
 
-@media (max-width: 69rem) {
+@media (max-width: 82rem) {
   .site-header { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem .8rem; }
   .site-header nav { justify-content: center; }
   .site-header nav a { padding-inline: .62rem; }

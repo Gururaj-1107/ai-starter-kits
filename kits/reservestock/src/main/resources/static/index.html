@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReserveStock</title>
+<style>
+*{box-sizing:border-box}body{--ink:#933f22;background:#fbf1e9;font:16px/1.5 system-ui;color:#17212b;margin:auto;max-width:1020px;padding:4vw}header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);border-bottom:1px solid #26364833;padding-bottom:15px}header b{font-size:1.22rem;letter-spacing:-.06em}small{font:700 .7rem monospace;text-transform:uppercase;letter-spacing:.09em}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.08;margin: .65em 0 .5em}h2{font-size:1.25rem;letter-spacing:-.03em;margin-top:0}form,article{background:white;border-radius:18px;padding:clamp(14px,3vw,28px);border:1px solid #16252a19;margin-bottom:14px;min-width:0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}input,textarea,select,button{font:inherit;border-radius:9px;border:1px solid #abb8c5;padding:10px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 14px;background:#fafbfc}button{background:var(--ink);font-weight:600;color:white;border-color:transparent;cursor:pointer;margin:4px 4px 4px 0}label{font-size:.9rem;font-weight:600}p,output{overflow-wrap:anywhere;white-space:pre-wrap}output{display:block;background:#fbf1e9;border-left:4px solid var(--ink);border-radius:4px;padding:12px;margin-bottom:12px}output:empty{display:none}#error{color:#a11032;font-weight:bold}button:hover{filter:brightness(1.18)}@media(max-width:670px){section{display:block}}
+</style></head>
+<body><header><b>ReserveStock</b><small>Equipment desk</small></header><main><h1>Hold equipment.</h1><p id="error" role="alert"></p>
+<section>
+<form><h2>New reservation</h2><label>Equipment<select id="sku"><option>CAMERA</option><option>LIGHT</option></select></label>
+<label>Units<input id="qty" type="number" value="2" min="1" required></label><label>Hold duration in seconds<input id="duration" type="number" value="900" min="1" max="3600" required></label><button>Reserve units</button></form>
+<article><h2>Available now</h2><output id="stock"></output><h2>Active reservations</h2><div id="holds"></div></article></section>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function api(url,payload){
+ const response=await fetch(url,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!response.ok)throw Error('Check the values and try again. Request failed ('+response.status+').');
+ return response.json();
+}
+function run(action){
+ by('error').textContent='';
+ Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
+}
+async function refresh(){
+ const data=await api('/stock');
+ by('stock').textContent=data.products.map(p=>p.sku+' · '+p.available+' available').join('\n');
+ by('holds').replaceChildren();
+ for(const hold of data.active){
+  const p=document.createElement('p');
+  p.textContent=hold.sku+' × '+hold.quantity+' · Until '+new Date(hold.expires).toLocaleTimeString()+' ';
+  const cancel=document.createElement('button');
+  cancel.textContent='Cancel hold';
+  cancel.onclick=()=>run(async()=>{await api('/cancel/'+hold.id,{});await refresh()});
+  p.append(cancel);by('holds').append(p);
+ }
+ if(!data.active.length)by('holds').textContent='No active holds';
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ try{await api('/hold',{sku:by('sku').value,quantity:Number(by('qty').value),seconds:Number(by('duration').value)})}
+ catch{throw Error('Could not reserve this quantity. Check availability.')}
+ finally{await refresh()}
+})};
+run(refresh);setInterval(()=>refresh().catch(()=>by('error').textContent='Refresh failed.'),10000);
+</script></body></html>

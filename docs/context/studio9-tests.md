@@ -1,0 +1,9 @@
+# Studio 9 checks
+
+Baseline context validation passed on Node 24.23.0. No outstanding pull requests at start. Six real user sessions remain pending.
+
+1–5. The trusted project test covers adding a real TypeScript file, rerunning verification and deleting it. 79 unit tests passed. Production build passed after matching 74 scorecards with historical baseline IDs and refreshing fingerprints for the shared verifier change. All three regenerated benchmark checks passed without changing the original fixtures. Original twelve median measured 56.5% for supplied instructions and excerpts. Final gates still required.
+
+6–7. Windows extracted app checks passed for TransitLens, DataLens, CaptionFlow, FlagDock and ReserveStock packaging. Local loopback PostgreSQL 18 passed the Java concurrency, expiry, restart and cancellation checks. Standalone app screenshots captured from real sample flows and restarts at 320px checked. Windows uses a disposable Python 3.13 environment and Go toolchain under ignored .verify. Linux CI must run the Compose path. 500 deterministic matches out of 500, including previous solar and PDF misses. No conclusions about real-world accuracy.
+
+8–9. Local D1 passed all 12 tests after updating the header expectation. This includes unauthenticated, non-owner, retest and feedback resolution checks. Both workspace tests passed. The new task reference, verification and excerpt suite passed. The full Windows browser suite was restarted after correcting old navigation selectors. Confirm the final PR results from GitHub, including every export group, before treating the merge as complete. Use only unsigned synthetic fixtures. No real account consent or public deployment was tested.

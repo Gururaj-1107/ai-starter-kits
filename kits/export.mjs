@@ -20,7 +20,7 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   if(kit.files.some(file=>['requirements.txt','go.mod','pom.xml'].includes(file)))put('starterkit.json',[JSON.stringify({schemaVersion:2,slug:kit.id,version:'1.0.0',license:'MIT'},null,2)]);
   files.set('verify.py',verificationScript(kit));
   files.set('LICENSE',read('LICENSE'));
-  const ignored=['seatflow','booking','returns','tracebatch'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
+  const ignored=['seatflow','booking','returns','tracebatch','reservestock'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
   put('.gitignore',[...ignored,'verification.json','*.class','.venv/','__pycache__/','station-*.tmp','.env']);
   put('README.md',['# '+title,'',kit.description,'','## Run locally','',kit.runtime+' is required. Open a terminal in the extracted folder. Run the lines in order and stop if a check fails.',
     ...[true,false].flatMap(win=>['',win?'### Windows PowerShell':'### macOS and Linux','','~~~',commands(kit,win),'~~~']),

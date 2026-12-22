@@ -8,6 +8,25 @@ import './plan.css';
 const endpoint='v1/community/repositories?';
 const sample={title:'Campus calendar',domain:'Education',stack:'React, SQLite',license:'MIT',description:'Plan campus events',features:'Shared calendar',screenshot:'docs/preview.png',install:'npm ci',check:'npm test',handoff:'Start with AGENTS.md'};
 const statuses={pending:'In review',published:'Published',withdrawn:'Withdrawn',rejected:'Rejected',changes_requested:'Changes requested',suspended:'Suspended'};
+function RepoBookmark({row}){
+ const key='saved-repository:'+row.id;
+ const [sha,save]=useState(()=>{try{return localStorage.getItem(key)}catch{return null}});
+ const [error,warn]=useState('');
+ const updated=sha&&sha!==row.sha;
+ function change(value){
+  try{
+   if(value)localStorage.setItem(key,value);
+   else localStorage.removeItem(key);
+   save(value);warn('');
+  }catch{warn('Bookmarks are unavailable in this browser.')}
+ }
+ return <>
+  {updated&&<p>A new commit has been published. Compare changes before replacing your project.</p>}
+  <button className="secondary" onClick={()=>change(sha&&!updated?null:row.sha)}>{updated?'Bookmark new commit':sha?'Remove repository bookmark':'Bookmark repository'}</button>
+  {error&&<p role="status">{error}</p>}
+ </>;
+}
+
 export default function Repositories({showSignIn=true}){
  const {user,mode,demo,providers}=useIdentity();
  const [github,connected]=useState(null);
@@ -76,6 +95,11 @@ export default function Repositories({showSignIn=true}){
  </form>}
  {msg&&<p role="status">{msg}</p>}
  {view==='public'&&published.length>0&&<p className="community-meta">{published.length} published on this page · {published.reduce((s,r)=>s+r.requests,0)} ZIP requests</p>}
+ {view==='mine'&&!edit&&<section className="health-guide">
+   <h3>Repository maintenance</h3>
+   <p>On this page · {data.entries.filter(r=>r.status==='published'||r.liveSha).length} live · {data.entries.filter(r=>r.status==='pending').length} pending · {data.entries.filter(r=>r.status==='changes_requested').length} need changes</p>
+   <p>Retest the exact commit in GitHub Actions before submitting an update. Your approved commit stays available during review.</p>
+ </section>}
  {!data.entries.length&&!edit&&<p className="community-repo-empty">{view==='public'?'No repositories published yet.':view==='queue'?'The review queue is empty.':'Your submitted repositories will appear here.'}</p>}
  <div className={view==='public'?'catalog-gallery-grid':undefined}>
  {data.entries.map(row=>{
@@ -86,6 +110,8 @@ export default function Repositories({showSignIn=true}){
     return <CommunityCard key={row.id} title={row.data.title} image={image} href={source}
       meta={[row.featured && 'Featured',row.data.domain,row.data.stack,'MIT'].filter(Boolean).join(' · ')}>
       <p>{row.data.description}</p>
+      <p>Community review · Commit {row.sha.slice(0,8)}</p>
+      <RepoBookmark row={row}/>
       <a href={git} rel="noreferrer">Star on GitHub</a>
       <a href={routeHref('community',{author:row.creator})}>Creator portfolio</a>
       <button className="secondary" disabled={busy} onClick={()=>post('download',{},row.id)}>Request GitHub ZIP</button>
@@ -103,6 +129,7 @@ export default function Repositories({showSignIn=true}){
   return <article className="arc-block" key={row.id}>
     <div className="arc-kicker">{row.featured?'Featured / ':''}{statuses[row.status]} / {row.data.domain} / {row.requests} ZIP requests</div>
     <h3>{row.data.title}</h3><p>{row.data.description}</p>
+    {view==='mine'&&<p>Revision {row.revision} · {row.status==='changes_requested'?'Address review notes and rerun tests':row.status==='pending'?'Awaiting maintainer review':statuses[row.status]} {row.updated&&' · '+new Date(row.updated).toLocaleDateString()}</p>}
     {row.liveSha&&<p>Proposed update to <a href={git+'/tree/'+row.liveSha}>published commit {row.liveSha.slice(0,8)}</a></p>}
     <p>{row.data.stack} / MIT / {row.data.features}</p>
     <div className="arc-actions">

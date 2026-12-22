@@ -269,3 +269,16 @@ See [workspace handoff](context/2026-12-21-workspace.md) and [validation](contex
 ## Studio 8
 
 See [the new handoff](context/2026-12-21-studio8.md), [implementation boundaries](context/studio8-design.md) and [evidence](context/studio8-tests.md). 94 starters, including 20 standalone exports. Local migration 0015 supports workflow retests. Keep releases, provider consent and observed trials separate.
+## Studio 9
+
+Follow [handoff](context/2026-12-22-studio9.md), [contracts](context/studio9-design.md) and [test record](context/studio9-tests.md).
+
+| Studio 9 phase | Local evidence | Remaining external gate |
+|---|---|---|
+| 1–2 | Hash comparison and source addition, recheck and deletion tests | Reviewed head CI |
+| 3–4 | Context selection, verification, checkpoint and review package tests | Actual agent usage study |
+| 5 | Accessible navigation and browser regression tests | Six observed usability sessions |
+| 6 | Four standalone workflows including restart and concurrent holds | Clean Linux and Windows CI |
+| 7 | 500 offline top-three matches | Real participant feedback |
+| 8 | Owner dashboard D1 tests | No remote changes |
+| 9 | Offline benchmarks, context recovery and integration checks | See protected PR and Git history |

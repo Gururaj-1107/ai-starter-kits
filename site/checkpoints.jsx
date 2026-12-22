@@ -4,7 +4,7 @@ import {archiveProject,downloadArchive} from './archive.mjs';
 import {Sources} from './portable-review.jsx';
 import {suggest} from './portable.mjs';
 
-export function Checkpoints({opened,verification}){
+export function Checkpoints({opened,verification,current,onRestore}){
  const {files,standalone,project}=opened,kit=standalone?.kit;
  const key=kit?.id??project?.configuration;
  const [history,show]=useState([]),[hash,identify]=useState(''),[message,say]=useState('');
@@ -18,22 +18,22 @@ export function Checkpoints({opened,verification}){
   snapshots(key).then(show).catch(()=>say('Device history unavailable. Use a backup instead.'));
  },[]);
  function restore(item){
-  const {key:source,version,time,fingerprint,verification,...saved}=checkpoint.parse(item);
+  const {key:source,version,time,hashes,fingerprint,verification,...saved}=checkpoint.parse(item);
   if(source!==key)throw Error();
-  set(saved);select(null);
+  set(saved);select(null);onRestore(item);
   say(fingerprint!==hash?'Source changed. Previous evidence is stale. Review before continuing.':'Restored notes. Previous checks · '+verification);
  }
  async function load(input,checks){
   if(!input)return;
   try{
    if(checks)return verification.load(input);
-   if(input.size>64000)throw Error();
+   if(input.size>1048576)throw Error();
    restore(JSON.parse(await input.text()));
   }catch{say('Invalid or incompatible file.')}
  }
  async function save(action){
   try{
-   const item=checkpoint.parse({...fields,name:fields.name.trim(),key,fingerprint:hash,time:Date.now(),version:1,verification:result});
+   const item=checkpoint.parse({...fields,hashes:current,name:fields.name.trim(),key,fingerprint:hash,time:Date.now(),version:1,verification:result});
    if(action==='backup'){
     const a=document.createElement('a');
     a.download='checkpoint.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(item)],{type:'application/json'}));
@@ -44,8 +44,8 @@ export function Checkpoints({opened,verification}){
   }catch{say('Check the project name, note length and local storage.')}
  }
  if(!key)return null;
- return <details className="kit-notes"><summary>Progress, verification and presentation</summary>
-  <p>Save up to 20 checkpoints per starter on this device. Only notes, check status and a source fingerprint are stored. Leave out secrets.</p>
+ return <details id="studio-memory" className="kit-notes"><summary>Progress, verification and presentation</summary>
+  <p>Save up to 20 checkpoints per starter on this device. Only notes, check status, file names and fingerprints are stored. Leave out secrets.</p>
   {kit&&<><label>Load verification.json<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],true);e.target.value=""}}/></label>
     <p>A report is self-reported and covers only the listed build or tests. Verify the demo separately.</p></>}
   {Object.entries({name:'Checkpoint name',progress:'Completed steps',issues:'Known issues',decisions:'Design decisions',next:'Next milestone',team:'Team assignments'}).map(([id,label])=>
@@ -54,7 +54,7 @@ export function Checkpoints({opened,verification}){
    <select value={fields[id]} onChange={e=>set({...fields,[id]:e.target.value})}>{choices.map(x=><option key={x}>{x}</option>)}</select></label>)}
   <p>Allow {Math.ceil(fields.hours/4)} hours for testing and rehearsal. Start with one runnable workflow.</p>
   {!kit&&fields.next.trim()&&<Sources files={files} paths={paths} select={select} context={'Review PROJECT.md. Implement only this milestone and verify it.\n'+fields.next}/>}
-  <fieldset disabled={!hash||verification.busy}>
+  <fieldset disabled={!hash||!current||verification.busy}>
    {['Save checkpoint','Download backup','Download project docs'].map((label,i)=><button key={label} className="secondary" type="button" onClick={()=>save(['save','backup','docs'][i])}>{label}</button>)}
    <label>Restore checkpoint.json<input type="file" accept=".json" onChange={e=>load(e.target.files[0],false)}/></label>
    {history.map(item=><p key={item.time}>{item.name} · {new Date(item.time).toLocaleString()} · {hash===item.fingerprint?item.verification:'Stale'}
