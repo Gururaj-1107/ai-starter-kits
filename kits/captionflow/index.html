@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CaptionFlow</title>
+<style>
+*{box-sizing:border-box}body{--ink:#543ac1;background:#f1edff;font:16px/1.5 system-ui;color:#17212b;margin:auto;max-width:1020px;padding:4vw}header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);border-bottom:1px solid #26364833;padding-bottom:15px}header b{font-size:1.22rem;letter-spacing:-.06em}small{font:700 .7rem monospace;text-transform:uppercase;letter-spacing:.09em}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.08;margin: .65em 0 .5em}h2{font-size:1.25rem;letter-spacing:-.03em;margin-top:0}form,article{background:white;border-radius:18px;padding:clamp(14px,3vw,28px);border:1px solid #16252a19;margin-bottom:14px;min-width:0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}input,textarea,select,button{font:inherit;border-radius:9px;border:1px solid #abb8c5;padding:10px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 14px;background:#fafbfc}button{background:var(--ink);font-weight:600;color:white;border-color:transparent;cursor:pointer;margin:4px 4px 4px 0}label{font-size:.9rem;font-weight:600}p,output{overflow-wrap:anywhere;white-space:pre-wrap}output{display:block;background:#f1edff;border-left:4px solid var(--ink);border-radius:4px;padding:12px;margin-bottom:12px}output:empty{display:none}#error{color:#a11032;font-weight:bold}button:hover{filter:brightness(1.18)}@media(max-width:670px){section{display:block}}
+</style></head>
+<body><header><b>CaptionFlow</b><small>Subtitle editor</small></header><main><h1>Make every cue count.</h1><p id="error" role="alert"></p>
+<section><form><label>Open SRT or WebVTT<input id="file" type="file" accept=".vtt,.srt"></label><label>Text and timings<textarea id="source" rows="10">1
+00:00:01,000 --> 00:00:04,000
+Welcome to the workshop.
+
+2
+00:00:04,200 --> 00:00:06,500
+Let's get started!</textarea></label><button>Validate and save</button></form>
+<article><h2>Find and edit</h2><label>Search captions<input type="search" id="query" placeholder="workshop"></label><button id="find">Find next</button><output id="status">Save before exporting.</output>
+<div id="exports" hidden><h2>Last saved version</h2><button id="srt">Export SRT</button><button id="vtt">Export VTT</button></div></article></section>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function api(url,payload){
+ const response=await fetch(url,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!response.ok)throw Error('Check the values and try again. Request failed ('+response.status+').');
+ return response.json();
+}
+function run(action){
+ by('error').textContent='';
+ Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
+}
+const editor=by('source');
+let edits=0;
+function show(data){
+ if(!data.count)return;
+ editor.value=data.srt;
+ by('status').textContent=data.count+' cues · No overlaps';
+ by('exports').hidden=false;
+ for(const format of ['srt','vtt'])by(format).onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data[format]],{type:'text/plain'}));
+  a.download='captions.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ };
+}
+by('file').onchange=()=>run(async()=>{
+ const f=by('file').files[0];
+ if(f.size>250000)throw Error('File exceeds 250 KB');
+ editor.value=await f.text();editor.oninput();
+});
+editor.oninput=()=>{edits++;by('status').textContent='Unsaved edits. Check timings before exporting.';by('exports').hidden=true};
+by('find').onclick=()=>{
+ const text=editor.value.toLowerCase(), q=by('query').value.toLowerCase();
+ let pos=text.indexOf(q,editor.selectionEnd);
+ if(pos===-1)pos=text.indexOf(q);
+ if(pos<0||!q){by('error').textContent='No matching text.';return}
+ by('error').textContent='';editor.focus();editor.setSelectionRange(pos,pos+q.length);
+};
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();run(async()=>{
+ const revision=++edits;
+ const result=await fetch('/cues',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:editor.value})});
+ if(!result.ok)throw Error('Check cue format, increasing timestamps and overlaps. Your last save is unchanged.');
+ const saved=await result.json();
+ if(revision===edits)show(saved);
+ })};
+run(async()=>{const initial=await api('/cues');if(!edits)show(initial)});
+</script></body></html>

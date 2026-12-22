@@ -343,6 +343,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
         const item=itemOf(entry), match=fit(brief,item);
         return <article key={item.id}><strong>{item.name}</strong><p>{item.description}</p>
           <Scope item={item} brief={brief} preset={'kit' in entry?null:entry.preset.id}/>
+          <p>{'kit' in entry?entry.kit.runtime+' · '+(entry.kit.runtime.includes('Docker')?'Team setup':'Intermediate'):(item.stack.includes('postgres')?'Team setup · Docker Compose':entry.preset.modules.deployment.startsWith('docker')?'Docker Compose':'Local · Node.js and SQLite')}</p>
           <p>Matched on {match.hits.join(', ')||item.stack}</p>
           {match.gaps.length>0&&<p>Confirm or add · {match.gaps.join(', ')}. {/(hackathon|6 hours|12 hours|solo)/i.test(brief)?'Defer extras until your demo works.':'Review these before committing to scope.'}</p>}
           <a href={routeHref('starter','kit' in entry?{id:item.id}:{id:item.id,preset:entry.preset.id})} onClick={navigate}>Review {item.name}</a>

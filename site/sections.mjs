@@ -33,11 +33,11 @@ function symbols(path,text){
  return blocks;
 }
 
-export function analyzeSections(files,paths,task,context,mode='Balanced',manual=[]){
+export function analyzeSections(files,paths,task,context,mode='Balanced',manual=[],limit=4000,changed=[],previous){
  const query=words(task), allowed=new Set(eligible(files));
  if(/check[- ]?ins?/i.test(task))for(const term of ['arrive','arrival','register'])query.add(term);
  if(/departures|frequency/i.test(task))for(const term of ['summary','service','departures'])query.add(term);
- const parts=[],blocked=[],links=[],result=[];
+ const parts=[],seen=new Set(),blocked=[],links=[],result=[];
  let size=0;
  for(const path of new Set(paths)){
   const value=files.get(path);
@@ -49,13 +49,28 @@ export function analyzeSections(files,paths,task,context,mode='Balanced',manual=
   links.push({path,imports});
   let blocks=[];
   try{blocks=symbols(path,text)}catch{ /* retain whole file */ }
+  const prior=previous?.get(path);
+  const updated=new Set(prior&&changed.includes(path)&&prior.length<=160000&&['Repair','Review'].includes(mode)?changedSymbols(path,prior,value):[]);
   const rows=blocks.map(b=>{
    const body=text.slice(b.from,b.to);
    const terms=[...query].filter(w=>body.toLowerCase().includes(w));
-   return {...b,terms,score:terms.length+[...terms].filter(w=>b.label.toLowerCase().includes(w)).length*2};
+   const edited=updated.has(b.label);
+   if(edited)terms.push('changed declaration');
+   return {...b,terms,score:(edited?10:0)+terms.length+[...terms].filter(w=>b.label.toLowerCase().includes(w)).length*2};
   }).sort((a,b)=>b.score-a.score);
   const fallback=!rows[0]?.score||mode==='Extended';
-  const options=fallback?[{from:0,to:text.length,label:'Full file',terms:[]}]:rows;
+  if(fallback&&mode!=='Extended'&&mode!=='Manual'&&text.length>600){
+   // Files without parseable declarations can still have compact relevant line ranges.
+   let offset=0;
+   const lines=text.split('\n').map(line=>{const from=offset;offset+=line.length+1;return {line,from}});
+   const hit=lines.map(({line},i)=>({i,terms:[...query].filter(w=>line.toLowerCase().includes(w))}))
+    .sort((a,b)=>b.terms.length-a.terms.length)[0];
+   if(hit?.terms.length&&lines.length>10){
+    const from=lines[Math.max(0,hit.i-3)].from,to=lines[hit.i+4]?.from??text.length;
+    rows.push({from,to,label:'Matching lines',terms:hit.terms,score:hit.terms.length});
+   }
+  }
+  const options=fallback&&rows.at(-1)?.label==='Matching lines'?[rows.at(-1)]:fallback?[{from:0,to:text.length,label:'Full file',terms:[]}]:rows;
   const matches=options.filter(b=>fallback||b.score);
   const concise=mode==='Minimal'||/test|check\.py/.test(path)||matches[1]?.score<matches[0]?.score*0.65;
   const selected=new Set(matches.slice(0,concise?1:2));
@@ -66,11 +81,40 @@ export function analyzeSections(files,paths,task,context,mode='Balanced',manual=
   }
   for(const block of options){
    const id=path+'#'+block.from;
-   const checked=mode==='Manual'?manual.includes(id):selected.has(block);
-   result.push({path,id,label:block.label,reason:block.terms.join(', ')||'Review file in full',checked});
-   if(checked)parts.push(path+' L'+text.slice(0,block.from).split('\n').length+'\n'+text.slice(block.from,block.to));
+   let checked=mode==='Manual'?manual.includes(id):selected.has(block);
+   const body=text.slice(block.from,block.to);
+   let reason=block.terms.join(', ')||'Review file in full';
+   if(checked&&seen.has(body)){checked=false;reason='Duplicate excerpt'}
+   if(checked){
+    const test=/test|spec|check\.py/i.test(path);
+    const modified=changed.includes(path);
+    const priority=(test?4:0)+(modified?(mode==='Review'?9:3):0)+(test&&mode==='Repair'?7:0)+(block===matches[0]?5:0);
+    parts.push({id,priority,content:path+' L'+text.slice(0,block.from).split('\n').length+'\n'+body});
+    seen.add(body);
+    if(modified)reason='Changed file · '+reason;
+   }
+   result.push({path,id,label:block.label,reason,checked});
   }
  }
- const packet=parts.join('\n\n');
- return {packet,links,blocked,result,count:inputTokens(context+'\n'+packet)};
+ const instructions=inputTokens(context);
+ let packet='';
+ for(const part of parts.sort((a,b)=>b.priority-a.priority)){
+  const next=packet?packet+'\n\n'+part.content:part.content;
+  if(mode!=='Manual'&&inputTokens(context+'\n'+next)>limit){
+   const row=result.find(b=>b.id===part.id);
+   row.checked=false;row.reason='Outside budget · '+row.reason;
+  }else packet=next;
+ }
+ const checkAt=context.indexOf('Reported checks');
+ const verification=checkAt<0?0:inputTokens(context.slice(checkAt));
+ return {packet,links,blocked,result,count:inputTokens(context+'\n'+packet),instructions:instructions-verification,verification,excerpts:inputTokens(packet)};
+}
+
+export function changedSymbols(path,before,after){
+ const decode=v=>typeof v==='string'?v:new TextDecoder().decode(v);
+ const old=decode(before),now=decode(after);
+ if(unsafe.test(old)||unsafe.test(now))return [];
+ const blocks=text=>symbols(path,text).map(b=>text.slice(b.from,b.to));
+ const previous=new Set(blocks(old));
+ return blocks(now).filter(block=>!previous.has(block)).map(s=>s.split('\n')[0].slice(0,90)).slice(0,20);
 }

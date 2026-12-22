@@ -10,7 +10,7 @@ Start at `site/catalog-view.tsx`. Search or filter by stack and open a detail pa
 
 ## Independent projects
 
-`kits/catalog.mjs` declares runtime, source allowlist, workflow and suggested tasks. Keep its TypeScript declaration aligned. `site/starter-page.jsx` routes these IDs to `site/stack-kit.jsx`. `kits/export.mjs` assembles the MIT license, README, test commands, context index, agent guide, memory and one task. These ZIPs are for local editors. They do not support Studio restore, module mixing or account sync.
+`kits/catalog.mjs` declares runtime, source allowlist, workflow and suggested tasks. Keep its TypeScript declaration aligned. `site/starter-page.jsx` routes these IDs to `site/stack-kit.jsx`. `kits/export.mjs` assembles the MIT license, README, test commands, context index, agent guide, memory and one task. These ZIPs are for local editors. They support local checkpoint recovery. Module mixing and account sync remain separate.
 
 - `/starter/?id=solar` uses Python 3.13, Flask and DuckDB. Unique day and array pairs, validated batches, totals before percentages. The sample Canopy result is 80 percent. Never commit yield.duckdb.
 - `/starter/?id=charge` uses JDK 17. One JVM owns station.tsv. Preserve atomic writes, ticket identity and first-in-first-out promotion. A stale cancellation must never finish an active session.
@@ -39,3 +39,5 @@ See [workspace handoff](context/2026-12-21-workspace.md) and [validation](contex
 ## Studio 8
 
 See [the new handoff](context/2026-12-21-studio8.md), [implementation boundaries](context/studio8-design.md) and [evidence](context/studio8-tests.md). 94 starters, including 20 standalone exports. Local migration 0015 supports workflow retests. Keep releases, provider consent and observed trials separate.
+
+Studio 9 adds four [independent projects](context/studio9-design.md). Test their ZIPs using node site/stack-check.mjs datalens captionflow flagdock reservestock.

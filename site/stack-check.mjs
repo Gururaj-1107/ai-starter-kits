@@ -17,7 +17,7 @@ async function serve(program,args,cwd,visit){
     cwd,stdio:'inherit',env:{...process.env,PORT:String(port),SOLAR_DB:'yield.duckdb'}
   });
   try{
-    for(let i=0;i<100;i++){
+    for(let i=0;i<200;i++){
       assert.equal(server.exitCode,null,'Server stopped');
       if(await fetch(url).then(r=>r.ok).catch(()=>false))return await visit(url);
       await delay(150);
@@ -105,17 +105,31 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='flagdock'){
+      for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText('Save rollout').click();
+        await page.getByText('guest-01 · Enabled').waitFor();
+        await page.getByLabel('Environment').selectOption('production');
+        await page.getByText('guest-01 · Disabled').waitFor();
+      });
+      await page.close();return;
+    }
     await serve(binary,[],cwd,async url=>{
       await page.goto(url);
       if(kit.id==='bracketforge'){
-        for(const name of ['Create bracket','Advance Orbits','Advance Wolves','Advance Orbits']){
-          await page.getByRole('button',{name,exact:true}).click();
-        }
+        await page.getByRole('button',{name:'Create bracket'}).click();
+        const advance=name=>page.getByRole('button',{name:'Advance '+name,exact:true}).click();
+        await advance('Orbits');
+        await page.getByText(/Round 1 .*Winner Orbits/).waitFor();
+        await advance('Wolves');
+        await page.getByText(/Round 2 .*Orbits vs Wolves/).waitFor();
+        await advance('Orbits');
         await page.getByText('Champion · Orbits').waitFor();
         return;
       }
@@ -143,13 +157,28 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock'].includes(kit.id)){
     if(process.platform==='win32'){
       run('cmd.exe','/d','/c','mvn.cmd','-q','package');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         run('mvn','-q','package');
+        if(kit.id==='reservestock'){
+          for(const initial of [true,false])await serve('java',['-jar','target/reservestock-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(initial){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Reserve units').click();
+            }
+            await page.getByText(/CAMERA · 8 available/).waitFor();
+            if(!initial){
+              await page.getByText('Cancel hold').click();
+              await page.getByText(/CAMERA · 10 available/).waitFor();
+            }
+          });
+          await page.close();return;
+        }
         await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/'+kit.id+'-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
           await page.goto(url);
           if(kit.id==='tracebatch'){
@@ -201,6 +230,20 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['datalens','captionflow'].includes(kit.id)){
+      const csv=kit.id==='datalens';
+      for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText(csv?'Analyze CSV':'Validate and save').click();
+        await page.getByText(csv?/4 rows .* 1 duplicate/:/2 cues .* No overlaps/).waitFor();
+        const download=page.waitForEvent('download');
+        await page.getByText(csv?'Export JSON':'Export VTT').click();
+        const result=await readFile(await (await download).path(),'utf8');
+        if(csv)assert.equal(JSON.parse(result).duplicates,1);
+        else assert.match(result,/WEBVTT/);
+      });
+      await page.close();return;
+    }
     if(['aquawatch','recalldeck'].includes(kit.id)){
       for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
         await page.goto(url);
@@ -230,6 +273,13 @@ async function verify(browser,origin,kit,cwd){
         await page.getByText('Download reviewed work',{exact:true}).click();
         const docs=unzipSync(await readFile(await (await plan).path()));
         assert.match(strFromU8(docs['review/NEXT_TASK.md']),/Testing/);
+        const ref=docs['review/TASK_BASELINE.json'];
+        assert.equal(JSON.parse(strFromU8(ref)).key,kit.id);
+        assert.ok(docs['review/ACCEPTANCE.md']);
+        await page.getByText(/Review AI changes/).first().click();
+        await page.getByLabel('Compare task baseline or backup').setInputFiles({name:'baseline.json',mimeType:'application/json',buffer:Buffer.from(ref)});
+        await page.getByText('Use starter baseline').waitFor();
+        await page.getByLabel('Previous project ZIP').setInputFiles({name:'before.zip',mimeType:'application/zip',buffer:bytes});
         assert.equal(JSON.parse(strFromU8(docs['review/VERIFICATION_REPORT.json'])).status,'Passed');
         assert.ok(Object.keys(docs).every(path=>path.startsWith('review/')));
         await page.getByLabel('Design decisions').fill('Keep source private');

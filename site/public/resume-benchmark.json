@@ -3,7 +3,7 @@
   "scope": "Supplied input text only. Agent output, tool calls, retries, and cost are excluded.",
   "method": "Full context contains the same reviewed task and focused input plus project source, migrations, tests, and documentation.",
   "medianReductionPercent": 96.1,
-  "continuedProjectMedianPercent": 96,
+  "continuedProjectMedianPercent": 96.1,
   "results": [
     {
       "id": "tracker-empty-filter",
@@ -11,9 +11,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 456,
-        "full": 11431
+        "full": 11669
       },
-      "reductionPercent": 96
+      "reductionPercent": 96.1
     },
     {
       "id": "tracker-completion-count",
@@ -21,7 +21,7 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 450,
-        "full": 11425
+        "full": 11663
       },
       "reductionPercent": 96.1
     },
@@ -31,9 +31,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 454,
-        "full": 11073
+        "full": 11311
       },
-      "reductionPercent": 95.9
+      "reductionPercent": 96
     },
     {
       "id": "inventory-reorder-csv",
@@ -41,7 +41,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 513,
-        "full": 20683
+        "full": 20921
       },
       "reductionPercent": 97.5
     },
@@ -51,7 +51,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 512,
-        "full": 20261
+        "full": 20499
       },
       "reductionPercent": 97.5
     },
@@ -61,7 +61,7 @@
       "configuration": "inventory-docker-auth",
       "counts": {
         "focused": 512,
-        "full": 20261
+        "full": 20499
       },
       "reductionPercent": 97.5
     },
@@ -72,9 +72,9 @@
       "configuration": "study-planner-local",
       "counts": {
         "focused": 495,
-        "full": 12672
+        "full": 12910
       },
-      "reductionPercent": 96.1
+      "reductionPercent": 96.2
     },
     {
       "id": "csv-filter-and-export",
@@ -83,9 +83,9 @@
       "configuration": "csv-review-local",
       "counts": {
         "focused": 968,
-        "full": 13698
+        "full": 13936
       },
-      "reductionPercent": 92.9
+      "reductionPercent": 93.1
     },
     {
       "id": "tracker-filter-regression",
@@ -94,9 +94,9 @@
       "configuration": "tracker-local",
       "counts": {
         "focused": 471,
-        "full": 11606
+        "full": 11844
       },
-      "reductionPercent": 95.9
+      "reductionPercent": 96
     },
     {
       "id": "reading-bibliography",
@@ -105,7 +105,7 @@
       "configuration": "reading-library-local",
       "counts": {
         "focused": 507,
-        "full": 12912
+        "full": 13150
       },
       "reductionPercent": 96.1
     }

@@ -1,6 +1,6 @@
 import {WorkPlanner} from './work-planner.jsx';
 import {useEvidence,HealthSummary} from './evidence.jsx';
-import {Checkpoints} from './checkpoints.jsx';
+
 import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
 import LogReview from './log-review.jsx';
@@ -142,7 +142,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     <LogReview/>
-    {opened&&(opened.known||opened.standalone)&&<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={'work'+session} opened={opened} verification={verification}/>}<Checkpoints verification={verification} key={'progress'+session} opened={opened}/></>}
+    {opened&&(opened.known||opened.standalone)&&<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}

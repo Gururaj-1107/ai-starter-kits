@@ -87,7 +87,13 @@ test('generated verification runs in a separate trusted project and imports with
   assert.equal((await assess(opened,bytes)).status,'Passed');
   assert.equal((await assess(opened)).status,'Unverified');
   assert.equal((await assess(opened,bytes.slice(0,12))).status,'Invalid');
-  assert.equal((await assess({...opened,changes:[{status:'added',path:'extra.ts'}]},bytes)).status,'Stale');
+  const expanded={...opened,files:new Map(stamped).set('extra.ts','export const x=1;'),changes:[{status:'added',path:'extra.ts'}]};
+  assert.equal((await assess(expanded,bytes)).status,'Stale');
+  writeFileSync(join(cwd,'extra.ts'),expanded.files.get('extra.ts'));
+  execFileSync(process.execPath,[process.env.npm_execpath,'run','verify'],{cwd});
+  const fresh=new TextEncoder().encode(read(join(cwd,'verification.json')));
+  assert.equal((await assess(expanded,fresh)).status,'Passed');
+  assert.equal((await assess(opened,fresh)).status,'Stale');
   const failed=JSON.parse(report);
   failed.checks.test='fail';
   assert.equal((await assess(opened,new TextEncoder().encode(JSON.stringify(failed)))).status,'Failed');
@@ -170,4 +176,55 @@ test('study reports separate simulations, assisted attempts and observed complet
  assert.throws(()=>trialResults([{...session,email:'private'}]));
  assert.throws(()=>trialResults(Array(7).fill(record)));
  assert.throws(()=>trialResults([{...session,durations:{...session.durations,start:null}}]));
+});
+
+test('task references compare tracked changes only and flag unexpected edits',async()=>{
+ const {snapshot,compare,baseline}=await import('./task-review.mjs');
+ const before=await snapshot(new Map([['app.py','a'],['old.sql','b'],['.env','secret'],['README.md','notes']]));
+ const after=await snapshot(new Map([['app.py','c'],['auth.py','b'],['keys.pem','private'],['README.md','notes']]));
+ assert.equal(Object.keys(before).length,3);
+ const ref=baseline.parse({version:1,key:'example',task:'Update app',acceptance:'Check sample',paths:['app.py'],hashes:before});
+ const {changes,unchanged}=compare(ref.hashes,after,ref.paths);
+ assert.equal(unchanged,1);
+ assert.deepEqual(changes.map(c=>c.kind).sort(),['Added','Modified','Removed']);
+ assert.ok(changes.filter(c=>c.outside&&c.reason).length===2);
+ assert.throws(()=>baseline.parse({...ref,paths:['../secrets']}));
+});
+
+test('standalone verification accepts added sources only after rechecking and ignores private files',async()=>{
+ const {assess}=await import('./project-evidence.mjs');
+ const {snapshot}=await import('./task-review.mjs');
+ const files=new Map([['app.py','x'],['new_test.py','x'],['.env','secret']]);
+ const kit={id:'sample',test:'python test.py',files:['app.py']};
+ const opened={standalone:{kit},files};
+ const report={version:3,kit:kit.id,hashes:await snapshot(files),checks:[{name:kit.test,passed:true}]};
+ const bytes=new TextEncoder().encode(JSON.stringify(report));
+ assert.equal((await assess(opened,bytes)).status,'Passed');
+ files.set('new_test.py','y');
+ assert.equal((await assess(opened,bytes)).status,'Stale');
+ files.delete('new_test.py');
+ assert.equal((await assess(opened,bytes)).status,'Stale');
+});
+
+test('context selection preserves instructions, deduplicates identical blocks and bounds review',async()=>{
+ const {analyzeSections,changedSymbols}=await import('./sections.mjs');
+ const source='def update():\n    return 42';
+ const files=new Map([['main.py',source],['other.py',source],['test.py','def test_update():\n    assert update()==42']]);
+ const run=(limit,mode)=>analyzeSections(files,[...files.keys()],'update','Acceptance: test update\nReported checks · Failed',mode,[],limit,['main.py']);
+ const result=run(2000,'Review');
+ assert.ok(result.count<2000&&result.verification>0);
+ assert.equal(result.packet.match(/def update/g).length,1);
+ assert.ok(result.packet.startsWith('main.py'));
+ assert.ok(run(2000,'Repair').packet.startsWith('test.py'));
+ const tight=run(2,'Balanced');
+ assert.ok(tight.count>2&&!tight.packet);
+ assert.deepEqual(changedSymbols('main.py',source,source+'0'),['def update():']);
+});
+
+test('review mode prefers the changed declaration when an earlier ZIP is available',async()=>{
+ const {analyzeSections}=await import('./sections.mjs');
+ const old=new Map([['app.py','def keep():\n    return 1\n\ndef adjust():\n    return 1']]);
+ const files=new Map([['app.py',old.get('app.py').slice(0,-1)+'2']]);
+ const result=analyzeSections(files,['app.py'],'keep','Review','Review',[],2000,['app.py'],old);
+ assert.match(result.packet,/def adjust/);
 });

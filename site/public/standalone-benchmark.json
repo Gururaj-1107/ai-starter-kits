@@ -1,7 +1,7 @@
 {
-  "sectionMedian": 53,
+  "sectionMedian": 56.5,
   "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.",
-  "median": 84,
+  "median": 85,
   "rows": [
     {
       "id": "transit",
@@ -9,8 +9,8 @@
       "full": 1943,
       "focused": 313,
       "selected": 1943,
-      "sections": 845,
-      "sectionReduction": 57,
+      "sections": 847,
+      "sectionReduction": 56,
       "reduction": 84
     },
     {
@@ -29,8 +29,8 @@
       "full": 2440,
       "focused": 347,
       "selected": 1313,
-      "sections": 1019,
-      "sectionReduction": 58,
+      "sections": 741,
+      "sectionReduction": 70,
       "reduction": 86
     },
     {
@@ -59,18 +59,18 @@
       "full": 2040,
       "focused": 317,
       "selected": 2040,
-      "sections": 1064,
+      "sections": 1065,
       "sectionReduction": 48,
       "reduction": 84
     },
     {
       "id": "bracketforge",
       "scratch": 120,
-      "full": 2576,
+      "full": 2632,
       "focused": 319,
-      "selected": 2550,
-      "sections": 1032,
-      "sectionReduction": 60,
+      "selected": 2606,
+      "sections": 1089,
+      "sectionReduction": 59,
       "reduction": 88
     },
     {
@@ -79,8 +79,48 @@
       "full": 2735,
       "focused": 359,
       "selected": 2182,
-      "sections": 1014,
-      "sectionReduction": 63,
+      "sections": 796,
+      "sectionReduction": 71,
+      "reduction": 87
+    },
+    {
+      "id": "datalens",
+      "scratch": 140,
+      "full": 2348,
+      "focused": 350,
+      "selected": 2348,
+      "sections": 1026,
+      "sectionReduction": 56,
+      "reduction": 85
+    },
+    {
+      "id": "captionflow",
+      "scratch": 138,
+      "full": 2615,
+      "focused": 347,
+      "selected": 2615,
+      "sections": 768,
+      "sectionReduction": 71,
+      "reduction": 87
+    },
+    {
+      "id": "flagdock",
+      "scratch": 113,
+      "full": 2519,
+      "focused": 315,
+      "selected": 2493,
+      "sections": 572,
+      "sectionReduction": 77,
+      "reduction": 87
+    },
+    {
+      "id": "reservestock",
+      "scratch": 138,
+      "full": 2927,
+      "focused": 373,
+      "selected": 2379,
+      "sections": 916,
+      "sectionReduction": 69,
       "reduction": 87
     },
     {
@@ -89,8 +129,8 @@
       "full": 1023,
       "focused": 275,
       "selected": 1023,
-      "sections": 943,
-      "sectionReduction": 8,
+      "sections": 773,
+      "sectionReduction": 24,
       "reduction": 73
     },
     {
@@ -139,7 +179,7 @@
       "full": 2594,
       "focused": 294,
       "selected": 1712,
-      "sections": 1389,
+      "sections": 1388,
       "sectionReduction": 46,
       "reduction": 89
     },
@@ -169,8 +209,8 @@
       "full": 845,
       "focused": 320,
       "selected": 845,
-      "sections": 672,
-      "sectionReduction": 20,
+      "sections": 583,
+      "sectionReduction": 31,
       "reduction": 62
     },
     {
@@ -189,8 +229,8 @@
       "full": 3216,
       "focused": 328,
       "selected": 3216,
-      "sections": 1965,
-      "sectionReduction": 39,
+      "sections": 829,
+      "sectionReduction": 74,
       "reduction": 90
     },
     {

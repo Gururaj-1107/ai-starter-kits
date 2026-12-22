@@ -217,7 +217,7 @@ test('Guest browsing and Log in support GitHub sign-in with a hosted fallback', 
   assert.equal(await headerLogin.getAttribute('href'), loginUrl);
   assert.equal(await page.getByRole('button', { name: 'Menu', exact: true }).getAttribute('aria-expanded'), 'false');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.getByRole('link', { name: 'Browse starters', exact: true }).click();
+  await page.locator('main').getByRole('link', { name: 'Browse starters', exact: true }).click();
   await page.getByRole('heading',{name:'Browse starters'}).waitFor();
   await headerLogin.click();
   await heading.waitFor();
@@ -256,7 +256,7 @@ test('project links stay in the desktop header and open from the mobile menu', {
   const saved = header.getByRole('link', { name: 'My workspace', exact: true });
   const docs = header.getByRole('link', { name: 'Documentation', exact: true });
   await saved.waitFor();
-  assert.equal(await open.count(), 0);
+  assert.equal(await open.count(), 1);
   await page.evaluate(() => document.fonts.ready);
 
   for (const width of [1440, 1120, 1024, 900, 768]) {
@@ -272,7 +272,7 @@ test('project links stay in the desktop header and open from the mobile menu', {
   for (const [link, path, heading] of [[docs, 'docs/', 'Documentation'], [saved, 'saved/', 'Saved projects']]) {
     assert.equal(await link.isVisible(), false);
     await menu.click();
-    assert.equal(await open.count(), 0);
+    assert.equal(await open.count(), 1);
     await link.click();
     await page.getByRole('heading', { name: heading, level: 1, exact: true }).waitFor();
     assert.equal(page.url(), new URL(path, origin).href);
@@ -299,7 +299,7 @@ test('page navigation fades on entry and return without resetting search or over
   });
   const waitForFade = (name, count = 1) => page.waitForFunction(
     ([id, n]) => window.fades.filter(value => value === id).length >= n, [name, count]);
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await waitForFade('browse-heading');
   await waitForFade('turn');
   await page.getByRole('navigation', { name: 'Catalog pages' }).getByText('Next').click();
@@ -338,7 +338,7 @@ test('routed pages support deep links and setup fits desktop and phone layouts',
   assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1);
   assert.equal(await page.getByRole('searchbox', { name: 'Search starters' }).count(), 0);
   assert.equal(await page.getByRole('region', { name: 'Compare configurations' }).count(), 0);
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await page.getByRole('link',{name:'Compare configurations',exact:true}).click();
   const compareUrl = new URL('compare/', origin).href;
   assert.equal(page.url(), compareUrl);
@@ -453,7 +453,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const presets = page.getByRole('group', { name: 'Tested configurations' });
   await presets.getByRole('button', { name: /Local Node.js/ }).press('Enter');
   assert.equal(new URL(page.url()).searchParams.get('configuration'), 'inventory-local-auth');
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await catalog.getByRole('searchbox').fill('incidents');
   await catalog.getByText('No starters match this search.').waitFor();
   await catalog.getByRole('button', { name: 'Clear filters' }).click();
@@ -476,7 +476,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   }
 
   async function find(brief, expected, path, incompatible = true) {
-    if (!new URL(page.url()).pathname.endsWith('/catalog/')) await followHeader(page, 'Catalog');
+    if (!new URL(page.url()).pathname.endsWith('/catalog/')) await followHeader(page, 'Browse starters');
     await page.getByRole('textbox', { name: 'Project brief', exact: true }).fill(brief);
     await page.getByRole('button', { name: 'Find starters' }).click();
     const card = page.getByRole('button', { name: expected });
@@ -565,14 +565,14 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   const benchmark = await page.request.get(new URL(await page.getByRole('link', { name: 'Offline benchmark results' }).getAttribute('href'), origin).href);
   assert.equal(benchmark.status(), 200);
   assert.equal((await benchmark.json()).encoding, 'o200k_base');
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await page.getByRole('searchbox', { name: 'Search starters' }).fill('unrelated');
   await page.getByText('No starters match this search.').waitFor();
   await page.getByRole('searchbox', { name: 'Search starters' }).clear();
   await page.goBack();
   await openWorkspaceTasks(page);
   await page.getByLabel('Remaining task').fill('PRIVATE UNREVIEWED DRAFT');
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await page.getByRole('button', { name: /Task Tracker/ }).click();
   await page.getByRole('button', { name: 'Stay here' }).press('Enter');
   await page.getByRole('heading', { name: 'Browse starters', exact: true }).waitFor();
@@ -592,7 +592,7 @@ test('browser ranks starters, explains compatibility, and downloads matching pro
   assert.deepEqual(Object.fromEntries(new URL(feedback).searchParams), {
     template: 'usability-feedback.yml', release_version: `v${packageInfo.version}`, configuration: 'tracker-local',
   });
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await page.getByRole('button', { name: /Help Desk/ }).click();
   await page.getByRole('button', { name: 'Discard tasks and switch' }).press('Enter');
   await waitForConfigurationFocus();
@@ -984,7 +984,7 @@ test('documentation is linkable and keeps the builder draft when going back', { 
   await page.waitForURL(builderUrl);
   await page.getByRole('heading', { name: 'Configure Task Tracker', exact: true }).waitFor();
 
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   assert.equal(await brief.inputValue(), 'A private project brief');
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1313,7 +1313,7 @@ test('a rejected workspace save can still download the current configuration and
   const files = unzipSync(await readFile(await zip.path()));
   assert.match(strFromU8(files['prompts/task-1.md']), /Add a bibliography export/);
   assert.doesNotMatch(strFromU8(files['PROJECT_PLAN.md']), /PRIVATE BRIEF/);
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   assert.equal(await page.getByLabel('Project brief').inputValue(), 'PRIVATE BRIEF');
 });
 
@@ -2243,7 +2243,7 @@ test('workspace tasks only appear after opening a project in this tab', { timeou
   await followHeader(page, 'My workspace');
   await page.locator('#saved-heading').waitFor();
   assert.equal(await panel.count(), 0);
-  await followHeader(page, 'Catalog');
+  await followHeader(page, 'Browse starters');
   await page.getByRole('searchbox', { name: 'Search starters' }).fill('Task Tracker');
   await page.getByRole('button', { name: 'Task Tracker', exact: true }).click();
   await page.locator('#configure-heading').waitFor();
@@ -2368,7 +2368,7 @@ test('benchmark viewer filters estimates and keeps matched usage reports on devi
  const upload=text=>page.getByLabel('Import usage CSV').setInputFiles({name:'usage.csv',mimeType:'text/csv',buffer:Buffer.from(text)});
  await upload(csv);
  await page.getByText(/1 matched group/).waitFor();
- assert.equal(await page.getByText('120 tokens').count(),4);
+ assert.equal(await page.getByText('120 tokens').count(),5);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await upload(csv.replace('true','false'));
  await page.getByText(/four successful modes/).waitFor();

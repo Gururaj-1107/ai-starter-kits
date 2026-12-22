@@ -30,6 +30,7 @@ export const checkpointLimit = 128 * 1024;
 export async function catalogBaseline(project) {
   if (project.schemaVersion !== 2) return null;
   const snapshots = await Promise.all([
+    import('./baselines/catalog-1c08944.json', { with: { type: 'json' } }),
     import('./baselines/catalog-b34652b.json', { with: { type: 'json' } }),
     import('./baselines/catalog-be09228.json', { with: { type: 'json' } }),
     import('./baselines/catalog-b87175f.json', { with: { type: 'json' } }),

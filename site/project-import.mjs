@@ -7,10 +7,8 @@ const fileLimit = 4 * 1024 * 1024;
 const entryLimit = 1000;
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 
-export function privateProjectPath(path) {
-  return /(?:^|\/)(?:\.env[^/]*|\.git|\.ssh|\.aws|\.npmrc|\.netrc|node_modules|\.venv|__pycache__|target|dist|build|coverage|data|\.next|\.verify)(?:\/|$)/i.test(path)
-    || /(?:^|[/._-])(?:credentials?|secrets?|tokens?|passwords?|id_rsa|id_ed25519)(?:[/._-]|$)|\.(?:duckdb|parquet|class|db|sqlite3?|pem|key|p12|pfx)(?:-(?:wal|shm|journal))?$/i.test(path);
-}
+import {ignored} from '../catalog/coverage.mjs';
+export const privateProjectPath=path=>ignored.test(path);
 
 export async function inspectFolder(items) {
   const files = new Map();

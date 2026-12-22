@@ -228,6 +228,9 @@ test('only compares matched four-mode runs and never double-counts cached input'
       {pair:'other'},{input:0},{cached:1001},{seconds:-1},{passed:false},{retries:1.1},{extra:1}]){
     assert.throws(()=>compareRuns(JSON.stringify([{...rows[0],...change},...rows.slice(1)])));
   }
+  const repair={...rows[0],mode:'repair',retries:2};
+  assert.equal(compareRuns(JSON.stringify([...rows,repair])).metrics[4].retries,2);
+  assert.throws(()=>compareRuns(JSON.stringify([...rows,repair,...rows.map(r=>({...r,pair:'second'}))])));
   assert.throws(()=>compareRuns(worksheet));
   assert.throws(()=>compareRuns(csv+' '.repeat(65536)));
 });

@@ -1,3 +1,7 @@
+## Studio 9
+
+Follow [handoff](context/2026-12-22-studio9.md), [contracts](context/studio9-design.md) and [test record](context/studio9-tests.md).
+
 ## Studio 8
 
 See [the new handoff](context/2026-12-21-studio8.md), [implementation boundaries](context/studio8-design.md) and [evidence](context/studio8-tests.md). 94 starters, including 20 standalone exports. Local migration 0015 supports workflow retests. Keep releases, provider consent and observed trials separate.

@@ -1,0 +1,60 @@
+import React,{useEffect,useState} from 'react';
+import {snapshot,compare,baseline,identity} from './task-review.mjs';
+import {changePreview} from './resume-review.mjs';
+import {inspectArchive} from './project-import.mjs';
+import {checkpoint} from './checkpoints.mjs';
+
+function Detail({row,before,after}){
+ const [diff,set]=useState(null);
+ const [names,show]=useState([]);
+ return <details onToggle={async e=>{
+  if(!e.target.open||diff!==null)return;
+  set(changePreview(before,after)??'No bounded text comparison available.');
+  if(before&&after&&Math.max(before.length,after.length)<160000){
+   try{show((await import('./sections.mjs')).changedSymbols(row.path,before,after))}catch{/* fall back to lines */}
+  }
+ }}>
+ <summary>{row.kind} · {row.path}{row.outside?' · Outside expected files':''}{row.reason?' · '+row.reason:''}</summary>
+ {names.length>0&&<p>Changed declarations · {names.join(', ')}</p>}
+ <pre>{diff}</pre>
+ </details>
+}
+export function TaskReview({opened,current,reference,select,review,previous,keep}){
+ const [error,say]=useState('');
+ const [busy,set]=useState(false);
+ const key=identity(opened);
+ useEffect(()=>{say('')},[reference]);
+ async function load(file,zip){
+  if(!file)return;
+  set(true);say('');
+  try{
+   if(file.size>(zip?16777216:1048576))throw Error();
+   if(zip){
+    const old=inspectArchive(new Uint8Array(await file.arrayBuffer()));
+    const hash=await snapshot(old);
+    const expected=reference?.hashes??opened.standalone?.hashes;
+    if(!expected||compare(expected,hash).changes.length)throw Error();
+    keep(old);say("Earlier source matched. Open a modified file to inspect changes.");
+   }else{
+    const value=JSON.parse(await file.text());
+    const item=value.fingerprint?checkpoint.parse(value):baseline.parse(value);
+    if(item.key!==key||!item.hashes)throw Error();
+    select(item);
+   }
+  }catch{say(zip?'Choose the unchanged ZIP that matches this reference.':'Choose a task baseline or a Studio 9 checkpoint for this project.')}
+  finally{set(false)}
+ }
+ const old=previous??(!reference?opened.baseline?.files:null);
+ return <details id="studio-changes" className="health-guide">
+ <summary>Review AI changes · {review.changes.length} changed</summary>
+ <p>{reference?'Compared with your local reference.':'Compared with the starter baseline.'} Changes can come from any editor. Confirm the scope before accepting edits.</p>
+ {reference&&<p>{reference.task||reference.next} {reference.acceptance}</p>}
+ <fieldset disabled={busy||!current}><label>Compare task baseline or backup<input type="file" accept=".json" onChange={e=>load(e.target.files[0],false)}/></label>
+ {reference&&<button type="button" className="secondary" onClick={()=>select(null)}>Use starter baseline</button>}
+ {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews<input type="file" accept=".zip" onChange={e=>load(e.target.files[0],true)}/></label>}
+ </fieldset>
+ <p role="status">{error}</p>
+ <p>{review.unchanged} unchanged · {review.changes.filter(c=>c.outside).length} outside expected files. Only non-private files are compared.</p>
+ {review.changes.map(row=><Detail key={row.path+String(!!old)+row.kind} row={row} before={old?.get(row.path)} after={opened.files.get(row.path)}/>)}
+ </details>
+}

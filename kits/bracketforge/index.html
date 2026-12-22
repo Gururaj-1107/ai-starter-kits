@@ -26,7 +26,16 @@ function row(text){
 }
 window.onunhandledrejection=e=>$('notice').textContent=e.reason.message;
 
+let busy=false;
 async function refresh(input){
+ if(busy)return;
+ busy=true;
+ const lock=value=>document.querySelectorAll('button').forEach(button=>button.disabled=value);
+ lock(true);
+ try{await renderBracket(input)}
+ finally{busy=false;lock(false)}
+}
+async function renderBracket(input){
  if(input)await request('/matches',input);
  const matches=await request('/matches');
  $('seed').hidden=matches.length>0;

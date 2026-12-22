@@ -23,6 +23,20 @@ function constraints(text){
 export function constrained(brief){
  return constraints(brief).groups.some(g=>g.some(w=>!['sqlite','postgresql','react'].includes(w)));
 }
+const topics=[
+ [/\b(?:returns?|refund\w*)\b.*\b(?:refund\w*|merchandise|restock)\b|\bretail returns?\b/i,'refund'],
+ [/\b(?:flash\s?cards?|spaced repetition)\b/i,'flashcards'],
+ [/\b(?:recall\w*|supplier)\b.*\b(?:lots?|batches|batch|shipments?)\b/i,'traceability'],
+ [/\b(?:vehicle|fleet|delivery)\s+(?:routes?|routing)\b/i,'routing'],
+ [/\b(?:ev|electric vehicles?|charging)\b.*\b(?:stations?|charg\w*|bays?)\b/i,'charging'],
+ [/\b(?:release|artifact|file)\s+(?:checksums?|integrity)\b/i,'checksum'],
+ [/\b(?:solar|photovoltaic|rooftop array)\b/i,'solar'],
+ [/\bpdf\b.*\b(?:pages?|split|merge|organizer)\b|\b(?:join|extract|organize|split|combine|reorder|rearrange|merge)\b.*\bpdf\b/i,'pypdf'],
+ [/\b(?:subtitle[sd]?|captions?|webvtt|srt)\b/i,'subtitles'],
+ [/\b(?:feature (?:flags?|toggles?)|rollout|stable cohorts)\b/i,'rollout'],
+ [/\b(?:overselling|stock holds?|reserve inventory|temporary equipment|quantity hold)\b/i,'overselling'],
+ [/\b(?:duplicate rows|dataset profiling|missing values|csv headers)\b/i,'profiling']
+];
 export function fit(brief,item) {
  brief=brief.split(' · Optional ')[0];
  const portable=Boolean(item.runtime);
@@ -35,9 +49,11 @@ export function fit(brief,item) {
  const allowed=!(requireDocker&&(!supportsDocker||noDocker))&&groups.every(g=>g.some(w=>stack.includes(w)))&&!banned.some(w=>stack.includes(w))&&!(docker&&noDocker);
  const keys=new Set(words([item.name,item.workflow,item.domain,item.keywords].flat().join(' ')));
  const hits=[...new Set(words(brief).filter(w=>w.length>2&&keys.has(w)&&!['the','and','for','with','app','project','from','data','local'].includes(w)))];
+ const topic=topics.find(([pattern,term])=>pattern.test(brief)&&(keys.has(term)||stack.includes(term)));
+ if(topic&&!hits.includes(topic[1]))hits.push(topic[1]);
  const gaps=['authentication','login','chatbot','payments','email','notifications','dashboard','export'].filter(w=>words(brief).includes(w)&&!keys.has(w));
  const short=/\b(beginner|solo|6 hours|12 hours|hackathon)\b/i.test(brief);
  return {allowed,hits,gaps,noDocker,requireDocker,constrained:!!groups.length||!!banned.length||noDocker||requireDocker,
-  score:hits.length*3+Number(brief.toLowerCase().includes(item.name.toLowerCase()))*40+
+  score:hits.length*3+(topic?18:0)+Number(brief.toLowerCase().includes(item.name.toLowerCase()))*40+
   Number(portable&&groups.length>0)*3+Number(short&&!docker&&hits.length>0)};
 }

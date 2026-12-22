@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataLens</title>
+<style>
+*{box-sizing:border-box}body{--ink:#146153;background:#eff5ee;font:16px/1.5 system-ui;color:#17212b;margin:auto;max-width:1020px;padding:4vw}header{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);border-bottom:1px solid #26364833;padding-bottom:15px}header b{font-size:1.22rem;letter-spacing:-.06em}small{font:700 .7rem monospace;text-transform:uppercase;letter-spacing:.09em}h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.065em;line-height:1.08;margin: .65em 0 .5em}h2{font-size:1.25rem;letter-spacing:-.03em;margin-top:0}form,article{background:white;border-radius:18px;padding:clamp(14px,3vw,28px);border:1px solid #16252a19;margin-bottom:14px;min-width:0}section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}input,textarea,select,button{font:inherit;border-radius:9px;border:1px solid #abb8c5;padding:10px;max-width:100%}input,select,textarea{width:100%;margin:5px 0 14px;background:#fafbfc}button{background:var(--ink);font-weight:600;color:white;border-color:transparent;cursor:pointer;margin:4px 4px 4px 0}label{font-size:.9rem;font-weight:600}p,output{overflow-wrap:anywhere;white-space:pre-wrap}output{display:block;background:#eff5ee;border-left:4px solid var(--ink);border-radius:4px;padding:12px;margin-bottom:12px}output:empty{display:none}#error{color:#a11032;font-weight:bold}button:hover{filter:brightness(1.18)}@media(max-width:670px){section{display:block}}
+</style></head>
+<body><header><b>DataLens</b><small>Quality report</small></header><main><h1>Check your dataset.</h1><p id="error" role="alert"></p>
+<section><form><h2>01 / Source</h2><label>Choose CSV<input type="file" id="file" accept=".csv"></label><label>CSV data<textarea rows="6" id="csv" maxlength="100000">site,region,visits
+A,South,14
+B,,9
+A,South,14
+C,North,</textarea></label><button>Analyze CSV</button></form>
+<article><h2>02 / Latest profile</h2><output id="report">Analyze a sample to see missing values.</output><p id="columns"></p><button id="save" hidden>Export JSON</button></article></section>
+</main>
+<script>
+const by=id=>document.getElementById(id);
+async function api(url,payload){
+ const response=await fetch(url,payload===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!response.ok)throw Error('Check the values and try again. Request failed ('+response.status+').');
+ return response.json();
+}
+function run(action){
+ by('error').textContent='';
+ Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
+}
+function render(data){
+ if(!data.rows)return;
+ by('report').textContent=data.rows+' rows · '+data.duplicates+(data.duplicates===1?' duplicate row':' duplicate rows');
+ by('columns').textContent=Object.entries(data.missing).map(([key,n])=>key+'   /   '+n+' missing').join('\n')+'\n\nAdded columns   '+(data.added.join(', ')||'—')+'\nRemoved columns   '+(data.removed.join(', ')||'—');
+ by('save').hidden=false;
+ by('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ };
+}
+by('file').onchange=()=>run(async()=>{
+ const f=by('file').files[0];
+ if(f.size>100000)throw Error('Choose a CSV below 100 KB.');
+ by('csv').value=await f.text();
+});
+let latest=0;
+async function load(payload){
+ const ticket=++latest;
+ const data=await api('/profile',payload);
+ if(ticket===latest)render(data);
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(()=>load({csv:by('csv').value}))};
+run(()=>load());
+</script></body></html>
