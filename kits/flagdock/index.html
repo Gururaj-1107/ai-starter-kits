@@ -19,9 +19,12 @@ function run(action){
  by('error').textContent='';
  Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
 }
+let ticket=0;
 async function evaluate(){
+ const request=++ticket;
  const query=new URLSearchParams({name:by('key').value,env:by('env').value,user:by('user').value});
  const data=await api('/flags?'+query);
+ if(request!==ticket)return;
  by('result').textContent=by('user').value+' · '+(data.enabled?'Enabled':'Disabled');
  by('history').textContent=data.history?.join('\n')||'No rollout yet';
 }

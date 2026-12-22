@@ -66,11 +66,11 @@
     {
       "id": "bracketforge",
       "scratch": 120,
-      "full": 2576,
+      "full": 2632,
       "focused": 319,
-      "selected": 2550,
-      "sections": 1032,
-      "sectionReduction": 60,
+      "selected": 2606,
+      "sections": 1089,
+      "sectionReduction": 59,
       "reduction": 88
     },
     {
@@ -96,21 +96,21 @@
     {
       "id": "captionflow",
       "scratch": 138,
-      "full": 2577,
+      "full": 2615,
       "focused": 347,
-      "selected": 2577,
-      "sections": 746,
+      "selected": 2615,
+      "sections": 768,
       "sectionReduction": 71,
       "reduction": 87
     },
     {
       "id": "flagdock",
       "scratch": 113,
-      "full": 2502,
+      "full": 2519,
       "focused": 315,
-      "selected": 2476,
-      "sections": 560,
-      "sectionReduction": 78,
+      "selected": 2493,
+      "sections": 572,
+      "sectionReduction": 77,
       "reduction": 87
     },
     {

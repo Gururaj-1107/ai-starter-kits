@@ -27,6 +27,7 @@ function run(action){
  Promise.resolve().then(action).catch(e=>{by('error').textContent=e.message});
 }
 const editor=by('source');
+let edits=0;
 function show(data){
  if(!data.count)return;
  editor.value=data.srt;
@@ -43,7 +44,7 @@ by('file').onchange=()=>run(async()=>{
  if(f.size>250000)throw Error('File exceeds 250 KB');
  editor.value=await f.text();editor.oninput();
 });
-editor.oninput=()=>{by('status').textContent='Unsaved edits. Check timings before exporting.';by('exports').hidden=true};
+editor.oninput=()=>{edits++;by('status').textContent='Unsaved edits. Check timings before exporting.';by('exports').hidden=true};
 by('find').onclick=()=>{
  const text=editor.value.toLowerCase(), q=by('query').value.toLowerCase();
  let pos=text.indexOf(q,editor.selectionEnd);
@@ -53,9 +54,11 @@ by('find').onclick=()=>{
 };
 document.querySelector('form').onsubmit=e=>{
  e.preventDefault();run(async()=>{
+ const revision=++edits;
  const result=await fetch('/cues',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:editor.value})});
  if(!result.ok)throw Error('Check cue format, increasing timestamps and overlaps. Your last save is unchanged.');
- show(await result.json());
+ const saved=await result.json();
+ if(revision===edits)show(saved);
  })};
-run(async()=>show(await api('/cues')));
+run(async()=>{const initial=await api('/cues');if(!edits)show(initial)});
 </script></body></html>

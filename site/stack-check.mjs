@@ -123,9 +123,13 @@ async function verify(browser,origin,kit,cwd){
     await serve(binary,[],cwd,async url=>{
       await page.goto(url);
       if(kit.id==='bracketforge'){
-        for(const name of ['Create bracket','Advance Orbits','Advance Wolves','Advance Orbits']){
-          await page.getByRole('button',{name,exact:true}).click();
-        }
+        await page.getByRole('button',{name:'Create bracket'}).click();
+        const advance=name=>page.getByRole('button',{name:'Advance '+name,exact:true}).click();
+        await advance('Orbits');
+        await page.getByText(/Round 1 .*Winner Orbits/).waitFor();
+        await advance('Wolves');
+        await page.getByText(/Round 2 .*Orbits vs Wolves/).waitFor();
+        await advance('Orbits');
         await page.getByText('Champion · Orbits').waitFor();
         return;
       }
