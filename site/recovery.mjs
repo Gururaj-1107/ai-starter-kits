@@ -45,7 +45,7 @@ export const outcomes=['Pending','Passed','Failed','Needs review'];
 export const stalePath=p=>/(^|\/)(verification\.json|VERIFICATION_REPORT\.json|TASK_BASELINE\.json)$/i.test(p);
 const permitted=p=>!privateProjectPath(p)||p==='.env.example';
 const decoder=new TextDecoder();
-const sensitive=/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|AKIA)[\w-]{12,}|^(?:export\s+)?(?:[\w]*_)?(?:PASSWORD|SECRET|TOKEN|API_KEY)\s*=\s*["']?[a-zA-Z0-9/+_.-]{12,}/im;
+export const sensitive=/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|AKIA)[\w-]{12,}|^(?:export\s+)?(?:[\w]*_)?(?:PASSWORD|SECRET|TOKEN|API_KEY)\s*=\s*["']?[a-zA-Z0-9/+_.-]{12,}/im;
 
 export async function reviewReport({key,root='',expected,now,rows,choices,checks,evidence,issues='',next='',recovered=false}){
  const digest=hashes=>sha256(JSON.stringify(Object.entries(hashes??{}).sort(([a],[b])=>a<b?-1:a>b?1:0)));

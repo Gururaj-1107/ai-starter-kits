@@ -244,6 +244,46 @@
       "reduction": 88
     },
     {
+      "id": "variantlab",
+      "scratch": 107,
+      "full": 1780,
+      "focused": 289,
+      "selected": 907,
+      "sections": 917,
+      "sectionReduction": 48,
+      "reduction": 84
+    },
+    {
+      "id": "museumtrail",
+      "scratch": 108,
+      "full": 1631,
+      "focused": 297,
+      "selected": 782,
+      "sections": 793,
+      "sectionReduction": 51,
+      "reduction": 82
+    },
+    {
+      "id": "processlab",
+      "scratch": 97,
+      "full": 2159,
+      "focused": 279,
+      "selected": 1397,
+      "sections": 1408,
+      "sectionReduction": 35,
+      "reduction": 87
+    },
+    {
+      "id": "pricebook",
+      "scratch": 126,
+      "full": 2226,
+      "focused": 359,
+      "selected": 1067,
+      "sections": 1091,
+      "sectionReduction": 51,
+      "reduction": 84
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

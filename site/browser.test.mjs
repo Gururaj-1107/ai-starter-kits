@@ -2907,3 +2907,37 @@ test('recovery demo preserves the requested change, exports decisions and prepar
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(writes,[]);
 });
+
+test('shared ZIP to conflict resolution and fresh readiness on mobile', {timeout:60000}, async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:390,height:820},colorScheme:'dark'});
+ page.setDefaultTimeout(12000);
+ const writes=[];
+ page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.method())});
+ await page.goto(origin+'open/');
+ const panel=page.locator('.tm-panel');
+ await panel.getByText('Combine team changes').press('Enter');
+ const zip=async(label,bytes)=>panel.getByLabel(label).setInputFiles({name:'copy.zip',mimeType:'application/zip',buffer:Buffer.from(bytes)});
+ const base=await stampProject(new Map([['project.json',JSON.stringify({schemaVersion:1,configuration:'demo',template:'demo@1.0.0'})],['page.txt','original']]));
+ const [prepared]=await Promise.all([page.waitForEvent('download'),zip('Prepare shared ZIP',archiveProject(base))]);
+ const bytes=await readFile(await prepared.path());
+ const copy=text=>archiveProject(new Map(Object.entries(unzipSync(bytes))).set('page.txt',text));
+ await zip('Original team ZIP',bytes);
+ await zip('Teammate A',copy('first'));
+ await zip('Teammate B',copy('second'));
+ await panel.getByText('Compare team files').click();
+ const prepare=panel.getByText('Prepare combined project');
+ await panel.locator('summary').filter({hasText:'page.txt'}).click();
+ assert.ok(await prepare.isDisabled());
+ await panel.getByLabel('Use file from').selectOption('B');
+ await prepare.click();
+ const [combined]=await Promise.all([page.waitForEvent('download'),panel.getByText('Download combined ZIP').click()]);
+ assert.equal(strFromU8(unzipSync(await readFile(await combined.path()))['page.txt']),'second');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.setViewportSize({width:1280,height:800});
+ await panel.getByLabel('Use file from').selectOption('A');
+ assert.equal(await panel.getByText('Download combined ZIP').count(),0);
+ assert.deepEqual(writes,[]);
+});

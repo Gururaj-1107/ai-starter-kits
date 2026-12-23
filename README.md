@@ -2,6 +2,10 @@
 
 Browse 98 starters, download a working project and review your next AI-assisted change locally. [Studio 9 walkthrough](docs/context/studio9-review.md) covers project comparison, verification and task handoffs.
 
+## Build with teammates
+
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 114 starters, including [four new full-stack examples](docs/context/studio13-templates.md).
+
 ## Python and Java starters
 
 Search the catalog for DuckDB or Java 17. Solar Yield Lab imports daily photovoltaic measurements into DuckDB and renders target comparisons in Flask. Charge Queue uses the JDK HTTP server and a locally persisted waiting list. Both ZIPs include a sample workflow, tests, setup commands and a customizable AI task. They run locally for one operator. Continue Project accepts both collections. Module mixing and hosted drafts apply to the React collection.

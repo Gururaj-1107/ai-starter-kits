@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceBook</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#603794}</style>
+<main><h1>PriceBook</h1>
+<label>SKU (uppercase letters, digits, _ or -)<input id="sku" value="DEMO"></label>
+<label>Effective or lookup date<input id="day" type="date" value="2026-05-01"></label>
+<label>Price in cents<input type="number" min="1" id="price" value="1250"></label>
+<button id="save">Save revision</button><button id="lookup">Look up history</button>
+<output aria-live="polite"></output><article></article><section></section></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'A revision already exists on that date.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+$('#save').onclick=()=>load({sku:$('#sku').value,effective:$('#day').value,cents:$('#price').valueAsNumber})
+$('#lookup').onclick=()=>load(null,'/api?'+new URLSearchParams({sku:$('#sku').value,day:$('#day').value}))
+function render(r){
+ statusLine.textContent=r.history.length?r.sku+' at '+r.history[0].cents+' cents':'No effective revision'
+ detail.textContent=r.history.map(x=>x.day+' · '+x.cents+' cents').join('\n')
+}
+$('#lookup').click()
+
+</script></html>

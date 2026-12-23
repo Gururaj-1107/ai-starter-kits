@@ -1,0 +1,35 @@
+{
+  "scope": "Synthetic team tasks. Estimated o200k_base input tokens with identical instructions for eligible files versus assigned files. No agent execution, outputs or tool usage.",
+  "rows": [
+    {
+      "id": "variantlab",
+      "full": 1617,
+      "focused": 741,
+      "reduction": 54
+    },
+    {
+      "id": "museumtrail",
+      "full": 1460,
+      "focused": 608,
+      "reduction": 58
+    },
+    {
+      "id": "processlab",
+      "full": 2007,
+      "focused": 1239,
+      "reduction": 38
+    },
+    {
+      "id": "pricebook",
+      "full": 1832,
+      "focused": 855,
+      "reduction": 53
+    },
+    {
+      "id": "practice-local-progress",
+      "full": 16034,
+      "focused": 1132,
+      "reduction": 93
+    }
+  ]
+}

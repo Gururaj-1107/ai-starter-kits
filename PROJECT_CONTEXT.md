@@ -1,3 +1,7 @@
+## Studio 13
+
+[Handoff](docs/context/2026-12-23-studio13.md) · [Team workflow](docs/context/studio13-design.md) · [Starters](docs/context/studio13-templates.md) · [Evidence](docs/context/studio13-tests.md). 114 starters. Prepare a shared ZIP before editing, review two complete copies and recheck the merged result locally.
+
 # Starter Kits
 Start here, then read [active work](docs/ACTIVE_GOAL.md). Use [engineering notes](docs/ENGINEERING_CONTEXT.md) for the affected subsystem.
 
