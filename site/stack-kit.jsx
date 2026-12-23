@@ -77,7 +77,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
     <div className="configuration-intro">
       <div className="configuration-summary">
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>
-        <div className="template-meta"><StackMarks stack={kit.stack}/></div>
+        <div id="starter-technology" className="template-meta"><StackMarks stack={kit.stack}/></div>
         <p className="template-summary">{kit.description}</p>
         <div className="action-row">
           <button className="secondary" aria-pressed={favorite} onClick={toggle}>{favorite?'Remove favorite':'Favorite'}</button>

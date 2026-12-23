@@ -470,7 +470,7 @@ function App() {
       </div>}
       {visited.has('open') && <div hidden={route.page !== 'open'}>
         <Suspense fallback={<p className="page-loading" role="status">Opening ZIP tools…</p>}>
-          <OpenProject onPlan={loadPlan} prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
+          <OpenProject catalog={catalog} onPlan={loadPlan} prepareProject={prepareProject} configurationIds={configurationIds} onClose={() => {
             setVisited((previous) => new Set([...previous].filter((page) => page !== 'open')));
             go(routeHref('catalog'));
           }}

@@ -105,11 +105,24 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='cachelab'){
+      for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText('Replay requests').click();
+        await page.getByText(kit.example).waitFor();
+        if(!initial){
+          await page.getByLabel('TTL in ticks').fill('1');
+          await page.getByText('Replay requests').click();
+          await page.getByText('LRU 0 hits · FIFO 0 hits').waitFor();
+        }
+      });
+      await page.close();return;
+    }
     if(kit.id==='rankroom'){
       for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
@@ -167,13 +180,26 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay'].includes(kit.id)){
-    if(process.platform==='win32'){
-      run('cmd.exe','/d','/c','mvn.cmd','-q','package');
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore'].includes(kit.id)){
+    const windows=process.platform==='win32';
+    if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
+    if(windows&&!(kit.id==='ledgercore'&&process.env.CHECK_LEDGER_DB==='1')){
+      console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
-        run('mvn','-q','package');
+        if(!windows)run('mvn','-q','package');
+        if(kit.id==='ledgercore'){
+          for(const initial of [true,false])await serve('java',['-jar','target/ledgercore-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(initial){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Post entry').click();
+            }
+            await page.getByText(kit.example).waitFor();
+          });
+          await page.close();return;
+        }
         if(kit.id==='parcelrelay'){
           for(const initial of [true,false])await serve('java',['-jar','target/parcelrelay-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
             await page.goto(url);
@@ -251,6 +277,22 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['cohortlab','timebridge'].includes(kit.id)){
+      const cohort=kit.id==='cohortlab';
+      for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText(cohort?'Import activity':'Compare windows').click();
+        await page.getByText(kit.example).waitFor();
+        if(cohort){
+          await page.getByLabel('Show segment').selectOption('Pro');
+          await page.getByText(/M1 100%/).waitFor();
+        }
+        const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link').click()]);
+        assert.match(await readFile(await download.path(),'utf8'),cohort?/2026-01,1,100,100/:/DTSTART:20260401T130000Z/);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['buildpulse','trailscope'].includes(kit.id)){
       const ci=kit.id==='buildpulse';
       for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{

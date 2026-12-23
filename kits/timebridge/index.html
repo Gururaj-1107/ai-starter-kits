@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TimeBridge</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#182f38;font:16px/1.55 system-ui;margin:0}
+main{max-width:850px;margin:6vh auto;padding:0 5vw}h1{font-size:clamp(2rem,7vw,4rem);letter-spacing:-.05em;margin:0}
+form,section{background:white;padding:1.2rem;border:1px solid #dae4e6;border-radius:18px;margin:1rem 0;overflow:auto}
+label{display:block;font-weight:600;margin-bottom:.7rem}input,textarea,select,button{font:inherit;padding:.65rem;border:1px solid #9aaeb7;border-radius:8px;display:block;width:100%;min-width:0}
+button{background:#075d59;color:white;cursor:pointer;font-weight:700}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere}td,th{padding:.5rem;text-align:left}
+a{color:#075d59}small{color:#405b67}#error{color:#96350d}
+</style>
+<main><small>LOCAL WORKSPACE / TIMEBRIDGE</small><h1>TimeBridge</h1><p>Compare two availability windows using local times. Avoid repeated hours at daylight saving changes.</p>
+<form><label>A · IANA zone<input name="azone" value="Asia/Kolkata" required></label><label>Start<input type="datetime-local" name="astart" value="2026-04-01T17:30" required></label><label>End<input type="datetime-local" name="aend" value="2026-04-01T19:30" required></label><label>B · IANA zone<input name="bzone" value="UTC" required></label><label>Start<input type="datetime-local" name="bstart" value="2026-04-01T13:00" required></label><label>End<input type="datetime-local" name="bend" value="2026-04-01T15:00" required></label><button disabled>Compare windows</button></form><p id="error" role="alert"></p>
+<section aria-live="polite"><strong id="summary">Run the example to begin.</strong><div id="report"></div><a hidden id="save">Download</a></section></main>
+<script>
+const form=document.querySelector('form'), el=id=>document.getElementById(id), report=el('report'), save=el('save')
+function show(message,body){
+ el('summary').textContent=message
+ const pre=document.createElement('pre')
+ pre.textContent=body
+ report.replaceChildren(pre)
+ save.hidden=true
+}
+function download(name,type,text){
+ if(save.href)URL.revokeObjectURL(save.href)
+ save.href=URL.createObjectURL(new Blob([text],{type}))
+ save.download=name;save.textContent='Download '+name;save.hidden=false
+}
+async function request(path='/api',body){
+ const button=form.querySelector('button')
+ button.disabled=true;el('error').textContent=''
+ try{
+  const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  if(!res.ok)throw Error((await res.json().catch(()=>({}))).detail||'Check the inputs and try again. Existing IDs must match the original entry.')
+  render(await res.json())
+ }catch(err){el('error').textContent=err.message}
+ finally{button.disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();request('/api',payload(Object.fromEntries(new FormData(form))))}
+const payload=data=>data
+function render({minutes,input,start,end}){
+ if(!input)return
+ for(const [key,value] of Object.entries(input))form.elements[key].value=value
+ show(minutes+' minutes together',minutes?start+' to '+end+' UTC':'Try another window.')
+ const iso=s=>new Date(s).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
+ if(minutes)download('meeting.ics','text/calendar',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//TimeBridge//EN','BEGIN:VEVENT','UID:'+iso(start)+'-'+iso(end)+'@timebridge.local','DTSTAMP:'+iso(Date.now()),'DTSTART:'+iso(start),'DTEND:'+iso(end),'SUMMARY:Team meeting','END:VEVENT','END:VCALENDAR',''].join('\r\n'))
+}
+request()
+</script></html>

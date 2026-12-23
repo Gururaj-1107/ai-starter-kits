@@ -11,6 +11,8 @@ import {recordSchema} from './record-schema.mjs';
 import {buildPlan,newRow} from './architect.mjs';
 import {archiveProject} from './archive.mjs';
 import {inspectArchive} from './project-import.mjs';
+import {describeBaseline,reviewProject} from './project-version.mjs';
+import {planUpgrade,finishUpgrade} from './feature-upgrade.mjs';
 import {defaults} from './studio.mjs';
 import {labels,customizeLabels} from '../catalog/labels.mjs';
 import {themed} from '../catalog/blueprint.mjs';
@@ -39,17 +41,35 @@ for(const id of ['practice','construction','roadmap'])test(id+' customized ZIP p
  const {files}=await build(id,[{...m,fields:[{...m.fields[0],unique:true}]},{...m,id:'notes',parent:'entries',remove:false},{...m,id:'links',parent:'entries',peer:'notes'}]);
  const cwd=fs.mkdtempSync(resolve('.verify-record-'));
  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true,maxRetries:4}));
- for(const [p,v] of inspectArchive(archiveProject(files))){
+ function extract(project){
+ for(const [p,v] of inspectArchive(archiveProject(project))){
    const path=resolve(cwd,p);
    fs.mkdirSync(dirname(path),{recursive:true});fs.writeFileSync(path,v);
  }
+ }
+ extract(files);
  if(id==='practice')await viteBuild({root:cwd,configFile:false,logLevel:'error'});
  const port=await availablePort(),origin='http://127.0.0.1:'+port;
  const call=(path,method='GET',data)=>fetch(origin+'/api/records/'+path,{method,headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(data)});
  for(let i=0;i<2;i++){
+  if(i&&id!=='roadmap'){
+   const prepare=cfg=>composeProject(c,sources,cfg,{tasks:[]});
+   const baseline=await describeBaseline(prepare(id+'-local'));
+   const local=inspectArchive(archiveProject(files));
+   const review=await reviewProject(local,[baseline]);
+   const plan=await planUpgrade(c,{...review,files:local},id+'-local-progress',prepare);
+   const upgraded=await finishUpgrade(plan);
+   assert.equal(JSON.parse(upgraded.get('BLUEPRINT.json')).configuration,plan.to);
+   assert.equal(JSON.parse(upgraded.get('DELIVERY_PLAN.json')).configuration,plan.to);
+   for(const p of ['project-theme.css','index.html','local-workspace/records.json','package.json'])
+    assert.deepEqual(upgraded.get(p),local.get(p));
+   extract(upgraded);
+   await viteBuild({root:cwd,configFile:false,logLevel:'error'});
+  }
   const child=spawn(process.execPath,[id+'/server.mjs'],{cwd,env:{...process.env,PORT:String(port)},stdio:'inherit'});
   try{
    await waitForTracker(origin,()=>assert.equal(child.exitCode,null));
+   if(i&&id!=='roadmap')assert.equal((await fetch(origin+'/api/features/progress')).status,200);
    assert.equal((await call('entries/seed','POST')).status,204);
    const rows=await (await call('entries')).json();
    assert.equal(rows.length,1);

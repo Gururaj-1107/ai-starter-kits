@@ -1,7 +1,7 @@
 {
   "sectionMedian": 56.5,
   "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.",
-  "median": 85,
+  "median": 86,
   "rows": [
     {
       "id": "transit",
@@ -162,6 +162,46 @@
       "sections": 611,
       "sectionReduction": 76,
       "reduction": 86
+    },
+    {
+      "id": "cohortlab",
+      "scratch": 111,
+      "full": 2337,
+      "focused": 301,
+      "selected": 1260,
+      "sections": 798,
+      "sectionReduction": 66,
+      "reduction": 87
+    },
+    {
+      "id": "timebridge",
+      "scratch": 103,
+      "full": 2092,
+      "focused": 290,
+      "selected": 1073,
+      "sections": 628,
+      "sectionReduction": 70,
+      "reduction": 86
+    },
+    {
+      "id": "cachelab",
+      "scratch": 111,
+      "full": 2354,
+      "focused": 311,
+      "selected": 1413,
+      "sections": 862,
+      "sectionReduction": 63,
+      "reduction": 87
+    },
+    {
+      "id": "ledgercore",
+      "scratch": 120,
+      "full": 2784,
+      "focused": 334,
+      "selected": 1278,
+      "sections": 828,
+      "sectionReduction": 70,
+      "reduction": 88
     },
     {
       "id": "logscope",

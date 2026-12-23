@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CohortLab</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#182f38;font:16px/1.55 system-ui;margin:0}
+main{max-width:850px;margin:6vh auto;padding:0 5vw}h1{font-size:clamp(2rem,7vw,4rem);letter-spacing:-.05em;margin:0}
+form,section{background:white;padding:1.2rem;border:1px solid #dae4e6;border-radius:18px;margin:1rem 0;overflow:auto}
+label{display:block;font-weight:600;margin-bottom:.7rem}input,textarea,select,button{font:inherit;padding:.65rem;border:1px solid #9aaeb7;border-radius:8px;display:block;width:100%;min-width:0}
+button{background:#075d59;color:white;cursor:pointer;font-weight:700}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere}td,th{padding:.5rem;text-align:left}
+a{color:#075d59}small{color:#405b67}#error{color:#96350d}
+</style>
+<main><small>LOCAL WORKSPACE / COHORTLAB</small><h1>CohortLab</h1><p>Replace the snapshot with anonymous member activity. M0 is the first month. Missing future months stay blank.</p>
+<form><label>Activity CSV<textarea name="csv" rows="5" required>member,date,segment
+001,2026-01-01,Pro
+002,2026-01-15,Basic
+001,2026-02-10,Pro</textarea></label><label>Show segment<select id="filter"><option value="">All</option></select></label><button disabled>Import activity</button></form><p id="error" role="alert"></p>
+<section aria-live="polite"><strong id="summary">Run the example to begin.</strong><div id="report"></div><a hidden id="save">Download</a></section></main>
+<script>
+const form=document.querySelector('form'), el=id=>document.getElementById(id), report=el('report'), save=el('save')
+function show(message,body){
+ el('summary').textContent=message
+ const pre=document.createElement('pre')
+ pre.textContent=body
+ report.replaceChildren(pre)
+ save.hidden=true
+}
+function download(name,type,text){
+ if(save.href)URL.revokeObjectURL(save.href)
+ save.href=URL.createObjectURL(new Blob([text],{type}))
+ save.download=name;save.textContent='Download '+name;save.hidden=false
+}
+async function request(path='/api',body){
+ const button=form.querySelector('button')
+ button.disabled=true;el('error').textContent=''
+ try{
+  const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  if(!res.ok)throw Error((await res.json().catch(()=>({}))).detail||'Check the inputs and try again. Existing IDs must match the original entry.')
+  render(await res.json())
+ }catch(err){el('error').textContent=err.message}
+ finally{button.disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();request('/api',payload(Object.fromEntries(new FormData(form))))}
+const payload=data=>data
+const filter=el('filter')
+filter.onchange=()=>request('/api?segment='+encodeURIComponent(filter.value))
+function render({table,segments}){
+ const selected=filter.value
+ filter.replaceChildren(new Option('All',''),...segments.map(s=>new Option(s,s)))
+ filter.value=segments.includes(selected)?selected:''
+ if(!table.length)return
+ const monthCount=table[0].length-2
+ const rows=[['Cohort','Size',...Array.from({length:monthCount},(_,i)=>'M'+i)],...table]
+ const first=table[0]
+ show(first[0]+' · '+(monthCount>1?'M1 '+first[3]+'%':'M0 100%'),'')
+ const grid=document.createElement('table')
+ for(const [i,row] of rows.entries()){
+  const tr=grid.insertRow()
+  for(const [j,value] of row.entries()){
+   const cell=document.createElement(i&&j?'td':'th')
+   cell.textContent=i&&j>1?value+'%':value
+   if(i&&j>1)cell.style.background='rgba(20,165,130,'+value/200+')'
+   tr.append(cell)
+  }
+ }
+ report.replaceChildren(grid)
+ download('retention.csv','text/csv',rows.map(r=>r.concat(Array(rows[0].length-r.length).fill('')).join(',')).join('\r\n'))
+}
+form.addEventListener('submit',()=>filter.value='')
+request()
+</script></html>

@@ -1,8 +1,8 @@
 import React,{useState} from 'react';
 import {diagnose} from './log-review.mjs';
-export default function LogReview(){
+export default function LogReview({runtime}){
  const [text,set]=useState('');
- const results=diagnose(text);
+ const results=diagnose(text,runtime);
  return <details className="repair-tools"><summary>Diagnose terminal or build errors</summary>
  <p>Paste a short excerpt without credentials. Only matching categories enter the suggested prompts. Nothing is uploaded or executed.</p>
  <label>Local log excerpt<textarea value={text} maxLength={32000} rows={5} onChange={e=>set(e.target.value)}/></label>
