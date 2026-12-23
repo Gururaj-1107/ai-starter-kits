@@ -105,11 +105,22 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='pipelineforge'){
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText('Simulate schedule').click();
+        await page.getByText(kit.example).waitFor();
+        await page.getByLabel('Pipeline steps').fill('a 1 b\nb 2 a');
+        await page.getByText('Simulate schedule').click();
+        await page.getByText(/missing dependencies and cycles/).waitFor();
+      });
+      await page.close();return;
+    }
     if(kit.id==='cachelab'){
       for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
@@ -180,15 +191,31 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(kit.id==='ledgercore'&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='quotahub'){
+          for(const first of [true,false])await serve('java',['-jar','target/quotahub-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(first){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Apply request').click();
+            }
+            await page.getByText(kit.example).waitFor();
+            if(!first){
+              await page.getByLabel('Action').selectOption('commit');
+              await page.getByText('Apply request').click();
+              await page.getByText(/DEMO .* consumed 25/).waitFor();
+            }
+          });
+          await page.close();return;
+        }
         if(kit.id==='ledgercore'){
           for(const initial of [true,false])await serve('java',['-jar','target/ledgercore-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
             await page.goto(url);
@@ -277,6 +304,27 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['schemaguard','localeflow'].includes(kit.id)){
+      const schema=kit.id==='schemaguard';
+      for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        const submit=page.getByText(schema?'Validate dataset':'Compare and save');
+        if(first)await submit.click();
+        await page.getByText(kit.example).waitFor();
+        if(!schema){
+          assert.equal(await page.getByRole('link').count(),0);
+          if(first)return;
+          await page.getByLabel('Translation JSON').fill(JSON.stringify({welcome:'Hola {name}',cancel:'Cancelar'}));
+          await submit.click();
+          await page.getByText('Ready to export').waitFor();
+        }
+        const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link').click()]);
+        const report=JSON.parse(await readFile(await download.path(),'utf8'));
+        assert.equal(schema?report.duplicates:report.cancel,schema?1:'Cancelar');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['cohortlab','timebridge'].includes(kit.id)){
       const cohort=kit.id==='cohortlab';
       for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{

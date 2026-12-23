@@ -6,9 +6,11 @@ import {useEvidence,HealthSummary} from './evidence.jsx';
 import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
 import FeatureUpgrade from './feature-upgrade.jsx';
+import {demoOld,demoNew} from './recovery.mjs';
+import {snapshot} from './task-review.mjs';
 import LogReview from './log-review.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { siteHref } from './routes.mjs';
+import { siteHref,routeHref } from './routes.mjs';
 import { inspectArchive, inspectFolder, privateProjectPath } from './project-import.mjs';
 import { applyUpgrade, compareUpgrade, describeBaseline, readProjectManifest, reviewProject, stampProject } from './project-version.mjs';
 import { historicalBaseline } from './pilot-baselines.mjs';
@@ -60,6 +62,13 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
 
+  async function demo(){
+    const id=++request.current;
+    const hashes=await snapshot(demoOld);
+    if(id!==request.current)return;
+    setSession(id);setLoading(false);setError('');setRoot('');
+    setOpened({demo:true,title:'Dashboard review',files:demoNew,skipped:[],demoRef:{version:2,projectId:crypto.randomUUID(),key:'external',root:'',hashes,paths:['src/dashboard.js'],included:[],task:'Update the dashboard title',acceptance:'Only the owner can edit.'}});
+  }
   async function open(input, folder = false) {
     if (!input || (folder && !input.length)) return;
     const id = ++request.current;
@@ -142,8 +151,9 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       <h1 id="open-project-heading" tabIndex={-1} ref={heading}>Open existing project</h1>
       <button type="button" className="secondary" onClick={onClose}>Close project</button>
     </div>
-    <p>Open a project folder or ZIP. Verified Starter Kits exports show changes from the original. Files stay in this tab.</p>
-    <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a></p>
+    <p>Continue work from a folder or ZIP. Compare edits and recover files in this tab. Starting from scratch? <a href={routeHref('catalog')}>Browse the starter catalog</a>.</p>
+    <button type="button" className="secondary" onClick={demo}>Try recovery with sample files</button>
+    <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a> · <a href={siteHref('recovery-benchmark.json')}>Compare repair prompt inputs</a></p>
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={event=>{void open(event.target.files?.[0]);event.target.value=""}} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
@@ -154,14 +164,14 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       <h2>Work on your own project</h2>
       <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>
       {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select><small>Switching folders clears unsaved notes.</small></label>}
-      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:externalFiles}} verification={verification}/>
+      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:externalFiles,allFiles:opened.files}} verification={verification}/>
     </section>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
     {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
-    {opened && !opened.standalone?.changes && !root && <div>
+    {opened && !opened.demo && !opened.standalone?.changes && !root && <div>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>
@@ -169,7 +179,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
         <button className="secondary" onClick={()=>onPlan(opened.blueprint)}>Reopen blueprint</button>
         <p>This opens a fresh starter plan. Keep the original ZIP for your code edits.</p>
       </section>:opened.files.has('BLUEPRINT.json')&&<p>Blueprint unavailable or invalid. Continue with file review.</p>}
-      {!externalFiles&&<nav className="project-steps" aria-label="Continuation workspace">
+      {!externalFiles&&!opened.known&&<nav className="project-steps" aria-label="Continuation workspace">
         <a href="#open-project-heading">Overview</a><a href="#workspace-changes">Changes</a>
         {opened.known&&<a href="#continue-tasks">Tasks</a>}<a href="#resume-heading">AI handoff</a><a href="#local-checks" onClick={()=>{document.getElementById("local-checks").open=true;}}>Verification</a>
       </nav>}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuotaHub</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f6;color:#182f38;font:16px/1.55 system-ui;margin:0}
+main{max-width:850px;margin:6vh auto;padding:0 5vw}h1{font-size:clamp(2rem,7vw,4rem);letter-spacing:-.05em;margin:0}
+form,section{background:white;padding:1.2rem;border:1px solid #dae4e6;border-radius:18px;margin:1rem 0;overflow:auto}
+label{display:block;font-weight:600;margin-bottom:.7rem}input,textarea,select,button{font:inherit;padding:.65rem;border:1px solid #9aaeb7;border-radius:8px;display:block;width:100%;min-width:0}
+button{background:#075d59;color:white;cursor:pointer;font-weight:700}button:disabled{opacity:.6}pre{white-space:pre-wrap;overflow-wrap:anywhere}td,th{padding:.5rem;text-align:left}
+a{color:#075d59}small{color:#405b67}#error{color:#96350d}
+</style>
+<main><small>LOCAL WORKSPACE / QUOTAHUB</small><h1>QuotaHub</h1><p>Simulate 100 credits per workspace. Reserve with a new ID or commit a live hold with its existing ID. Refresh to check expiry. No real billing.</p>
+<form><label>Workspace<input name="workspace" value="team" required maxlength="40"></label><label>Request ID<input name="id" value="DEMO" required maxlength="40"></label><label>Action<select name="action"><option value="reserve">Reserve</option><option value="commit">Commit</option></select></label><label>Units<input name="amount" type="number" value="25" min="1" max="100" required></label><label>Hold duration in seconds<input name="seconds" type="number" min="1" max="86400" value="3600" required></label><button disabled>Apply request</button></form><p id="error" role="alert"></p>
+<section aria-live="polite"><strong id="summary">Run the example to begin.</strong><div id="report"></div><a hidden id="save">Download</a></section></main>
+<script>
+const form=document.querySelector('form'), el=id=>document.getElementById(id), report=el('report'), save=el('save')
+function show(message,body){
+ el('summary').textContent=message
+ const pre=document.createElement('pre')
+ pre.textContent=body
+ report.replaceChildren(pre)
+ save.hidden=true
+}
+function download(name,type,text){
+ if(save.href)URL.revokeObjectURL(save.href)
+ save.href=URL.createObjectURL(new Blob([text],{type}))
+ save.download=name;save.textContent='Download '+name;save.hidden=false
+}
+async function request(path='/api',body){
+ const button=form.querySelector('button')
+ button.disabled=true;el('error').textContent=''
+ try{
+  save.hidden=true
+  const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+  if(!res.ok)throw Error((await res.json().catch(()=>({}))).detail||'Check available credits, expiry, request ID and amount. The last valid result is preserved.')
+  render(await res.json())
+ }catch(err){el('error').textContent=err.message}
+ finally{button.disabled=false}
+}
+form.oninput=()=>save.hidden=true
+form.onsubmit=e=>{e.preventDefault();request('/api',payload(Object.fromEntries(new FormData(form))))}
+const payload=d=>({...d,seconds:+d.seconds,amount:+d.amount})
+const refresh=document.createElement('button')
+refresh.type='button';refresh.textContent='Refresh usage'
+form.after(refresh)
+refresh.onclick=()=>request('/api?workspace='+encodeURIComponent(form.elements.workspace.value))
+function render(d){
+ show(d.workspace+' · '+d.available+' available',d.reserved+' reserved · '+d.consumed+' consumed\n\n'+d.requests.map(r=>r.id+' · '+r.state+' '+r.amount).join('\n'))
+}
+request()
+</script></html>

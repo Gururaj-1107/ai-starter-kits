@@ -204,6 +204,46 @@
       "reduction": 88
     },
     {
+      "id": "schemaguard",
+      "scratch": 111,
+      "full": 2227,
+      "focused": 300,
+      "selected": 1245,
+      "sections": 846,
+      "sectionReduction": 62,
+      "reduction": 87
+    },
+    {
+      "id": "localeflow",
+      "scratch": 94,
+      "full": 2018,
+      "focused": 278,
+      "selected": 996,
+      "sections": 718,
+      "sectionReduction": 64,
+      "reduction": 86
+    },
+    {
+      "id": "pipelineforge",
+      "scratch": 103,
+      "full": 2459,
+      "focused": 294,
+      "selected": 1506,
+      "sections": 919,
+      "sectionReduction": 63,
+      "reduction": 88
+    },
+    {
+      "id": "quotahub",
+      "scratch": 132,
+      "full": 3022,
+      "focused": 361,
+      "selected": 1621,
+      "sections": 1022,
+      "sectionReduction": 66,
+      "reduction": 88
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

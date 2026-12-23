@@ -3,9 +3,10 @@ import React,{useState,useEffect} from 'react';
 import {eligible,suggest,followup} from './portable.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
 
-export function Sources({files,paths,select,context,objective=context,changed=[],previous}){
+export function Sources({files,paths,select,context,objective=context,changed=[],previous,budget}){
  const [active,setActive]=useState(false);
- const [limit,setLimit]=useState(4000);
+ const [localLimit,setLimit]=useState(4000);
+ const limit=budget??localLimit;
  const [count,setCount]=useState(null);
  const text=[context,...paths.map(path=>{
    const v=files.get(path);
@@ -26,8 +27,8 @@ export function Sources({files,paths,select,context,objective=context,changed=[]
    {eligible(files).map(p=><label key={p} style={{display:'block',overflowWrap:'anywhere'}}>
      <input type="checkbox" style={{width:'auto'}} checked={paths.includes(p)}
        onChange={e=>select(e.target.checked?[...paths,p]:paths.filter(x=>x!==p))}/> {p}</label>)}
-   <label>Input budget<select value={limit} onChange={e=>setLimit(Number(e.target.value))}>
-    {[2000,4000,8000].map(n=><option key={n}>{n}</option>)}</select></label>
+   {!budget&&<label>Input budget<select value={limit} onChange={e=>setLimit(Number(e.target.value))}>
+    {[2000,4000,8000].map(n=><option key={n}>{n}</option>)}</select></label>}
    <p role="status">{count===null?'Estimating…':count<0?'Estimate unavailable. Check file sizes before sharing.':count+' estimated input tokens'+(count>limit?' · Over budget. Review selected files. Nothing was dropped.':'')}</p>
  {active&&<SectionPicker previous={previous} changed={changed} files={files} paths={paths} task={objective} context={context} limit={limit}/>}
  </details>
