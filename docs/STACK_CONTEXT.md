@@ -1,3 +1,7 @@
+## Studio 12
+
+[Recovery](context/2026-12-23-studio12.md) · [Design](context/studio12-design.md) · [Starters](context/studio12-templates.md) · [Evidence](context/studio12-tests.md). 110 starters. Compare earlier files, restore selected changes and prepare one focused repair locally. Verify branch integration and preview independently.
+
 ## Studio 11
 
 [Recovery](context/2026-12-23-studio11.md) · [Feature upgrades](context/studio11-design.md) · [Starter contracts](context/studio11-templates.md) · [Evidence](context/studio11-tests.md). 106 starters. Extend a customized starter locally with explicit conflict review. Verify the protected PR and preview independently of production.

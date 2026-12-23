@@ -1,0 +1,150 @@
+{
+  "scope": "Synthetic repair tasks using identical instructions. Estimated o200k_base inputs for eligible project files, selected files and excerpts. No agent execution or total usage measurement.",
+  "median": 79,
+  "rows": [
+    {
+      "id": "study-planner-local-calendar",
+      "issue": "Calendar export dates do not match scheduled sessions",
+      "paths": [
+        "features/calendar.mjs",
+        "features/check.mjs"
+      ],
+      "full": 14817,
+      "selected": 1207,
+      "excerpts": 1024,
+      "reduction": 93
+    },
+    {
+      "id": "practice-local-progress",
+      "issue": "Progress counts repeat attempted problems",
+      "paths": [
+        "features/progress.mjs",
+        "features/check.mjs"
+      ],
+      "full": 15952,
+      "selected": 1050,
+      "excerpts": 951,
+      "reduction": 94
+    },
+    {
+      "id": "construction-local-deadlines",
+      "issue": "Deadlines omit an upcoming milestone",
+      "paths": [
+        "features/deadlines.mjs",
+        "features/check.mjs"
+      ],
+      "full": 15951,
+      "selected": 1023,
+      "excerpts": 924,
+      "reduction": 94
+    },
+    {
+      "id": "schemaguard",
+      "issue": "Validate missing dataset values without counting empty keys twice",
+      "paths": [
+        "app.py",
+        "test_app.py"
+      ],
+      "full": 1975,
+      "selected": 990,
+      "excerpts": 584,
+      "reduction": 70
+    },
+    {
+      "id": "localeflow",
+      "issue": "Compare repeated placeholders when translations omit a name",
+      "paths": [
+        "app.py",
+        "test_app.py"
+      ],
+      "full": 1787,
+      "selected": 762,
+      "excerpts": 476,
+      "reduction": 73
+    },
+    {
+      "id": "cohortlab",
+      "issue": "Report distinct members across a gap in retention data",
+      "paths": [
+        "app.py",
+        "test_app.py"
+      ],
+      "full": 2084,
+      "selected": 1004,
+      "excerpts": 506,
+      "reduction": 76
+    },
+    {
+      "id": "pipelineforge",
+      "issue": "Reject a cycle in a pipeline schedule",
+      "paths": [
+        "main.go",
+        "main_test.go"
+      ],
+      "full": 2214,
+      "selected": 1255,
+      "excerpts": 1126,
+      "reduction": 49
+    },
+    {
+      "id": "cachelab",
+      "issue": "Repair replay when TTL expires on an exact tick",
+      "paths": [
+        "main.go",
+        "main_test.go"
+      ],
+      "full": 2094,
+      "selected": 1147,
+      "excerpts": 483,
+      "reduction": 77
+    },
+    {
+      "id": "rankroom",
+      "issue": "Tally a runoff with a tied elimination",
+      "paths": [
+        "main.go",
+        "main_test.go"
+      ],
+      "full": 2116,
+      "selected": 1174,
+      "excerpts": 423,
+      "reduction": 80
+    },
+    {
+      "id": "ledgercore",
+      "issue": "Reject a second reversal on concurrent post requests",
+      "paths": [
+        "src/main/java/desk/Desk.java",
+        "check.py"
+      ],
+      "full": 2334,
+      "selected": 993,
+      "excerpts": 388,
+      "reduction": 83
+    },
+    {
+      "id": "quotahub",
+      "issue": "Reserve credits without exceeding the workspace quota under concurrent requests",
+      "paths": [
+        "src/main/java/desk/Desk.java",
+        "check.py"
+      ],
+      "full": 2542,
+      "selected": 1206,
+      "excerpts": 556,
+      "reduction": 78
+    },
+    {
+      "id": "parcelrelay",
+      "issue": "Avoid recording the same parcel scan twice",
+      "paths": [
+        "src/main/java/desk/Desk.java",
+        "check.py"
+      ],
+      "full": 2059,
+      "selected": 813,
+      "excerpts": 226,
+      "reduction": 89
+    }
+  ]
+}

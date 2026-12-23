@@ -1,8 +1,8 @@
 import {inputTokens} from './tokenizer.mjs';
 import {eligible} from './portable.mjs';
-import {unsafe} from './sections.mjs';
+import {unsafe,analyzeSections} from './sections.mjs';
 
-export function measure({files,paths,prompt,reference,current,mode}){
+export function measure({files,paths,prompt,reference,current,mode,limit=4000,excerpts=false,task='',changed=[],previous}){
  const allowed=new Set(eligible(files));
  const parts=new Map(),blocked=[],included=[],skipped=[];
  let size=0,complete=true;
@@ -23,7 +23,7 @@ export function measure({files,paths,prompt,reference,current,mode}){
   if(!parts.has(p))continue;
   const part=parts.get(p);
   const count=inputTokens('\n'+part);
-  if(used+count>4000){blocked.push(p);continue}
+  if(used+count>limit){blocked.push(p);continue}
   used+=count;
   focused.push(part);included.push(p);
   if(reference?.included?.includes(p)&&current[p]&&current[p]===reference.hashes[p])skipped.push(p);
@@ -31,7 +31,16 @@ export function measure({files,paths,prompt,reference,current,mode}){
  }
  const fresh=header+focused.join('\n');
  const continued=header+delta.join('\n');
- const packet=mode==='Continue session'?continued:fresh;
+ let packet=mode==='Continue session'?continued:fresh;
+ if(excerpts&&mode!=='Continue session'){
+  const selected=paths.filter(p=>parts.has(p));
+  const sections=analyzeSections(files,selected,task,header,mode==='Repair'?'Repair':'Balanced',[],limit,changed,previous);
+  packet=header+'\n'+sections.packet;
+  // A snippet is never a previously supplied whole file.
+  included.length=0;
+  blocked.length=0;
+  for(const p of paths)if(!sections.result.some(row=>row.path===p&&row.checked))blocked.push(p);
+ }
  return {packet,included,skipped,blocked:blocked.filter(p=>paths.includes(p)),full:complete?inputTokens(header+[...parts.values()].join('\n')):null,
   focused:inputTokens(fresh),continued:inputTokens(continued),count:inputTokens(packet)};
 }

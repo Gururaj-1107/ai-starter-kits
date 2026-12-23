@@ -2769,16 +2769,18 @@ test('external workspace isolates apps, reviews changed code and skips only supp
  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url())});
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(origin+'open/');
+ let prior;
  const load=async n=>{
   const files=new Map([['a/package.json','{}'],['a/cart.ts','export const cart='+n],
    ['a/cart.test.ts','import {cart} from "./cart"; console.log(cart)'],['b/cart.ts','PRIVATE_SENTINEL']]);
+  if(n===1)prior=Buffer.from(archiveProject(files));
   await page.getByLabel('Project ZIP',{exact:true}).setInputFiles({name:'demo.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(files))});
   await page.getByLabel('Application folder').selectOption('a/');
  };
  await load(1);
  const nav=page.getByRole('navigation',{name:'Continue project sections'});
  await nav.getByText('Architecture',{exact:true}).waitFor();
- assert.ok(await nav.locator('a').evaluateAll(links=>links.length===6&&links.every(a=>a.offsetHeight>=44)));
+ assert.ok(await nav.locator('a').evaluateAll(links=>links.length===8&&links.every(a=>a.offsetHeight>=44)));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const click=label=>page.getByText(label,{exact:true}).click();
  await click('Remaining work planner');
@@ -2793,6 +2795,18 @@ test('external workspace isolates apps, reviews changed code and skips only supp
  await page.locator('#studio-changes summary').first().click();
  await page.getByLabel('Compare task baseline or backup').setInputFiles({name:'before.json',mimeType:'application/json',buffer:Buffer.from(docs['review/TASK_BASELINE.json'])});
  await page.getByText(/Modified .* a\/cart.ts/).first().waitFor();
+ const upload=page.getByLabel(/Previous project ZIP/);
+ await upload.setInputFiles({name:'wrong.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(new Map([['a/cart.ts','wrong']])) )});
+ await page.getByText(/Choose the unchanged ZIP/).waitFor();
+ await upload.setInputFiles({name:'before.zip',mimeType:'application/zip',buffer:prior});
+ await page.getByText(/Earlier source matched/).waitFor();
+ await page.locator('#studio-recovery summary').click();
+ await page.getByLabel('Decision for a/cart.ts').selectOption('Restore');
+ await page.getByLabel('I reviewed these whole-file changes.').check();
+ const [restored]=await Promise.all([page.waitForEvent('download'),click('Download recovered ZIP')]);
+ const restoredFiles=unzipSync(await readFile(await restored.path()));
+ assert.equal(strFromU8(restoredFiles['a/cart.ts']),'export const cart=1');
+ assert.equal(strFromU8(restoredFiles['b/cart.ts']),'PRIVATE_SENTINEL');
  await click('Remaining work planner');
  await click('Revisit referenced task');
  await page.getByLabel('Handoff mode').selectOption('Continue session');
@@ -2857,4 +2871,39 @@ test('add a feature to an edited ZIP, resolve a collision and reopen the new bas
  assert.ok(result['UPGRADE_REPORT.md']);
  await load(bytes);
  await page.getByText(/Installed in study-planner-local-calendar/).waitFor();
+});
+
+test('recovery demo preserves the requested change, exports decisions and prepares one repair',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:360,height:840}});
+ page.setDefaultTimeout(12000);
+ const writes=[];
+ page.on('request',req=>{if(req.method()!=='GET')writes.push(req.method())});
+ await page.goto(origin+'open/');
+ const click=name=>page.getByText(name,{exact:true}).click();
+ await click('Try recovery with sample files');
+ await page.getByLabel('Decision for src/auth.js').selectOption('Restore');
+ const button=page.getByRole('button',{name:'Download recovered ZIP'});
+ assert.ok(await button.isDisabled());
+ await page.getByLabel('I reviewed these whole-file changes.').check();
+ const [zip]=await Promise.all([page.waitForEvent('download'),button.click()]);
+ const files=unzipSync(await readFile(await zip.path()));
+ assert.match(strFromU8(files['src/auth.js']),/owner/);
+ assert.match(strFromU8(files['src/dashboard.js']),/Weekly/);
+ await page.locator('#studio-verification summary').click();
+ await page.getByRole('combobox',{name:'Regression checks',exact:true}).selectOption('Failed');
+ const [report]=await Promise.all([page.waitForEvent('download'),click('Download development report')]);
+ const json=JSON.parse(await readFile(await report.path(),'utf8'));
+ assert.equal(json.selfReported.at(-1).result,'Failed');
+ await click('Prepare focused repair');
+ await page.getByLabel('Input budget').selectOption('2000');
+ await page.getByLabel(/Include reviewed source/).waitFor();
+ const [work]=await Promise.all([page.waitForEvent('download'),click('Download reviewed work')]);
+ const docs=unzipSync(await readFile(await work.path()));
+ assert.match(strFromU8(docs['review/REPAIR_PLAN.md']),/Regression checks/);
+ assert.doesNotMatch(strFromU8(docs['review/NEXT_TASK.md']),/export const/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.deepEqual(writes,[]);
 });

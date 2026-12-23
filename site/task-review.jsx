@@ -1,8 +1,8 @@
 import React,{useEffect,useState} from 'react';
-import {scope} from './impact.mjs';
-import {snapshot,compare,baseline,identity} from './task-review.mjs';
+import {useRecoveryWorker} from './recovery.jsx';
+import {baseline,identity} from './task-review.mjs';
 import {changePreview} from './resume-review.mjs';
-import {inspectArchive} from './project-import.mjs';
+
 import {checkpoint} from './checkpoints.mjs';
 
 function Detail({row,before,after}){
@@ -16,6 +16,8 @@ function Detail({row,before,after}){
   }
  }}>
  <summary>{row.kind} · {row.path}{row.outside?' · Outside expected files':''}{row.reason?' · '+row.reason:''}</summary>
+ <p><strong>{row.level} priority · {row.category}</strong> · {row.check}</p>
+ {row.related?.length>0&&<p>Related imports · {row.related.slice(0,10).join(', ')}</p>}
  {names.length>0&&<p>Changed declarations · {names.join(', ')}</p>}
  <pre>{diff}</pre>
  </details>
@@ -24,6 +26,7 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
  const [error,say]=useState('');
  const [busy,set]=useState(false);
  const key=identity(opened);
+ const analyze=useRecoveryWorker();
  useEffect(()=>{say('')},[reference]);
  async function load(file,zip){
   if(!file)return;
@@ -31,10 +34,10 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
   try{
    if(file.size>(zip?16777216:1048576))throw Error();
    if(zip){
-    const old=scope(inspectArchive(new Uint8Array(await file.arrayBuffer())),opened.root??'');
-    const hash=await snapshot(old);
+    keep(null);
+    const source=new Uint8Array(await file.arrayBuffer());
     const expected=reference?.hashes??opened.standalone?.hashes;
-    if(!expected||compare(expected,hash).changes.length)throw Error();
+    const {previous:old}=await analyze({source,expected,root:opened.root??''});
     keep(old);say("Earlier source matched. Open a modified file to inspect changes.");
    }else{
     const value=JSON.parse(await file.text());
@@ -49,11 +52,12 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
  const old=previous??(!reference?opened.baseline?.files:null);
  return <details id="studio-changes" className="health-guide">
  <summary>{opened.external&&!reference?'Compare with an earlier version':'Review AI changes · '+review.changes.length+' changed'}</summary>
+ <p>Priority uses file names, declared task scope and static imports. It can miss changes. Review behavior before trusting a result.</p>
  <p>{reference?'Compared with your local reference.':opened.external?'Load a previous handoff to compare this project.':'Compared with the starter baseline.'} Changes can come from any editor. Confirm the scope before accepting edits.</p>
  {reference&&<p>{reference.task||reference.next} {reference.acceptance}</p>}
  <fieldset disabled={busy||!current}><label>Compare task baseline or backup<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],false);e.target.value=''}}/></label>
  {reference&&<button type="button" className="secondary" onClick={()=>select(null)}>{opened.external?'Clear reference':'Use starter baseline'}</button>}
- {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews<input type="file" accept=".zip" onChange={e=>{load(e.target.files[0],true);e.target.value=''}}/></label>}
+ {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews and recovery<input type="file" accept=".zip" onChange={e=>{load(e.target.files[0],true);e.target.value=''}}/></label>}
  </fieldset>
  <p role="status">{error}</p>
  <p>{review.unchanged} unchanged · {review.changes.filter(c=>c.outside).length} outside expected files. Only non-private files are compared.</p>

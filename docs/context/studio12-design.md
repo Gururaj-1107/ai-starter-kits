@@ -1,0 +1,11 @@
+# Review and recovery
+
+1. Before editing, keep the original project privately. Download reviewed work to capture review/TASK_BASELINE.json. Retain project files separately. A hash inventory cannot reconstruct code.
+2. Import the edited folder or ZIP in Continue project. Select the same application root. Under Changes select the earlier task baseline, then its exact earlier ZIP. For an uncustomized React starter the trusted catalog baseline can supply original bytes. A standalone starter needs its original copy. Legacy v1 task references are compare-only.
+3. Review path priority, declared task scope, changed declarations and possible dependencies. Static analysis cannot prove authorship, correctness or safety. Compare only non-private files. Resolve high-priority changes explicitly. Choose Keep, Restore or Remove. The original project remains untouched.
+4. Download a new ZIP. Recovery rechecks earlier hashes, works at whole-file granularity, excludes private paths and stale reports, preserves unrelated content and validates archive structure. For a selected nested root the other non-private folders are preserved. Check dependency pairs, schema changes and permissions manually. Back up databases separately.
+5. Reopen the extracted copy, inspect commands and run trusted checks. Use the completion checklist for personal observations. A new verifier result and a self-report are distinct. Use the development report for outstanding decisions. Reports are unsigned.
+
+The comparison and export workers are disposable. A project or root switch discards decisions. Review reports are version 1 with project key, root, fingerprints, decisions, review reasons, issues, status, next action and checklist outcomes. No application code belongs in them. The task baseline remains version 2. Source is optional. Excerpts never count as full files when skipping unchanged context. Inspect notes and files before sharing. Credential heuristics cannot guarantee complete detection.
+
+Use 2K, 4K (default) or 8K estimated input budgets. The repair package is separate from the project. Review NEXT_TASK.md, REPAIR_PLAN.md and ACCEPTANCE.md. The guided example is synthetic. No uploaded code runs on the site.

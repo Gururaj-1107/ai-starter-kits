@@ -3,7 +3,7 @@ import {readChecks} from './checkpoints.mjs';
 import {verifyEvidence} from './workspace-review.mjs';
 
 export async function assess(opened,bytes){
- if(!bytes)return {status:'Unverified'};
+ if(!bytes)return {status:[...opened.files.keys()].some(p=>/^RECOVERY_REPORT(?:-\d+)?\.json$/.test(p))?'Stale':'Unverified'};
  try{
   if(bytes.length>131072)throw Error();
   const kit=opened.standalone?.kit;
