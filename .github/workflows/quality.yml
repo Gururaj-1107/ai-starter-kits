@@ -78,6 +78,7 @@ jobs:
       - run: node --test worker/projects.test.mjs
       - run: node site/repair-benchmark.mjs
       - run: node site/recovery-benchmark.mjs
+      - run: node site/team-benchmark.mjs
       - run: npm run benchmark -- --check
       - run: npm run benchmark:delivery -- --check
       - run: node site/resume-benchmark.mjs --check && node --test site/project-import.test.mjs site/delivery-plan.test.mjs

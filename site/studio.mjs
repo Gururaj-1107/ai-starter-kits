@@ -48,7 +48,7 @@ export function integrate(previous,report,manifest){
  const changes={},conflicts=[];
  for(const r of report.tasks){
    const task=manifest.tasks.find(t=>t.id===r?.id);
-   if(!task||task.owner!==r.owner||Object.hasOwn(changes,r.id)||!['pending','passed','failed'].includes(r.result)||
+   if(!task||task.owner!==r.owner||Object.hasOwn(changes,r.id)||!['pending','started','passed','failed'].includes(r.result)||
      typeof r.note!=='string'||r.note.length>400||r.result==='passed'&&!r.note.trim())throw Error('Check the assignee, result and supporting note.');
    changes[r.id]={id:r.id,owner:r.owner,result:r.result,note:r.note};
    if(previous[r.id]&&JSON.stringify(previous[r.id])!==JSON.stringify(changes[r.id]))conflicts.push(r.id);
@@ -61,4 +61,16 @@ export function ready(t,state,team){
 export function issue(task){
  return ['## '+task.id,'','    '+task.text,'','Assigned to '+task.owner,'Requires '+(task.prerequisites.join(', ')||'no prior work'),'','## Pull request checklist',
  ...task.checks.map(c=>'- [ ] '+c),'- [ ] Run build and tests','- [ ] Update project memory and attach evidence',''].join('\n');
+}
+
+export function taskStatus(t,state,team){
+ if(!ready(t,state,team))return 'Blocked';
+ return {passed:'Completed',started:'In progress',failed:'Blocked',pending:'Ready'}[state[t.id]?.result??'pending'];
+}
+export function teamPrompt(task,team){
+ const shared=task.paths.filter(path=>team.some(other=>other.id!==task.id&&other.paths.includes(path)));
+ return [issue(task),'Read PROJECT.md for the project goal. Implement only this task.',
+ 'Start with '+(task.paths.join(', ')||task.path)+'.',
+ 'Coordinate before changing '+(shared.join(', ')||'files owned by other tasks')+'.',
+ 'Preserve existing API, schema, login and deployment contracts. List touched files and report test results.'].join('\n');
 }

@@ -1,7 +1,8 @@
+import {routeHref} from './routes.mjs';
 import {labels} from '../catalog/labels.mjs';
 import {RecordEditor} from './record-editor.jsx';
 import React,{useState} from 'react';
-import {analyzeBrief,contrast,defaults,integrate,ready,issue} from './studio.mjs';
+import {analyzeBrief,contrast,defaults,integrate,ready,issue,teamPrompt,taskStatus} from './studio.mjs';
 import {themes} from '../catalog/blueprint.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
 
@@ -52,25 +53,38 @@ export function Team({result}){
  const [state,set]=useState({}),[pending,review]=useState(null),[error,warn]=useState('');
  const report=tasks=>({version:1,planId:manifest.planId,tasks});
  const blank=t=>state[t.id]??{id:t.id,owner:t.owner,result:'pending',note:''};
- function pack(t){
-   const data=new Map([[guide,files.get(guide)],[t.path,files.get(t.path)],['ISSUE.md',issue(t)],['progress.json',JSON.stringify(report([blank(t)]),null,2)]]);
+ const [budget,limit]=useState(4000),[measurement,show]=useState('');
+ const planText=['# Team plan',plan.name,manifest.planId,...team.map(t=>taskStatus(t,state,team)+'\n'+teamPrompt(t,team))].join('\n\n');
+ async function pack(t){
+   warn('');
+   try{
+   const {measure}=await import('./packet.mjs');
+   const m=measure({files,paths:t.paths,prompt:teamPrompt(t,team),limit:budget});
+   if(m.count>budget)throw Error('Shorten the task instructions or increase the budget.');
+   show(t.id+' ? Estimated input '+m.count+' tokens'+(m.full?' vs '+m.full+' with eligible source':'')+'. Only FOCUSED_PROMPT.md is measured. Agent outputs and tools excluded.'+(m.blocked.length?' Omitted files: '+m.blocked.join(', '):''));
+   const data=new Map([['FOCUSED_PROMPT.md',m.packet],[guide,files.get(guide)],[t.path,files.get(t.path)],['ISSUE.md',issue(t)],['progress.json',JSON.stringify(report([blank(t)]),null,2)]]);
    downloadArchive(archiveProject(data),plan.slug+'-'+t.id+'.zip');
+   }catch(e){warn(e.message)}
  }
  if(!team.length)return null;
  return <section className="arc-block"><h3>Team handoffs</h3>
    <p>Share the starter separately. Each task ZIP contains its instructions, issue checklist and progress form. Reports are self-reported. Check the evidence before accepting them.</p>
+   <p>{team.filter(t=>taskStatus(t,state,team)==='Completed').length} of {team.length} completed ? {team.filter(t=>taskStatus(t,state,team)==='Blocked').length} blocked. Set contributors and responsibilities in your project plan. Prepare a shared ZIP in <a href={routeHref('open')}>Continue project</a> before splitting work.</p>
+   <button onClick={()=>downloadArchive(planText,'TEAM_PLAN.md','text/markdown')}>Download team plan</button>
+   <label>Task prompt budget<select value={budget} onChange={e=>limit(Number(e.target.value))}>{[2000,4000,8000].map(v=><option key={v}>{v}</option>)}</select></label>
+   <p role="status">{measurement}</p>
    {team.map((t,i)=>{
-     const shared=t.paths.filter(p=>team.some(o=>o.owner!==t.owner&&o.paths.includes(p)));
+     const shared=t.paths.filter(p=>team.some(o=>o.id!==t.id&&o.paths.includes(p)));
      const row=blank(t);
-     return <details key={t.id}><summary>{i+1}. {t.owner} / {ready(t,state,team)?row.result:'blocked'} / {t.text}</summary>
+     return <details key={t.id}><summary>{i+1}. {t.owner} / {taskStatus(t,state,team)} / {t.text}</summary>
        <p>Included context references / {t.paths.join(', ')}</p>
-       {shared.length>0&&<p>Coordinate shared files / {shared.join(', ')}</p>}
+       {shared.length>0&&<p>Coordinate shared files, especially API, database and authentication changes / {shared.join(', ')}</p>}
        <pre>{issue(t)}</pre>
        <label>Supporting evidence<input maxLength={400} value={row.note} onChange={e=>set({...state,[t.id]:{...row,note:e.target.value,result:'pending'}})}/></label>
        <label>Check outcome<select value={row.result} onChange={e=>set({...state,[t.id]:{...row,result:e.target.value}})}>
-         <option>pending</option><option disabled={!row.note.trim()||!ready(t,state,team)}>passed</option><option>failed</option>
+         <option>pending</option><option value="started">In progress</option><option disabled={!row.note.trim()||!ready(t,state,team)}>passed</option><option>failed</option>
        </select></label>
-       <button onClick={()=>pack(t)}>Download task {i+1}</button>
+       <button disabled={!ready(t,state,team)} onClick={()=>pack(t)}>Download task {i+1}</button>
      </details>;
    })}
    <button onClick={()=>downloadArchive(JSON.stringify(report(team.map(blank)),null,2),'progress.json','application/json')}>Export progress</button>

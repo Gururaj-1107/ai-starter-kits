@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseumTrail</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#814219}</style>
+<main><h1>MuseumTrail</h1>
+<div><label>One title | description per line, in walking order
+<textarea rows="6">Gallery 1 | Hand-thrown ceramic vessel
+Gallery 2 | Woven river map
+Gallery 3 | Bronze bell</textarea></label>
+<button id="save">Save draft</button><button id="publish">Publish tour</button> <a href="/visit">Visitor guide</a></div>
+<nav hidden><button id="back">Previous</button><button id="next">Next</button></nav>
+<output aria-live="polite"></output><article></article><section></section></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'A revision already exists on that date.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+const visiting=location.pathname==='/visit'
+$('div').hidden=visiting
+let stops=[],index=0
+function show(){
+ statusLine.textContent='Stop '+(index+1)+' of '+stops.length
+ detail.textContent=stops[index].replace('|','\n')
+ $('#back').disabled=index===0
+ $('#next').disabled=index===stops.length-1
+}
+function render(r){
+ if(visiting){
+  if(!r.published){statusLine.textContent='No tour published yet';return}
+  stops=r.published.split('\n');$('nav').hidden=false;show()
+ }else{
+  if(r.draft)$('textarea').value=r.draft
+  statusLine.textContent=r.published===r.draft&&r.draft?'Published '+r.draft.split('\n').length+' exhibits':r.draft?'Draft saved':'Ready to edit'
+ }
+}
+$('#back').onclick=()=>{index--;show()}
+$('#next').onclick=()=>{index++;show()}
+$('#publish').onclick=()=>load({text:$('textarea').value,publish:true})
+$('#save').onclick=()=>load({text:$('textarea').value})
+load(null,visiting?'/api/visit':'/api')
+
+</script></html>

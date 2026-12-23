@@ -105,11 +105,24 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='processlab'){
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText('Run simulation').click();
+        await page.getByText(kit.example).waitFor();
+        if(!first){
+          await page.locator('select').selectOption('RR');
+          await page.getByText('Run simulation').click();
+          await page.getByText('Average wait 2.00 ticks').waitFor();
+        }
+      });
+      await page.close();return;
+    }
     if(kit.id==='pipelineforge'){
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
@@ -191,15 +204,26 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='pricebook'){
+          for(const first of [true,false])await serve('java',['-jar','target/pricebook-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(first){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Save revision').click();
+            }
+            await page.getByText(kit.example).waitFor();
+          });
+          await page.close();return;
+        }
         if(kit.id==='quotahub'){
           for(const first of [true,false])await serve('java',['-jar','target/quotahub-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
             await page.goto(url);
@@ -304,6 +328,24 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['variantlab','museumtrail'].includes(kit.id)){
+      const museum=kit.id==='museumtrail';
+      for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText(museum?'Publish tour':'Compare groups').click();
+        await page.getByText(kit.example).waitFor();
+        if(museum){
+          await page.getByText('Visitor guide').click();
+          await page.getByText('Next').click();
+          await page.locator('article').filter({hasText:'Woven river map'}).waitFor();
+        }else{
+          const [file]=await Promise.all([page.waitForEvent('download'),page.getByText('Download CSV').click()]);
+          assert.match(await readFile(await file.path(),'utf8'),/B,200,20,0.1/);
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['schemaguard','localeflow'].includes(kit.id)){
       const schema=kit.id==='schemaguard';
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
