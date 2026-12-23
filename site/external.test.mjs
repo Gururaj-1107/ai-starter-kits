@@ -12,6 +12,10 @@ test('application isolation, direct imports and manual selections',async()=>{
  assert.deepEqual([...a.keys()],['a/package.json','a/app.ts','a/cart.ts']);
  assert.deepEqual(inspect(a).links.get('a/app.ts'),['a/cart.ts']);
  assert.notEqual(storageKey({projectId:'x'}),storageKey({projectId:'y'}));
+ const secretFiles=new Map([['a.ts','const api_key = "private_example"'],['b.ts','TOKEN=private_example'],['.env','private_example']]);
+ const safe=measure({files:secretFiles,paths:[...secretFiles.keys()],prompt:'test'});
+ assert.deepEqual(safe.included,[]);
+ assert.doesNotMatch(safe.packet,/private_example/);
  const hashes=await snapshot(a);
  const v1={version:1,key:'external',task:'cart',acceptance:'empty',hashes,paths:['a/cart.ts']};
  baseline.parse(v1);

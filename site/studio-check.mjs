@@ -140,7 +140,8 @@ for(const kit of kits){
  if(!analysis.packet.includes(anchors[kit.id]))missing.push(kit.id);
  if(process.env.TRACE_SELECTION)console.log(kit.id,analysis.result.filter(x=>x.checked).map(x=>x.label.slice(0,20)+':'+x.reason).join(' '));
  const sections=analysis.count;
- const sectionReduction=Math.round(100*(1-sections/full));
+ // JSON serializes rounded negative zero as 0. Keep the in-memory report identical.
+ const sectionReduction=Math.round(100*(1-sections/full))+0;
  assert.ok(!analysis.blocked.length,kit.id);
  rows.push({id:kit.id,scratch,full,focused,selected,sections,sectionReduction,reduction:Math.round(100*(1-focused/full))});
 }
