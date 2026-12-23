@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParcelRelay</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#182039;background:#f1f4fa;margin:auto;max-width:1100px;padding:5vw 4vw}
+header{color:#134883;font-weight:750;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(36px,6vw,64px);margin:0 0 .45em;letter-spacing:-.06em}
+main{display:grid;grid-template-columns:2fr 3fr;gap:20px}section,form{min-width:0;padding:clamp(16px,3vw,32px);background:white;border-radius:20px;box-shadow:0 8px 24px #1820390a}
+label{display:block;font-weight:600}input,select,textarea,button{display:block;font:inherit;width:100%;border:1px solid #bcc7da;padding:10px;border-radius:9px;background:white;margin:6px 0 16px}
+textarea{font:14px/1.55 monospace}button{background:#134883;color:white;cursor:pointer;border:0;font-weight:bold}button:disabled{opacity:.55}canvas{width:100%}
+h2{margin:0;font-size:18px}h3{color:#134883;font-size:23px}article{padding:16px 0;border-top:1px solid #dee4ef;overflow-wrap:anywhere}small{display:block;color:#46546c}section{overflow-wrap:anywhere}
+@media(max-width:730px){main{grid-template-columns:1fr}}
+</style>
+<header>Dispatch desk / local</header><h1>ParcelRelay</h1>
+<main><form><label>Parcel code<input required id="input" value="BOX-1"></label><button type="button" id="search">Search</button><label>Scan state<select><option>Received</option><option>Transit</option><option>Exception</option><option>Delivered</option></select></label><button type="submit">Record scan</button><div role="status"></div></form>
+<section><h2>Tracking events</h2><h3>No records yet</h3><div id="results"></div></section></main>
+<script>
+const $=s=>document.querySelector(s)
+const summary=$('h3'),output=$('#results'),statusBox=$('[role=status]')
+let eventId=crypto.randomUUID()
+$('#search').onclick=()=>refresh(false)
+$('form').oninput=()=>{eventId=crypto.randomUUID();summary.textContent='Search or submit to refresh';output.replaceChildren()}
+function line(title,detail){
+ const row=document.createElement('article'),text=document.createElement('small')
+ text.textContent=detail;row.append(title,text);output.append(row)
+}
+function display(data,saved){
+ output.replaceChildren()
+ if(saved)eventId=crypto.randomUUID()
+ summary.textContent=$('#input').value+' · '+(data.at(-1)?.state||'Awaiting first scan')
+ for(const row of data)line(row.state,new Date(row.recorded).toLocaleString())
+}
+async function refresh(save){
+ const controls=document.querySelectorAll('form input,form select,button,textarea')
+ controls.forEach(c=>c.disabled=true)
+ statusBox.textContent='Working…'
+ try{
+  const response=await fetch('/api'+'?code='+encodeURIComponent($('#input').value),save?{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('#input').value,state:$('select').value,event:eventId})
+  }:{})
+  if(!response.ok)throw Error(response.status===409?'Invalid transition. Search for the latest scan.':'Check your input and try again.')
+  display(await response.json(),save)
+  statusBox.textContent=save?'Saved locally':''
+ }catch(error){statusBox.textContent=error.message}
+ finally{controls.forEach(c=>c.disabled=false)}
+}
+$('form').onsubmit=e=>{e.preventDefault();refresh(true)}
+refresh(false)
+</script></html>

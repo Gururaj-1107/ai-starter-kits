@@ -16,7 +16,7 @@
     "starter:create": "node catalog/starter.mjs create",
     "build": "tsc --noEmit && vite build",
     "start": "node --env-file-if-exists=.env tracker/server.mjs",
-    "test": "node --test site/play/boundary.test.mjs site/log-review.test.mjs site/records.test.mjs site/architect.test.mjs site/intelligence.test.mjs site/doctor.test.mjs tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
+    "test": "node --test site/external.test.mjs site/play/boundary.test.mjs site/log-review.test.mjs site/records.test.mjs site/architect.test.mjs site/intelligence.test.mjs site/doctor.test.mjs tests/catalog.test.mjs tests/tracker.test.mjs site/project-journey.test.mjs",
     "site:dev": "vite --config site/vite.config.mjs",
     "site:build": "tsc --project site/tsconfig.json && vite build --config site/vite.config.mjs",
     "check:release-accounts": "node worker/account-preflight.mjs",

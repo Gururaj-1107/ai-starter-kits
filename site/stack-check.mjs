@@ -105,11 +105,21 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='rankroom'){
+      for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText('Cast ballot').click();
+        await page.getByText(/Chess wins/).waitFor();
+        await page.getByText('Cast ballot').click();
+        await page.getByText('Code already used').waitFor();
+      });
+      await page.close();return;
+    }
     if(kit.id==='flagdock'){
       for(const initial of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
@@ -157,13 +167,24 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay'].includes(kit.id)){
     if(process.platform==='win32'){
       run('cmd.exe','/d','/c','mvn.cmd','-q','package');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         run('mvn','-q','package');
+        if(kit.id==='parcelrelay'){
+          for(const initial of [true,false])await serve('java',['-jar','target/parcelrelay-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(initial){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Record scan').click();
+            }
+            await page.getByText(/BOX-1 .* Received/).waitFor();
+          });
+          await page.close();return;
+        }
         if(kit.id==='reservestock'){
           for(const initial of [true,false])await serve('java',['-jar','target/reservestock-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
             await page.goto(url);
@@ -230,6 +251,20 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['buildpulse','trailscope'].includes(kit.id)){
+      const ci=kit.id==='buildpulse';
+      for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(initial)await page.getByText(ci?'Import results':'Plot track').click();
+        await page.getByText(ci?/checkout .* Flaky .* \+60 ms/:/35 m ascent/).waitFor();
+        if(!ci){
+          await page.getByRole('slider').press('ArrowRight');
+          await page.getByText(/Point 2/).waitFor();
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['datalens','captionflow'].includes(kit.id)){
       const csv=kit.id==='datalens';
       for(const initial of [true,false])await serve(python,['app.py'],cwd,async url=>{
