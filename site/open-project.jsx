@@ -1,3 +1,4 @@
+import {roots,scope} from './impact.mjs';
 import {WorkPlanner} from './work-planner.jsx';
 import {useEvidence,HealthSummary} from './evidence.jsx';
 
@@ -42,6 +43,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     input.setAttribute('webkitdirectory', '');
     return input.webkitdirectory === true;
   });
+  const [root,setRoot]=useState('');
   const [opened, setOpened] = useState(null);
   const verification=useEvidence(opened);
   const [loading, setLoading] = useState(false);
@@ -58,7 +60,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
   async function open(input, folder = false) {
     if (!input || (folder && !input.length)) return;
     const id = ++request.current;
-    setOpened(null);
+    setOpened(null);setRoot('');setChecks('');
     setChoices(new Map());
     setTask('');
     setPendingChoice('');
@@ -68,6 +70,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
       if (!folder && input.size > 16 * 1024 * 1024) throw new Error('Choose a ZIP smaller than 16 MiB.');
       const { files, skipped, title } = folder ? await inspectFolder(input)
         : { files: inspectArchive(new Uint8Array(await input.arrayBuffer())), skipped: [], title: input.name };
+      for(const p of files.keys())if(privateProjectPath(p)&&p!=='.env.example'){files.delete(p);if(skipped.length<30)skipped.push(p)}
       const standalone=await inspectKit(files);
       if(id!==request.current)return;
       if(standalone&&!standalone.legacy){
@@ -112,6 +115,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         const changed=new Set(reviewed.changes.map(c=>c.path));
         const touched=delivery?.tasks.filter(t=>taskAreas(project.configuration).some(a=>
           a.id===t.area&&[...a.sources,...a.tests].some(p=>changed.has(p))))??[];
+        if(id!==request.current)return;
         setOpened({ ...reviewed,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped });
       }
     } catch (error) {
@@ -137,18 +141,23 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     </div>
     <p>Open a project folder or ZIP. Verified Starter Kits exports show changes from the original. Files stay in this tab.</p>
     <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a></p>
-    <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={(event) => void open(event.target.files?.[0])} /></label>
+    <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={event=>{void open(event.target.files?.[0]);event.target.value=""}} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
-      onChange={(event) => void open(Array.from(event.target.files), true)} /></label>
+      onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     <LogReview/>
-    {opened&&(opened.known||opened.standalone)&&<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>}
+    {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
+      <h2>Work on your own project</h2>
+      <p>Choose an application, describe one change and review the context before sharing. Switching applications clears unsaved notes.</p>
+      {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select></label>}
+      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:scope(opened.files,root)}} verification={verification}/>
+    </section>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
     {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
-    {opened && !opened.standalone?.changes && <div>
+    {opened && !opened.standalone?.changes && !root && <div>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>

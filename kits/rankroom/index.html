@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RankRoom</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#182039;background:#f1f4fa;margin:auto;max-width:1100px;padding:5vw 4vw}
+header{color:#812c62;font-weight:750;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(36px,6vw,64px);margin:0 0 .45em;letter-spacing:-.06em}
+main{display:grid;grid-template-columns:2fr 3fr;gap:20px}section,form{min-width:0;padding:clamp(16px,3vw,32px);background:white;border-radius:20px;box-shadow:0 8px 24px #1820390a}
+label{display:block;font-weight:600}input,select,textarea,button{display:block;font:inherit;width:100%;border:1px solid #bcc7da;padding:10px;border-radius:9px;background:white;margin:6px 0 16px}
+textarea{font:14px/1.55 monospace}button{background:#812c62;color:white;cursor:pointer;border:0;font-weight:bold}button:disabled{opacity:.55}canvas{width:100%}
+h2{margin:0;font-size:18px}h3{color:#812c62;font-size:23px}article{padding:16px 0;border-top:1px solid #dee4ef;overflow-wrap:anywhere}small{display:block;color:#46546c}section{overflow-wrap:anywhere}
+@media(max-width:730px){main{grid-template-columns:1fr}}
+</style>
+<header>Club decisions / local</header><h1>RankRoom</h1>
+<main><form><label>Participant code<input required id="input" value="club-01"></label><label>First choice<select><option selected>Chess</option><option >Music</option><option >Soccer</option></select></label><label>Second choice<select><option >Chess</option><option selected>Music</option><option >Soccer</option></select></label><label>Third choice<select><option >Chess</option><option >Music</option><option selected>Soccer</option></select></label><button type="submit">Cast ballot</button><div role="status"></div></form>
+<section><h2>Runoff rounds</h2><h3>No records yet</h3><div id="results"></div></section></main>
+<script>
+const $=s=>document.querySelector(s)
+const summary=$('h3'),output=$('#results'),statusBox=$('[role=status]')
+
+function line(title,detail){
+ const row=document.createElement('article'),text=document.createElement('small')
+ text.textContent=detail;row.append(title,text);output.append(row)
+}
+function display(data,saved){
+ output.replaceChildren()
+ summary.textContent=data.Outcome+' · '+data.Total+' ballots'
+ ;(data.Rounds||[]).forEach((r,i)=>line('Round '+(i+1),Object.entries(r).map(([k,n])=>k+' '+n).join(' / ')))
+}
+async function refresh(save){
+ const controls=document.querySelectorAll('form input,form select,button,textarea')
+ controls.forEach(c=>c.disabled=true)
+ statusBox.textContent='Working…'
+ try{
+  const response=await fetch('/api',save?{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Code:$('#input').value,Ranking:[...document.querySelectorAll('select')].map(s=>s.value)})
+  }:{})
+  if(!response.ok)throw Error(response.status===409?'Code already used':'Check your input and try again.')
+  display(await response.json(),save)
+  statusBox.textContent=save?'Saved locally':''
+ }catch(error){statusBox.textContent=error.message}
+ finally{controls.forEach(c=>c.disabled=false)}
+}
+$('form').onsubmit=e=>{e.preventDefault();refresh(true)}
+refresh(false)
+</script></html>

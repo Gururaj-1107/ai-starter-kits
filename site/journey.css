@@ -26,3 +26,12 @@
 #studio-changes details{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 #studio-changes fieldset,.health-guide input,.health-guide fieldset{min-width:0;max-width:100%}
 @media(max-width:480px){.health-guide{padding:12px}.health-guide button{max-width:100%;white-space:normal}}
+
+#studio-architecture details{padding:.6rem 0;border-top:1px solid var(--line)}
+#studio-architecture details p,#studio-task>div{padding:.6rem .8rem;background:var(--surface);border-radius:.5rem;margin:.35rem 0}
+#studio-task pre.guide{overflow-wrap:anywhere}
+#studio-task label:has(input[type=checkbox]){display:flex;align-items:center;gap:.65rem;cursor:pointer}
+#studio-task input[type=checkbox]{flex:none;min-height:18px}
+#studio-task select option{background:var(--surface);color:var(--text)}
+#studio-overview .studio-links{position:static}
+@media(max-width:480px){#studio-overview .health-guide{border-inline:none;padding-inline:0}.studio-links a{flex:1 0 40%;justify-content:center}}

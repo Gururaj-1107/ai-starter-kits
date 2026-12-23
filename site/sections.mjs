@@ -6,7 +6,7 @@ import {inputTokens} from './tokenizer.mjs';
 import {eligible} from './portable.mjs';
 
 const words=s=>new Set(s.toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['the','and','for','add','with','from','that','show','test','this','app','return','only','keep','using','out','ins'].includes(w)));
-const unsafe=/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|AKIA)[A-Za-z0-9_]{12,}|(?:password|secret|token|api[_-]?key)\s*[:=]\s*['"][^'"]{4,}/i;
+export const unsafe=/-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:ghp_|github_pat_|sk_live_|AKIA)[A-Za-z0-9_]{12,}|(?:password|secret|token|api[_-]?key)\s*[:=]\s*['"][^'"]{4,}/i;
 
 function symbols(path,text){
  const blocks=[];

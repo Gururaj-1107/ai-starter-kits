@@ -1,3 +1,7 @@
+## Studio 10
+
+[Recovery](context/2026-12-23-studio10.md) · [Import and handoff contracts](context/studio10-design.md) · [Test evidence](context/studio10-tests.md). 102 starters. Protected integration and local preview are separate from deployment.
+
 ## Studio 9
 
 Follow [handoff](context/2026-12-22-studio9.md), [contracts](context/studio9-design.md) and [test record](context/studio9-tests.md).

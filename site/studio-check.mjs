@@ -62,7 +62,7 @@ cases.push(...read('tests/studio8-briefs.txt').trim().split('\n'));
 const originalCount=cases.length;
 const additional=read('tests/studio9-briefs.txt').trim().split('\n');
 assert.equal(new Set(additional).size,96);
-cases.push(...additional);
+cases.push(...additional,'buildpulse|Python flaky test duration CI','rankroom|Go ranked choice ballot','trailscope|GPS elevation trail','parcelrelay|Java shipment parcel scans');
 assert.ok(cases.length>=500);
 const misses=[];
 for(const row of cases){
@@ -76,14 +76,14 @@ for(const row of cases){
 }
 console.log('Top three',cases.length-misses.length,'/',cases.length,misses);
 assert.equal(originalCount,404);
-assert.ok(misses.length<=cases.length*.01);
+assert.deepEqual(misses,[]);
 for(const query of ['Rust without Docker','Python without Python','Java with Docker without Docker','Ruby or PHP']){
  assert.equal([...catalog.templates,...kits].filter(k=>fit(query,k).allowed).length,0,query);
 }
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
-const anchors={datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+const anchors={buildpulse:'def report',trailscope:'def analyze',rankroom:'func tally',parcelrelay:'scan(',datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
  logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
  route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
 const missing=[];
@@ -94,7 +94,7 @@ for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
- for(const release of ['6.0','7.0','8.0']){
+ for(const release of ['6.0','7.0','8.0','9.0']){
   const prior=new Map(folder);
   const info=JSON.parse(folder.get('STARTER_BASELINE.json'));
   prior.set('STARTER_BASELINE.json',JSON.stringify({...info,release}));

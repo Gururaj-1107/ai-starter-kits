@@ -124,6 +124,46 @@
       "reduction": 87
     },
     {
+      "id": "buildpulse",
+      "scratch": 102,
+      "full": 1882,
+      "focused": 293,
+      "selected": 1882,
+      "sections": 717,
+      "sectionReduction": 62,
+      "reduction": 84
+    },
+    {
+      "id": "trailscope",
+      "scratch": 97,
+      "full": 2025,
+      "focused": 290,
+      "selected": 2025,
+      "sections": 2026,
+      "sectionReduction": 0,
+      "reduction": 86
+    },
+    {
+      "id": "rankroom",
+      "scratch": 104,
+      "full": 2365,
+      "focused": 299,
+      "selected": 2339,
+      "sections": 836,
+      "sectionReduction": 65,
+      "reduction": 87
+    },
+    {
+      "id": "parcelrelay",
+      "scratch": 121,
+      "full": 2529,
+      "focused": 353,
+      "selected": 1177,
+      "sections": 611,
+      "sectionReduction": 76,
+      "reduction": 86
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

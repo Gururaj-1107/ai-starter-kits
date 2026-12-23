@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrailScope</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#182039;background:#f1f4fa;margin:auto;max-width:1100px;padding:5vw 4vw}
+header{color:#116750;font-weight:750;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(36px,6vw,64px);margin:0 0 .45em;letter-spacing:-.06em}
+main{display:grid;grid-template-columns:2fr 3fr;gap:20px}section,form{min-width:0;padding:clamp(16px,3vw,32px);background:white;border-radius:20px;box-shadow:0 8px 24px #1820390a}
+label{display:block;font-weight:600}input,select,textarea,button{display:block;font:inherit;width:100%;border:1px solid #bcc7da;padding:10px;border-radius:9px;background:white;margin:6px 0 16px}
+textarea{font:14px/1.55 monospace}button{background:#116750;color:white;cursor:pointer;border:0;font-weight:bold}button:disabled{opacity:.55}canvas{width:100%}
+h2{margin:0;font-size:18px}h3{color:#116750;font-size:23px}article{padding:16px 0;border-top:1px solid #dee4ef;overflow-wrap:anywhere}small{display:block;color:#46546c}section{overflow-wrap:anywhere}
+@media(max-width:730px){main{grid-template-columns:1fr}}
+</style>
+<header>Hiking journal / local</header><h1>TrailScope</h1>
+<main><form><label>Latitude, longitude, elevation (m)<textarea rows="7" id="input">12.97,77.59,910
+12.99,77.61,945
+13.01,77.60,930</textarea></label><button type="submit">Plot track</button><div role="status"></div></form>
+<section><h2>Route profile</h2><h3>No records yet</h3><div id="results"></div></section></main>
+<script>
+const $=s=>document.querySelector(s)
+const summary=$('h3'),output=$('#results'),statusBox=$('[role=status]')
+
+function line(title,detail){
+ const row=document.createElement('article'),text=document.createElement('small')
+ text.textContent=detail;row.append(title,text);output.append(row)
+}
+function display(data,saved){
+ output.replaceChildren()
+ if(!data.points)return
+ $('#input').value=data.csv
+ summary.textContent=data.climb+' m ascent · '+data.meters+' m distance'
+ const canvas=document.createElement('canvas')
+ canvas.width=600; canvas.height=300; output.append(canvas)
+ const ctx=canvas.getContext('2d')
+ const scale=axis=>{const a=data.points.map(p=>p[axis]),min=Math.min(...a);return n=>(n-min)/(Math.max(...a)-min||1)}
+ const x=scale(1),y=scale(0)
+ function draw(i){
+  ctx.clearRect(0,0,600,300);ctx.beginPath()
+  data.points.forEach(([a,b])=>ctx.lineTo(20+x(b)*560,280-y(a)*260))
+  ctx.lineWidth=5;ctx.strokeStyle='#116750';ctx.stroke()
+  const [a,b,h]=data.points[i];ctx.beginPath();ctx.arc(20+x(b)*560,280-y(a)*260,10,0,7);ctx.fillStyle='#db5319';ctx.fill()
+  label.textContent='Point '+(i+1)+' / '+data.points.length+' · '+h+' m'
+ }
+ const label=document.createElement('p'),slider=document.createElement('input')
+ slider.type='range';slider.min=0;slider.max=data.points.length-1;slider.value=0;slider.setAttribute('aria-label','Inspect point')
+ slider.oninput=()=>draw(Number(slider.value))
+ output.append(slider,label);draw(0)
+}
+async function refresh(save){
+ const controls=document.querySelectorAll('form input,form select,button,textarea')
+ controls.forEach(c=>c.disabled=true)
+ statusBox.textContent='Working…'
+ try{
+  const response=await fetch('/api',save?{
+   method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify($('#input').value)
+  }:{})
+  if(!response.ok)throw Error(response.status===409?'Conflicting run ID':'Check your input and try again.')
+  display(await response.json(),save)
+  statusBox.textContent=save?'Saved locally':''
+ }catch(error){statusBox.textContent=error.message}
+ finally{controls.forEach(c=>c.disabled=false)}
+}
+$('form').onsubmit=e=>{e.preventDefault();refresh(true)}
+refresh(false)
+</script></html>

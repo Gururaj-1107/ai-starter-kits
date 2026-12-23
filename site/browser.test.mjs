@@ -2755,3 +2755,44 @@ test('standalone discovery, favorites, comparison, export and local continuation
   assert.deepEqual(Object.keys(files),['NEXT_TASK.md']);
   assert.match(strFromU8(files['NEXT_TASK.md']),/Show one count per group/);
 });
+
+test('external workspace isolates apps, reviews changed code and skips only supplied files', {timeout:60000}, async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:360,height:800}});
+ page.setDefaultTimeout(12000);
+ const writes=[],errors=[];
+ page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url())});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'open/');
+ const load=async n=>{
+  const files=new Map([['a/package.json','{}'],['a/cart.ts','export const cart='+n],
+   ['a/cart.test.ts','import {cart} from "./cart"; console.log(cart)'],['b/cart.ts','PRIVATE_SENTINEL']]);
+  await page.getByLabel('Project ZIP',{exact:true}).setInputFiles({name:'demo.zip',mimeType:'application/zip',buffer:Buffer.from(archiveProject(files))});
+  await page.getByLabel('Application folder').selectOption('a/');
+ };
+ await load(1);
+ const click=label=>page.getByText(label,{exact:true}).click();
+ await click('Remaining work planner');
+ await page.getByLabel('One remaining change').fill('Change cart');
+ await page.getByLabel('How will you check it?').fill('Expect two');
+ await page.getByLabel(/Include reviewed source/).check();
+ const [download]=await Promise.all([page.waitForEvent('download'),click('Download reviewed work')]);
+ const docs=unzipSync(await readFile(await download.path()));
+ assert.match(strFromU8(docs['review/NEXT_TASK.md']),/cart=1/);
+ for(const text of Object.values(docs))assert.doesNotMatch(strFromU8(text),/PRIVATE_SENTINEL/);
+ await load(2);
+ await page.locator('#studio-changes summary').first().click();
+ await page.getByLabel('Compare task baseline or backup').setInputFiles({name:'before.json',mimeType:'application/json',buffer:Buffer.from(docs['review/TASK_BASELINE.json'])});
+ await page.getByText(/Modified .* a\/cart.ts/).first().waitFor();
+ await click('Remaining work planner');
+ await click('Revisit referenced task');
+ await page.getByLabel('Handoff mode').selectOption('Continue session');
+ await page.getByLabel(/Include reviewed source/).check();
+ const prompt=await page.locator('#studio-task pre.guide').innerText();
+ assert.match(prompt,/cart=2/);
+ assert.doesNotMatch(prompt,/console.log/);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(writes,[]);
+});

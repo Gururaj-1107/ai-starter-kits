@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {scope} from './impact.mjs';
 import {snapshot,compare,baseline,identity} from './task-review.mjs';
 import {changePreview} from './resume-review.mjs';
 import {inspectArchive} from './project-import.mjs';
@@ -30,7 +31,7 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
   try{
    if(file.size>(zip?16777216:1048576))throw Error();
    if(zip){
-    const old=inspectArchive(new Uint8Array(await file.arrayBuffer()));
+    const old=scope(inspectArchive(new Uint8Array(await file.arrayBuffer())),opened.root??'');
     const hash=await snapshot(old);
     const expected=reference?.hashes??opened.standalone?.hashes;
     if(!expected||compare(expected,hash).changes.length)throw Error();
@@ -38,19 +39,20 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
    }else{
     const value=JSON.parse(await file.text());
     const item=value.fingerprint?checkpoint.parse(value):baseline.parse(value);
-    if(item.key!==key||!item.hashes)throw Error();
+    if(!item.hashes||!(item.key===key||item.fingerprint&&item.key.startsWith(key+'|'+(opened.root??'')+'|'))||
+      (item.version===2&&item.root!==(opened.root??'')))throw Error();
     select(item);
    }
-  }catch{say(zip?'Choose the unchanged ZIP that matches this reference.':'Choose a task baseline or a Studio 9 checkpoint for this project.')}
+  }catch{say(zip?'Choose the unchanged ZIP that matches this reference.':'Choose a task baseline or a saved checkpoint for this project.')}
   finally{set(false)}
  }
  const old=previous??(!reference?opened.baseline?.files:null);
  return <details id="studio-changes" className="health-guide">
  <summary>Review AI changes · {review.changes.length} changed</summary>
- <p>{reference?'Compared with your local reference.':'Compared with the starter baseline.'} Changes can come from any editor. Confirm the scope before accepting edits.</p>
+ <p>{reference?'Compared with your local reference.':opened.external?'Load a previous handoff to compare this project.':'Compared with the starter baseline.'} Changes can come from any editor. Confirm the scope before accepting edits.</p>
  {reference&&<p>{reference.task||reference.next} {reference.acceptance}</p>}
  <fieldset disabled={busy||!current}><label>Compare task baseline or backup<input type="file" accept=".json" onChange={e=>load(e.target.files[0],false)}/></label>
- {reference&&<button type="button" className="secondary" onClick={()=>select(null)}>Use starter baseline</button>}
+ {reference&&<button type="button" className="secondary" onClick={()=>select(null)}>{opened.external?'Clear reference':'Use starter baseline'}</button>}
  {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews<input type="file" accept=".zip" onChange={e=>load(e.target.files[0],true)}/></label>}
  </fieldset>
  <p role="status">{error}</p>

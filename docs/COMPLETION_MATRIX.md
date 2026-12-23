@@ -1,3 +1,7 @@
+## Studio 10
+
+[Recovery](context/2026-12-23-studio10.md) · [Import and handoff contracts](context/studio10-design.md) · [Test evidence](context/studio10-tests.md). 102 starters. Protected integration and local preview are separate from deployment.
+
 # Project Studio 2.0 acceptance record
 Starting point e246bda (PR #31). A complete row needs reproducible evidence. Keep observed sessions separate from synthetic tests.
 

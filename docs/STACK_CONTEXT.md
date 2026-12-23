@@ -1,3 +1,7 @@
+## Studio 10
+
+[Recovery](context/2026-12-23-studio10.md) · [Import and handoff contracts](context/studio10-design.md) · [Test evidence](context/studio10-tests.md). 102 starters. Protected integration and local preview are separate from deployment.
+
 # Starter runtime map
 
 ## Shared customer journey

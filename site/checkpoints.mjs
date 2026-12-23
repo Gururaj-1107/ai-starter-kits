@@ -7,7 +7,7 @@ import {eligible} from './portable.mjs';
 const note=z.string().max(800);
 const digest=z.string().regex(/^[a-f0-9]{64}$/);
 export const checkpoint=z.strictObject({
- version:z.literal(1),hashes:inventory.optional(),key:z.string().min(1).max(120),time:z.number().int().nonnegative(),
+ version:z.literal(1),hashes:inventory.optional(),key:z.string().min(1).max(700),time:z.number().int().nonnegative(),
  name:z.string().min(1).max(80),fingerprint:digest,progress:note,decisions:note,issues:note,next:note,
  mode:z.enum(['Hackathon','Academic','Portfolio']),hours:z.enum(['6','12','24','48']),
  team:note,verification:z.enum(['Unverified','Failed','Passed','Stale','Invalid'])
@@ -66,6 +66,20 @@ export function snapshots(key,update){
  });
 }
 
+export function historyKeys(prefix){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('starter-kit-history',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('versions');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   const keys=db.transaction('versions').objectStore('versions').getAllKeys();
+   keys.onsuccess=()=>resolve(keys.result.filter(k=>k===prefix.split('|')[0]||k.startsWith(prefix)));
+   keys.onerror=()=>reject(keys.error);
+   db.close();
+  };
+ });
+}
 export function documentation(entry,kit,files){
  const {name,progress,issues,next,decisions,team,hours,mode,verification}=entry;
  const block=value=>value.trim().split('\n').map(x=>'    '+x).join('\n');
