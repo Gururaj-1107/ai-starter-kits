@@ -59,12 +59,12 @@ export function RecoveryDesk({opened,current,rows,previous,reference,links,check
  <section className="health-guide recovery-summary">
   <small>Recommended next action</small><h3>{action}</h3>
   <p>{opened.standalone?.kit.name??opened.project?.configuration??opened.title} · {evidence}</p>
-  <p>{rows.length} changes · {missing.length} high priority awaiting review · {undo.length} selected for recovery</p>
+  <p>Changes · {rows.length} / High priority awaiting review · {missing.length} / Selected for recovery · {undo.length}</p>
   {opened.demo&&<p>Practice project · Keep the weekly dashboard title, restore owner-only access in src/auth.js, then check the recovery preview. The example stays in your browser.</p>}
   <button type="button" className="secondary" onClick={()=>repair(failed[0]||'')}>Prepare focused repair</button>
  </section>
  <details id="studio-recovery" className="health-guide recovery-desk" open={opened.demo||undefined}>
-  <summary>Recovery · {undo.length} files selected</summary>
+  <summary>Recovery · {undo.length} {undo.length===1?'file':'files'} selected</summary>
   {!ready?<p>Open Changes and load a matching earlier ZIP for your task or starter. A hash cannot recover the original file. Legacy task baselines support comparison only.</p>:<>
    <p>{reference?'Using your matched earlier source.':'Using the original starter. This may undo your own customizations. Load a task reference in Changes for a more recent copy.'} Keep your original folder and database backup.</p>
    <p>Unselected files stay as they are. High priority changes need an explicit choice. Restore replaces an entire file. Remove excludes a new file from the copy.</p>
@@ -79,7 +79,7 @@ export function RecoveryDesk({opened,current,rows,previous,reference,links,check
      </select></label>)}
    </fieldset>
    <h4>Preview recovered project</h4>
-   <p>{rows.length-undo.length-missing.length} kept changes · {missing.length} pending high priority</p>
+   <p>Keep · {rows.length-undo.length-missing.length} / Awaiting review · {missing.length}</p>
    <ul>{undo.map(r=><li key={r.path}>{choices.get(r.path)} {r.path} · {r.check}</li>)}</ul>
    {opened.root&&<p>Only {opened.root} will be edited. The download includes the remaining non-private project folders.</p>}
    <p>Previous verification and task baselines are excluded. Review dependency pairs and migration order. Recreate private settings and test against disposable data.</p>
@@ -96,6 +96,6 @@ export function RecoveryDesk({opened,current,rows,previous,reference,links,check
   <p>Download file decisions, checks and remaining issues as JSON. No source is included.</p>
   <button className="secondary" disabled={!current||busy} onClick={report}>Download development report</button>
  </details>
- <p role="status">{message}</p>
+ {message&&<p role="status">{message}</p>}
  </>
 }

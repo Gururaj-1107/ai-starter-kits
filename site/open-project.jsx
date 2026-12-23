@@ -62,6 +62,14 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
   const heading = useRef(null);
   useEffect(() => { heading.current?.focus(); }, []);
 
+  useEffect(()=>{
+    if(opened?.demo){
+      const section=document.getElementById('studio-recovery');
+      section?.querySelector('summary')?.focus({preventScroll:true});
+      section?.scrollIntoView({block:'center'});
+    }
+  },[opened]);
+
   async function demo(){
     const id=++request.current;
     const hashes=await snapshot(demoOld);
@@ -152,7 +160,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       <button type="button" className="secondary" onClick={onClose}>Close project</button>
     </div>
     <p>Continue work from a folder or ZIP. Compare edits and recover files in this tab. Starting from scratch? <a href={routeHref('catalog')}>Browse the starter catalog</a>.</p>
-    <button type="button" className="secondary" onClick={demo}>Try recovery with sample files</button>
+    {!opened&&!loading&&<button type="button" className="secondary" onClick={demo}>Try recovery with sample files</button>}
     <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a> · <a href={siteHref('recovery-benchmark.json')}>Compare repair prompt inputs</a></p>
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={event=>{void open(event.target.files?.[0]);event.target.value=""}} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
@@ -161,7 +169,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
     <LogReview runtime={opened?.standalone?.kit.runtime}/>
     {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
-      <h2>Work on your own project</h2>
+      <h2>{opened.demo?'Practice recovering a project':'Work on your own project'}</h2>
       <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>
       {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select><small>Switching folders clears unsaved notes.</small></label>}
       <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:externalFiles,allFiles:opened.files}} verification={verification}/>
