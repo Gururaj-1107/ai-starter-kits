@@ -1,3 +1,7 @@
+## Studio 11
+
+[Recovery](context/2026-12-23-studio11.md) · [Feature upgrades](context/studio11-design.md) · [Starter contracts](context/studio11-templates.md) · [Evidence](context/studio11-tests.md). 106 starters. Extend a customized starter locally with explicit conflict review. Verify the protected PR and preview independently of production.
+
 ## Studio 10
 
 [Recovery](context/2026-12-23-studio10.md) · [Import and handoff contracts](context/studio10-design.md) · [Test evidence](context/studio10-tests.md). 102 starters. Protected integration and local preview are separate from deployment.

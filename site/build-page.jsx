@@ -99,7 +99,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     <div className="configuration-intro" key={template.id}>
       <div className="configuration-summary">
         <h1 id="configure-heading" tabIndex={-1}><span className="sr-only">Configure </span>{template.name}</h1>
-        <div className="template-meta">
+        <div id="starter-technology" className="template-meta">
           {template.discovery?.genre && <span>{template.discovery.genre}</span>}
           <QualityBadge score={starterQuality(template)} />
         </div>
@@ -209,7 +209,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       </div>
       <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />
       <StarterPrompt key={'prompt-'+configuration.id} resolved={resolved} />
-      <HealthGuide/>
+      <HealthGuide key={'health-'+configuration.id}/>
       <SetupHelp key={'help-'+configuration.id} setup={setup} resolved={resolved} />
     </section>
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}

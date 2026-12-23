@@ -5,6 +5,7 @@ import {useEvidence,HealthSummary} from './evidence.jsx';
 
 import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
+import FeatureUpgrade from './feature-upgrade.jsx';
 import LogReview from './log-review.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { siteHref } from './routes.mjs';
@@ -37,7 +38,7 @@ function ChangedLines({ before, after }) {
   </details>;
 }
 
-export default function OpenProject({ onPlan,prepareProject, configurationIds, makeHandoff, taskAreas, onClose }) {
+export default function OpenProject({ catalog,onPlan,prepareProject, configurationIds, makeHandoff, taskAreas, onClose }) {
   const [folderPicker] = useState(() => {
     const input = document.createElement('input');
     input.type = 'file';
@@ -147,7 +148,8 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
-    <LogReview/>
+    <LogReview runtime={opened?.standalone?.kit.runtime}/>
+    {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
       <h2>Work on your own project</h2>
       <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>

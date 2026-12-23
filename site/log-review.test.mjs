@@ -24,3 +24,11 @@ for(const [title,cases] of Object.entries(fixtures))test('Bounded log diagnosis 
  }
  assert.deepEqual(diagnose('Completed successfully.'),[]);
 });
+
+test('shared storage errors use the imported runtime verifier',()=>{
+ for(const runtime of ['Python 3.13','Go 1.22 or later','JDK 17']){
+  const [match]=diagnose('SQLITE_READONLY',runtime);
+  assert.ok(!match.prompt.includes('npm'));
+  assert.equal(match.check,runtime.startsWith('Go')?'go test ./...':'python verify.py');
+ }
+});

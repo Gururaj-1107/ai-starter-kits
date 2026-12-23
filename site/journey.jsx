@@ -3,8 +3,8 @@ import {routeHref} from './routes.mjs';
 import './journey.css';
 
 export function Journey({standalone=false,name,summary}){
- const targets=standalone?['starter-heading','kit-options','kit-run','kit-prompt','kit-health']:
-  ['configure-heading','customize-heading','run-heading','prompt-heading','build-health'];
+ const targets=standalone?['starter-heading','starter-technology','kit-options','kit-run','kit-prompt','kit-health']:
+  ['configure-heading','starter-technology','customize-heading','run-heading','prompt-heading','build-health'];
  function jump(id){
   const target=document.getElementById(id);
   if(!target)return;
@@ -14,15 +14,21 @@ export function Journey({standalone=false,name,summary}){
  }
  return <nav className="journey" aria-label="Project sections">
   <span><strong>{name}</strong> · {summary}</span>
-  {['Overview','Customize','Run locally','AI handoff','Project health'].map((label,i)=>
+  {['Overview','Technology','Customize','Run locally','AI handoff','Project health'].map((label,i)=>
    <button type="button" key={label} onClick={()=>jump(targets[i])}>{label}</button>)}
   <button type="button" className="jump-download" onClick={e=>e.currentTarget.closest('.configure').querySelector('button.download')?.scrollIntoView({block:'center'})}>Go to ZIP</button>
  </nav>
 }
 
 export function HealthGuide({kit,command='npm run verify'}){
+ const [done,setDone]=useState([]);
+ const checks=[kit?.runtime||'Match Node to .nvmrc', 'Install dependencies using the README', 'Review local settings and required environment variables', 'Check storage and back up existing data', 'Start the application locally', 'Run the documented tests',kit?.sample||'Try the sample workflow and reload to check persistence'];
  return <section className="health-guide" id={kit?'kit-health':'build-health'}>
   <h3>Project health</h3>
+  <details><summary>Setup checklist · {done.length} of {checks.length} marked by you</summary>
+   <p>Personal reminders for this page. Only a new verification report supplies test evidence.</p>
+   {checks.map((label,i)=><p key={i}><label><input type="checkbox" checked={done.includes(i)} onChange={e=>setDone(e.target.checked?[...done,i]:done.filter(n=>n!==i))}/> {label}</label></p>)}
+  </details>
   <p>After setup, run <code>{command}</code> from the trusted project root{kit?' with Python 3.13':''}. Check the sample separately. A build alone cannot confirm the workflow.</p>
   <p>Reopen your project and import <code>verification.json</code> to check the result. Leave out credentials and data files.</p>
   <a className="secondary" href={routeHref('open')}>Check a local project</a>

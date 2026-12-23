@@ -14,9 +14,15 @@ export const rules=[
  ['Build',/TS\d{4}:|Failed to resolve import|unexpected token|Module not found|Build failed/i,'tsconfig.json and the failing source module','Check file casing, import paths and the first compiler diagnostic.','npm run build'],
  ['Storage',/ENOSPC|EACCES|SQLITE_READONLY|read-only file system|permission denied/i,'runtime data directory','Check free space and write permissions for the configured data directory.','npm test']
 ];
-export function diagnose(log){
+export function diagnose(log,runtime=""){
  const language=rules.slice(0,3).find(([,pattern])=>pattern.test(log.slice(0,32000)));
- return (language?[language]:rules).filter(([,pattern])=>pattern.test(log.slice(0,32000))).map(([title,,files,action,check])=>({
+ return (language?[language]:rules).filter(([,pattern])=>pattern.test(log.slice(0,32000))).map(([title,,files,action,check])=>{
+ if(runtime&&check.startsWith('npm')){
+  files='README.md and the runtime configuration';
+  if(['Script','Dependency','Build'].includes(title))action='Check the documented setup and dependencies for this runtime.';
+  check=runtime.startsWith('Go')?'go test ./...':'python verify.py';
+ }
+ return {
  title,files,action,check,prompt:'Investigate a possible '+title.toLowerCase()+' failure. Inspect '+files+' first. '+action+' Preserve user data. Verify in an isolated copy with '+check+' if available and report remaining uncertainties.'
- }));
+ }});
 }

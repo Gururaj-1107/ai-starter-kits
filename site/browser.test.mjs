@@ -2823,3 +2823,38 @@ test('external workspace isolates apps, reviews changed code and skips only supp
  assert.deepEqual(errors,[]);
  assert.deepEqual(writes,[]);
 });
+
+test('add a feature to an edited ZIP, resolve a collision and reopen the new baseline',async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:840}});
+ page.setDefaultTimeout(12000);
+ const {createCatalog}=await import('../catalog/engine.mjs');
+ const {composeProject,sourcePaths}=await import('../catalog/compose.mjs');
+ const text=async p=>(await readFile(p,'utf8')).replaceAll('\r','');
+ const catalog=createCatalog(JSON.parse(await text('catalog/catalog.json')));
+ const sources=Object.fromEntries(await Promise.all(sourcePaths(catalog).map(async p=>[p,await text(p)])));
+ const files=await stampProject(composeProject(catalog,sources,'study-planner-local',{tasks:[]}));
+ files.set('notes.txt','Custom note');
+ files.set('features/calendar.mjs','custom calendar');
+ await page.goto(new URL('open/',origin).href);
+ const load=buffer=>page.getByLabel('Project ZIP',{exact:true}).setInputFiles({name:'planner.zip',mimeType:'application/zip',buffer});
+ await load(Buffer.from(archiveProject(files)));
+ await page.getByLabel('Features to add').selectOption('study-planner-local-calendar');
+ await page.getByText('Preview upgrade',{exact:true}).click();
+ const download=page.getByRole('button',{name:'Download upgraded ZIP'});
+ await download.waitFor();
+ assert.ok(await download.isDisabled());
+ await page.getByLabel('Resolve features/calendar.mjs').selectOption('replace');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const pending=page.waitForEvent('download');
+ await download.click();
+ const bytes=await readFile(await (await pending).path());
+ const result=unzipSync(bytes);
+ assert.equal(strFromU8(result['notes.txt']),'Custom note');
+ assert.equal(strFromU8(result['upgrade-backups/1/features/calendar.mjs.txt']),'custom calendar');
+ assert.ok(result['UPGRADE_REPORT.md']);
+ await load(bytes);
+ await page.getByText(/Installed in study-planner-local-calendar/).waitFor();
+});
