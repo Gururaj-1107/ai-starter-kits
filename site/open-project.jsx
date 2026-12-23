@@ -162,12 +162,12 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
     </div>
     <p>Continue work from a folder or ZIP. Compare edits and recover files in this tab. Starting from scratch? <a href={routeHref('catalog')}>Browse the starter catalog</a>.</p>
     {!opened&&!loading&&<button type="button" className="secondary" onClick={demo}>Try recovery with sample files</button>}
-    <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a> · <a href={siteHref('recovery-benchmark.json')}>Compare repair prompt inputs</a> ? <a href={siteHref('team-benchmark.json')}>Compare team prompt inputs</a></p>
-    {!opened&&!loading&&<Combine/>}
+    <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a> · <a href={siteHref('recovery-benchmark.json')}>Compare repair prompt inputs</a> · <a href={siteHref('team-benchmark.json')}>Compare team prompt inputs</a></p>
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={event=>{void open(event.target.files?.[0]);event.target.value=""}} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
+    {!opened&&!loading&&<Combine/>}
     <LogReview runtime={opened?.standalone?.kit.runtime}/>
     {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">

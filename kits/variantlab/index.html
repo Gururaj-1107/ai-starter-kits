@@ -31,7 +31,7 @@ function render(r){
  if(!r.groups)return
  const pct=x=>(x*100).toFixed(2)
  statusLine.textContent='Difference '+(r.difference>=0?'+':'')+pct(r.difference)+' pp'
- detail.textContent=r.groups.map((g,i)=>'AB'[i]+' ? '+g.conversions+' of '+g.visitors+' ('+pct(g.rate)+'%)').join('\n')+
+ detail.textContent=r.groups.map((g,i)=>'AB'[i]+' · '+g.conversions+' of '+g.visitors+' ('+pct(g.rate)+'%)').join('\n')+
  '\nApproximate conservative 95% interval for B minus A, in percentage points: '+pct(r.low)+' to '+pct(r.high)
  $('a').hidden=false
  $('a').href='data:text/csv;charset=utf-8,'+encodeURIComponent('group,visitors,conversions,rate\n'+r.groups.map((g,i)=>['AB'[i],g.visitors,g.conversions,g.rate].join(',')).join('\n')+'\ndifference,low,high\n'+[r.difference,r.low,r.high].join(','))

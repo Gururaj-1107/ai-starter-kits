@@ -31,7 +31,7 @@ $('#save').onclick=()=>load({sku:$('#sku').value,effective:$('#day').value,cents
 $('#lookup').onclick=()=>load(null,'/api?'+new URLSearchParams({sku:$('#sku').value,day:$('#day').value}))
 function render(r){
  statusLine.textContent=r.history.length?r.sku+' at '+r.history[0].cents+' cents':'No effective revision'
- detail.textContent=r.history.map(x=>x.day+' ? '+x.cents+' cents').join('\n')
+ detail.textContent=r.history.map(x=>x.day+' · '+x.cents+' cents').join('\n')
 }
 $('#lookup').click()
 

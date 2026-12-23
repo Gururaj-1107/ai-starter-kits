@@ -9,7 +9,7 @@ input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointe
 output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
 span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#005e59}</style>
 <main><h1>ProcessLab</h1>
-<label>Process and burst (1?100 ticks each, 500 total)
+<label>Process and burst (1-100 ticks each, 500 total)
 <textarea rows="4">A 6
 B 2</textarea></label>
 <label>Scheduling policy <select><option>FCFS</option><option value="SJF">Shortest job first</option><option value="RR">Round robin</option></select></label>
@@ -32,8 +32,8 @@ $('button').onclick=()=>load({Jobs:$('textarea').value,Algorithm:$('select').val
 function render(r){
  if(!r.Timeline)return
  statusLine.textContent='Average wait '+r.Wait.toFixed(2)+' ticks'
- detail.textContent=r.Algorithm+' ? Completion ticks ? '+Object.entries(Object.fromEntries(r.Timeline.map(t=>[t.Name,t.End]))).map(([k,v])=>k+' '+v).join(', ')
- $('section').replaceChildren(...r.Timeline.map(t=>Object.assign(document.createElement('span'),{textContent:t.Name+' '+t.Start+'?'+t.End})))
+ detail.textContent=r.Algorithm+' · Completion ticks · '+Object.entries(Object.fromEntries(r.Timeline.map(t=>[t.Name,t.End]))).map(([k,v])=>k+' '+v).join(', ')
+ $('section').replaceChildren(...r.Timeline.map(t=>Object.assign(document.createElement('span'),{textContent:t.Name+' '+t.Start+'-'+t.End})))
 }
 load()
 

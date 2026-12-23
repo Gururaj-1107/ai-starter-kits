@@ -90,6 +90,6 @@ export function conflictPrompt(row){
 }
 export function reviewPrompt(rows){
  return ['Review the combined project against PROJECT.md. Preserve unrelated edits.',
- ...rows.slice(0,12).map(r=>r.path+' ? '+r.check),
+ ...rows.slice(0,12).map(r=>r.path+' · '+r.check),
  'Check INTEGRATION_REPORT.md for the complete list. Suggest focused regression checks. Report anything unverified.'].join('\n');
 }

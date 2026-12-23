@@ -427,7 +427,7 @@ async function verify(browser,origin,kit,cwd){
       const transit=kit.id==='transit';
       if(transit){
         await page.goto(origin+'open/');
-        await page.locator('input[accept*=".zip"]').first().setInputFiles({
+        await page.getByLabel('Project ZIP',{exact:true}).setInputFiles({
           name:'starter.zip',mimeType:'application/zip',buffer:bytes
         });
         await page.getByText('Progress, verification and presentation',{exact:true}).click();

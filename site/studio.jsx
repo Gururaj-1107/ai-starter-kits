@@ -61,7 +61,7 @@ export function Team({result}){
    const {measure}=await import('./packet.mjs');
    const m=measure({files,paths:t.paths,prompt:teamPrompt(t,team),limit:budget});
    if(m.count>budget)throw Error('Shorten the task instructions or increase the budget.');
-   show(t.id+' ? Estimated input '+m.count+' tokens'+(m.full?' vs '+m.full+' with eligible source':'')+'. Only FOCUSED_PROMPT.md is measured. Agent outputs and tools excluded.'+(m.blocked.length?' Omitted files: '+m.blocked.join(', '):''));
+   show(t.id+' · Estimated input '+m.count+' tokens'+(m.full?' vs '+m.full+' with eligible source':'')+'. Only FOCUSED_PROMPT.md is measured. Agent outputs and tools excluded.'+(m.blocked.length?' Omitted files: '+m.blocked.join(', '):''));
    const data=new Map([['FOCUSED_PROMPT.md',m.packet],[guide,files.get(guide)],[t.path,files.get(t.path)],['ISSUE.md',issue(t)],['progress.json',JSON.stringify(report([blank(t)]),null,2)]]);
    downloadArchive(archiveProject(data),plan.slug+'-'+t.id+'.zip');
    }catch(e){warn(e.message)}
@@ -69,7 +69,7 @@ export function Team({result}){
  if(!team.length)return null;
  return <section className="arc-block"><h3>Team handoffs</h3>
    <p>Share the starter separately. Each task ZIP contains its instructions, issue checklist and progress form. Reports are self-reported. Check the evidence before accepting them.</p>
-   <p>{team.filter(t=>taskStatus(t,state,team)==='Completed').length} of {team.length} completed ? {team.filter(t=>taskStatus(t,state,team)==='Blocked').length} blocked. Set contributors and responsibilities in your project plan. Prepare a shared ZIP in <a href={routeHref('open')}>Continue project</a> before splitting work.</p>
+   <p>{team.filter(t=>taskStatus(t,state,team)==='Completed').length} of {team.length} completed · {team.filter(t=>taskStatus(t,state,team)==='Blocked').length} blocked. Set contributors and responsibilities in your project plan. Prepare a shared ZIP in <a href={routeHref('open')}>Continue project</a> before splitting work.</p>
    <button onClick={()=>downloadArchive(planText,'TEAM_PLAN.md','text/markdown')}>Download team plan</button>
    <label>Task prompt budget<select value={budget} onChange={e=>limit(Number(e.target.value))}>{[2000,4000,8000].map(v=><option key={v}>{v}</option>)}</select></label>
    <p role="status">{measurement}</p>

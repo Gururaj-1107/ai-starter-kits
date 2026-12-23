@@ -1,6 +1,6 @@
 ## Studio 13
 
-[Handoff](context/2026-12-23-studio13.md) ? [Team workflow](context/studio13-design.md) ? [Starters](context/studio13-templates.md) ? [Evidence](context/studio13-tests.md). 114 starters. Prepare a shared ZIP before editing, review two complete copies and recheck the merged result locally.
+[Handoff](context/2026-12-23-studio13.md) · [Team workflow](context/studio13-design.md) · [Starters](context/studio13-templates.md) · [Evidence](context/studio13-tests.md). 114 starters. Prepare a shared ZIP before editing, review two complete copies and recheck the merged result locally.
 
 ## Studio 12
 

@@ -13,7 +13,7 @@ const sideName=(map,path,name)=>name+(map.has(path)?'':' (delete)');
 function Preview({data}){
  if(!data)return <p>File absent</p>;
  const sample=new TextDecoder().decode(data.slice(0,3000));
- return <pre>{sample.includes('\0')?'Binary file':sample}{data.length>3000?'?':''}</pre>;
+ return <pre>{sample.includes('\0')?'Binary file':sample}{data.length>3000?'...':''}</pre>;
 }
 function Progress({files}){
  const [summary,set]=useState('');
@@ -28,8 +28,8 @@ function Progress({files}){
     /^step-\d+$/.test(t.id)&&Array.isArray(t.prerequisites)&&t.prerequisites.length<=1&&
     t.prerequisites.every(id=>tasks.slice(0,i).some(o=>o.id===id))))throw Error();
    const {changes}=integrate({},JSON.parse(await file.text()),manifest);
-   set(tasks.map(t=>t.id+' ? '+taskStatus(t,changes,tasks)+' ? '+t.owner+
-    (t.prerequisites.length?' ? Requires '+t.prerequisites.join(', '):'')).join('\n'));
+   set(tasks.map(t=>t.id+' · '+taskStatus(t,changes,tasks)+' · '+t.owner+
+    (t.prerequisites.length?' · Requires '+t.prerequisites.join(', '):'')).join('\n'));
   }catch{set('Use the progress file from this exact team plan.')}
   finally{input.value='';input.disabled=false}
  }}/></label><pre>{summary}</pre></div>;
@@ -45,7 +45,7 @@ function Dashboard({review,result}){
  <p>Combined copy ready. Earlier verification has been cleared. Run the checks in your trusted local copy and reopen it under Continue project if you make further edits.</p>
  <button onClick={()=>downloadArchive(result.bytes,'combined.zip')}>Download combined ZIP</button>
  <Progress files={result.files}/>
- <h4>Manual checks ? {Object.values(state).filter(Boolean).length} of {checks.length}</h4>
+ <h4>Manual checks · {Object.values(state).filter(Boolean).length} of {checks.length}</h4>
  {checks.map(c=><label className="tm-check" key={c}><input type="checkbox" checked={!!state[c]} onChange={e=>set({...state,[c]:e.target.checked})}/>{c}</label>)}
  <label>Import verification.json for this copy<input type="file" accept=".json" onChange={async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -57,7 +57,7 @@ function Dashboard({review,result}){
    show(status.version===3?status.status:'Invalid or legacy report');
   }catch{show('Invalid')}finally{input.disabled=false;input.value=''}
  }}/></label>
- <p role="status">Imported checks ? {proof} ? Unsigned local evidence</p>
+ <p role="status">Imported checks · {proof} · Unsigned local evidence</p>
  <details><summary>Final AI review prompt</summary><pre>{prompt}</pre></details>
  <button onClick={()=>md('INTEGRATION_REPORT',report)}>Integration report</button>
  <button onClick={()=>md('DEMO_CHECKLIST','# Demo checklist\n\n'+checklist+'\n\nShow the original problem, working feature, test results, credits and known limits.')}>Demo checklist</button>
@@ -80,14 +80,14 @@ export default function Combine(){
  return <details className="tm-panel" id="combine-team"><summary>Combine team changes</summary>
  <p>Work privately in this tab. Use complete ZIPs with files at the root. Excluded private files, dependencies and old verification reports stay out. Inspect your project for sensitive data before sharing.</p>
  <fieldset disabled={busy}>
- <legend>1 ? Prepare once before editing</legend>
+ <legend>1 · Prepare once before editing</legend>
  <p>Choose a versioned Starter Kits ZIP. Keep the downloaded team copy unchanged and send that same copy to both teammates. Keep TEAM_BASE.json in every return ZIP.</p>
  <label>Prepare shared ZIP<input type="file" accept=".zip" onChange={e=>{
   const file=e.target.files[0];e.target.value='';
   if(file)run(async()=>downloadArchive(await prepare(await read(file)),'team-base.zip'));
  }}/></label>
  </fieldset>
- <fieldset disabled={busy}><legend>2 ? Bring back both projects</legend>
+ <fieldset disabled={busy}><legend>2 · Bring back both projects</legend>
  <div className="tm-grid">{names.map((name,i)=><label key={name}>{name}<input type="file" accept=".zip" onChange={e=>{
   reset();set({...inputs,[i]:e.target.files[0]});
  }}/></label>)}</div>
@@ -95,16 +95,16 @@ export default function Combine(){
   reset();display(await compareTeam(...await Promise.all(names.map((_,i)=>read(inputs[i])))));
  })}>Compare team files</button>
  </fieldset>
- {review&&<fieldset disabled={busy}><legend>3 ? Review changes</legend>
- <p role="status">{review.rows.length} changed ? {review.rows.filter(r=>r.conflict).length} conflicts ? {missing} decisions remaining</p>
+ {review&&<fieldset disabled={busy}><legend>3 · Review changes</legend>
+ <p role="status">{review.rows.length} changed · {review.rows.filter(r=>r.conflict).length} conflicts · {missing} decisions remaining</p>
  <p>Choose a complete file for each conflict or high priority change. To preserve parts of both, edit a teammate copy outside the browser and compare again.</p>
  {review.rows.map(row=>{
   const p=row.path;
-  return <details key={p}><summary>{row.conflict?'Conflict':row.level+' ? '+row.source} / {p} {choices.has(p)?' ? '+choices.get(p):row.required?' ? Review required':''}</summary>
-  <p>{row.category} ? {row.check}</p>
+  return <details key={p}><summary>{row.conflict?'Conflict':row.level+' · '+row.source} / {p} {choices.has(p)?' · '+choices.get(p):row.required?' · Review required':''}</summary>
+  <p>{row.category} · {row.check}</p>
   <label>Use file from<select value={choices.get(p)??''} onChange={e=>{
    const next=new Map(choices);if(e.target.value)next.set(p,e.target.value);else next.delete(p);select(next);finish(null);
-  }}><option value="">{row.required?'Choose a copy':'Automatic ? '+row.source}</option>
+  }}><option value="">{row.required?'Choose a copy':'Automatic · '+row.source}</option>
   {[[review.base,'Original'],[review.a,'A'],[review.b,'B']].map(([map,name])=><option key={name} value={name}>{sideName(map,p,name)}</option>)}</select></label>
   <div className="tm-grid">{[review.base,review.a,review.b].map((m,i)=><div key={i}><strong>{names[i]}</strong><Preview data={m.get(p)}/></div>)}</div>
   {row.conflict&&<details><summary>Conflict prompt</summary><pre>{conflictPrompt(row)}</pre></details>}
@@ -112,7 +112,7 @@ export default function Combine(){
  })}
  <button disabled={!!missing} onClick={()=>run(async()=>finish(await combine(review,choices)))}>Prepare combined project</button>
  </fieldset>}
- {busy&&<p role="status">Checking files?</p>}{error&&<p role="alert">{error}</p>}
+ {busy&&<p role="status">Checking files...</p>}{error&&<p role="alert">{error}</p>}
  {result&&<Dashboard review={review} result={result}/>}
  </details>;
 }
