@@ -11,14 +11,14 @@ export function scope(files,root){
 const language={py:'Python',go:'Go',java:'Java',tsx:'TypeScript',ts:'TypeScript',js:'JavaScript',mjs:'JavaScript',jsx:'JavaScript',sql:'SQL',html:'HTML'};
 export function inspect(files){
  const paths=eligible(files), stack=new Set(), entries=[],links=new Map(),unknown=new Map(),texts=new Map();
- const byStem=new Map();
+ const byStem=new Map(), sourcePaths=new Set(paths);
  let remaining=4000000;
  for(const path of paths){
   const lang=language[path.split('.').pop()];
   if(lang)stack.add(lang);
   if(/(^|\/)(main|app|index|server|application|manage|Desk)\./i.test(path))entries.push(path);
   const stem=path.replace(/\.\w+$/,'');
-  byStem.set(stem,path);
+  if(!byStem.has(stem)||/\.[jt]sx?$/.test(path))byStem.set(stem,path);
  }
  for(const [p,v] of files){
   if(!manifest.test(p)&&!byStem.has(p.replace(/\.\w+$/,'')))continue;
@@ -37,7 +37,9 @@ export function inspect(files){
   const pattern=p.endsWith('.go')?/^\s*(?:import\s+)?(?:\w+\s+)?"([\w./-]+)"/gm:
    /\.(py|java)$/.test(p)?/^\s*(?:from|import)\s+([\w.]+)/gm:
    /(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)['"]([^'"]+)['"]/g;
-  for(const [,name] of [...text.matchAll(pattern)].slice(0,60)){
+  let count=0;
+  for(const [,name] of text.matchAll(pattern)){
+   if(++count>60)break;
    let found=[];
    if(/\.go$/.test(p)){
     const module=[...texts].find(([q])=>q.endsWith('go.mod')&&p.startsWith(q.slice(0,-6)));
@@ -50,9 +52,15 @@ export function inspect(files){
     if(local)found=[local];else if(matches.length===1)found=[matches[0][1]];
    }else if(name.startsWith('.')){
     const parts=[];
-    for(const part of (dir+name).split('/'))if(part==='..')parts.pop();else if(part!=='.')parts.push(part);
-    const stem=parts.join('/').replace(/\.(m?js|jsx|tsx?)$/,'');
-    found=[byStem.get(stem)??byStem.get(stem+'/index')].filter(Boolean);
+    for(const part of (dir+name).split('/')){
+     if(part==='..'){
+      if(!parts.length){parts.push('..');break}
+      parts.pop();
+     }else if(part!=='.')parts.push(part);
+    }
+    const full=parts.join('/');
+    const stem=full.replace(/\.(m?js|jsx|tsx?)$/,'');
+    found=sourcePaths.has(full)?[full]:[byStem.get(stem)??byStem.get(stem+'/index')].filter(Boolean);
    }
    if(!found.length)unresolved.add(name);
    for(const q of found)if(q!==p)refs.add(q);

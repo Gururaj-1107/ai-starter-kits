@@ -11,6 +11,8 @@ test('application isolation, direct imports and manual selections',async()=>{
  const a=scope(files,'a/');
  assert.deepEqual([...a.keys()],['a/package.json','a/app.ts','a/cart.ts']);
  assert.deepEqual(inspect(a).links.get('a/app.ts'),['a/cart.ts']);
+ const ui=inspect(new Map([['app.ts',"import './item'; import './item.css'"],['item.tsx',''],['item.css','']]));
+ assert.deepEqual(ui.links.get('app.ts'),['item.tsx','item.css']);
  assert.notEqual(storageKey({projectId:'x'}),storageKey({projectId:'y'}));
  const secretFiles=new Map([['a.ts','const api_key = "private_example"'],['b.ts','TOKEN=private_example'],['.env','private_example']]);
  const safe=measure({files:secretFiles,paths:[...secretFiles.keys()],prompt:'test'});

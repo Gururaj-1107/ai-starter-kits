@@ -48,12 +48,12 @@ export function TaskReview({opened,current,reference,select,review,previous,keep
  }
  const old=previous??(!reference?opened.baseline?.files:null);
  return <details id="studio-changes" className="health-guide">
- <summary>Review AI changes · {review.changes.length} changed</summary>
+ <summary>{opened.external&&!reference?'Compare with an earlier version':'Review AI changes · '+review.changes.length+' changed'}</summary>
  <p>{reference?'Compared with your local reference.':opened.external?'Load a previous handoff to compare this project.':'Compared with the starter baseline.'} Changes can come from any editor. Confirm the scope before accepting edits.</p>
  {reference&&<p>{reference.task||reference.next} {reference.acceptance}</p>}
- <fieldset disabled={busy||!current}><label>Compare task baseline or backup<input type="file" accept=".json" onChange={e=>load(e.target.files[0],false)}/></label>
+ <fieldset disabled={busy||!current}><label>Compare task baseline or backup<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],false);e.target.value=''}}/></label>
  {reference&&<button type="button" className="secondary" onClick={()=>select(null)}>{opened.external?'Clear reference':'Use starter baseline'}</button>}
- {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews<input type="file" accept=".zip" onChange={e=>load(e.target.files[0],true)}/></label>}
+ {(reference||opened.standalone?.hashes)&&<label>Previous project ZIP for line previews<input type="file" accept=".zip" onChange={e=>{load(e.target.files[0],true);e.target.value=''}}/></label>}
  </fieldset>
  <p role="status">{error}</p>
  <p>{review.unchanged} unchanged · {review.changes.filter(c=>c.outside).length} outside expected files. Only non-private files are compared.</p>

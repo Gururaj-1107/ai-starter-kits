@@ -1,3 +1,4 @@
+import './journey.css';
 import {roots,scope} from './impact.mjs';
 import {WorkPlanner} from './work-planner.jsx';
 import {useEvidence,HealthSummary} from './evidence.jsx';
@@ -46,6 +47,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
   const [root,setRoot]=useState('');
   const [opened, setOpened] = useState(null);
   const verification=useEvidence(opened);
+  const externalFiles=React.useMemo(()=>opened&&!opened.known&&!opened.standalone?scope(opened.files,root):null,[opened,root]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [choices, setChoices] = useState(new Map());
@@ -148,9 +150,9 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
     <LogReview/>
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
       <h2>Work on your own project</h2>
-      <p>Choose an application, describe one change and review the context before sharing. Switching applications clears unsaved notes.</p>
-      {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select></label>}
-      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:scope(opened.files,root)}} verification={verification}/>
+      <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>
+      {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select><small>Switching folders clears unsaved notes.</small></label>}
+      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:externalFiles}} verification={verification}/>
     </section>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
@@ -165,10 +167,10 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         <button className="secondary" onClick={()=>onPlan(opened.blueprint)}>Reopen blueprint</button>
         <p>This opens a fresh starter plan. Keep the original ZIP for your code edits.</p>
       </section>:opened.files.has('BLUEPRINT.json')&&<p>Blueprint unavailable or invalid. Continue with file review.</p>}
-      <nav className="project-steps" aria-label="Continuation workspace">
+      {!externalFiles&&<nav className="project-steps" aria-label="Continuation workspace">
         <a href="#open-project-heading">Overview</a><a href="#workspace-changes">Changes</a>
         {opened.known&&<a href="#continue-tasks">Tasks</a>}<a href="#resume-heading">AI handoff</a><a href="#local-checks" onClick={()=>{document.getElementById("local-checks").open=true;}}>Verification</a>
-      </nav>
+      </nav>}
       <div id="workspace-changes"/>
       {configurationIds.has(opened.project?.configuration) && <Diagnostics key={opened.project.configuration} configuration={opened.project.configuration} legacy/>}
       <p>{opened.project?.configuration ?? 'Project archive'} · {opened.files.size} files</p>
@@ -181,7 +183,7 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
           setChecks(opened.checklist?.checkedTask === pendingChoice ? opened.checklist.checks.join('\n') : '');
         }} />
       {!opened.baseline ? <>
-        <p>Read-only inspection. The original starter baseline could not be verified.</p>
+        <p>Read-only inspection. No verified starter baseline was found. Use your own task baseline to compare edits.</p>
         <details><summary>Files in this archive</summary><ul aria-label="Archive files">
           {[...opened.files.keys()].map((path) => <li key={path}><code>{path}</code></li>)}
         </ul></details>
@@ -221,8 +223,12 @@ export default function OpenProject({ onPlan,prepareProject, configurationIds, m
         <button type="button" className="primary" disabled={opened.upgrades.some(({ path, status }) => status === 'conflict' && !choices.get(path))}
           onClick={() => void exportProject(true)}>Download upgraded ZIP</button>
       </section>}
-      <ResumeEditor verification={verification} key={session} opened={opened} task={task} setTask={setTask} checks={checks} setChecks={setChecks} makeHandoff={makeHandoff}
+      <details className="advanced-handoff" key={'advanced-'+session} open={!externalFiles}>
+        <summary>Advanced handoff tools</summary>
+        <p>Use a custom token limit, choose an agent or restore a resume checkpoint. This form keeps a separate draft.</p>
+        <ResumeEditor verification={verification} key={session} opened={opened} task={task} setTask={setTask} checks={checks} setChecks={setChecks} makeHandoff={makeHandoff}
         areas={opened.baseline ? taskAreas(opened.project.configuration) : []} />
+      </details>
     </div>}
   </section>;
 }

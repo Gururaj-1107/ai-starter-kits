@@ -9,3 +9,5 @@ Handoffs default to paths and instructions. Source requires explicit selection. 
 Each opening gets a new local history namespace. Restore a different copy deliberately. Legacy v1 baselines are for review only. Checkpoints store metadata and notes on explicit save. Each history holds 20 entries. No remote persistence or credentials.
 
 The four new kits reuse Studio 9 runtime commands and file contracts. Run node site/stack-check.mjs buildpulse trailscope rankroom parcelrelay against a current build. PostgreSQL runtime checks use Linux CI. Local examples use synthetic data. RankRoom is a group decision demo.
+
+The guided planner comes first on /open/. A separate advanced editor supports custom budgets and older checkpoint files for whole-project imports. Nested application selection hides that editor to keep unrelated files out of scope. Standalone starters also retain an optional single-file handoff.

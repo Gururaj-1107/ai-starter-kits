@@ -8,7 +8,7 @@ import {suggest} from './portable.mjs';
 
 export function Checkpoints({opened,verification,current,onRestore}){
  const {files,standalone,project}=opened,kit=standalone?.kit;
- const key=storageKey(opened), prefix=key.slice(0,-36);
+ const key=storageKey(opened), prefix=key.slice(0,-opened.projectId.length);
  const [other,list]=useState([]);
  const [history,show]=useState([]),[hash,identify]=useState(''),[message,say]=useState('');
  const [fields,set]=useState({name:kit?.name??identity(opened),progress:'',issues:'',decisions:'',next:opened.active?.text??'',team:'Solo',hours:'12',mode:'Hackathon'});
@@ -51,7 +51,7 @@ export function Checkpoints({opened,verification,current,onRestore}){
   }catch{say('Check the project name, note length and local storage.')}
  }
  if(!key)return null;
- return <details id="studio-memory" className="kit-notes"><summary>Progress, verification and presentation</summary>
+ return <details id="studio-memory" className="kit-notes health-guide"><summary>Progress, verification and presentation</summary>
   <p>Save up to 20 checkpoints per project on this device. Only notes, check status, file names and fingerprints are stored. Leave out secrets.</p>
   {kit&&<><label>Load verification.json<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],true);e.target.value=""}}/></label>
     <p>A report is self-reported and covers only the listed build or tests. Verify the demo separately.</p></>}

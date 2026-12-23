@@ -45,6 +45,7 @@ export function ContinueKit({review,files,verification}){
  <p>Compared with the included baseline snapshot. This local comparison does not certify origin.</p>
  <ul>{changes.map(({path,kind})=><li key={path}>{kind} · {path}</li>)}</ul>
  {!changes.length&&<p>No file changes detected.</p>}
+ <details className="advanced-handoff"><summary>Quick single-file handoff</summary>
  <label>Completed work<textarea maxLength={900} value={done} onChange={e=>setDone(e.target.value)}/></label>
  <label>Next change<textarea maxLength={450} value={task} onChange={e=>{setTask(e.target.value);select(null)}}/></label>
  <label>Expected result<input maxLength={450} value={check} onChange={e=>setCheck(e.target.value)}/></label>
@@ -53,5 +54,6 @@ export function ContinueKit({review,files,verification}){
  {next&&<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{next.get('NEXT_TASK.md')}</pre>}
  <button className="primary" disabled={!next} onClick={()=>downloadArchive(archiveProject(next),kit.id+'-handoff.zip')}>Download next task</button>
  <p>Extract NEXT_TASK.md beside your existing source. Ask your agent to implement that file. Your original files stay untouched.</p>
+ </details>
  </>}</section>
 }
