@@ -251,3 +251,7 @@ The build and three Community browser checks passed. See the [gallery handoff](c
 ## Community layout
 
 Verified the responsive download card, repository panel, and existing submission workflow. See the [layout handoff](context/2026-12-17-community-layout.md).
+
+## Agent handoff
+
+The complete project context, directory map, branch state, routes, commands, and known caveats are in the [24 December agent handoff](context/2026-12-24-agent-handoff.md).
