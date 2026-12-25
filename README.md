@@ -2,9 +2,13 @@
 
 Browse 98 starters, download a working project and review your next AI-assisted change locally. [Studio 9 walkthrough](docs/context/studio9-review.md) covers project comparison, verification and task handoffs.
 
+## First run
+
+Open **Run & troubleshoot** on a starter or follow START_HERE.md in the ZIP. Use a trusted extracted copy, keep credentials private and try FIRST_WORKFLOW.md. The optional [setup checker](docs/context/studio14-diagnostics.md) reports prerequisites. Import verification.json separately in Continue project for build and test evidence. Review NEXT_TASK.md before asking an agent to change anything.
+
 ## Build with teammates
 
-Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 114 starters, including [four new full-stack examples](docs/context/studio13-templates.md).
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 118 starters, including [four new full-stack examples](docs/context/studio14-templates.md).
 
 ## Python and Java starters
 

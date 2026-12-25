@@ -1,3 +1,4 @@
+import {addLaunchDocs} from './launch.mjs';
 import {ignored,source as coveredSource} from './coverage.mjs';
 import { isSafeProjectPath } from './schema.mjs';
 import {projectDocs} from './project-docs.mjs';
@@ -243,5 +244,6 @@ export function composeProject(catalog, sources, configurationId, { tasks = [] }
   add('AGENTS.md', agents);
   for (const prompt of prompts) add(prompt.path, prompt.contents);
   projectDocs(files,resolved,tasks);
+  addLaunchDocs(files,{resolved});
   return new Map([...files].sort(([left], [right]) => left < right ? -1 : left === right ? 0 : 1));
 }

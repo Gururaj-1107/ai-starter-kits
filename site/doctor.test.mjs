@@ -59,3 +59,54 @@ test('PR 26 project fingerprints still resolve for all earlier configurations',a
   assert.equal(entries.length,41);
   for(const {baselineId} of entries) assert.equal((await catalogBaseline({schemaVersion:2,baselineId})).baselineId,baselineId);
 });
+
+import {launchGuide,parseSetup,setupPrompt} from '../catalog/launch.mjs';
+import {kits} from '../kits/catalog.mjs';
+import {buildKit} from '../kits/export.mjs';
+
+test('all starter guides match the commands in their ZIPs across platforms',()=>{
+ const presets=JSON.parse(read('catalog/catalog.json')).templates.flatMap(t=>t.configurations);
+ assert.equal(presets.length,123);
+ assert.equal(kits.length,44);
+ for(const options of [...presets.map(c=>({resolved:catalog.resolve(c.id)})),...kits.map(kit=>({kit}))]){
+  const {kit,resolved}=options;
+  const files=kit?buildKit(kit,p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'))):composeProject(catalog,sources,resolved.configuration.id);
+  for(const path of ['START_HERE.md','FIRST_WORKFLOW.md','TROUBLESHOOTING.md','PROJECT.md','NEXT_TASK.md','AGENTS.md',kit?'doctor.py':'doctor.mjs'])
+   assert.ok(files.get(path)?.trim(),path);
+  for(const os of ['Windows','Linux','macOS']){
+   const guide=launchGuide({...options,os});
+   assert.ok(files.get('START_HERE.md').includes(guide.check));
+   assert.equal(guide.stages.length,6);
+   assert.ok(guide.flow.filter(Boolean).length>=2,guide.id);
+   assert.doesNotMatch(files.get('START_HERE.md'),/undefined|\[object Object\]/);
+   const valid={version:1,configuration:guide.id,mode:guide.mode,failures:[]};
+   assert.deepEqual(parseSetup(JSON.stringify(valid),guide),valid);
+   for(const code of guide.codes){
+    assert.equal(parseSetup(JSON.stringify({...valid,failures:[code]}),guide).failures[0],code);
+    assert.ok(setupPrompt(guide,code).includes(guide.check));
+   }
+   for(const bad of [{mode:'unknown'},{version:2},{configuration:'foreign'},{failures:['bad']},{extra:'no'},{failures:['port','port']}]){
+    assert.throws(()=>parseSetup(JSON.stringify({...valid,...bad}),guide));
+   }
+  }
+ }
+});
+
+test('isolated standalone setup probes reject missing tools without exposing paths',t=>{
+ const cwd=mkdtempSync(join(tmpdir(),'preflight-'));
+ t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+ const py=spawnSync('python',['-c','import sys;print(sys.executable)'],{encoding:'utf8'});
+ if(py.status!==0)return t.skip('Python available in standalone CI');
+ for(const id of ['sensorpulse','pathgrid','cupcycle']){
+  const kit=kits.find(k=>k.id===id),guide=launchGuide({kit});
+  const files=buildKit(kit,p=>read(p==='LICENSE'?p:'kits/'+p));
+  writeFileSync(join(cwd,'doctor.py'),files.get('doctor.py'));
+  const run=spawnSync(py.stdout.trim(),['-I','doctor.py'],{cwd,env:{...process.env,PATH:'',Path:'',PORT:'invalid',API_KEY:'private-test-value'},encoding:'utf8'});
+  assert.equal(run.status,1,run.stderr);
+  const raw=read(join(cwd,'SETUP_REPORT.json'));
+  assert.ok(!raw.includes('private-test-value')&&!raw.includes('preflight-'));
+  const result=parseSetup(raw,guide);
+  assert.ok(result.failures.includes('port'));
+  assert.ok(result.failures.includes({sensorpulse:'packages',pathgrid:'module',cupcycle:'java'}[id]));
+ }
+});

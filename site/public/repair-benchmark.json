@@ -1,4 +1,37 @@
 {
+  "guided": [
+    {
+      "id": "tracker-local-auth",
+      "code": "node",
+      "full": 7313,
+      "focused": 92
+    },
+    {
+      "id": "sensorpulse",
+      "code": "python",
+      "full": 2207,
+      "focused": 81
+    },
+    {
+      "id": "citedesk",
+      "code": "python",
+      "full": 2474,
+      "focused": 81
+    },
+    {
+      "id": "pathgrid",
+      "code": "go",
+      "full": 2887,
+      "focused": 77
+    },
+    {
+      "id": "cupcycle",
+      "code": "java",
+      "full": 2631,
+      "focused": 80
+    }
+  ],
+  "guidedMethod": "Same first setup failure prompt with and without eligible source and runtime files. Synthetic inputs, no model execution.",
   "encoding": "o200k_base",
   "scope": "Estimated repair prompt vs same prompt plus exported text except lockfile. Excludes agent activity.",
   "cases": [
@@ -10,7 +43,7 @@
         "dependencies"
       ],
       "focused": 100,
-      "full": 15077
+      "full": 16059
     },
     {
       "configuration": "incident-status-local",
@@ -20,7 +53,7 @@
         "port"
       ],
       "focused": 98,
-      "full": 14757
+      "full": 15731
     },
     {
       "configuration": "equipment-lending-docker-auth",
@@ -30,7 +63,7 @@
         "password"
       ],
       "focused": 90,
-      "full": 25966
+      "full": 27212
     },
     {
       "configuration": "feedback-roadmap-docker-auth",
@@ -40,7 +73,7 @@
         "database"
       ],
       "focused": 102,
-      "full": 25723
+      "full": 26962
     }
   ]
 }

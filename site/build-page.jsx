@@ -1,3 +1,4 @@
+import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide} from './journey.jsx';
 import { CopyPrompt } from './copy-prompt.jsx';
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
@@ -207,6 +208,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         </p>}
         {needsReview && <p className="note" role="status">Review carried tasks in <a href={routeHref('saved', {}, 'project-tasks')} onClick={navigate}>My workspace</a> before downloading.</p>}
       </div>
+      <FirstRun key={configuration.id} resolved={resolved}/>
       <SetupPanel key={configuration.id} setup={setup} resolved={resolved} navigate={navigate} />
       <StarterPrompt key={'prompt-'+configuration.id} resolved={resolved} />
       <HealthGuide key={'health-'+configuration.id}/>

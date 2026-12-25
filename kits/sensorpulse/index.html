@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensorPulse</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#075d69}</style>
+<main><h1>SensorPulse</h1>
+<p>Check for gaps and spikes in a stream sampled at regular intervals.</p>
+<form><label>Readings (whole seconds and measurement)<textarea rows="6">second,value
+0,22
+10,41
+30,18
+40,29</textarea></label>
+<section><label>Period in seconds<input required type="number" id="period" min="1" value="10"></label>
+<label>Minimum<input required type="number" step="any" id="low" value="20"></label>
+<label>Maximum<input required type="number" step="any" id="high" value="30"></label></section>
+<button>Analyze readings</button> <a hidden download="summary.csv">Export summary</a></form>
+<output aria-live="polite"></output><article></article></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'This cup is already in that state.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ $('a').hidden=true
+ load({csv:$('textarea').value,period:$('#period').valueAsNumber,low:$('#low').valueAsNumber,high:$('#high').valueAsNumber})
+}
+function render(r){
+ if(!r.count)return
+ statusLine.textContent=r.missing+' missing · '+r.outside+' outside range'
+ detail.textContent='Last saved batch · '+r.count+' readings at '+r.period+'s · bounds '+r.low+' to '+r.high
+ $('a').hidden=false
+ $('a').href='data:text/csv;charset=utf-8,'+encodeURIComponent(Object.keys(r).join(',')+'\n'+Object.values(r).join(','))
+}
+load()
+
+</script></html>

@@ -1,3 +1,4 @@
+import FirstRun from './first-run.jsx';
 import './journey.css';
 import Combine from './team-merge.jsx';
 import {roots,scope} from './impact.mjs';
@@ -168,6 +169,8 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     {!opened&&!loading&&<Combine/>}
+    {opened?.standalone?.kit&&opened.files.has('doctor.py')?<FirstRun key={session} kit={opened.standalone.kit} opened/>:
+      opened?.known&&opened.files.has('doctor.mjs')&&configurationIds.has(opened.project.configuration)?<FirstRun key={session} resolved={catalog.resolve(opened.project.configuration)} opened/>:null}
     <LogReview runtime={opened?.standalone?.kit.runtime}/>
     {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">

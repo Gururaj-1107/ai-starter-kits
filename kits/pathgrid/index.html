@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathGrid</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#3b5089}</style>
+<main><h1>PathGrid</h1>
+<p>Click a tile to cycle between open (1), heavy (5) and wall (×). Start and finish are fixed.</p>
+<style>#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#grid button{margin:0;min-height:54px;background:#e4eafb;color:#142756}#grid .wall{background:#333a51;color:white}#grid .path{background:#a2e9ce}#grid button:disabled{opacity:1}</style>
+<div id="grid"></div><button id="run">Compare paths</button>
+<button id="reset">Reset example</button><label>Highlight route <select><option>Dijkstra</option><option value="AStar">A*</option></select></label>
+<output aria-live="polite"></output><article></article></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'This cup is already in that state.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+
+const sample=[1,5,1,1,1,0,1,1,1,0,0,1,1,1,1,1]
+let grid=[...sample],result
+function draw(){
+ const path=result?.[$('select').value]?.Path||[]
+ $('#grid').replaceChildren(...grid.map((cost,i)=>{
+  const b=document.createElement('button')
+  b.disabled=i===0||i===15
+  b.textContent=i===0?'Start':i===15?'End':cost||'×'
+  b.setAttribute('aria-label','Cell '+(i+1)+' · '+(cost?'cost '+cost:'wall')+(path.includes(i)?' on route':''))
+  b.className=path.includes(i)?'path':!cost?'wall':''
+  b.onclick=()=>{grid[i]=cost===1?5:cost===5?0:1;clearRoute()}
+  return b
+ }))
+}
+function clearRoute(){ticket++;result=null;draw();statusLine.textContent='Compare to save this layout';detail.textContent=''}
+function render(r){
+ if(!r.Grid)return
+ result=r;grid=[...r.Grid];draw()
+ statusLine.textContent=r.AStar.Cost<0?'No route':'Minimum cost '+r.AStar.Cost
+ detail.textContent='Expanded cells · Dijkstra '+r.Dijkstra.Expanded+' / A* '+r.AStar.Expanded
+}
+$('select').onchange=draw
+$('#run').onclick=()=>load({Grid:grid})
+$('#reset').onclick=()=>{grid=[...sample];clearRoute()}
+draw();load()
+
+</script></html>

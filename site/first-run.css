@@ -1,0 +1,14 @@
+ .first-run{margin:1rem 0;padding:1rem;border:1px solid #9073db77;border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.first-run summary{cursor:pointer;font-size:1.1rem;font-weight:700}
+.first-run section[hidden]{display:none}
+.first-run section{margin:1rem 0;padding:1rem;background:#8768dc0e;border-radius:12px}
+.first-run h4{margin:.5rem 0;font-size:1.1rem}
+.first-run .run-nav,.run-actions,.run-copy{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+.first-run .run-nav button{background:transparent;border:1px solid #8675c182;color:inherit;padding:.55rem .8rem;border-radius:24px;cursor:pointer}
+.first-run .run-nav button[aria-pressed=true]{background:#5436b9;color:white}
+.first-run input,.first-run select,.first-run button{max-width:100%}
+.first-run .run-copy code{flex:1 1 200px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.first-run .run-report{border-top:1px solid #8675c182;margin-top:1rem;padding-top:.75rem}
+.first-run .run-actions button,.first-run .run-copy button{height:auto;white-space:normal}
+.first-run label{display:grid;gap:.3rem;min-width:0}
+@media(max-width:540px){.first-run,.first-run section{padding:.7rem}.first-run .run-actions button{width:100%}}
