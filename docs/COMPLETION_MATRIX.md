@@ -298,3 +298,7 @@ Follow [handoff](context/2026-12-22-studio9.md), [contracts](context/studio9-des
 | 7 | 500 offline top-three matches | Real participant feedback |
 | 8 | Owner dashboard D1 tests | No remote changes |
 | 9 | Offline benchmarks, context recovery and integration checks | See protected PR and Git history |
+
+## Agent handoff
+
+The complete project context, directory map, branch state, routes, commands, and known caveats are in the [24 December agent handoff](context/2026-12-24-agent-handoff.md).
