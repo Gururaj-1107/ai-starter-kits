@@ -2941,3 +2941,40 @@ test('shared ZIP to conflict resolution and fresh readiness on mobile', {timeout
  assert.equal(await panel.getByText('Download combined ZIP').count(),0);
  assert.deepEqual(writes,[]);
 });
+
+test('guide saves only marked steps, rejects unrelated reports and targets the first repair',{timeout:45000},async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:820},colorScheme:'dark'});
+ page.setDefaultTimeout(9000);
+ const writes=[];
+ page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.method())});
+ await page.goto(origin+'starter/?id=sensorpulse');
+ const panel=page.locator('#first-run');
+ await panel.locator('summary').press('Enter');
+ await panel.getByLabel('Guide platform').selectOption('Linux');
+ await panel.getByText('Mark done and continue').click();
+ await panel.getByText('python3.13 -m venv .venv',{exact:true}).waitFor();
+ await panel.getByText('Save checklist',{exact:true}).click();
+ await page.reload();
+ await panel.locator('summary').click();
+ await panel.getByText('1/6 marked by you.',{exact:false}).waitFor();
+ await panel.getByRole('button',{name:/Configure/}).click();
+ const report=(configuration,failures)=>panel.getByLabel('Review SETUP_REPORT.json').setInputFiles({
+  name:'SETUP_REPORT.json',mimeType:'application/json',
+  buffer:Buffer.from(JSON.stringify({configuration,mode:'standalone',version:1,failures}))});
+ await report('other',[]);
+ await panel.getByRole('alert').waitFor();
+ await report('sensorpulse',['packages','port']);
+ await panel.getByText(/Only address the packages check/).waitFor();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await report('sensorpulse',[]);
+ await panel.getByText(/Setup checks passed/).waitFor();
+ assert.equal(await panel.getByText('Copy setup prompt').count(),0);
+ await panel.getByText('Clear checklist').click();
+ await page.setViewportSize({width:1280,height:860});
+ await page.emulateMedia({colorScheme:'light'});
+ await panel.getByText('0/6 marked by you.',{exact:false}).waitFor();
+ assert.deepEqual(writes,[]);
+});

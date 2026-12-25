@@ -96,7 +96,7 @@ async function verify(browser,origin,kit,cwd){
     for(const path of kit.tasks[0][2].split(', '))assert.ok(archive[path]?.length,path);
   }
   assert.match(strFromU8(archive['PROJECT.md']),/^# Workshop build[\s\S]*Show operational results/);
-  for(const path of ['verify.py','TASKS.md','FIRST_PROMPT.md','README.md','AGENTS.md'])assert.ok(archive[path]?.length,path);
+  for(const path of ['START_HERE.md','TROUBLESHOOTING.md','FIRST_WORKFLOW.md','NEXT_TASK.md','doctor.py','verify.py','TASKS.md','FIRST_PROMPT.md','README.md','AGENTS.md'])assert.ok(archive[path]?.length,path);
   assert.match(strFromU8(archive['prompts/task-1.md']),/Restore it on restart/);
   for(const [file,data] of Object.entries(archive)){
     assert.ok(resolve(cwd,file).startsWith(cwd+(process.platform==='win32'?'\\':'/')));
@@ -105,11 +105,28 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='pathgrid'){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText('Compare paths').click();
+        await page.getByText(kit.example).waitFor();
+        if(!first){
+          await page.locator('#grid button').nth(1).click();
+          await page.locator('#grid button').nth(4).click({clickCount:1});
+          await page.locator('#grid button').nth(4).click();
+          await page.getByText('Compare paths').click();
+          await page.getByText('No route',{exact:true}).waitFor();
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(kit.id==='processlab'){
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
@@ -204,15 +221,34 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='cupcycle'){
+          run('python','-I','doctor.py');
+          for(const first of [true,false])await serve('java',['-jar','target/cupcycle-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            await page.goto(url);
+            if(first){
+              run('python','check.py',new URL(url).port);
+              await page.getByText('Check out',{exact:true}).click();
+            }
+            await page.getByText(kit.example).waitFor();
+            if(!first){
+              await page.getByText('Return cup').click();
+              await page.getByText('CUP-1 · 0 cents held',{exact:true}).waitFor();
+              await page.getByText('Return cup').click();
+              await page.getByText(/already in that state/).waitFor();
+            }
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          });
+          await page.close();return;
+        }
         if(kit.id==='pricebook'){
           for(const first of [true,false])await serve('java',['-jar','target/pricebook-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
             await page.goto(url);
@@ -328,6 +364,25 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['sensorpulse','citedesk'].includes(kit.id)){
+      const sensor=kit.id==='sensorpulse';
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        const submit=page.getByText(sensor?'Analyze readings':'Save paper');
+        if(first)await submit.click();
+        await page.getByText(kit.example,{exact:true}).waitFor();
+        const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('link').click()]);
+        assert.match(await readFile(await file.path(),'utf8'),sensor?/missing/:/10\.1234\/sample/);
+        if(!first){
+          if(sensor)await page.locator('textarea').fill('second,value\n0,1\n0,2');
+          await submit.click();
+          await page.getByText(sensor?/Check your inputs/:/Duplicate DOI/).waitFor();
+        }
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['variantlab','museumtrail'].includes(kit.id)){
       const museum=kit.id==='museumtrail';
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{

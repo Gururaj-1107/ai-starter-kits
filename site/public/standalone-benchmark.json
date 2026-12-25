@@ -284,6 +284,46 @@
       "reduction": 84
     },
     {
+      "id": "sensorpulse",
+      "scratch": 113,
+      "full": 1808,
+      "focused": 309,
+      "selected": 1012,
+      "sections": 750,
+      "sectionReduction": 59,
+      "reduction": 83
+    },
+    {
+      "id": "citedesk",
+      "scratch": 109,
+      "full": 2085,
+      "focused": 302,
+      "selected": 1143,
+      "sections": 770,
+      "sectionReduction": 63,
+      "reduction": 86
+    },
+    {
+      "id": "pathgrid",
+      "scratch": 125,
+      "full": 2535,
+      "focused": 329,
+      "selected": 1519,
+      "sections": 878,
+      "sectionReduction": 65,
+      "reduction": 87
+    },
+    {
+      "id": "cupcycle",
+      "scratch": 129,
+      "full": 2290,
+      "focused": 357,
+      "selected": 1131,
+      "sections": 763,
+      "sectionReduction": 67,
+      "reduction": 84
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

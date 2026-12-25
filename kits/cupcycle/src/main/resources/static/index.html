@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CupCycle</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#126341}</style>
+<main><h1>CupCycle</h1>
+<p>Simulated deposit · 200 cents per reusable container</p>
+<label>Container tag<input value="CUP-1" maxlength="32"></label>
+<button id="checkout">Check out</button><button id="return">Return cup</button><button id="view">View ledger</button>
+<output aria-live="polite"></output><article></article></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'This cup is already in that state.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+
+const tag=()=>$('input').value.trim().toUpperCase()
+function render(r){
+ statusLine.textContent=r.tag+' · '+r.balance+' cents held'
+ detail.textContent='Latest movements (up to 50)\n'+r.history.map(entry=>new Date(entry.created).toLocaleString()+' · '+(entry.delta>0?'Checked out +200':'Returned -200')).join('\n')
+}
+$('input').oninput=()=>{ticket++;detail.textContent='';statusLine.textContent=''}
+$('#checkout').onclick=()=>load({tag:tag(),action:'checkout'})
+$('#return').onclick=()=>load({tag:tag(),action:'return'})
+$('#view').onclick=()=>load(null,'/api?tag='+encodeURIComponent(tag()))
+$('#view').click()
+
+</script></html>

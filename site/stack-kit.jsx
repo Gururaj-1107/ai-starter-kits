@@ -1,3 +1,4 @@
+import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide,CommandSteps} from './journey.jsx';
 import {Sources} from './portable-review.jsx';
 import {stampKit,suggest} from './portable.mjs';
@@ -46,7 +47,8 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
   },[kit.id,retry]);
   const read=path=>path==='LICENSE'?license:source?.[path];
   const [name,setName]=useState('');
-  const [win,selectOS]=useState(()=>!/Mac|Linux/.test(navigator.platform));
+  const [platform,setPlatform]=useState(()=>/Win/.test(navigator.platform)?'Windows':/Mac/.test(navigator.platform)?'macOS':'Linux');
+  const win=platform==='Windows';
   const [index,selectTask]=useState(0);
   const [custom,setCustom]=useState(['','']);
   const [notice,say]=useState('');
@@ -131,8 +133,9 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
       </div>
       <div className="export-panel run-commands">
         <h3 id="kit-run">Run locally</h3>
+        <FirstRun key={kit.id} kit={kit} platform={platform} onPlatform={setPlatform}/>
         <p>Install <strong>{kit.runtime}</strong> and extract the ZIP. Open a terminal in the project folder.</p>
-        {kit.runtime.startsWith('Python') && <label>Operating system<select value={win?'windows':'unix'} onChange={e=>selectOS(e.target.value==='windows')}>
+        {kit.runtime.startsWith('Python') && <label>Operating system<select value={win?'windows':'unix'} onChange={e=>setPlatform(e.target.value==='windows'?'Windows':/Mac/.test(navigator.platform)?'macOS':'Linux')}>
           <option value="windows">Windows PowerShell</option><option value="unix">macOS or Linux</option>
         </select></label>}
         <div className="command-block">

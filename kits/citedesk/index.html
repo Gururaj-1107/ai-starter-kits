@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CiteDesk</title>
+<style>
+body{font:17px/1.55 system-ui;margin:6vh auto;padding:0 5%;max-width:740px;background:#f4f6fa;color:#19253a;overflow-wrap:anywhere}
+main{border-top:6px solid var(--ink);background:white;padding:5%;border-radius:16px;box-shadow:0 8px 40px #1020300c}
+h1,a,strong,output{color:var(--ink)}h1{letter-spacing:-.04em;margin:0}
+label,output{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;max-width:100%;font:inherit;border:1px solid #7a8390;border-radius:8px;padding:9px}
+input,textarea{width:100%}button{background:var(--ink);color:white;cursor:pointer;margin:6px 3px 6px 0}button:disabled{opacity:.5}
+output{font-size:1.25em;font-weight:700}article{white-space:pre-line}section{display:flex;flex-wrap:wrap;gap:4px}
+span{background:#edf1ff;padding:7px;border-radius:6px}body{--ink:#664108}</style>
+<main><h1>CiteDesk</h1>
+<p>Build a collection using DOI identifiers. Try the fictional paper below.</p>
+<form><label>Title<input name="title" required value="Designing calm spaces"></label>
+<section><label>Author<input name="author" required value="Chen, Jia"></label>
+<label>Year<input name="year" required pattern="[0-9]{4}" value="2025"></label></section>
+<label>DOI<input name="doi" required value="10.1234/sample"></label>
+<label>Collection<input id="shelf" name="shelf" list="collections" value="Design" required></label>
+<datalist id="collections"></datalist><button>Save paper</button>
+<button type="button" id="view">View collection</button> <a hidden>Export BibTeX</a></form>
+<output aria-live="polite"></output><article></article></main>
+<script>
+const $=s=>document.querySelector(s), statusLine=$('output'), detail=$('article')
+let ticket=0
+async function load(data,url='/api'){
+ const current=++ticket
+ try{
+  const response=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+  if(!response.ok)throw Error(response.status===409?'This cup is already in that state.':'Check your inputs and try again.')
+  const row=await response.json()
+  if(current===ticket)render(row)
+ }catch(error){if(current===ticket)statusLine.textContent=error.message}
+}
+
+
+const query=()=>'?shelf='+encodeURIComponent($('#shelf').value.trim())
+function render(r){
+ $('datalist').replaceChildren(...r.shelves.map(s=>new Option(s,s)))
+ detail.textContent=r.papers.map(p=>p.title+' · '+p.author+' ('+p.year+')\n'+p.doi).join('\n\n')
+ statusLine.textContent='Saved '+r.papers.length+' reference'+(r.papers.length===1?'':'s')
+ $('a').hidden=!r.papers.length
+ $('a').href='/collection.bib'+query()
+}
+$('#view').onclick=()=>load(null,'/api'+query())
+$('#shelf').oninput=()=>{ticket++;$('a').hidden=true;detail.textContent='';statusLine.textContent='Select View collection to refresh'}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ const current=++ticket
+ try{
+  const data=Object.fromEntries(new FormData(e.target))
+  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(current!==ticket)return
+  if(!res.ok)throw Error(res.status===409?'Duplicate DOI':'Check your DOI, year and fields')
+  $('#view').click()
+ }catch(err){statusLine.textContent=err.message}
+}
+$('#view').click()
+
+</script></html>

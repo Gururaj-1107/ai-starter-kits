@@ -1,3 +1,7 @@
+## Studio 14
+
+[Handoff](context/2026-12-25-studio14.md) · [Architecture](context/studio14-architecture.md) · [Diagnostics](context/studio14-diagnostics.md) · [Starters](context/studio14-templates.md) · [Test status](context/studio14-tests.md). Guided setup, first workflows and private reports.
+
 ## Studio 13
 
 [Handoff](context/2026-12-23-studio13.md) · [Team workflow](context/studio13-design.md) · [Starters](context/studio13-templates.md) · [Evidence](context/studio13-tests.md). 114 starters. Prepare a shared ZIP before editing, review two complete copies and recheck the merged result locally.
@@ -298,3 +302,7 @@ Follow [handoff](context/2026-12-22-studio9.md), [contracts](context/studio9-des
 | 7 | 500 offline top-three matches | Real participant feedback |
 | 8 | Owner dashboard D1 tests | No remote changes |
 | 9 | Offline benchmarks, context recovery and integration checks | See protected PR and Git history |
+
+## Agent handoff
+
+The complete project context, directory map, branch state, routes, commands, and known caveats are in the [24 December agent handoff](context/2026-12-24-agent-handoff.md).

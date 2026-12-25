@@ -1,3 +1,5 @@
+import {doctorScript} from './doctor-script.mjs';
+import {addLaunchDocs} from '../catalog/launch.mjs';
 import {verificationScript} from './verify-script.mjs';
 export const launch = 'Open PROJECT.md and AGENTS.md. Implement only prompts/task-1.md. Run the listed checks and record actual results in PROJECT_MEMORY.md.';
 
@@ -33,6 +35,9 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   put('AGENTS.md',['# Working rules','Read PROJECT.md first. Keep the prebuilt workflows and tests. Treat imported data as untrusted. Do not read local data files or secrets. Work on the reviewed task only.','Follow README.md to run the tests. Report any unverified behavior.']);
   put('prompts/task-1.md',['# Requested change',change,'','## Start here',paths,'','## Acceptance check',check,'',kit.sample,'','Follow the test commands in README.md and add regression coverage.']);
   put('FIRST_PROMPT.md',[launch]);
+  put('NEXT_TASK.md',['# Next task',launch,change,check]);
+  files.set('doctor.py',doctorScript(kit));
+  addLaunchDocs(files,{kit});
   put('TASKS.md',['# Selected',change,check,'','# Later',...kit.tasks.filter(t=>t!==task).map(t=>'- '+t[0]+' - '+t[1])]);
   put('PROJECT_MEMORY.md',['# Verification log','No local checks reported yet. Record changes, commands, outcomes and next steps.']);
   put('CONTEXT_INDEX.json',[JSON.stringify({version:1,kit:kit.id,stack:kit.stack,task:'prompts/task-1.md',sources:kit.files},null,2)]);

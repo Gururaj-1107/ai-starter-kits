@@ -1,3 +1,7 @@
+## Studio 14
+
+[Handoff](docs/context/2026-12-25-studio14.md) · [Architecture](docs/context/studio14-architecture.md) · [Diagnostics](docs/context/studio14-diagnostics.md) · [Starters](docs/context/studio14-templates.md) · [Test status](docs/context/studio14-tests.md). Guided setup, first workflows and private reports.
+
 ## Studio 13
 
 [Handoff](docs/context/2026-12-23-studio13.md) · [Team workflow](docs/context/studio13-design.md) · [Starters](docs/context/studio13-templates.md) · [Evidence](docs/context/studio13-tests.md). 114 starters. Prepare a shared ZIP before editing, review two complete copies and recheck the merged result locally.

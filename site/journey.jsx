@@ -16,19 +16,15 @@ export function Journey({standalone=false,name,summary}){
   <span><strong>{name}</strong> · {summary}</span>
   {['Overview','Technology','Customize','Run locally','AI handoff','Project health'].map((label,i)=>
    <button type="button" key={label} onClick={()=>jump(targets[i])}>{label}</button>)}
+  <button type="button" onClick={()=>{const guide=document.getElementById('first-run');if(guide){guide.open=true;jump('first-run')}}}>Run &amp; troubleshoot</button>
   <button type="button" className="jump-download" onClick={e=>e.currentTarget.closest('.configure').querySelector('button.download')?.scrollIntoView({block:'center'})}>Go to ZIP</button>
  </nav>
 }
 
 export function HealthGuide({kit,command='npm run verify'}){
- const [done,setDone]=useState([]);
- const checks=[kit?.runtime||'Match Node to .nvmrc', 'Install dependencies using the README', 'Review local settings and required environment variables', 'Check storage and back up existing data', 'Start the application locally', 'Run the documented tests',kit?.sample||'Try the sample workflow and reload to check persistence'];
  return <section className="health-guide" id={kit?'kit-health':'build-health'}>
   <h3>Project health</h3>
-  <details><summary>Setup checklist · {done.length} of {checks.length} marked by you</summary>
-   <p>Personal reminders for this page. Only a new verification report supplies test evidence.</p>
-   {checks.map((label,i)=><p key={i}><label><input type="checkbox" checked={done.includes(i)} onChange={e=>setDone(e.target.checked?[...done,i]:done.filter(n=>n!==i))}/> {label}</label></p>)}
-  </details>
+  <p>Use Run &amp; troubleshoot to save your personal checklist. Only fresh verification reports supply automated test evidence.</p>
   <p>After setup, run <code>{command}</code> from the trusted project root{kit?' with Python 3.13':''}. Check the sample separately. A build alone cannot confirm the workflow.</p>
   <p>Reopen your project and import <code>verification.json</code> to check the result. Leave out credentials and data files.</p>
   <a className="secondary" href={routeHref('open')}>Check a local project</a>
