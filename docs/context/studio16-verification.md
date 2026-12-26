@@ -8,4 +8,7 @@ Windows local checks on 26 December 2026
 - Exported starter runtime checks passed for StockSignal, QuizForge and JobQueue. Docker Desktop was initially stopped. InvoiceFlow passed after starting Docker and rerunning with PostgreSQL enabled.
 - Mobile browser exercise on a temporary Worker covered review, publishing, follows, stars, saves, support question, cross-account reply, acceptance, search, inbox, reuse and deletion. The first pass caught a hidden bell. Moving it outside the collapsed navigation restored phone access.
 
+- All four new ZIPs were reopened on a 375 px viewport. Each exported a task bundle and eight continuation documents. A separate temporary Worker check exercised guest denial, duplicate rejection, mentions, stale edits, blocks, preferences and deletion.
+- The initial Windows partition and Linux browser run identified one ambiguous label shared with the recovery page. The new selector now reads Task context token limit. The unchanged recovery browser test passed locally after that correction.
+
 Check the protected PR for Linux and all Windows export partitions. A local check alone cannot confirm remote CI. No live OAuth or public deployment tests.

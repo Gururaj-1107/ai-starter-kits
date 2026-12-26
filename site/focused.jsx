@@ -13,7 +13,7 @@ export default function Focused({files,initial}){
  <label>{mode==='Fix bug'?'Error and steps to reproduce':'Requested change or goal'}<textarea maxLength={1600} value={task} onChange={e=>{edit(e.target.value);select(null)}}/></label>
  {initial&&task!==initial&&<button type="button" onClick={()=>{edit(initial);select(null)}}>Use current checkpoint task</button>}
  <label>Optional accepted solution<textarea maxLength={3200} value={solution} onChange={e=>note(e.target.value)}/></label>
- <label>Input budget<select value={limit} onChange={e=>budget(+e.target.value)}>{[1000,2000,4000,8000,16000].map(n=><option key={n}>{n}</option>)}</select></label>
+ <label>Task context token limit<select value={limit} onChange={e=>budget(+e.target.value)}>{[1000,2000,4000,8000,16000].map(n=><option key={n}>{n}</option>)}</select></label>
  {result.error?<p>{result.error}</p>:<>
  <p>Estimated prompt input · {result.count} tokens · All eligible source {result.full??'unavailable'} · Agent totals vary.</p>
  <button type="button" onClick={()=>select(null)}>Reset selection</button>
