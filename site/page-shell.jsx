@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+const Alerts=React.lazy(()=>import('./discussion.jsx').then(m=>({default:m.Alerts})));
 import Appearance from './appearance.jsx';
 import { routeHref } from './routes.mjs';
 
@@ -31,6 +32,7 @@ export function SiteHeader({ page, navigate }) {
         <Appearance/>
         {!user && links([['saved', 'My workspace']], 'secondary')}
       </div>
+      {user&&<React.Suspense fallback={null}><Alerts key={user.id}/></React.Suspense>}
       {user?<details className="account-menu" onKeyDown={e=>{
         if(e.key==='Escape'){e.currentTarget.open=false;e.currentTarget.querySelector('summary').focus()}
       }} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}>

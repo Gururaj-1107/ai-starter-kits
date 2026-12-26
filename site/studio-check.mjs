@@ -64,6 +64,10 @@ const additional=read('tests/studio9-briefs.txt').trim().split('\n');
 assert.equal(new Set(additional).size,96);
 cases.push(...additional,'buildpulse|Python flaky test duration CI','rankroom|Go ranked choice ballot','trailscope|GPS elevation trail','parcelrelay|Java shipment parcel scans');
 for(const [id,queries] of Object.entries({
+ stocksignal:['stock replenishment','reorder window','inventory restock','lead time stockout','DuckDB reorder','safety stock'],
+ quizforge:['timed exams','quizforge','assessment attempts','Flask question bank','quiz scoring','timed practice tests'],
+ jobqueue:['background worker','retry backoff','delayed jobs','Go job queue','dead letter retry','jobqueue'],
+ invoiceflow:['line items invoice','outstanding balance','Java invoicing','invoice payments','partial receivables','invoiceflow'],
  wastewise:['waste diversion','recycling landfill','waste categories','DuckDB recycling','waste trends','compost waste'],
  accessmap:['accessibility directory','accessible venues','wheelchair access','Flask accessibility','venue observations','accessible locations'],
  roomsync:['meeting room booking','conference room reservation','overlap meeting rooms','Go meeting room','roomsync','room availability'],
@@ -85,7 +89,7 @@ for(const [id,queries] of Object.entries({
  cachelab:['cache eviction','LRU FIFO','cache hits misses','Go cache replay','simulate TTL capacity','caching eviction traces'],
  ledgercore:['trial balance','double entry journal','debit credit','Java accounting ledger','journal reversal','PostgreSQL ledger accounts']
 }))cases.push(...queries.map(q=>id+'|'+q));
-assert.equal(cases.length,624);
+assert.equal(cases.length,648);
 const misses=[];
 for(const row of cases){
  const [id,brief]=row.split('|');
@@ -105,7 +109,7 @@ for(const query of ['Rust without Docker','Python without Python','Java with Doc
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
-const anchors={wastewise:'def diversion',accessmap:'def review',roomsync:'func reserve',repairloop:'assign(',sensorpulse:'def analyze',citedesk:'def add',pathgrid:'func search',cupcycle:'recordMovement(',variantlab:'def validate',museumtrail:'def publish',processlab:'func schedule',pricebook:'revise(',schemaguard:'def validate',localeflow:'def compare',pipelineforge:'func schedule',quotahub:'reserve(',cohortlab:'def report',timebridge:'def overlap',cachelab:'func replay',ledgercore:'journal(',buildpulse:'def report',trailscope:'def analyze',rankroom:'func tally',parcelrelay:'scan(',datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+const anchors={stocksignal:'def reorder',quizforge:'def attempt',jobqueue:'func retry',invoiceflow:'payment(',wastewise:'def diversion',accessmap:'def review',roomsync:'func reserve',repairloop:'assign(',sensorpulse:'def analyze',citedesk:'def add',pathgrid:'func search',cupcycle:'recordMovement(',variantlab:'def validate',museumtrail:'def publish',processlab:'func schedule',pricebook:'revise(',schemaguard:'def validate',localeflow:'def compare',pipelineforge:'func schedule',quotahub:'reserve(',cohortlab:'def report',timebridge:'def overlap',cachelab:'func replay',ledgercore:'journal(',buildpulse:'def report',trailscope:'def analyze',rankroom:'func tally',parcelrelay:'scan(',datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
  logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
  route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
 const missing=[];
@@ -116,7 +120,7 @@ for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
- for(const release of ['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0']){
+ for(const release of ['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0','15.0']){
   const prior=new Map(folder);
   const info=JSON.parse(folder.get('STARTER_BASELINE.json'));
   prior.set('STARTER_BASELINE.json',JSON.stringify({...info,release}));

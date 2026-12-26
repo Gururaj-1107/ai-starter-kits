@@ -75,7 +75,7 @@ jobs:
       - run: npm ci
         working-directory: worker
       - run: npm run build && npm test
-      - run: node --test worker/projects.test.mjs worker/showcase.test.mjs
+      - run: node --test worker/projects.test.mjs worker/showcase.test.mjs site/focused.test.mjs
       - run: node site/repair-benchmark.mjs
       - run: node site/recovery-benchmark.mjs
       - run: node site/team-benchmark.mjs

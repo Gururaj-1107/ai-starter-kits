@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
+import {discussion} from './discussion.mjs';
 import {showcase} from './showcase.mjs';
 
 test('review snapshots, isolated saves, public feed and moderation',async t=>{
@@ -34,6 +35,43 @@ test('review snapshots, isolated saves, public feed and moderation',async t=>{
  assert.equal((await call('member','?feed=following')).rows[0].stars,1);
  assert.equal((await call('author','?feed=saved')).rows.length,0);
  assert.equal((await call('member','?feed=saved')).rows.length,1);
+ async function talk(who,data,query='target='+row.id,status=200){
+  const r=await discussion(new Request(origin+'/api/v1/discussions?'+query,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined}),
+   {DB,SHOWCASE_ENABLED:'true',COMMUNITY_REVIEWER_IDS:'admin'},who?{id:who,emailVerified:true}:null,false,new Set());
+  const payload=await r.json();assert.equal(r.status,status,JSON.stringify(payload));return payload;
+ }
+ const support={configuration:'local',platform:'Linux',runtime:'Go',category:'Setup',expected:'Start',actual:'Failed',steps:'Run',files:'main.go',report:''};
+ const {thread}=await talk('member',{action:'create',body:'Help',support});
+ const author=(await talk('author')).me;
+ await talk('author',{action:'create',parent:thread,body:'Try the README setup'});
+ const replies=()=>talk('member',null,'target='+row.id+'&thread='+thread);
+ const reply=(await replies()).items[0];
+ const ref={id:reply.id,updated:reply.updated};
+ await talk('member',{action:'edit',...ref,body:'changed'},undefined,403);
+ await talk('member',{action:'accept',...ref,enabled:true});
+ assert.equal((await replies()).root.accepted,reply.id);
+ await talk('admin',{action:'verify',...ref,enabled:true});
+ assert.equal((await replies()).root.official,1);
+ const library=()=>talk(null,null,'solutions=1&verified=1&q=readme');
+ assert.equal((await library()).items[0].answer,reply.body);
+ assert.equal((await library()).items[0].author,undefined);
+ await talk('member',{action:'filter',mode:'mute',peer:author},'inbox=1');
+ assert.equal((await talk('member',null,'solutions=1')).items.length,0);
+ await talk('member',{action:'filter',mode:'clear',peer:author},'inbox=1');
+ await talk('member',{action:'vote',...ref,enabled:true});
+ assert.equal((await replies()).items[0].votes,1);
+ assert.ok((await talk('member',null,'inbox=1')).events.some(e=>e.kind==='reply'));
+ await talk('member',{action:'read'},'inbox=1');
+ assert.ok((await talk('member',null,'inbox=1')).events.every(e=>e.seen));
+ await talk('member',{action:'report',...ref,body:'review'});
+ await talk('member',null,'reports=1',403);
+ await talk('admin',{action:'hide',...ref});
+ assert.equal((await replies()).items.length,0);
+ assert.equal((await replies()).root.accepted,null);
+ assert.equal((await library()).items.length,0);
+ await talk('member',{action:'filter',mode:'block',peer:author},'inbox=1');
+ await talk('author',{action:'create',parent:thread,body:'blocked'},undefined,403);
+ await talk('member',{action:'filter',mode:'clear',peer:author},'inbox=1');
  const next=await call('author','submit',{...row,...submit,data:{...data,title:'Private revision'}});
  assert.equal((await call('','?feed=trending')).rows[0].data.title,'Demo');
  await call('admin','changes',{...next,note:'fix'});
@@ -46,5 +84,6 @@ test('review snapshots, isolated saves, public feed and moderation',async t=>{
  await call('admin','resolve',{id:row.id});
  await call('author','unpublish',next);
  await call('author','delete',next);
+ assert.equal(sql.prepare('SELECT count(*) n FROM discussions').get().n,0);
  assert.equal(sql.prepare('SELECT count(*) n FROM studio_versions').get().n,0);
 });

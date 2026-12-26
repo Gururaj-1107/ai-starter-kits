@@ -45,6 +45,7 @@ export function Documentation({ onBrowse }: { onBrowse?: MouseEventHandler<HTMLA
     <header className="docs-hero">
       <h1 id="docs-title" tabIndex={-1}>Documentation</h1>
       <p>Get a starter running, review what shipped in the ZIP, and hand off your next task.</p>
+      <a href={routeHref('community',{solutions:'1'})}>Search community solutions</a>
     </header>
 
     <div className="docs-layout">

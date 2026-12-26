@@ -1,0 +1,7 @@
+.focus-tool{display:grid;gap:.9rem;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.focus-tool label{display:block;margin:.4rem 0}
+.focus-tool :is(select,textarea){display:block;background:var(--surface);color:inherit;border:1px solid #7884be77;border-radius:.7rem;width:100%;padding:.7rem}
+.focus-tool textarea{min-height:6rem}
+.focus-tool pre{max-height:23rem;white-space:pre-wrap;overflow:auto;padding:1rem;background:#151b32;color:#eff3ff;border-radius:.7rem}
+.focus-tool button{justify-self:start;background:#4935b2;color:white;border:0;padding:.7rem 1rem;cursor:pointer;border-radius:.7rem}
+.focus-tool details{max-height:25rem;overflow:auto}
