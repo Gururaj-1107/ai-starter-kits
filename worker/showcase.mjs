@@ -22,7 +22,7 @@ function validCover(s){
  }catch{return false}
 }
 const details=z.strictObject({
- name:text(50),title:text(90).min(1),tagline:text(140),description:text(2000),problem:text(600),
+ release:text(500).optional(),compatibility:text(300).optional(),name:text(50),title:text(90).min(1),tagline:text(140),description:text(2000),problem:text(600),
  domain:text(50),stage:z.enum(['Prototype','Beta','Released']),features:text(1000),
  stack:z.array(z.enum(technologies)).max(12),demo:link,source:text(180).refine(v=>!v||!v.split('/').some(t=>t==='.'||t==='..')).regex(/^(?:https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?)?$/)
 });
@@ -30,7 +30,7 @@ const input=z.strictObject({
  action:z.enum(['draft','submit','approve','reject','changes','suspend','restore','unpublish','withdraw','delete','star','save','follow','report','resolve']),
  id:text(90).optional(),version:z.number().int().positive().optional(),data:details.optional(),
  cover:z.string().max(131072).refine(validCover).optional(),rights:z.boolean().optional(),
- active:z.boolean().optional(),note:text(500).optional()
+ collection:text(40).optional(),active:z.boolean().optional(),note:text(500).optional()
 });
 const visible=`(f.kind='showcase' OR (f.kind='archive' AND ?=1 AND (?=0 OR NOT EXISTS (
  SELECT 1 FROM repo_entries r WHERE r.status='published' AND
@@ -52,7 +52,13 @@ export async function showcase(request,env,user,demo){
    const {results}=await db(`SELECT p.id,p.version,p.state,p.live,p.note,p.suspended,p.owner=? AS mine,
     v.data,v.cover FROM studio_posts p JOIN studio_versions v ON v.post=p.id AND v.version=p.version
     WHERE ${where} ORDER BY (p.state='pending') DESC,p.updated DESC,p.id LIMIT 7 OFFSET ?`,actor,...(view==='mine'?[actor]:[]),page*6).all();
-   return json({reviewer,canPost,more:results.length>6,rows:results.slice(0,6).map(r=>({...r,data:JSON.parse(r.data)}))});
+   const stats=view==='mine'?await db(`SELECT p.handle,
+    (SELECT count(*) FROM studio_activity WHERE target=p.handle AND kind='follow') followers,
+    (SELECT count(*) FROM studio_feed WHERE owner=p.owner) published,
+    (SELECT count(*) FROM studio_activity a JOIN studio_feed f ON f.id=a.target WHERE a.kind='star' AND f.owner=p.owner) stars,
+    (SELECT count(*) FROM discussions d JOIN studio_feed f ON f.id=d.target WHERE f.owner=p.owner AND d.support IS NOT NULL AND d.hidden=0 AND d.accepted IS NULL) questions
+    FROM studio_people p WHERE p.owner=?`,actor).first():null;
+   return json({stats,reviewer,canPost,more:results.length>6,rows:results.slice(0,6).map(r=>({...r,data:JSON.parse(r.data)}))});
   }
   if(view==='flags'){
    const {results}=await db('SELECT target AS id,reason,stamp FROM studio_flags ORDER BY stamp LIMIT 50').all();
@@ -66,7 +72,10 @@ export async function showcase(request,env,user,demo){
   const filter=[visible],values=[...flags];
   if(id){filter.push('f.id=?');values.push(id)}
   if(person){filter.push('p.handle=?');values.push(person)}
-  if(view==='saved')filter.push('saved=1');
+  if(view==='saved'){
+   filter.push('saved=1');
+   if(params.has('collection')){filter.push('collection=?');values.push(params.get('collection'))}
+  }
   if(view==='following')filter.push('following=1');
   if(params.get('kind')==='starter')filter.push("f.kind!='showcase'");
   if(params.get('kind')==='showcase')filter.push("f.kind='showcase'");
@@ -81,10 +90,13 @@ export async function showcase(request,env,user,demo){
    (SELECT count(DISTINCT actor) FROM studio_activity WHERE target=f.id AND stamp>=? AND kind IN ('star','save')) AS trend,
    EXISTS(SELECT 1 FROM studio_activity WHERE actor=? AND target=f.id AND kind='star') AS starred,
    EXISTS(SELECT 1 FROM studio_activity WHERE actor=? AND target=f.id AND kind='save') AS saved,
+   (SELECT collection FROM studio_activity WHERE actor=? AND target=f.id AND kind='save') AS collection,
    EXISTS(SELECT 1 FROM studio_activity WHERE actor=? AND target=p.handle AND kind='follow') AS following
    FROM studio_feed f JOIN studio_people p ON p.owner=f.owner WHERE ${filter.join(' AND ')}
-   ORDER BY ${order}f.stamp DESC,f.id LIMIT 13 OFFSET ?`,actor,Date.now()-604800000,actor,actor,actor,...values,page*12).all();
-  return json({reviewer,canPost,more:results.length>12,rows:results.slice(0,12).map(({trend,...r})=>({...r,data:JSON.parse(r.data)}))});
+   ORDER BY ${order}f.stamp DESC,f.id LIMIT 13 OFFSET ?`,actor,Date.now()-604800000,actor,actor,actor,actor,...values,page*12).all();
+  const collections=view==='saved'?(await db("SELECT DISTINCT collection FROM studio_activity WHERE actor=? AND kind='save' AND collection<>'' ORDER BY collection",actor).all()).results.map(r=>r.collection):[];
+  const approvals=id&&results[0]?.kind==='showcase'?(await db("SELECT version,stamp FROM studio_history WHERE post=? AND decision='approve' AND version<=? ORDER BY stamp DESC LIMIT 12",id,results[0].revision).all()).results:[];
+  return json({collections,approvals,reviewer,canPost,more:results.length>12,rows:results.slice(0,12).map(({trend,...r})=>({...r,data:JSON.parse(r.data)}))});
  }
  if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return error('Invalid request.',403);
  if(!signed)return error('Sign in first.',401);
@@ -108,7 +120,11 @@ export async function showcase(request,env,user,demo){
   }else{
    if(typeof active!=='boolean'||(actor===post.owner&&action!=='save'))return error('Invalid interaction.');
    const target=action==='follow'?post.handle:id;
-   await (active?db('INSERT OR IGNORE INTO studio_activity VALUES(?,?,?,?)',actor,target,action,now):
+   if(action==='save'&&active&&body.collection!==undefined){
+    await db("INSERT INTO studio_activity(actor,target,kind,stamp,collection) VALUES(?,?,'save',?,?) ON CONFLICT(actor,target,kind) DO UPDATE SET collection=excluded.collection",actor,target,now,body.collection).run();
+    return json({ok:true});
+   }
+   await (active?db('INSERT OR IGNORE INTO studio_activity(actor,target,kind,stamp) VALUES(?,?,?,?)',actor,target,action,now):
     db('DELETE FROM studio_activity WHERE actor=? AND target=? AND kind=?',actor,target,action)).run();
   }
   return json({ok:true});

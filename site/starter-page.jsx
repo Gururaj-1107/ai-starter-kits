@@ -1,3 +1,4 @@
+import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import React,{useEffect,useState} from 'react';
 import {routeHref} from './routes.mjs';
@@ -147,7 +148,7 @@ export default function StarterPage({inspired,catalog,id,initialPreset,prepare,n
    </div>
    <Sample t={t}/>
    <details className="starter-technical" onToggle={event=>setShowTechnical(event.currentTarget.open)}>
-     <summary>Technical details</summary>
+     <summary>Technical details</summary><ArchitectureFlow traits={traits}/>
      <p>React · Express · {traits.database==='postgres'?'PostgreSQL':'SQLite'} · {runtimeLabel(traits)}</p>
      {showTechnical && <TechnicalDetails key={preset} preset={preset} catalog={catalog} prepare={prepare}/>}
    </details>

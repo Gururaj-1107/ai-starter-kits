@@ -1,3 +1,7 @@
+## Studio 17
+
+[Recovery](context/2026-12-26-studio17.md) · [Usage](context/studio17-usage.md) · [Workflow](context/studio17-lifecycle.md) · [Creators](context/studio17-community.md) · [Kits](context/studio17-templates.md) · [Tests](context/studio17-verification.md). 130 starters. Reported usage stays local. Confirm merge via Git and CI. No public deployment.
+
 ## Studio 16
 
 [Recovery](context/2026-12-26-studio16.md) · [Support](context/studio16-community.md) · [Activity](context/studio16-notifications.md) · [Handoff](context/studio16-ai-context.md) · [Kits](context/studio16-templates.md) · [Tests](context/studio16-verification.md). 126 starters. Local sample accounts only. Confirm integration from Git and CI.

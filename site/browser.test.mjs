@@ -2780,7 +2780,8 @@ test('external workspace isolates apps, reviews changed code and skips only supp
  await load(1);
  const nav=page.getByRole('navigation',{name:'Continue project sections'});
  await nav.getByText('Architecture',{exact:true}).waitFor();
- assert.ok(await nav.locator('a').evaluateAll(links=>links.length===8&&links.every(a=>a.offsetHeight>=44)));
+ assert.deepEqual(await nav.locator('a').allTextContents(),['Overview','Architecture','Changes','Recovery','Verification','Tasks','AI handoff','Context','Usage','History']);
+ assert.ok(await nav.locator('a').evaluateAll(links=>links.every(a=>a.offsetHeight>=44)));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const click=label=>page.getByText(label,{exact:true}).click();
  await click('Remaining work planner');
@@ -2977,4 +2978,50 @@ test('guide saves only marked steps, rejects unrelated reports and targets the f
  await page.emulateMedia({colorScheme:'light'});
  await panel.getByText('0/6 marked by you.',{exact:false}).waitFor();
  assert.deepEqual(writes,[]);
+});
+
+test('local project tracks reported usage separately from a continuation bundle',{timeout:90000},async t=>{
+ const url=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+const p=await browser.newPage({viewport:{width:375,height:820}});
+p.setDefaultTimeout(20000);
+
+const download=async name=>{
+ const [dl]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name,exact:true}).click()]);
+ return readFile(await dl.path());
+};
+ const id='loglens';
+ await p.goto(url+'starter/?id='+id);
+ const buffer=await download('Download project ZIP');
+ await p.goto(url+'open/');
+ await p.getByLabel('Project ZIP',{exact:true}).setInputFiles({name:'check.zip',mimeType:'application/zip',buffer});
+ await p.getByText('Build task-specific AI context',{exact:true}).click();
+ const panel=p.locator('.focus-tool');
+ await panel.getByLabel('Task mode').selectOption('Write tests');
+ await panel.locator('textarea').first().fill('Test the first project workflow.');
+ const selected=unzipSync(await download('Download task bundle'));
+ const report=JSON.parse(strFromU8(selected['SELECTION.json']));
+ assert.ok(report.paths.length>0&&report.tokens<=4000);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ p.once('dialog',d=>d.accept());
+ await panel.getByLabel('Continue from SELECTION.json').setInputFiles({name:'SELECTION.json',mimeType:'application/json',buffer:Buffer.from(selected['SELECTION.json'])});
+ await panel.getByText(/Already supplied/).waitFor();
+ const usage=p.locator('#studio-usage');
+ await usage.locator('summary').first().click();
+ await usage.getByText('Record a session').click();
+ for(const [k,v] of Object.entries({task:'t',session:'one',agent:'Codex',model:'sample',environment:'dev',checks:'test',input:'250',output:'70',seconds:'55'}))await usage.locator('[name='+k+']').fill(v);
+ await usage.getByText('Save usage').click();
+ await usage.getByText(/320 reported tokens/).waitFor();
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const history=JSON.parse((await download('Export usage JSON')).toString());
+ assert.equal(history.runs.length,1);
+ const memory=p.locator('#studio-memory');
+ if(!await memory.evaluate(el=>el.open))await memory.locator('summary').first().click();
+ const docs=unzipSync(await download('Download continuation notes'));
+ assert.equal(Object.keys(docs).length,8);
+ assert.ok(docs['PROJECT.md']&&docs['CONTINUE.md']);
+ await p.goto(url+'dashboard/');
+ await p.locator('#studio-usage > summary').click();
+ await p.getByText(/320 reported tokens/).waitFor();
 });

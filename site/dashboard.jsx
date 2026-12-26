@@ -1,3 +1,4 @@
+import Insights from './usage.jsx';
 import React,{useEffect,useState} from 'react';
 import {workspaceRequest as api,useIdentity} from './session';
 import {SignIn} from './login';
@@ -77,10 +78,10 @@ export default function Dashboard({catalog,prepare,onOpen,navigate}){
  if(sort==='Name')filtered.sort((a,b)=>a.title.localeCompare(b.title));
  const act=(title,fn)=> <button disabled={busy} onClick={()=>run(fn)}>{title}</button>;
  const link=(page,title,hash='')=><a href={routeHref(page,null,hash)} onClick={navigate}>{title}</a>;
- if(!user)return <section className="login-panel"><h1 id="dashboard-title">Your dashboard</h1>{mode==='checking'?<p>Checking account...</p>:<SignIn/>}{link('saved','Local workspace')}</section>;
+ if(!user)return <section className="login-panel"><h1 id="dashboard-title">Your dashboard</h1>{mode==='checking'?<p>Checking account...</p>:<SignIn/>}{link('saved','Local workspace')}<Insights/></section>;
  return <section className="architect dashboard">
   <div className="arc-kicker">PERSONAL WORKSPACE</div>
-  <h1 id="dashboard-title" tabIndex={-1}>Welcome back{user.name && ', ' + user.name}</h1>
+  <h1 id="dashboard-title" tabIndex={-1}>Welcome back{user.name && ', ' + user.name}</h1><Insights/>
   <div className="arc-actions">{link('saved','Save current work')}{link('catalog','Browse starters')}{link('trials','Compare reported usage','#benchmarks')}{act('Refresh',reload)}</div>
   <p role="status">{busy?'Updating workspace...':message}</p>
   {ready&&<>

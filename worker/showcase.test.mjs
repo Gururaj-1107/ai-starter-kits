@@ -35,6 +35,11 @@ test('review snapshots, isolated saves, public feed and moderation',async t=>{
  assert.equal((await call('member','?feed=following')).rows[0].stars,1);
  assert.equal((await call('author','?feed=saved')).rows.length,0);
  assert.equal((await call('member','?feed=saved')).rows.length,1);
+ await call('member','save',{id:row.id,active:true,collection:'Tools'});
+ assert.equal((await call('member','?feed=saved&collection=Tools')).rows.length,1);
+ assert.deepEqual((await call('author','?feed=saved')).collections,[]);
+ assert.equal((await call('author','?feed=mine')).stats.stars,1);
+ assert.equal((await call('','?post='+row.id)).approvals.length,1);
  async function talk(who,data,query='target='+row.id,status=200){
   const r=await discussion(new Request(origin+'/api/v1/discussions?'+query,{method:data?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined}),
    {DB,SHOWCASE_ENABLED:'true',COMMUNITY_REVIEWER_IDS:'admin'},who?{id:who,emailVerified:true}:null,false,new Set());

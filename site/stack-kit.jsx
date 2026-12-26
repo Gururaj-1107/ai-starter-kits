@@ -1,3 +1,4 @@
+import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide,CommandSteps} from './journey.jsx';
@@ -88,7 +89,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
            onClick={()=>setCompared(comparing?compared.filter(item=>item.starter.id!==kit.id):[...compared,{starter:kit,preset:'standalone'}])}>{comparing?'Remove comparison':'Compare'}</button>
         </div>
         <details><summary>Architecture and requirements</summary>
-          <div className="module-flow">{kit.stack.split(' / ').map(name=><div key={name}>{name}</div>)}</div>
+          <ArchitectureFlow kit={kit}/>
           <p>{kit.design}</p><p>Included workflow · {kit.workflow}</p>
           <p>Suggested additions · {kit.tasks.map(t=>t[0]).join(' · ')}</p><p>{kit.port?'Local browser':'Terminal'} → {kit.stack} → {kit.storage}</p>
           <p>{kit.runtime} · Single operator · No account required</p>
@@ -151,7 +152,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
       <HealthGuide kit={kit} command={kit.runtime.startsWith('Python')?(win?'.venv\\Scripts\\python.exe verify.py':'.venv/bin/python verify.py'):'python verify.py'}/>
       <details className="kit-notes">
         <summary>Sample workflow and storage</summary>
-        <p>{kit.sample}</p><div className="module-flow">{kit.stack.split(' / ').map(name=><div key={name}>{name}</div>)}</div>
+        <p>{kit.sample}</p><ArchitectureFlow kit={kit}/>
           <p>{kit.design}</p>
         <p>Storage: {kit.storage}. Use PROJECT_MEMORY.md to resume in your editor. Reopen your folder or ZIP in Continue project to compare files and prepare your next task.</p>
       </details>

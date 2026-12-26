@@ -404,6 +404,46 @@
       "reduction": 87
     },
     {
+      "id": "loglens",
+      "scratch": 96,
+      "full": 1590,
+      "focused": 283,
+      "selected": 756,
+      "sections": 541,
+      "sectionReduction": 66,
+      "reduction": 82
+    },
+    {
+      "id": "scholarflow",
+      "scratch": 90,
+      "full": 1792,
+      "focused": 277,
+      "selected": 875,
+      "sections": 886,
+      "sectionReduction": 51,
+      "reduction": 85
+    },
+    {
+      "id": "webhookrelay",
+      "scratch": 111,
+      "full": 2607,
+      "focused": 304,
+      "selected": 1714,
+      "sections": 821,
+      "sectionReduction": 69,
+      "reduction": 88
+    },
+    {
+      "id": "grantledger",
+      "scratch": 98,
+      "full": 2283,
+      "focused": 303,
+      "selected": 892,
+      "sections": 580,
+      "sectionReduction": 75,
+      "reduction": 87
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

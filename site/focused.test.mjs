@@ -34,3 +34,26 @@ test('continuation notes preserve project docs, exclude source and reject creden
  assert.throws(()=>memory({...item,next:'password=secretvalue'},files));
  assert.throws(()=>memory(item,new Map([['AGENTS.md','bearer secretvalue']])));
 });
+
+import {parseUsage,columns,mergeRuns,total,matches} from './usage-history.mjs';
+test('personal reports count cached input once, reject private fields, duplicates and inconsistent totals',()=>{
+ const row={project:'p',task:'t',session:'s',agent:'codex',model:'x',environment:'win',checks:'unit',method:'optimized',
+ outcome:'passed',input:100,output:20,cached:50,retries:0,seconds:120,date:new Date().toISOString()};
+ const read=r=>parseUsage(JSON.stringify({version:1,runs:[r]}));
+ assert.equal(total(read(row)[0]),120);
+ assert.deepEqual(parseUsage([columns.join(','),columns.map(c=>row[c]).join(',')].join('\n')),read(row));
+ assert.equal(read({...row,cached:null})[0].cached,null);
+ assert.throws(()=>mergeRuns([row],[row]));
+ for(const x of [{cached:101},{retries:-1},{task:'email@example.org'},{raw:'private'},{output:1.1}])assert.throws(()=>read({...row,...x}));
+ assert.ok(matches(row,{...row,method:'scratch'}));
+ for(const x of [{model:'y'},{environment:'linux'},{outcome:'failed'},{checks:'other'}])assert.ok(!matches(row,{...row,method:'scratch',...x}));
+});
+test('continuation requires matching agent, previous inclusion and identical current hash',()=>{
+ const paths=['main.go','test.py','ui.css'],current={'main.go':'a','test.py':'b','ui.css':'c'};
+ const reference={agent:'Codex',included:paths.slice(0,2),hashes:{...current,'test.py':'old'}};
+ const make=options=>focused(files,'Fix bug','check',1000,paths,'',options);
+ assert.deepEqual(make({current,reference,agent:'Codex'}).skipped,['main.go']);
+ assert.deepEqual(make({current,reference,agent:'Cursor'}).skipped,[]);
+ assert.deepEqual(make({current}).skipped,[]);
+ assert.match(make({current,reference,agent:'Codex'}).packet,/assert True/);
+});

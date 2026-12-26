@@ -1,0 +1,22 @@
+.insights{padding:1.2rem;border:1px solid #7779c04a;border-radius:1rem;background:linear-gradient(115deg,#655cf511,#18b7a40c);margin:1rem 0;overflow-wrap:anywhere;text-align:left;min-width:0;max-width:100%}
+.insights summary{font-weight:650;cursor:pointer;padding:.5rem 0}
+.insights form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(11rem,100%),1fr));gap:.7rem}
+.insights label{display:block;text-transform:capitalize;min-width:0}
+.insights :is(input,select,button){display:block;max-width:100%;padding:.65rem;margin:.35rem 0;border-radius:.65rem;border:1px solid #8988c976;background:var(--surface);color:inherit}
+.insights button{cursor:pointer;display:inline-block;margin-right:.35rem}
+.insights article{padding:.75rem 0;border-bottom:1px solid #8586c944}
+.insights .trend{display:flex;align-items:end;height:9rem;gap:4px}
+.insights .trend button{padding:0;flex:1;margin:0;background:linear-gradient(#928bff,#5046bd);min-width:0}
+.insights .trend button[aria-pressed=true]{background:linear-gradient(#54e0bc,#14806d)}
+@media(prefers-reduced-motion:no-preference){.trend button{animation:grow-bars .45s ease-out;transform-origin:bottom}@keyframes grow-bars{from{transform:scaleY(.01)}}}
+
+.architecture-flow{margin:1rem 0;padding:1rem;border-radius:1.2rem;background:linear-gradient(130deg,#818cf825,#14b8a612)}
+.architecture-flow>div{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));perspective:900px}
+.architecture-flow button{position:relative;font:inherit;text-align:left;border:1px solid #7470d052;background:var(--surface);color:inherit;border-radius:.8rem;padding:1rem;box-shadow:0 4px #7467b537;cursor:pointer;overflow-wrap:anywhere}
+.architecture-flow button[aria-pressed=true]{background:linear-gradient(130deg,#4631a4,#4239a0);color:#fff}
+.architecture-flow small{display:block;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.5rem}
+@media(prefers-reduced-motion:no-preference){
+.architecture-flow button{transition:transform .23s}
+.architecture-flow button:is(:hover,:focus-visible){transform:rotateX(6deg) translateY(-4px)}
+}
+.insights :focus-visible,.architecture-flow button:focus-visible{outline:3px solid #9973ff;outline-offset:3px}
