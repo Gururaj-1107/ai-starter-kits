@@ -8,7 +8,9 @@ Open **Run & troubleshoot** on a starter or follow START_HERE.md in the ZIP. Use
 
 ## Build with teammates
 
-Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 118 starters, including [four new full-stack examples](docs/context/studio14-templates.md).
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 122 starters, including [four new full-stack examples](docs/context/studio15-tests.md).
+
+Share a project story in Community with a cover, stack and demo or repository. A reviewer approves changes before publication. Use **Build something similar** to select ideas for your own starter. See [publishing and local testing](docs/context/studio15-publishing.md).
 
 ## Python and Java starters
 

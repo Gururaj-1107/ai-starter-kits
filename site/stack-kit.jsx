@@ -15,7 +15,7 @@ import './setup-panel.css';
 
 const sources=import.meta.glob('../kits/*/**/*.{py,txt,csv,html,java,xml,yaml,properties,sql,go,mod}',{query:'?raw',import:'default'});
 
-export default function StackKit({kit,navigate,saved,setSaved,compared,setCompared}){
+export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,setCompared}){
   const [estimate,showEstimate]=useState(null);
   async function loadEstimate(event){
     if(!event.currentTarget.open||estimate)return;
@@ -49,8 +49,8 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
   const [name,setName]=useState('');
   const [platform,setPlatform]=useState(()=>/Win/.test(navigator.platform)?'Windows':/Mac/.test(navigator.platform)?'macOS':'Linux');
   const win=platform==='Windows';
-  const [index,selectTask]=useState(0);
-  const [custom,setCustom]=useState(['','']);
+  const [index,selectTask]=useState(inspired?kit.tasks.length:0);
+  const [custom,setCustom]=useState(inspired?[inspired.text,inspired.check]:['','']);
   const [notice,say]=useState('');
   const [copy,setCopy]=useState({});
   const available=new Map(kit.files.map(p=>[p,read(kit.id+'/'+p)??'']));
@@ -87,6 +87,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
            onClick={()=>setCompared(comparing?compared.filter(item=>item.starter.id!==kit.id):[...compared,{starter:kit,preset:'standalone'}])}>{comparing?'Remove comparison':'Compare'}</button>
         </div>
         <details><summary>Architecture and requirements</summary>
+          <div className="module-flow">{kit.stack.split(' / ').map(name=><div key={name}>{name}</div>)}</div>
           <p>{kit.design}</p><p>Included workflow · {kit.workflow}</p>
           <p>Suggested additions · {kit.tasks.map(t=>t[0]).join(' · ')}</p><p>{kit.port?'Local browser':'Terminal'} → {kit.stack} → {kit.storage}</p>
           <p>{kit.runtime} · Single operator · No account required</p>
@@ -103,7 +104,7 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
         <h3>Download project</h3>
         <p>Use the sample as it is or customize one task below. The ZIP includes your source, setup instructions and AI handoff.</p>
         <label>Project name<input maxLength={80} value={name} placeholder={kit.name} onChange={e=>setName(e.target.value)}/></label>
-        <details>
+        <details open={!!inspired}>
           <summary>Project goal and next task (optional)</summary>
           <label className="project-name">Project objective<input maxLength={240} placeholder={kit.description} value={objective} onChange={e=>setObjective(e.target.value)}/></label>
           <label>One task for your AI agent<select value={index} onChange={e=>{select(null);selectTask(Number(e.target.value))}}>
@@ -149,7 +150,8 @@ export default function StackKit({kit,navigate,saved,setSaved,compared,setCompar
       <HealthGuide kit={kit} command={kit.runtime.startsWith('Python')?(win?'.venv\\Scripts\\python.exe verify.py':'.venv/bin/python verify.py'):'python verify.py'}/>
       <details className="kit-notes">
         <summary>Sample workflow and storage</summary>
-        <p>{kit.sample}</p><p>{kit.design}</p>
+        <p>{kit.sample}</p><div className="module-flow">{kit.stack.split(' / ').map(name=><div key={name}>{name}</div>)}</div>
+          <p>{kit.design}</p>
         <p>Storage: {kit.storage}. Use PROJECT_MEMORY.md to resume in your editor. Reopen your folder or ZIP in Continue project to compare files and prepare your next task.</p>
       </details>
       <div className="starter-prompt">

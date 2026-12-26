@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WasteWise</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#15233c;font:16px/1.5 system-ui}
+main{max-width:960px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;margin:0}
+header{background:linear-gradient(115deg,#101e37,#166951);color:white;padding:2rem;border-radius:20px}
+form,article{background:white;padding:1.15rem;border-radius:16px;margin:1rem 0;box-shadow:0 5px 24px #1626530a}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}label{flex:1 1 150px;min-width:0;font-weight:600}
+input,select,button{font:inherit;padding:.65rem;border:1px solid #aab6c9;border-radius:10px;max-width:100%}
+input,select{display:block;width:100%}button{background:#166951;color:white;cursor:pointer;margin:.25rem;border:none}
+article{overflow-wrap:anywhere;border-left:5px solid #166951}strong{display:block;font-size:1.2rem}[role=alert]{color:#ab243b}meter{width:100%}
+</style>
+<main>
+<header>LOCAL WORKSPACE<h1>WasteWise</h1>Record daily weights in kilograms. A second reading for a date replaces the first.</header>
+<form><label>Day<input type="date" name="day" required value="2026-01-12"></label><label>Recycling<input name="recycling" required type="number" min="0" max="1000000" step=".01" value="2"></label><label>Compost<input name="compost" required type="number" min="0" max="1000000" step=".01" value="1"></label><label>Landfill<input name="landfill" required type="number" min="0" max="1000000" step=".01" value="1"></label><button>Save reading</button></form>
+<a href="/report.csv" download>Download CSV</a>
+<p role="alert"></p><section aria-live="polite"></section>
+</main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),error=document.querySelector('[role=alert]');
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function button(parent,label,action){
+ add(parent,'button',label).onclick=action;
+}
+let busy=false;
+async function load(body){
+ if(busy)return;
+ busy=true;
+ try{
+  const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  error.textContent='';
+  list.replaceChildren();
+  render(data);
+  if(!list.childElementCount)add(list,'p','No matching records yet.');
+ }catch{error.textContent=message}
+ finally{busy=false}
+}
+
+const message='Check the daily total and storage, then try again.';
+form.onsubmit=e=>{e.preventDefault();load(Object.fromEntries(new FormData(form)))};
+function render(rows){
+ rows.forEach(([day,r,c,l,p],i)=>{
+  const card=add(list,'article',day);
+  add(card,'strong',p+'% diverted');
+  const bar=add(card,'meter','');
+  bar.max=100;bar.value=p;bar.setAttribute('aria-label','Diversion');
+  add(card,'div',r+' kg recycling · '+c+' kg compost · '+l+' kg landfill');
+  if(i+1<rows.length)add(card,'small',(p-rows[i+1][4]).toFixed(2)+' percentage points since previous reading');
+ });
+}
+load();
+</script></html>

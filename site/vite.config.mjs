@@ -81,7 +81,7 @@ export default defineConfig({
     transformIndexHtml() {
       return [{
         tag: 'meta',
-        attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: "default-src 'self'; img-src 'self' blob: data: https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'" },
         injectTo: 'head-prepend',
       }];
     },

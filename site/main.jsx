@@ -1,3 +1,4 @@
+import './lab.css';
 import {constrained} from './fit.mjs';
 const Requirements=lazy(()=>import('./requirements.jsx').then(m=>({default:m.Requirements})));
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -274,6 +275,22 @@ function App() {
     requestAnimationFrame(() => document.getElementById('remaining-task')?.focus());
   }
 
+  const [inspired,inspire]=useState(null);
+  function startSimilar(item,brief,text,preset,check){
+    if(item.runtime){
+      inspire({id:item.id,text,check});
+      go(routeHref('starter',{id:item.id}));
+      return;
+    }
+    if((tasks.length||taskText.trim()||taskChecks.trim()||submittedBrief)&&!confirm('Replace the current brief and task list in this tab? Save your previous work first.'))return;
+    const id=preset||item.defaultConfiguration;
+    openBuild(id,'discard');
+    resetTaskForm();
+    setBrief(brief);submitBrief(brief);
+    setTasks([newDeliveryTask({text,checks:[check],area:reviewContext(catalog.resolve(id))[0]?.id||''})]);
+    setPromptIndex(0);setTaskExcerpts([]);setEstimate(null);setFileList(null);
+  }
+
   function submitBrief(value) {
     if(!value)selectionGuide.current=[];
     const parsed = parseProjectBrief(value);
@@ -384,14 +401,41 @@ function App() {
             setEstimate(null);
             setFileList(null);
           };
-  const site = <div className="site-shell" hidden={Boolean(demo)}>
+  useEffect(()=>{
+    const query=matchMedia('(prefers-reduced-motion: reduce), (max-width: 740px)');
+    let dispose,stopped=false,observer;
+    function attach(){
+      const hero=document.querySelector('.landing-copy,.community-hero[data-gallery=true]');
+      if(!hero)return;
+      if(hero.querySelector('.lab-orbit,.lab-static'))return;
+      const el=document.createElement('canvas');
+      el.width=el.height=540;el.setAttribute('aria-hidden','true');el.className='lab-static';
+      hero.prepend(el);
+      if(!query.matches)import('./orbit.mjs').then(({orbit})=>{
+        if(stopped||!el.isConnected||query.matches)return;
+        dispose?.();dispose=orbit(el);
+        if(dispose)el.className='lab-orbit';
+      }).catch(()=>{});
+    }
+    function reset(){
+      dispose?.();dispose=null;
+      document.querySelectorAll('.lab-orbit,.lab-static').forEach(el=>el.remove());
+      attach();
+    }
+    if(['home','community'].includes(route.page)){
+      observer=new MutationObserver(attach);observer.observe(document.querySelector('.site-main'),{childList:true,subtree:true});
+      query.addEventListener('change',reset);attach();
+    }
+    return ()=>{stopped=true;observer?.disconnect();query.removeEventListener('change',reset);dispose?.();document.querySelectorAll('.lab-orbit,.lab-static').forEach(el=>el.remove())}
+  },[route.page]);
+  const site = <div data-lab={route.page} className="site-shell"  hidden={Boolean(demo)}>
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
     <main className="site-main">
       <Suspense fallback={<p className="page-loading" role="status">Loading page...</p>}>
       {route.page==='dashboard'&&<Dashboard key={identity.user?.id} catalog={catalog} prepare={prepareProject} navigate={navigate} onOpen={openDraft}/>}
       {route.page==='trials'&&<Trials/>}
-      {route.page==='starter'&&<StarterPage saved={saved} setSaved={setSaved} compared={compared} setCompared={setCompared} catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
+      {route.page==='starter'&&<StarterPage inspired={inspired} saved={saved} setSaved={setSaved} compared={compared} setCompared={setCompared} catalog={catalog} key={route.url.href} id={route.url.searchParams.get('id')} initialPreset={route.url.searchParams.get('preset')} prepare={prepareProject} navigate={navigate} matches={matchResult}/>}
       <dialog ref={switchDialog} className="switch-dialog" aria-labelledby="switch-title" onClose={() => setSwitchTo(null)}>
         <h2 id="switch-title">Switch starters?</h2>
         <p>Keep your work and review it for the new starter, or discard it.</p>
@@ -421,7 +465,7 @@ function App() {
       </section>}
       {route.page === 'docs' && <Documentation onBrowse={navigate} />}
       {route.page === 'community' && <Suspense fallback={<p className="page-loading" role="status">Opening Community…</p>}>
-        <Community key={(identity.user?.id||'guest')+route.url.search} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
+        <Community catalog={catalog} start={startSimilar} key={(identity.user?.id||'guest')+route.url.search} listingId={route.url.searchParams.get('template')} creatorId={route.url.searchParams.get('creator')} navigate={navigate} />
       </Suspense>}
 
       {visited.has('catalog') && <div hidden={route.page !== 'catalog'}>

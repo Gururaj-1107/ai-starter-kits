@@ -17,7 +17,7 @@ const fields = 'id, title, draft, version, updated_at AS updatedAt';
 const detail = (record) => ({ ...record, draft: JSON.parse(record.draft) });
 export const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 
-export async function readInput(request, schema) {
+export async function readInput(request, schema, limit = MAX_BYTES) {
   if (!request.headers.get('content-type')?.split(';')[0].match(/^application\/json$/i)) return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -29,7 +29,7 @@ export async function readInput(request, schema) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BYTES) { await reader.cancel(); return null; }
+      if (size > limit) { await reader.cancel(); return null; }
       text += decoder.decode(value, { stream: true });
     }
     const parsed = schema.safeParse(JSON.parse(text + decoder.decode()));

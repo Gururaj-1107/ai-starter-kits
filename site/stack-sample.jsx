@@ -61,13 +61,22 @@ function ChargeSample() {
   </>;
 }
 
+function WorkshopSample({id}){
+ const [value,set]=useState(0);
+ if(id==='wastewise')return <label>Landfill weight in kg<input type="range" min="0" max="9" value={value} onChange={e=>set(+e.target.value)}/><output>{value} kg landfill with 3 kg recycled · {Math.round(300/(3+value))}% diversion</output></label>;
+ if(id==='accessmap')return <><output>Library · Ramp · {value?'Reviewed locally':'Awaiting review'}</output><button onClick={()=>set(1)}>Review observation</button></>;
+ if(id==='roomsync')return <><output>{['Atlas available','Atlas booked for 10:00','Slot occupied'][value]}</output><button onClick={()=>set(Math.min(2,value+1))}>Reserve 10:00</button></>;
+ return <><output>{['Device received','Assigned to Sam','One part used','Repair completed'][value]}</output><button disabled={value===3} onClick={()=>set(value+1)}>{['Assign','Use part','Close','Closed'][value]}</button></>;
+}
+
 export function StackSample({id, source}) {
   const [version, reset] = useState(0);
-  if (id !== 'charge' && (id !== 'solar' || !source)) return null;
+  const workshop=['wastewise','accessmap','roomsync','repairloop'].includes(id);
+  if (!workshop && id !== 'charge' && (id !== 'solar' || !source)) return null;
   return <details className="stack-sample">
     <summary>Try a sample</summary>
     <div key={version}>
-      {id === 'solar' ? <SolarSample csv={source['solar/sample.csv']}/> : <ChargeSample/>}
+      {workshop?<WorkshopSample id={id}/>:id === 'solar' ? <SolarSample csv={source['solar/sample.csv']}/> : <ChargeSample/>}
       <div className="sample-reset"><small>Sample data in this tab only</small>
         <button className="text-button" onClick={() => reset(version + 1)}>Reset</button>
       </div>

@@ -3,6 +3,7 @@ import catalog from '../catalog/catalog.json';
 import { handleProjects, json } from './projects.mjs';
 import { cleanCommunity, communityPublic, handleCommunity } from './community.mjs';
 
+import {showcase} from './showcase.mjs';
 import {repositories} from './repositories.mjs';
 import {library} from './library.mjs';
 const ids=new Set(catalog.templates.map(t=>t.id));
@@ -27,8 +28,11 @@ export default {
     const signIn = { githubSignIn, demoSignIn, ...(googleSignIn && {googleSignIn}) };
     if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
+      const posts=community && communityPath==='/posts';
+      if(posts && (env.SHOWCASE_ENABLED!=='true'||!env.DB))return json({error:'Project feed unavailable.'},404);
+      if(posts && !available)return await showcase(request,env,null,false);
       const review=env.REPOSITORIES_ENABLED==='true'&&communityPath==='/repositories'&&community;
-      if(env.REPOSITORIES_ENABLED==='true'&&community&&!review&&env.COMMUNITY_ENABLED!=='true')return json({enabled:false},communityPath==='/status'?200:404);
+      if(env.REPOSITORIES_ENABLED==='true'&&community&&!posts&&!review&&env.COMMUNITY_ENABLED!=='true')return json({enabled:false},communityPath==='/status'?200:404);
       if (!review && community && (communityPublic(request, communityPath) || !available)) {
         return await handleCommunity(request, env, null, signIn);
       }
@@ -54,6 +58,7 @@ export default {
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
+      if(posts)return await showcase(request,env,session?.user,demoSignIn);
       const publishing = community && (
         (review && url.searchParams.get('view') === 'submit') ||
         /^\/submissions(?:\/[^/]+\/(?:submit|revise|archive|[123]))?$/.test(communityPath)

@@ -1,3 +1,7 @@
+## Studio 15
+
+[Recovery and evidence](docs/context/2026-12-26-studio15.md) · [Publishing](docs/context/studio15-publishing.md) · [Social](docs/context/studio15-social.md) · [Design](docs/context/studio15-design.md) · [Tests](docs/context/studio15-tests.md). The reviewed project feed and four new standalone projects bring the catalog to 122 starters.
+
 ## Studio 14
 
 [Handoff](docs/context/2026-12-25-studio14.md) · [Architecture](docs/context/studio14-architecture.md) · [Diagnostics](docs/context/studio14-diagnostics.md) · [Starters](docs/context/studio14-templates.md) · [Test status](docs/context/studio14-tests.md). Guided setup, first workflows and private reports.

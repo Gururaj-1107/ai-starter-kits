@@ -324,6 +324,46 @@
       "reduction": 84
     },
     {
+      "id": "wastewise",
+      "scratch": 112,
+      "full": 1847,
+      "focused": 308,
+      "selected": 937,
+      "sections": 596,
+      "sectionReduction": 68,
+      "reduction": 83
+    },
+    {
+      "id": "accessmap",
+      "scratch": 99,
+      "full": 1703,
+      "focused": 284,
+      "selected": 821,
+      "sections": 697,
+      "sectionReduction": 59,
+      "reduction": 83
+    },
+    {
+      "id": "roomsync",
+      "scratch": 107,
+      "full": 2338,
+      "focused": 296,
+      "selected": 1395,
+      "sections": 1251,
+      "sectionReduction": 46,
+      "reduction": 87
+    },
+    {
+      "id": "repairloop",
+      "scratch": 123,
+      "full": 2617,
+      "focused": 336,
+      "selected": 1198,
+      "sections": 815,
+      "sectionReduction": 69,
+      "reduction": 87
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,
