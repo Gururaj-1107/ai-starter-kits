@@ -1,0 +1,29 @@
+.talk{font:400 1rem/1.55 system-ui;text-align:left;max-width:100%;width:100%;margin:1.5rem auto;padding:clamp(.8rem,2.8vw,2rem);background:var(--surface);color:var(--text);border-radius:1.3rem;border:1px solid #8696b450;overflow-wrap:anywhere;scroll-margin:8rem}
+.talk summary{cursor:pointer;font-weight:650}
+.talk article,.talk .writer{padding:1rem;margin:1rem 0;border-radius:1rem;background:linear-gradient(135deg,#557edb0e,#7463d918);border:1px solid #8592db40}
+.talk article.answer{border-left:4px solid #28b697}
+.talk :is(small,strong,label){display:block;margin:.4rem 0}
+.talk fieldset{border:none;margin:0;padding:0;min-width:0}
+.talk p,.talk pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.talk pre{background:#101932;color:#dfecff;padding:1rem;border-radius:.8rem}
+.talk code b{color:#79f7cf}
+.talk :is(input:not([type=checkbox]),textarea,select){display:block;border:1px solid #798acb88;padding:.7rem;border-radius:.7rem;width:100%;color:inherit;background:var(--surface)}
+.talk textarea{min-height:6rem}
+.talk button{display:inline-block;border-radius:.75rem;border:1px solid #8592db77;background:var(--surface);color:inherit;padding:.5rem .85rem;cursor:pointer;font-size:.9rem;margin:.2rem;min-height:2.65rem}
+.talk button:is(:hover,[aria-pressed=true]){color:white;background:#4935b2}
+.talk-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem}
+.alert-menu>summary{display:flex;cursor:pointer;align-items:center;padding:.58rem;position:relative}
+.alert-menu>summary b{font-size:.7rem;padding:.1rem .35rem;background:#5934be;color:white;border-radius:2rem;position:absolute;top:-3px;right:-4px}
+.talk.inbox{position:fixed;top:5.5rem;right:1rem;z-index:100;width:min(400px,100vw - 2rem);max-height:calc(100dvh - 7rem);overflow-y:auto;box-shadow:0 22px 80px #02072948;margin:0;padding:1rem}
+@media(prefers-reduced-motion:no-preference){.talk.inbox{animation:inbox-rise .2s ease-out}@keyframes inbox-rise{from{opacity:0;transform:translateY(8px)}}}
+
+.talk button:disabled{opacity:.6;cursor:default}
+.solution-link{display:inline-block;padding:.6rem 0;font-weight:650}
+.solution-list h2,.activity-page h2{letter-spacing:-.04em;font-size:clamp(1.6rem,4vw,2.6rem);margin:.6rem 0}
+.solution-list article,.activity-page article{box-shadow:0 .3rem .9rem #14164408}
+.talk :is(a,button,input,textarea,select):focus-visible{outline:3px solid #8676ed;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .solution-list article,.talk article.answer{animation:answer-rise .28s ease-out}
+ .talk summary,.talk button{transition:color .2s,background-color .2s}
+ @keyframes answer-rise{from{opacity:0;transform:perspective(700px) rotateX(-6deg) translateY(8px)}}
+}

@@ -1,3 +1,7 @@
+## Studio 16
+
+[Recovery](docs/context/2026-12-26-studio16.md) · [Support](docs/context/studio16-community.md) · [Activity](docs/context/studio16-notifications.md) · [Handoff](docs/context/studio16-ai-context.md) · [Kits](docs/context/studio16-templates.md) · [Tests](docs/context/studio16-verification.md). 126 starters. Local sample accounts only. Confirm integration from Git and CI.
+
 ## Studio 15
 
 [Recovery and evidence](docs/context/2026-12-26-studio15.md) · [Publishing](docs/context/studio15-publishing.md) · [Social](docs/context/studio15-social.md) · [Design](docs/context/studio15-design.md) · [Tests](docs/context/studio15-tests.md). The reviewed project feed and four new standalone projects bring the catalog to 122 starters.

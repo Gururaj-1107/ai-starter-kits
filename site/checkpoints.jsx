@@ -1,3 +1,4 @@
+import {routeHref} from './routes.mjs';
 import {storageKey,identity} from './task-review.mjs';
 import {historyKeys} from './checkpoints.mjs';
 import React,{useState,useEffect} from 'react';
@@ -6,6 +7,7 @@ import {archiveProject,downloadArchive} from './archive.mjs';
 import {Sources} from './portable-review.jsx';
 import {suggest} from './portable.mjs';
 
+const Focused=React.lazy(()=>import('./focused.jsx'));
 export function Checkpoints({opened,verification,current,onRestore}){
  const {files,standalone,project}=opened,kit=standalone?.kit;
  const key=storageKey(opened), prefix=key.slice(0,-opened.projectId.length);
@@ -46,12 +48,19 @@ export function Checkpoints({opened,verification,current,onRestore}){
     a.download='checkpoint.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(item)],{type:'application/json'}));
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);return;
    }
+   if(action==='memory'){
+    const {memory}=await import('./focused.mjs');
+    try{return downloadArchive(archiveProject(memory(item,files)),'continuation-notes.zip')}catch(e){say(e.message);return}
+   }
    if(action==='docs')return downloadArchive(archiveProject(documentation(item,kit,files)),'project-docs.zip');
    show(await snapshots(key,old=>[item,...old].slice(0,20)));say('Checkpoint saved on this device.');
   }catch{say('Check the project name, note length and local storage.')}
  }
  if(!key)return null;
- return <details id="studio-memory" className="kit-notes health-guide"><summary>Progress, verification and presentation</summary>
+ return <>
+ {(kit||project?.template)&&<p>Stuck on setup? <a href={routeHref('starter',kit?{id:kit.id}:{id:project.template,preset:project.configuration},'discussions')} target="_blank" rel="noopener noreferrer">Open starter discussions in a new tab</a>. Your files stay here.</p>}
+ <details className="kit-notes health-guide"><summary>Build task-specific AI context</summary><React.Suspense fallback="Preparing files…"><Focused files={files} initial={fields.next}/></React.Suspense></details>
+ <details id="studio-memory"  className="kit-notes health-guide"><summary>Progress, verification and presentation</summary>
   <p>Save up to 20 checkpoints per project on this device. Only notes, check status, file names and fingerprints are stored. Leave out secrets.</p>
   {kit&&<><label>Load verification.json<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],true);e.target.value=""}}/></label>
     <p>A report is self-reported and covers only the listed build or tests. Verify the demo separately.</p></>}
@@ -61,7 +70,9 @@ export function Checkpoints({opened,verification,current,onRestore}){
    <select value={fields[id]} onChange={e=>set({...fields,[id]:e.target.value})}>{choices.map(x=><option key={x}>{x}</option>)}</select></label>)}
   <p>Allow {Math.ceil(fields.hours/4)} hours for testing and rehearsal. Start with one runnable workflow.</p>
   {!kit&&fields.next.trim()&&<Sources files={files} paths={paths} select={select} context={'Review PROJECT.md. Implement only this milestone and verify it.\n'+fields.next}/>}
+  <p>Download a separate copy of your continuation notes. Review it before merging anything into your project.</p>
   <fieldset disabled={!hash||!current||verification.busy}>
+   <button type="button" className="secondary" onClick={()=>save('memory')}>Download continuation notes</button>
    {['Save checkpoint','Download backup','Download project docs'].map((label,i)=><button key={label} className="secondary" type="button" onClick={()=>save(['save','backup','docs'][i])}>{label}</button>)}
    <label>Restore checkpoint.json<input type="file" accept=".json" onChange={e=>load(e.target.files[0],false)}/></label>
    {!!other.length&&<details><summary>Resume a different copy or legacy project</summary>
@@ -74,5 +85,5 @@ export function Checkpoints({opened,verification,current,onRestore}){
     <button type="button" onClick={()=>snapshots(key,old=>old.filter(x=>x.time!==item.time)).then(show).catch(()=>say('Unable to delete checkpoint.'))}>Delete</button></p>)}
   </fieldset>
   <p role="status">{message}</p>
- </details>
+ </details></>
 }

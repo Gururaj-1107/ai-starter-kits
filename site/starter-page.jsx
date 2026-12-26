@@ -1,3 +1,4 @@
+import {Discussion} from './discussion.jsx';
 import React,{useEffect,useState} from 'react';
 import {routeHref} from './routes.mjs';
 import {architecture} from './architect.mjs';
@@ -150,5 +151,6 @@ export default function StarterPage({inspired,catalog,id,initialPreset,prepare,n
      <p>React · Express · {traits.database==='postgres'?'PostgreSQL':'SQLite'} · {runtimeLabel(traits)}</p>
      {showTechnical && <TechnicalDetails key={preset} preset={preset} catalog={catalog} prepare={prepare}/>}
    </details>
+ <Discussion target={'kit-'+id} config={preset}/>
  </section>;
 }

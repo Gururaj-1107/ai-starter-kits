@@ -63,6 +63,10 @@ function ChargeSample() {
 
 function WorkshopSample({id}){
  const [value,set]=useState(0);
+ if(id==='stocksignal')return <label>Units in stock<input type="range" min="0" max="35" value={value} onChange={e=>set(+e.target.value)}/><output>Target 25 · Order {Math.max(0,25-value)}</output></label>;
+ if(id==='invoiceflow')return <><output>Balance {3000-value} cents</output><button disabled={value===3000} onClick={()=>set(value+1000)}>Apply 1000 cents</button></>;
+ if(id==='jobqueue')return <><output>{['Scheduled','Failed attempt','Retry succeeded'][value]}</output><button disabled={value===2} onClick={()=>set(value+1)}>Run attempt</button></>;
+ if(id==='quizforge')return <label>2 + 2 = ?<input type="number" value={value} onChange={e=>set(+e.target.value)}/><output>{value===4?'Correct':'Try again'}</output></label>;
  if(id==='wastewise')return <label>Landfill weight in kg<input type="range" min="0" max="9" value={value} onChange={e=>set(+e.target.value)}/><output>{value} kg landfill with 3 kg recycled · {Math.round(300/(3+value))}% diversion</output></label>;
  if(id==='accessmap')return <><output>Library · Ramp · {value?'Reviewed locally':'Awaiting review'}</output><button onClick={()=>set(1)}>Review observation</button></>;
  if(id==='roomsync')return <><output>{['Atlas available','Atlas booked for 10:00','Slot occupied'][value]}</output><button onClick={()=>set(Math.min(2,value+1))}>Reserve 10:00</button></>;
@@ -71,7 +75,7 @@ function WorkshopSample({id}){
 
 export function StackSample({id, source}) {
   const [version, reset] = useState(0);
-  const workshop=['wastewise','accessmap','roomsync','repairloop'].includes(id);
+  const workshop=['wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
   if (!workshop && id !== 'charge' && (id !== 'solar' || !source)) return null;
   return <details className="stack-sample">
     <summary>Try a sample</summary>

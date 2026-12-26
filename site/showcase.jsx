@@ -1,3 +1,4 @@
+import {Discussion,Alerts,Solutions} from './discussion.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {workspaceRequest as api,useIdentity} from './session';
 import {routeHref} from './routes.mjs';
@@ -180,6 +181,7 @@ function PublicPost({row,user,send,busy,detail,catalog,start}){
  </div>
  {notice&&<p role="status">{notice}</p>}
  {detail&&d.repo&&<><a href={repo+'/tree/'+row.revision}>Reviewed source</a><pre>{[d.install,d.check,d.handoff].join('\n')}</pre></>}
+ {detail&&<Discussion target={id} config={String(row.revision)}/> }
  {detail&&<Similar {...{catalog,start,data:d}}/>}
  {detail&&user&&!row.mine&&<details><summary>Report project</summary><form onSubmit={e=>{e.preventDefault();send('report',{id,note:e.currentTarget.reason.value})}}>
  <label>Reason<textarea name="reason" required maxLength={500}/></label><button disabled={busy}>Send report</button></form></details>}
@@ -206,17 +208,19 @@ function Managed({row,queue,edit,busy,send}){
 export default function Showcase({catalog,start,upload}){
  const {user}=useIdentity();
  const params=new URLSearchParams(location.search),post=params.get('post'),profile=params.get('profile');
- const [feed,tab]=useState('discover'),[page,go]=useState(0),[options,filter]=useState({});
+ const [feed,tab]=useState(params.has('stories')&&user?'mine':'discover'),[page,go]=useState(0),[options,filter]=useState({});
  const [result,set]=useState(null),[revision,refresh]=useState(0),[editing,edit]=useState(null),[busy,lock]=useState(false),[msg,say]=useState('');
  const [sharing,toggle]=useState(false),[failed,fail]=useState(false);
+ const activity=params.has('activity'),solutions=params.has('solutions');
  const management=['mine','queue','flags'].includes(feed);
  useEffect(()=>{
   let active=true;
   fail(false);
+  if(activity||solutions)return;
   const query=new URLSearchParams({feed,page,...(!management&&options),...(post&&{post}),...(profile&&{profile})});
   api(endpoint+'?'+query).then(data=>{if(active)set(data)}).catch(()=>{if(active){fail(true);set(null)}});
   return ()=>{active=false};
- },[feed,page,options,revision,post,profile,management]);
+ },[feed,page,options,revision,post,profile,management,activity,solutions]);
  function change(f){tab(f);go(0);set(null);refresh(v=>v+1);edit(null);toggle(false);say('')}
  async function send(action,body){
   if(busy)return;
@@ -228,7 +232,10 @@ export default function Showcase({catalog,start,upload}){
    refresh(v=>v+1);
   }catch(e){say(e.message)}finally{lock(false)}
  }
+ if(activity)return user?<Alerts key={user.id} full/>:<a href={routeHref('login')}>Sign in to see your activity</a>;
+ if(solutions)return <Solutions key={user?.id||'guest'}/>;
  return <section className="social" aria-label="Project feed">
+ {!post&&!profile&&<a className="solution-link" href={link({solutions:1})}>Browse setup solutions →</a>}
  <div className="post-heading"><div><small>COMMUNITY / PROJECTS</small><h2>{post?'Project details':profile?(result?.rows[0]?.data.name||'Creator')+' · Projects':'Explore what people build'}</h2></div>
  {(post||profile)?<a href={link({})}>Back to projects</a>:result&&<button className="primary" disabled={busy||!!editing} onClick={()=>toggle(!sharing)}>Share your project</button>}</div>
  {sharing&&<div className="post-actions">
@@ -251,6 +258,6 @@ export default function Showcase({catalog,start,upload}){
  <div className="post-actions">{page>0&&<button onClick={()=>go(page-1)}>Previous projects</button>}{result.more&&<button onClick={()=>go(page+1)}>More projects</button>}</div>
  </>}
  {!post&&!profile&&feed==='discover'&&!editing&&!Object.values(options).some(Boolean)&&page===0&&<><h3>Platform examples</h3><div className="example-grid">
- {kits.filter(k=>['wastewise','accessmap','roomsync','repairloop'].includes(k.id)).map(k=><a key={k.id} href={routeHref('starter',{id:k.id})}><Image data={{title:k.name,stack:k.stack,domain:k.domain}}/></a>)}</div></>}
+ {kits.filter(k=>['stocksignal','quizforge','jobqueue','invoiceflow'].includes(k.id)).map(k=><a key={k.id} href={routeHref('starter',{id:k.id})}><Image data={{title:k.name,stack:k.stack,domain:k.domain}}/></a>)}</div></>}
  </section>
 }

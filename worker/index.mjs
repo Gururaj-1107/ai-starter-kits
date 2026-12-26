@@ -3,6 +3,7 @@ import catalog from '../catalog/catalog.json';
 import { handleProjects, json } from './projects.mjs';
 import { cleanCommunity, communityPublic, handleCommunity } from './community.mjs';
 
+import {discussion} from './discussion.mjs';
 import {showcase} from './showcase.mjs';
 import {repositories} from './repositories.mjs';
 import {library} from './library.mjs';
@@ -28,6 +29,9 @@ export default {
     const signIn = { githubSignIn, demoSignIn, ...(googleSignIn && {googleSignIn}) };
     if (url.pathname === '/api/v1/status') return json({ savedProjects: available, providers:Object.keys(providers), demo:demoSignIn });
     try {
+      const talk=url.pathname==='/api/v1/discussions';
+      if(talk&&(env.DISCUSSIONS_ENABLED!=='true'||!env.DB))return json({error:'Discussions unavailable'},404);
+      if(talk&&!available)return await discussion(request,env,null,false,ids);
       const posts=community && communityPath==='/posts';
       if(posts && (env.SHOWCASE_ENABLED!=='true'||!env.DB))return json({error:'Project feed unavailable.'},404);
       if(posts && !available)return await showcase(request,env,null,false);
@@ -58,6 +62,7 @@ export default {
         return new Response(response.body, { status: response.status, headers });
       }
       const session = await auth.api.getSession({ headers: request.headers });
+      if(talk)return await discussion(request,env,session?.user,demoSignIn,ids);
       if(posts)return await showcase(request,env,session?.user,demoSignIn);
       const publishing = community && (
         (review && url.searchParams.get('view') === 'submit') ||

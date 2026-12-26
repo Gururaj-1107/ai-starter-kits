@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobQueue</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#15233c;font:16px/1.5 system-ui}
+main{max-width:960px;margin:auto;padding:clamp(14px,4vw,48px)}h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.055em;margin:0}
+header{background:linear-gradient(115deg,#101e37,#0a6380);color:white;padding:2rem;border-radius:20px}
+form,article{background:white;padding:1.15rem;border-radius:16px;margin:1rem 0;box-shadow:0 5px 24px #1626530a}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:1rem}label{flex:1 1 150px;min-width:0;font-weight:600}
+input,select,button{font:inherit;padding:.65rem;border:1px solid #aab6c9;border-radius:10px;max-width:100%}
+input,select{display:block;width:100%}button{background:#0a6380;color:white;cursor:pointer;margin:.25rem;border:none}
+article{overflow-wrap:anywhere;border-left:5px solid #0a6380}strong{display:block;font-size:1.2rem}[role=alert]{color:#ab243b}meter{width:100%}
+</style>
+<main>
+<header>LOCAL WORKSPACE<h1>JobQueue</h1>Schedule local word counts. Retry delay is three seconds. The latest 100 jobs are shown.</header>
+<form><label>Text<input required name="Text" value="Build something useful"></label><label>Delay (s)<input required type="number" name="Delay" min="0" value="0"></label><label>Max attempts<input required type="number" name="Limit" min="0" value="2"></label><label>Simulated failures<input required type="number" name="Failures" min="0" value="0"></label><button>Queue count</button></form>
+<p role="alert"></p><section aria-live="polite"></section>
+</main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),error=document.querySelector('[role=alert]');
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function button(parent,label,action){
+ add(parent,'button',label).onclick=action;
+}
+let busy=false;
+async function load(body){
+ if(busy){if(body)setTimeout(()=>load(body),150);return;}
+ busy=true;
+ try{
+  const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  error.textContent='';
+  list.replaceChildren();
+  render(data);
+  if(!list.childElementCount)add(list,'p','No matching records yet.');
+ }catch{error.textContent=message}
+ finally{busy=false}
+}
+
+
+const message='Use 1–5 attempts, 0–5 failures and a delay up to 3600 seconds.';
+let timer;
+form.onsubmit=e=>{
+ e.preventDefault();
+ const job=Object.fromEntries(new FormData(form));
+ for(const key of ['Delay','Limit','Failures'])job[key]=Number(job[key]);
+ load(job);
+};
+function render(rows){
+ clearTimeout(timer);
+ for(const j of rows){
+  const card=add(list,'article','#'+j.ID+' · '+j.Text);
+  add(card,'strong',j.State);
+  add(card,'p','Attempts '+j.Attempts+' / '+j.Limit);
+  if(j.State==='Waiting')add(card,'small','Next run '+new Date(j.Due*1000).toLocaleString());
+  if(j.State==='Failed')button(card,'Retry now',()=>load({ID:j.ID}));
+ }
+ if(rows.some(j=>j.State==='Waiting'))timer=setTimeout(()=>load(),1200);
+}
+load();
+</script></html>

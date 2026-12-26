@@ -105,11 +105,25 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='jobqueue'){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first){
+          await page.getByLabel('Simulated failures').fill('1');
+          await page.getByText('Queue count').click();
+        }
+        await page.getByText(kit.example).waitFor();
+        await page.getByText('Attempts 2 / 2').waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(kit.id==='roomsync'){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
@@ -235,15 +249,30 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='invoiceflow'){
+          run('python','-I','doctor.py');
+          for(const first of [true,false])await serve('java',['-jar','target/invoiceflow-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            if(first)run('python','check.py',new URL(url).port);
+            await page.goto(url);
+            if(first){
+              await page.getByText('Issue invoice').click();
+              await page.getByText(kit.example).waitFor();
+              await page.getByText('Record payment').click();
+            }
+            await page.getByText('Outstanding 2000 cents').waitFor();
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          });
+          await page.close();return;
+        }
         if(kit.id==='repairloop'){
           run('python','-I','doctor.py');
           for(const first of [true,false])await serve('java',['-jar','target/repairloop-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
@@ -397,6 +426,23 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['stocksignal','quizforge'].includes(kit.id)){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(first){
+          if(kit.id==='stocksignal')await page.getByText('Plan reorder').click();
+          else{
+            await page.getByText('Start test').click();
+            await page.getByLabel('2 + 2 = ?').fill('4');
+            await page.getByText('Submit answers').click();
+          }
+        }
+        await page.getByText(kit.example,{exact:true}).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['wastewise','accessmap'].includes(kit.id)){
       const waste=kit.id==='wastewise';
       run(python,'-I','doctor.py');

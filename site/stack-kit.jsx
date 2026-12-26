@@ -1,3 +1,4 @@
+import {Discussion} from './discussion.jsx';
 import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide,CommandSteps} from './journey.jsx';
 import {Sources} from './portable-review.jsx';
@@ -174,5 +175,6 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
         </div>
       </div>
     </section>
-  </section>;
+  <Discussion target={'kit-'+kit.id} config={kit.id}/>
+ </section>;
 }

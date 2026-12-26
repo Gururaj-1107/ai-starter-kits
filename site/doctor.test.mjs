@@ -67,7 +67,7 @@ import {buildKit} from '../kits/export.mjs';
 test('all starter guides match the commands in their ZIPs across platforms',()=>{
  const presets=JSON.parse(read('catalog/catalog.json')).templates.flatMap(t=>t.configurations);
  assert.equal(presets.length,123);
- assert.equal(kits.length,48);
+ assert.equal(kits.length,52);
  for(const options of [...presets.map(c=>({resolved:catalog.resolve(c.id)})),...kits.map(kit=>({kit}))]){
   const {kit,resolved}=options;
   const files=kit?buildKit(kit,p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'))):composeProject(catalog,sources,resolved.configuration.id);

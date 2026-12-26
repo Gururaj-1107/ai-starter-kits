@@ -364,6 +364,46 @@
       "reduction": 87
     },
     {
+      "id": "stocksignal",
+      "scratch": 125,
+      "full": 1840,
+      "focused": 324,
+      "selected": 949,
+      "sections": 722,
+      "sectionReduction": 61,
+      "reduction": 82
+    },
+    {
+      "id": "quizforge",
+      "scratch": 112,
+      "full": 2179,
+      "focused": 308,
+      "selected": 1186,
+      "sections": 1073,
+      "sectionReduction": 51,
+      "reduction": 86
+    },
+    {
+      "id": "jobqueue",
+      "scratch": 108,
+      "full": 2504,
+      "focused": 304,
+      "selected": 1561,
+      "sections": 762,
+      "sectionReduction": 70,
+      "reduction": 88
+    },
+    {
+      "id": "invoiceflow",
+      "scratch": 119,
+      "full": 2631,
+      "focused": 331,
+      "selected": 1107,
+      "sections": 512,
+      "sectionReduction": 81,
+      "reduction": 87
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

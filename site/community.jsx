@@ -455,7 +455,7 @@ function Review({ detail, busy, onDecision, backfill = false }) {
 export default function Community({ catalog,start, listingId, creatorId: requestedCreatorId, navigate }) {
   const creatorId = listingId ? null : requestedCreatorId;
   const isPublicDetail = Boolean(listingId || creatorId);
-  const socialDetail=['post','profile'].some(k=>new URLSearchParams(location.search).has(k));
+  const socialDetail=['post','profile','activity','solutions'].some(k=>new URLSearchParams(location.search).has(k));
   const {user} = useIdentity();
   const [capability, setCapability] = useState(null);
   const [session, setSession] = useState(null);
