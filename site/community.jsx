@@ -1,6 +1,7 @@
 import { technologies } from '../community/stack.mjs';
 import {StackMarks} from './stack-marks';
 import CommunityCard from './community-card.jsx';
+import Showcase from './showcase.jsx';
 import Repositories from './repositories.jsx';
 import {SignIn} from './login';
 import {logout,changed,useIdentity} from './session';
@@ -451,9 +452,10 @@ function Review({ detail, busy, onDecision, backfill = false }) {
   </>;
 }
 
-export default function Community({ listingId, creatorId: requestedCreatorId, navigate }) {
+export default function Community({ catalog,start, listingId, creatorId: requestedCreatorId, navigate }) {
   const creatorId = listingId ? null : requestedCreatorId;
   const isPublicDetail = Boolean(listingId || creatorId);
+  const socialDetail=['post','profile'].some(k=>new URLSearchParams(location.search).has(k));
   const {user} = useIdentity();
   const [capability, setCapability] = useState(null);
   const [session, setSession] = useState(null);
@@ -585,6 +587,10 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
     });
   }
 
+  if(socialDetail&&!isPublicDetail)return <section className="community">
+    <h1 id="community-title" ref={heading} tabIndex={-1}>Community</h1>
+    <Showcase {...{catalog,start}}/>
+  </section>;
   const showBack = panel !== 'catalog' || isPublicDetail;
   const portfolioHref = creator ? routeHref('community', { creator: creator.id }) : null;
   const demoSignIn = session?.demoSignIn && location.protocol === 'http:' && location.hostname === '127.0.0.1';
@@ -596,6 +602,7 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
         : { submit: detail ? 'Update ' + detail.submission.title : 'Submit a template', mine: 'My submissions', queue: 'Admin review', detail: detail?.submission.title }[panel]}</h1>
       {panel === 'catalog' && !isPublicDetail && <p>Browse reviewed projects, explore their source and share your own work.</p>}
     </header>
+    {panel==='catalog'&&!isPublicDetail&&<Showcase {...{catalog,start,upload:capability}}/>}
     {error && <p role="alert" className="community-message">{error}</p>}
     {message && <p role="status" className="community-message">{message}</p>}
     {capability === null && <p role="status">Checking availability…</p>}
@@ -615,12 +622,12 @@ export default function Community({ listingId, creatorId: requestedCreatorId, na
       {bookmarks().map(b=><p key={b.id}><a href={routeHref('community',{template:b.id})} onClick={navigate}>{b.title}</a></p>)}
     </details>}
     {session?.signedIn&&<Reports key={panel} reviewer={session.reviewer}/>}
-    {panel==="catalog"&&!isPublicDetail&&<Repositories showSignIn={!capability}/>}
+    {panel==="catalog"&&!isPublicDetail&&<div id="repository-studio"><Repositories showSignIn={!capability}/></div>}
     {capability === false && (isPublicDetail
       ? <p>This Community page is unavailable here. <a href={routeHref('community')} onClick={navigate}>Browse repository-reviewed downloads</a>.</p>
       : <p>Direct uploads are unavailable here. Use a public GitHub repository for admin review.</p>)}
     {capability && <>
-      <div className="community-actions">
+      <div id="upload-studio" className="community-actions">
         {session?.signedIn ? <>
           {session.canPublish === false
             ? <a href={routeHref('login')}>Connect GitHub to submit a template</a>

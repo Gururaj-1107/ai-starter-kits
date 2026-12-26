@@ -128,6 +128,14 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
       }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
     </Suspense>}
     <Journey name={template.name} summary={configuration.id}/>
+      <details className="module-map">
+        <summary>See how your stack connects</summary>
+        <div className="module-flow" key={configuration.id}>
+          {['frontend','backend','database','auth','chatbot','deployment'].map(slot=>
+            <div key={slot}><small>{slot}</small><strong>{moduleName(configuration.modules[slot])}</strong></div>)}
+        </div>
+        <p>The frontend calls the backend. The backend manages storage, sign-in and any enabled chatbot. Deployment controls how these components run.</p>
+      </details>
     <section className="configuration-steps"  id="export-heading" tabIndex={-1} aria-label="Download and setup">
       <div className="configuration-controls">
         <div className="configuration-heading"><h3 id="customize-heading" tabIndex={-1}>{configurable ? 'Customize configuration' : 'Tech Stack'}</h3>

@@ -1,0 +1,63 @@
+// Disposable loopback only. Run against npm run preview:full.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const local=process.argv[2]?null:await (await import('../worker/community-preview.mjs')).startCommunityPreview({port:4196,repositories:true,uploads:true});
+const origin=new URL(process.argv[2]||local.origin).origin;
+assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
+const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL});
+const name='Lab '+Date.now();
+async function account(role){
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ p.setDefaultTimeout(20000);
+ p.on('pageerror',e=>console.log('page error',e.message));
+ p.on('response',async r=>{if(r.url().includes('/community/posts')&&r.status()>=400)console.log(r.status(),await r.text())});
+ if(role)assert.ok((await p.request.post(origin+'/api/v1/community-preview/session',{headers:{Origin:origin},data:{role}})).ok());
+ await p.goto(origin+'/community/');
+ return p;
+}
+const click=(p,text)=>p.locator('.social').getByText(text,{exact:true}).first().click();
+const field=(p,name,text)=>p.locator('.social').getByLabel(name).first().fill(text);
+try{
+ const author=await account('creator');
+ await click(author,'Share your project');await click(author,'Create showcase');
+ for(const [label,text] of Object.entries({'Public creator name':'Studio','Project title':name,Tagline:'Book meeting rooms',Category:'Office','Problem solved':'Booking conflicts','Project story':'Keep bookings local.',Features:'Meeting room booking'}))await field(author,label,text);
+ await click(author,'Save draft');await author.locator('.post-card').filter({hasText:name}).getByText('Edit story').click();
+ await click(author,'Next · Technology');
+ await author.locator('.social fieldset button').filter({hasText:'Go'}).first().click();
+ await click(author,'Next · Cover & links');await field(author,'Live demo URL','https://example.org');
+ const image=await author.screenshot();
+ await author.locator('.social input[type=file]').setInputFiles({name:'cover.png',mimeType:'image/png',buffer:image});
+ await author.locator('.social img').waitFor().catch(async e=>{console.log(await author.locator('.post-editor').innerText());throw e});
+ await click(author,'Next · Preview');await click(author,'Next · Review');
+ await author.locator('.social input[type=checkbox]').check();await click(author,'Submit story for review');
+ await author.getByText('Sent for review.').waitFor();
+ const admin=await account('admin');
+ await click(admin,'Review stories');
+ const card=admin.locator('.post-card').filter({hasText:name});
+ await card.getByLabel('Review note').fill('Reviewed local fixture');
+ await card.getByText('Approve story').click();
+ await card.getByText('View published version').waitFor();
+ const reader=await account('user');
+ await click(reader,name);
+ await click(reader,'Save privately');await reader.getByText('Unsave',{exact:true}).waitFor();
+ await click(reader,'Follow');await reader.getByText('Unfollow',{exact:true}).waitFor();
+ await click(reader,'★ Star · 0');await reader.getByText('★ Unstar · 1').waitFor();
+ assert.ok(await reader.locator('.social img').evaluate(img=>img.naturalWidth===800));
+ assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await click(reader,'Build something similar');
+ await reader.locator('.social input[type=checkbox]').check();
+ await click(reader,'Find matching starters');
+ const choice=reader.locator('.post-editor section').filter({hasText:'RoomSync'}).first();
+ await choice.getByRole('textbox').first().fill('Add a ten minute cleanup interval');
+ await choice.getByRole('textbox').last().fill('Reject meetings during cleanup');
+ await choice.getByRole('button').click();
+ assert.equal(await reader.getByLabel('Requested change').inputValue(),'Add a ten minute cleanup interval');
+ await reader.goto(origin+'/community/');
+ await click(reader,'Saved');await reader.locator('.social').getByText(name,{exact:true}).waitFor();
+ await click(reader,'Following');await reader.locator('.social').getByText(name,{exact:true}).waitFor();
+ await author.reload();await click(author,'My stories');
+ author.once('dialog',dialog=>dialog.accept());
+ await author.locator('.post-card').filter({hasText:name}).getByText('Delete story').click();
+ await author.locator('.post-card').filter({hasText:name}).waitFor({state:'hidden'});
+ console.log('Draft, cover upload, approval, mobile feed, star, save, follow, reuse and deletion passed.');
+}finally{await browser.close();await local?.close()}

@@ -99,6 +99,7 @@ export default function Dashboard({catalog,prepare,onOpen,navigate}){
      return <article className="arc-block" key={row.id}>
       <div className="arc-kicker">{meta.collection||'Personal'} / v{row.version} / {new Date(row.updatedAt).toLocaleString()}</div>
       <h3>{row.title}</h3><p>{resolved.template.name} / {row.draft.configuration}</p>
+      {!!tasks.length&&<progress aria-label={'Task progress for '+row.title} max={tasks.length} value={step}/>}
       <p>{step} of {tasks.length} tasks marked done {tasks[step]?' / Next: '+tasks[step].text:''}</p>
       <div className="arc-actions">
        {act('Open project',()=>onOpen(row.draft))}
