@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrantLedger</title>
+<style>
+*{box-sizing:border-box}body{--ink:#154a76;font:16px/1.55 system-ui;background:#f2f5fa;color:#16213a;margin:0}
+main{max-width:880px;margin:auto;padding:5vh 5vw}h1{letter-spacing:-.05em;font-size:clamp(2rem,7vw,4rem);margin:0;color:var(--ink)}
+article,form{background:white;border-radius:18px;padding:1.3rem;margin:1rem 0;border:1px solid #dce1ea;overflow-wrap:anywhere}
+article{border-left:5px solid var(--ink)}label{display:block;margin-bottom:.8rem}input,textarea,button{font:inherit;border:1px solid #adbbce;padding:.65rem;border-radius:9px}
+input:not([type=checkbox]),textarea{display:block;width:100%}button{cursor:pointer;background:var(--ink);color:white;border:0}button:disabled{opacity:.6}
+strong{font-size:1.2rem;display:block;color:var(--ink)}small{letter-spacing:.15em}
+</style>
+<main><small>LOCAL WORKSPACE</small><h1>GrantLedger</h1><p>Use fictional data. Record expenditures against the available grant balance in cents.</p>
+<form><label>Grant name<input name="label" required value="Lab equipment"></label><label>Budget in cents<input name="amount" type="number" value="50000" min="1" max="1000000000" required></label><button>Allocate grant</button></form><p role="status"></p><section></section></main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),msg=document.querySelector('[role=status]');
+let busy=false;
+function card(title,value,info,action,fn){
+ const row=document.createElement('article');
+ for(const [tag,text] of [['div',title],['strong',value],['p',info]]){
+  const el=document.createElement(tag);el.textContent=text;row.append(el)
+ }
+ if(action){const b=document.createElement('button');b.textContent=action;b.onclick=fn;row.append(b)}
+ list.append(row)
+}
+async function refresh(body){
+ if(busy)return;
+ busy=true;form.querySelector('button').disabled=true;
+ try{
+  const res=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!res.ok)throw Error(res.status===409?'Check the remaining budget.':'Check your entries and retry.');
+  const data=await res.json();
+  list.replaceChildren();
+  for(const r of data.funds)card(r.label,'Remaining '+r.balance+' cents','Allocated '+r.budget+' · Spent '+r.spent,'Record expense',()=>{
+ const label=prompt('Category','Supplies');if(!label)return;
+ const amount=Number(prompt('Amount in cents','12000'));if(!Number.isInteger(amount)||amount<=0){msg.textContent='Enter positive whole cents.';return}
+ refresh({label,amount,grant:r.id})
+ });
+ for(const e of data.expenses)card('Grant '+e.fund+' · '+e.label,e.amount+' cents',e.stamp);
+  if(!list.children.length)list.textContent='No records yet. Try the example above.';
+  if(body)msg.textContent='Saved locally.';
+ }catch(e){msg.textContent=e.message}
+ finally{busy=false;form.querySelector('button').disabled=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form));
+ try{refresh({label:f.label,amount:+f.amount})}catch{msg.textContent='Check your input format.'}
+};
+refresh();
+</script></html>

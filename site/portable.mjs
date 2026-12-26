@@ -5,7 +5,7 @@ import {privateProjectPath} from './project-import.mjs';
 const manifest='STARTER_BASELINE.json';
 export async function stampKit(kit,files){
   const hashes=Object.fromEntries(await Promise.all([...files].map(async ([path,text])=>[path,await sha256(text)])));
-  return new Map(files).set(manifest,JSON.stringify({version:1,kit:kit.id,release:'16.0',runtime:kit.runtime,hashes},null,2));
+  return new Map(files).set(manifest,JSON.stringify({version:1,kit:kit.id,release:'17.0',runtime:kit.runtime,hashes},null,2));
 }
 
 export async function inspectKit(files){
@@ -19,7 +19,7 @@ export async function inspectKit(files){
   const kit=kits.find(k=>k.id===(info?.kit??index?.kit));
   if(!kit)return null;
   const hashes=info?.hashes;
-  if(!info||info.version!==1||!['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0','15.0','16.0'].includes(info.release)||!hashes||typeof hashes!=='object'||
+  if(!info||info.version!==1||!['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0','15.0','16.0','17.0'].includes(info.release)||!hashes||typeof hashes!=='object'||
     !kit.files.every(p=>Object.hasOwn(hashes,p))||!Object.values(hashes).every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v)))
     return {kit,legacy:true};
   const changes=[];

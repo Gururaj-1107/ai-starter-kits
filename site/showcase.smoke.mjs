@@ -21,6 +21,8 @@ try{
  const author=await account('creator');
  await click(author,'Share your project');await click(author,'Create showcase');
  for(const [label,text] of Object.entries({'Public creator name':'Studio','Project title':name,Tagline:'Book meeting rooms',Category:'Office','Problem solved':'Booking conflicts','Project story':'Keep bookings local.',Features:'Meeting room booking'}))await field(author,label,text);
+ await field(author,'Release notes','Mobile layout refinements');
+ await field(author,'Compatible versions','Go 1.22');
  await click(author,'Save draft');await author.locator('.post-card').filter({hasText:name}).getByText('Edit story').click();
  await click(author,'Next · Technology');
  await author.locator('.social fieldset button').filter({hasText:'Go'}).first().click();
@@ -39,7 +41,13 @@ try{
  await card.getByText('View published version').waitFor();
  const reader=await account('user');
  await click(reader,name);
+ await reader.getByText('Release notes · Mobile layout refinements').waitFor();
+ await reader.getByText('Publication history').click();
+ await reader.getByText(/Revision .* approved/).first().waitFor();
  await click(reader,'Save privately');await reader.getByText('Unsave',{exact:true}).waitFor();
+ reader.once('dialog',d=>d.accept('Experiments'));
+ await click(reader,'Collection · Unsorted');
+ await reader.getByText('Collection · Experiments').waitFor();
  await click(reader,'Follow');await reader.getByText('Unfollow',{exact:true}).waitFor();
  await click(reader,'★ Star · 0');await reader.getByText('★ Unstar · 1').waitFor();
  assert.ok(await reader.locator('.social img').evaluate(img=>img.naturalWidth===800));

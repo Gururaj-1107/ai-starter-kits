@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebhookRelay</title>
+<style>
+*{box-sizing:border-box}body{--ink:#6634ac;font:16px/1.55 system-ui;background:#f2f5fa;color:#16213a;margin:0}
+main{max-width:880px;margin:auto;padding:5vh 5vw}h1{letter-spacing:-.05em;font-size:clamp(2rem,7vw,4rem);margin:0;color:var(--ink)}
+article,form{background:white;border-radius:18px;padding:1.3rem;margin:1rem 0;border:1px solid #dce1ea;overflow-wrap:anywhere}
+article{border-left:5px solid var(--ink)}label{display:block;margin-bottom:.8rem}input,textarea,button{font:inherit;border:1px solid #adbbce;padding:.65rem;border-radius:9px}
+input:not([type=checkbox]),textarea{display:block;width:100%}button{cursor:pointer;background:var(--ink);color:white;border:0}button:disabled{opacity:.6}
+strong{font-size:1.2rem;display:block;color:var(--ink)}small{letter-spacing:.15em}
+</style>
+<main><small>LOCAL WORKSPACE</small><h1>WebhookRelay</h1><p>Local simulation. Attempts run every three seconds after a failure. No requests leave this app.</p>
+<form><label>Event topic<input name="topic" value="order.created" required></label><label>JSON object<textarea name="payload" required>{"order":42}</textarea></label><label>Simulated failures<input type="number" name="fails" min="0" max="5" value="1" required></label><label>Max attempts<input type="number" name="limit" min="1" max="5" value="3" required></label><button>Send event</button></form><p role="status"></p><section></section></main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),msg=document.querySelector('[role=status]');
+let busy=false;
+function card(title,value,info,action,fn){
+ const row=document.createElement('article');
+ for(const [tag,text] of [['div',title],['strong',value],['p',info]]){
+  const el=document.createElement(tag);el.textContent=text;row.append(el)
+ }
+ if(action){const b=document.createElement('button');b.textContent=action;b.onclick=fn;row.append(b)}
+ list.append(row)
+}
+async function refresh(body){
+ if(busy)return;
+ busy=true;form.querySelector('button').disabled=true;
+ try{
+  const res=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!res.ok)throw Error(res.status===409?'Check the remaining budget.':'Check your entries and retry.');
+  const data=await res.json();
+  list.replaceChildren();
+  for(const r of data)card('#'+r.ID+' · '+r.Text,r.State,'Attempts '+r.Attempts+' / '+r.Limit+' · '+r.History,r.State==='Waiting'?null:'Replay',()=>refresh({ID:r.ID}));
+ if(data.some(r=>r.State==='Waiting'))setTimeout(()=>refresh(),1100);
+  if(!list.children.length)list.textContent='No records yet. Try the example above.';
+  if(body)msg.textContent='Saved locally.';
+ }catch(e){msg.textContent=e.message}
+ finally{busy=false;form.querySelector('button').disabled=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form));
+ try{refresh({Text:JSON.stringify({topic:f.topic,payload:JSON.parse(f.payload)}),Limit:+f.limit,Failures:+f.fails})}catch{msg.textContent='Check your input format.'}
+};
+refresh();
+</script></html>

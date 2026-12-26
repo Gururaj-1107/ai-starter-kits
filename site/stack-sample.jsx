@@ -63,6 +63,10 @@ function ChargeSample() {
 
 function WorkshopSample({id}){
  const [value,set]=useState(0);
+ if(id==='loglens')return <label>Peak latency<input type="range" min="0" max="1500" value={value} onChange={e=>set(+e.target.value)}/><output>p95 of 100, 180, {value} ms · {Math.max(180,value)} ms</output></label>;
+ if(id==='scholarflow')return <label>Score<input type="range" min="0" max="100" value={value} onChange={e=>set(+e.target.value)}/><output>{value>=80?'Eligible':'Below minimum'} · Minimum 80%</output></label>;
+ if(id==='webhookrelay')return <><output>{['Waiting','HTTP 503','HTTP 200'][value]}</output><button onClick={()=>set((value+1)%3)}>Simulate response</button></>;
+ if(id==='grantledger')return <><output>Available {50000-value} cents</output><button disabled={value+12000>50000} onClick={()=>set(value+12000)}>Spend 12000 cents</button></>;
  if(id==='stocksignal')return <label>Units in stock<input type="range" min="0" max="35" value={value} onChange={e=>set(+e.target.value)}/><output>Target 25 · Order {Math.max(0,25-value)}</output></label>;
  if(id==='invoiceflow')return <><output>Balance {3000-value} cents</output><button disabled={value===3000} onClick={()=>set(value+1000)}>Apply 1000 cents</button></>;
  if(id==='jobqueue')return <><output>{['Scheduled','Failed attempt','Retry succeeded'][value]}</output><button disabled={value===2} onClick={()=>set(value+1)}>Run attempt</button></>;
@@ -75,7 +79,7 @@ function WorkshopSample({id}){
 
 export function StackSample({id, source}) {
   const [version, reset] = useState(0);
-  const workshop=['wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
+  const workshop=['loglens','scholarflow','webhookrelay','grantledger','wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
   if (!workshop && id !== 'charge' && (id !== 'solar' || !source)) return null;
   return <details className="stack-sample">
     <summary>Try a sample</summary>

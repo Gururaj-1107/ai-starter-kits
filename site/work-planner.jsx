@@ -136,7 +136,7 @@ export function WorkPlanner({opened,verification}){
   share(false);edit(value);select(null);say('');if(mode==='Continue session')setMode('Fresh session');
  }
  return <>
-  <nav className="studio-links" aria-label="Continue project sections">{[['studio-overview','Overview'],['studio-architecture','Architecture'],['studio-changes','Changes'],['studio-recovery','Recovery'],['studio-verification','Verification'],['studio-task','Tasks'],['studio-handoff','AI handoff'],['studio-memory','History']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>{
+  <nav className="studio-links" aria-label="Continue project sections">{[['studio-overview','Overview'],['studio-architecture','Architecture'],['studio-changes','Changes'],['studio-recovery','Recovery'],['studio-verification','Verification'],['studio-task','Tasks'],['studio-handoff','AI handoff'],['studio-focused','Context'],['studio-usage','Usage'],['studio-memory','History']].map(([id,label])=><a key={id} href={'#'+id} onClick={()=>{
     const target=document.getElementById(id);
     if(target)target.closest('details')?.setAttribute('open','');
   }}>{label}</a>)}</nav>
@@ -193,6 +193,6 @@ export function WorkPlanner({opened,verification}){
   <p role="status">{message}</p>
  </details>
  <TaskReview previous={previous} keep={keep} opened={opened} current={current} reference={reference} select={selectRef} review={{...review,changes:changed}}/>
- <Checkpoints opened={{...opened,projectId}} verification={verification} current={current} onRestore={restore}/>
+ <Checkpoints changes={changed} opened={{...opened,projectId}} verification={verification} current={current} onRestore={restore}/>
  </>
 }

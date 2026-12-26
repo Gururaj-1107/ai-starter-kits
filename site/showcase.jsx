@@ -23,6 +23,8 @@ function Image({data:d,src}){
 function Story({d}){
  return <><h3>{d.title}</h3><p>{d.tagline}</p><StackMarks stack={stack(d)}/>
  {d.problem&&<><h4>Problem solved</h4><p>{d.problem}</p></>}<p>{d.description}</p>
+ {d.compatibility&&<p>Compatibility · {d.compatibility}</p>}
+ {d.release&&<p>Release notes · {d.release}</p>}
  {d.features&&<><h4>Features</h4><p>{d.features}</p></>}
  <div className="post-actions">{d.demo&&<a href={d.demo} target="_blank" rel="noopener noreferrer">Visit live demo ↗</a>}
  {d.source&&<a href={d.source} target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>}</div></>
@@ -79,7 +81,7 @@ function Composer({initial,busy,send,cancel}){
  const change=(key,value)=>{set({...d,[key]:value});agree(false)};
  const input=([key,label,max])=>{
   const Tag=max>500?'textarea':'input';
-  return <label key={key}>{label}<Tag maxLength={max} value={d[key]} onChange={e=>change(key,e.target.value)} /></label>
+  return <label key={key}>{label}<Tag maxLength={max} value={d[key]??''} onChange={e=>change(key,e.target.value)} /></label>
  };
  const save=action=>send(action,{id:initial?.id,version:initial?.version,data:d,cover,rights});
  const valid=[fields.every(([key])=>d[key].trim()),d.stack.length>0,
@@ -87,7 +89,7 @@ function Composer({initial,busy,send,cancel}){
  return <section className="post-editor">
  <small>Step {step+1} / 5</small><h3 tabIndex={-1} ref={heading}>{labels[step]}</h3>
  <fieldset disabled={busy||loading}>
- {step===0&&<>{fields.map(input)}<label>Project status<select value={d.stage} onChange={e=>change('stage',e.target.value)}>{['Prototype','Beta','Released'].map(s=><option key={s}>{s}</option>)}</select></label></>}
+ {step===0&&<>{fields.map(input)}{input(['release','Release notes (optional)',500])}{input(['compatibility','Compatible versions and checks run (optional)',300])}<label>Project status<select value={d.stage} onChange={e=>change('stage',e.target.value)}>{['Prototype','Beta','Released'].map(s=><option key={s}>{s}</option>)}</select></label></>}
  {step===1&&<><label>Search technology<input value={query} onChange={e=>search(e.target.value)}/></label><p>Choose up to 12 · {d.stack.length} selected</p>
  <div className="post-actions">{technologies.filter(s=>s.toLowerCase().includes(query.toLowerCase())).map(s=><button key={s} type="button" aria-pressed={d.stack.includes(s)} disabled={d.stack.length===12&&!d.stack.includes(s)}
  onClick={()=>change('stack',d.stack.includes(s)?d.stack.filter(x=>x!==s):[...d.stack,s])}><StackMarks stack={s}/></button>)}</div></>}
@@ -172,6 +174,10 @@ function PublicPost({row,user,send,busy,detail,catalog,start}){
  <div className="post-actions">
  {user?<>{!!row.mine&&<small>★ {row.stars} stars</small>}{!row.mine&&<button disabled={busy} aria-pressed={!!row.starred} onClick={()=>send('star',{id,active:!row.starred})}>★ {row.starred?'Unstar':'Star'} · {row.stars}</button>}
  <button disabled={busy} aria-pressed={!!row.saved} onClick={()=>send('save',{id,active:!row.saved})}>{row.saved?'Unsave':'Save privately'}</button>
+ {!!row.saved&&<button disabled={busy} onClick={()=>{
+  const collection=prompt('Private collection name, up to 40 characters. Leave blank to remove the label.',row.collection||'');
+  if(collection!==null)send('save',{id,active:true,collection});
+ }}>Collection · {row.collection||'Unsorted'}</button>}
  {!row.mine&&<button disabled={busy} aria-pressed={!!row.following} onClick={()=>send('follow',{id,active:!row.following})}>{row.following?'Unfollow':'Follow'}</button>}</>:
  <a href={routeHref('login')}>★ {row.stars} · Log in to interact</a>}
  <button onClick={share}>Share</button>
@@ -217,11 +223,11 @@ export default function Showcase({catalog,start,upload}){
   let active=true;
   fail(false);
   if(activity||solutions)return;
-  const query=new URLSearchParams({feed,page,...(!management&&options),...(post&&{post}),...(profile&&{profile})});
+  const query=new URLSearchParams({feed,page,...(!management&&Object.fromEntries(Object.entries(options).filter(([,v])=>v!==undefined))),...(post&&{post}),...(profile&&{profile})});
   api(endpoint+'?'+query).then(data=>{if(active)set(data)}).catch(()=>{if(active){fail(true);set(null)}});
   return ()=>{active=false};
  },[feed,page,options,revision,post,profile,management,activity,solutions]);
- function change(f){tab(f);go(0);set(null);refresh(v=>v+1);edit(null);toggle(false);say('')}
+ function change(f){filter({});tab(f);go(0);set(null);refresh(v=>v+1);edit(null);toggle(false);say('')}
  async function send(action,body){
   if(busy)return;
   lock(true);say('');
@@ -245,7 +251,16 @@ export default function Showcase({catalog,start,upload}){
  {editing&&<Composer initial={editing} cancel={()=>{if(confirm('Discard unsaved story changes?'))edit(null)}} {...{busy,send}}/>}
  {!post&&!profile&&!editing&&result&&<div className="post-actions">{Object.entries({discover:'Discover',trending:'Trending',latest:'Latest',...user&&{following:'Following',saved:'Saved',mine:'My stories'},...result?.reviewer&&{queue:'Review stories',flags:'Reports'}}).map(([id,name])=>
  <button key={id} disabled={busy} aria-pressed={id===feed} onClick={()=>change(id)}>{name}</button>)}</div>}
- {!post&&!management&&!editing&&!failed&&<form className="post-actions" onSubmit={e=>{e.preventDefault();go(0);filter(Object.fromEntries(new FormData(e.currentTarget)));set(null)}}>
+ {result?.stats&&feed==='mine'&&!editing&&<section className="insights">
+ <h3>Creator dashboard</h3><a href={link({profile:result.stats.handle})}>Public portfolio</a>
+ <p>{result.stats.published} published · {result.stats.stars} stars · {result.stats.followers} followers · {result.stats.questions} unanswered setup questions</p>
+ <small>Open a published project to respond. Updates go through review before replacing the live revision.</small></section>}
+ {feed==='saved'&&<label>Private collection<select value={options.collection||''} onChange={e=>{go(0);filter({...options,collection:e.target.value||undefined})}}><option value="">All collections</option>
+ {result?.collections?.map(c=><option key={c}>{c}</option>)}</select></label>}
+ {post&&!!result?.approvals?.length&&<details><summary>Publication history</summary>
+ <p>Maintainer approval records. Compatibility is reported by the creator.</p>
+ {result.approvals.map(a=><p key={a.stamp}>Revision {a.version} approved · {new Date(a.stamp).toLocaleString()}</p>)}</details>}
+ {!post&&!management&&!editing&&!failed&&<form className="post-actions" onSubmit={e=>{e.preventDefault();go(0);filter({...options,...Object.fromEntries(new FormData(e.currentTarget))});set(null)}}>
  <input aria-label="Search projects" placeholder="Search projects" name="q" maxLength={80} defaultValue={options.q}/>
  <select aria-label="Project technology" name="tech" defaultValue={options.tech}><option value="">All technologies</option>{technologies.map(t=><option key={t}>{t}</option>)}</select>
  <select aria-label="Project type" name="kind" defaultValue={options.kind}><option value="">All projects</option><option value="showcase">Showcases</option><option value="starter">Starters</option></select><button>Search</button></form>}

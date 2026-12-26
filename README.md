@@ -10,7 +10,9 @@ Open **Run & troubleshoot** on a starter or follow START_HERE.md in the ZIP. Use
 
 [Search setup answers and ask a question](docs/context/studio16-community.md) or [prepare a focused AI handoff](docs/context/studio16-ai-context.md). Community actions require a configured Worker. Guest ZIPs and local context tools work without an account.
 
-Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 126 starters, including [four new full-stack examples](docs/context/studio16-templates.md).
+[Token Insights](docs/context/studio17-usage.md) records self-reported sessions in this browser. Use [Continue Project](docs/context/studio17-lifecycle.md) to compare edits, prepare an agent-specific task and avoid sending previously supplied files twice.
+
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 130 starters, including [four new full-stack examples](docs/context/studio17-templates.md).
 
 Share a project story in Community with a cover, stack and demo or repository. A reviewer approves changes before publication. Use **Build something similar** to select ideas for your own starter. See [publishing and local testing](docs/context/studio15-publishing.md).
 
