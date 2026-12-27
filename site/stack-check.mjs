@@ -105,17 +105,23 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate','incidentdesk'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
-    if(kit.id==='rategate'){
+    if(kit.id==='rategate'||kit.id==='incidentdesk'){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
-        if(first)await page.getByText('Run burst',{exact:true}).click();
-        await page.getByText(kit.example,{exact:true}).waitFor();
+        if(first)await page.getByText(kit.id==='rategate'?'Run burst':'Open incident',{exact:true}).click();
+        if(kit.id==='incidentdesk'&&first){
+          await page.getByText(kit.example,{exact:true}).waitFor();
+          await page.getByText('Escalate',{exact:true}).click();
+          await page.getByText('checkout · Escalated',{exact:true}).waitFor();
+          await page.getByText('Resolve',{exact:true}).click();
+        }
+        await page.getByText(kit.id==='incidentdesk'?'checkout · Resolved':kit.example,{exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       });
       await page.close();return;
@@ -270,15 +276,30 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='fleetcare'){
+          run('python','-I','doctor.py');
+          for(const first of [true,false])await serve('java',['-jar','target/fleetcare-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            if(first)run('python','check.py',new URL(url).port);
+            await page.goto(url);
+            if(first){
+              await page.getByText('Schedule visit').click();
+              await page.getByText(kit.example,{exact:true}).waitFor();
+              await page.getByText('Complete service').first().click();
+            }
+            await page.getByText('Serviced VAN-04',{exact:true}).waitFor();
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          });
+          await page.close();return;
+        }
         if(kit.id==='assetpulse'){
           run('python','-I','doctor.py');
           for(const first of [true,false])await serve('java',['-jar','target/assetpulse-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
@@ -479,11 +500,11 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
-    if(['carbonscope','examseat'].includes(kit.id)){
+    if(['carbonscope','examseat','shiftpilot','dataclean'].includes(kit.id)){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
         await page.goto(url);
-        if(first)await page.getByText(kit.id==='carbonscope'?'Record consumption':'Assign seats',{exact:true}).click();
+        if(first)await page.getByText({carbonscope:'Record consumption',examseat:'Assign seats',shiftpilot:'Assign shift',dataclean:'Clean rows'}[kit.id],{exact:true}).click();
         await page.getByText(kit.example,{exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       });

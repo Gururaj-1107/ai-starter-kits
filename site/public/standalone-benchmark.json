@@ -484,6 +484,46 @@
       "reduction": 87
     },
     {
+      "id": "shiftpilot",
+      "scratch": 107,
+      "full": 1887,
+      "focused": 297,
+      "selected": 986,
+      "sections": 527,
+      "sectionReduction": 72,
+      "reduction": 84
+    },
+    {
+      "id": "dataclean",
+      "scratch": 119,
+      "full": 1754,
+      "focused": 306,
+      "selected": 983,
+      "sections": 659,
+      "sectionReduction": 62,
+      "reduction": 83
+    },
+    {
+      "id": "incidentdesk",
+      "scratch": 99,
+      "full": 2062,
+      "focused": 286,
+      "selected": 1202,
+      "sections": 697,
+      "sectionReduction": 66,
+      "reduction": 86
+    },
+    {
+      "id": "fleetcare",
+      "scratch": 120,
+      "full": 2491,
+      "focused": 334,
+      "selected": 1095,
+      "sections": 447,
+      "sectionReduction": 82,
+      "reduction": 87
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

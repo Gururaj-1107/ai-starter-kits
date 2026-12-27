@@ -126,7 +126,7 @@ export default function StarterPage({inspired,catalog,id,initialPreset,prepare,n
      </button>
    </div>
    {notice&&<p role="status">{notice}</p>}
-   <StarterSteps steps={[['starter-settings','Options'],['starter-sample','Example'],['starter-internals','Architecture']]}/>
+   <StarterSteps steps={[['starter-settings','Options'],...(demos[t.id]?[['starter-sample','Example']]:[]),['starter-internals','Architecture']]}/>
    <div className="configuration-intro" id="starter-settings">
      <div className="configuration-summary">
        <h1 id="starter-heading" tabIndex={-1}>{t.name}</h1>

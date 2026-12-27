@@ -1,4 +1,4 @@
-import {Assembly} from './assembly.jsx';
+
 import './lab.css';
 import {constrained} from './fit.mjs';
 const Requirements=lazy(()=>import('./requirements.jsx').then(m=>({default:m.Requirements})));
@@ -52,9 +52,10 @@ const Documentation=lazyView(()=>import('./documentation.tsx').then(m=>({default
 
 const catalog = createCatalog(rawCatalog);
 const featured = Array.from(featuredIds, id => catalog.templates.find(t => t.id === id && t.presentation))
-  .filter(Boolean).map(starter => ({ ...starter, preview: galleryPath(starter.id) }));
+  .filter(Boolean).map(starter => ({ ...starter, database:catalog.resolve(starter.defaultConfiguration).configuration.modules.database.split('@')[0], preview: galleryPath(starter.id) }));
 const defaultConfiguration = catalog.templates[0].defaultConfiguration;
 const configurationIds = new Set(catalog.templates.flatMap(({ configurations }) => configurations.map(({ id }) => id)));
+const Discovery=lazyView(()=>import('./discovery19.jsx'));
 const OpenProject = lazyView(() => import('./open-project.jsx'));
 const Community = lazyView(() => import('./community.jsx'));
 const BuildPage = lazyView(() => import('./build-page.jsx').then(({ BuildPage }) => ({ default: BuildPage })));
@@ -318,20 +319,24 @@ function App() {
     ));
   }
 
-  async function download() {
-    setBusy('download');
-    setError('');
-    setStatus('');
-    try {
-      const [files, { archiveProject, downloadArchive }, { stampProject }] = await Promise.all([
-        prepareProject(configuration.id, tasks), import('./archive.mjs'), import('./project-version.mjs'),
-      ]);
+  async function makeFiles(){
+      const files = await prepareProject(configuration.id, tasks);
       const {projectDocs}=await import('../catalog/project-docs.mjs');
       const verified = new Set([...deliveryStatus(tasks)].filter(([, state]) => state === 'verified').map(([id]) => id));
       const ready = projectDocs(files,resolved,tasks,{active:selectedPromptIndex,verified,name:projectName});
       const next = tasks.findIndex(task=>task.id===ready?.id);
       files.set(projectPlanPath,createProjectPlan(resolved,projectName,tasks,next,new Set(),verified));
       if (tasks.length) files.set(deliveryPath,JSON.stringify(createDelivery(configuration.id,tasks,ready?.id),null,2));
+      if(!files.has('FIRST_PROMPT.md'))files.set('FIRST_PROMPT.md',files.get('NEXT_TASK.md'));
+      if(!files.has('TASKS.md'))files.set('TASKS.md',files.get('IMPLEMENTATION_PLAN.md'));
+      return files;
+  }
+  async function download() {
+    setBusy('download');
+    setError('');
+    setStatus('');
+    try {
+      const [files,{archiveProject,downloadArchive},{stampProject}]=await Promise.all([makeFiles(),import('./archive.mjs'),import('./project-version.mjs')]);
       downloadArchive(archiveProject(await stampProject(files)), `${configuration.id}.zip`);
       setStatus('Download started. Open PROJECT.md in the ZIP, then follow README.md for startup checks.');
     } catch (error) {
@@ -402,33 +407,6 @@ function App() {
             setEstimate(null);
             setFileList(null);
           };
-  useEffect(()=>{
-    const query=matchMedia('(prefers-reduced-motion: reduce), (max-width: 740px)');
-    let dispose,stopped=false,observer;
-    function attach(){
-      const hero=document.querySelector('.landing-copy,.community-hero[data-gallery=true]');
-      if(!hero)return;
-      if(hero.querySelector('.lab-orbit,.lab-static'))return;
-      const el=document.createElement('canvas');
-      el.width=el.height=540;el.setAttribute('aria-hidden','true');el.className='lab-static';
-      hero.prepend(el);
-      if(!query.matches)import('./orbit.mjs').then(({orbit})=>{
-        if(stopped||!el.isConnected||query.matches)return;
-        dispose?.();dispose=orbit(el);
-        if(dispose)el.className='lab-orbit';
-      }).catch(()=>{});
-    }
-    function reset(){
-      dispose?.();dispose=null;
-      document.querySelectorAll('.lab-orbit,.lab-static').forEach(el=>el.remove());
-      attach();
-    }
-    if(['home','community'].includes(route.page)){
-      observer=new MutationObserver(attach);observer.observe(document.querySelector('.site-main'),{childList:true,subtree:true});
-      query.addEventListener('change',reset);attach();
-    }
-    return ()=>{stopped=true;observer?.disconnect();query.removeEventListener('change',reset);dispose?.();document.querySelectorAll('.lab-orbit,.lab-static').forEach(el=>el.remove())}
-  },[route.page]);
   const site = <div data-lab={route.page} className="site-shell"  hidden={Boolean(demo)}>
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
     <SiteHeader page={route.page} navigate={navigate} />
@@ -457,8 +435,14 @@ function App() {
       </div>}
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} count={catalog.templates.length+kitCount} onSelectFeatured={openBuild} navigate={navigate} />
-        <LandingOverview />
-        <Assembly navigate={navigate}/>
+        <Suspense fallback={<p>Loading project finder…</p>}><Discovery {...{catalog,navigate,brief,setBrief}} search={()=>{submitBrief(brief);go(routeHref('catalog'))}}/>
+        <LandingOverview /></Suspense>
+        <section className="finder19 results19">
+         <small className="open-label">PROMPT BENCHMARK</small>
+         <h2>How much context does one task need?</h2>
+         <p>In our standalone tests, a task prompt with file references used a median 86% fewer input tokens than sending all eligible code. Agent file reads, replies and retries are separate.</p>
+         <div className="home-links"><a href={siteHref('standalone-benchmark.json')}>Inspect benchmark data ↗</a><a href={routeHref('community')} onClick={navigate}>Explore community projects →</a><a href="https://github.com/Gururaj-1107/ai-starter-kits">Contribute on GitHub ↗</a></div>
+        </section>
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('dashboard'))} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">
@@ -508,7 +492,7 @@ function App() {
       {visited.has('build') && <div hidden={route.page !== 'build'}>
         <Suspense fallback={<p className="page-loading" role="status">Opening configuration…</p>}>
           <BuildPage navigate={navigate} revealSection={revealSection}
-            project={{ resolved, activeRequirements, eligible: matchResult.eligible.some(row=>row.configuration.id===selection), features:catalog.features,
+            project={{ makeFiles, selectedPromptIndex, resolved, activeRequirements, eligible: matchResult.eligible.some(row=>row.configuration.id===selection), features:catalog.features,
               liveDemo: true, projectName, busy, status, error, linkStatus, fileList }}
             editor={{ tasks, pendingEdits: Boolean(editingTask !== null || taskText.trim() || taskChecks.trim()), needsReview, canPrefillTask, walkthrough }}
             actions={{ select: openBuild, copyConfiguration, setProjectName, compatible, download, setFileList, setBusy, setError, prepareProject, prefillTask, setWalkthrough }} />

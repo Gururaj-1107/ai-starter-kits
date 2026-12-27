@@ -1,4 +1,5 @@
-import {StarterSteps} from './assembly.jsx';
+import {Flow,hasFlow} from './flow19.jsx';
+import Review from './review19.jsx';
 import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import FirstRun from './first-run.jsx';
@@ -79,7 +80,6 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
   }
   return <section className="configure starter-overview" aria-labelledby="starter-heading" onChange={()=>{say('');setCopy({});}}>
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}><span aria-hidden="true">← </span>All starters</a>
-    <StarterSteps steps={[['starter-technology','Technology'],['kit-options','Customize'],['kit-run','Setup'],['kit-prompt','AI handoff']]}/>
     <div className="configuration-intro">
       <div className="configuration-summary">
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>
@@ -102,7 +102,12 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
         {kit.example && !kit.preview ? <div className="kit-example"><strong>Example result</strong><code>{kit.example}</code><p>{kit.sample}</p></div> : <ScreenshotPreview template={{id:kit.id, name:kit.name, presentation}}/>}
       </figure>
     </div>
-    <Journey standalone name={kit.name} summary={kit.runtime}/>
+    <Journey trial={hasFlow(kit.id)} standalone name={kit.name} summary={kit.runtime}/>
+    <Flow id={kit.id} apply={({text,checks})=>{
+      if(custom.some(Boolean)&&!confirm('Replace your current custom task?'))return;
+      select(null);selectTask(kit.tasks.length);setCustom([text,checks[0]]);
+      const panel=document.querySelector('#kit-options details');panel.open=true;panel.scrollIntoView({block:'center'});
+    }}/>
     <section id="kit-options"  className="configuration-steps kit-steps">
       <div className="configuration-controls">
         <h3>Download project</h3>
@@ -130,7 +135,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
           <p>{files.size} files · {kit.stack} · {kit.storage}</p>
           <p>Included · {kit.description}</p><p>Still to build · {task[0]}</p><p>Check · {task[1]}</p>
         </details>}
-        <div className="action-row download-actions">
+        <div id="export19" className="action-row download-actions">
           <button className="primary download" disabled={!files} onClick={download}>Download project ZIP</button>
         </div>
         <p role="status">{notice}</p>
@@ -160,6 +165,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
       </details>
       <div className="starter-prompt">
         <h3 id="kit-prompt">Starter prompt</h3>
+          <Review make={()=>files} blocked={!files} key={JSON.stringify([name,objective,task,!!files])} summary={kit.stack+' · '+kit.storage}/>
         <details onToggle={loadEstimate}>
           <summary>Compare estimated input tokens</summary>
           {estimate?<><p>Example for “{kit.tasks[0][0]}” using o200k_base. These are input sizes for the default example. Total agent usage depends on what the agent reads and generates.</p>

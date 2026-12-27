@@ -1,3 +1,5 @@
+import {Flow,hasFlow} from './flow19.jsx';
+import Review from './review19.jsx';
 import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide} from './journey.jsx';
 import { CopyPrompt } from './copy-prompt.jsx';
@@ -10,11 +12,9 @@ import { projectSetup } from './project-setup.mjs';
 import { SetupPanel, SetupHelp } from './setup-panel.jsx';
 import { ScreenshotPreview } from './screenshot-preview.jsx';
 import { BriefReview } from './brief-review.jsx';
-import { projectPlanPath } from './project-plan.mjs';
 import { routeHref } from './routes.mjs';
 import { QualityBadge } from './quality-score';
 import { starterQuality } from './template-quality.mjs';
-import { deliveryPath } from './delivery-plan.mjs';
 
 const DecisionWalkthrough = lazy(() => import('./decision-walkthrough.jsx'));
 const walkthroughStarters = new Set(['study-planner', 'classroom-quiz', 'publishing-desk']);
@@ -127,7 +127,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         requestAnimationFrame(() => document.getElementById('try-walkthrough')?.focus());
       }} useStarter={() => { setWalkthrough(null); revealSection('customize-heading'); }} />
     </Suspense>}
-    <Journey name={template.name} summary={configuration.id}/>
+    <Journey trial={hasFlow(template.id)} name={template.name} summary={configuration.id}/>
+    <Flow key={template.id} id={template.id} apply={prefillTask} disabled={!canPrefillTask}/>
       <details className="module-map">
         <summary>See how your stack connects</summary>
         <div className="module-flow" key={configuration.id}>
@@ -191,7 +192,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             {' / '}{configuration.modules.auth.startsWith('no-auth@') ? 'No sign-in' : moduleName(configuration.modules.auth)}
             {tasks.length > 0 && ' / '+tasks.length+' task'+(tasks.length===1?'':'s')}</span>
         </div>
-        <div className="action-row download-actions">
+        <Review key={JSON.stringify([configuration.id,projectName,tasks,project.selectedPromptIndex])} make={project.makeFiles} blocked={needsReview||pendingEdits} summary={configuration.id+' · '+tasks.length+' custom tasks · '+modules.map(m=>moduleName(configuration.modules[m.slot])).join(' / ')}/>
+        <div id="export19" className="action-row download-actions">
           <button className="primary download" type="button" onClick={download} disabled={busy || needsReview}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
@@ -203,8 +205,8 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
             setBusy('files');
             setError('');
             try {
-              const files = await prepareProject(configuration.id, tasks);
-              setFileList([...files.keys(), projectPlanPath, ...(tasks.length ? [deliveryPath] : [])]);
+              const files = await project.makeFiles();
+              setFileList([...files.keys()]);
             }
             catch (error) { setError(error instanceof Error ? error.message : 'Unable to preview files.'); }
             finally { setBusy(null); }
