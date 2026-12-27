@@ -93,7 +93,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
    setTask(delivery?active?.text??'':checklist?.next??'');
    setChecks(delivery?active?.checks.join('\n')??'':checklist?.checkedTask===checklist?.next?checklist?.checks.join('\n')??'':'');
    draft.current=null;setRoot(restoreRoot);setSession(id);setOpened({...next,workspace:meta});
-   connect(handle??null);stage(null);pick(null);setError('');
+   connect(handle??null);stage(null);pick(null);setError(next.warning??'');
   }
   async function preview(next,id,refresh,handle){
    const saved=refresh?draft.current:selected;
@@ -152,10 +152,10 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
         const checklist = readProjectPlan(files.get(projectPlanPath));
-        let delivery = null;
+        let delivery = null, warning='';
         if (known && files.has(deliveryPath)) {
           try { delivery = readDelivery(files.get(deliveryPath), project.configuration); }
-          catch (cause) { setError(cause.message); }
+          catch (cause) { warning=cause.message; }
         }
         const states = deliveryStatus(delivery?.tasks ?? []);
         const active = delivery?.tasks.find(({ id }) => id === delivery.selected && states.get(id) === 'ready')
@@ -172,7 +172,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
         const touched=delivery?.tasks.filter(t=>taskAreas(project.configuration).some(a=>
           a.id===t.area&&[...a.sources,...a.tests].some(p=>changed.has(p))))??[];
         if(id!==request.current)return;
-        await preview({ ...reviewed,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped },id,refresh,handle);
+        await preview({ ...reviewed,warning,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped },id,refresh,handle);
       }
     } catch (error) {
       if (id === request.current) setError(error instanceof Error ? error.message : 'Unable to open the ZIP.');
@@ -246,7 +246,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
     {error && <p role="alert">{error}</p>}
     {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
-    {opened && !opened.demo && !opened.standalone?.changes && !root && <div>
+    {opened && !opened.demo && !opened.standalone?.changes && !root && <div key={session} hidden={loading}>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>
