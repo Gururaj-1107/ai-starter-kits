@@ -22,15 +22,15 @@ function validCover(s){
  }catch{return false}
 }
 const details=z.strictObject({
- release:text(500).optional(),compatibility:text(300).optional(),name:text(50),title:text(90).min(1),tagline:text(140),description:text(2000),problem:text(600),
+ limitations:text(400).optional(),difficulty:z.enum(['Basic','Intermediate','Advanced']).optional(),release:text(500).optional(),compatibility:text(300).optional(),name:text(50),title:text(90).min(1),tagline:text(140),description:text(2000),problem:text(600),
  domain:text(50),stage:z.enum(['Prototype','Beta','Released']),features:text(1000),
  stack:z.array(z.enum(technologies)).max(12),demo:link,source:text(180).refine(v=>!v||!v.split('/').some(t=>t==='.'||t==='..')).regex(/^(?:https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?)?$/)
 });
 const input=z.strictObject({
- action:z.enum(['draft','submit','approve','reject','changes','suspend','restore','unpublish','withdraw','delete','star','save','follow','report','resolve']),
+ action:z.enum(['verifyWorkflow','draft','submit','approve','reject','changes','suspend','restore','unpublish','withdraw','delete','star','save','follow','report','resolve']),
  id:text(90).optional(),version:z.number().int().positive().optional(),data:details.optional(),
  cover:z.string().max(131072).refine(validCover).optional(),rights:z.boolean().optional(),
- collection:text(40).optional(),active:z.boolean().optional(),note:text(500).optional()
+ outcome:z.enum(['passed','failed']).optional(),collection:text(40).optional(),active:z.boolean().optional(),note:text(500).optional()
 });
 const visible=`(f.kind='showcase' OR (f.kind='archive' AND ?=1 AND (?=0 OR NOT EXISTS (
  SELECT 1 FROM repo_entries r WHERE r.status='published' AND
@@ -50,7 +50,7 @@ export async function showcase(request,env,user,demo){
    const where=view==='mine'?'p.owner=?':"(p.state='pending' OR p.live IS NOT NULL OR p.suspended=1)";
    const page=Math.max(0,Math.min(10000,parseInt(params.get('page'))||0));
    const {results}=await db(`SELECT p.id,p.version,p.state,p.live,p.note,p.suspended,p.owner=? AS mine,
-    v.data,v.cover FROM studio_posts p JOIN studio_versions v ON v.post=p.id AND v.version=p.version
+    v.data,v.cover,(SELECT data FROM studio_versions WHERE post=p.id AND version=p.live) AS prior FROM studio_posts p JOIN studio_versions v ON v.post=p.id AND v.version=p.version
     WHERE ${where} ORDER BY (p.state='pending') DESC,p.updated DESC,p.id LIMIT 7 OFFSET ?`,actor,...(view==='mine'?[actor]:[]),page*6).all();
    const stats=view==='mine'?await db(`SELECT p.handle,
     (SELECT count(*) FROM studio_activity WHERE target=p.handle AND kind='follow') followers,
@@ -96,7 +96,9 @@ export async function showcase(request,env,user,demo){
    ORDER BY ${order}f.stamp DESC,f.id LIMIT 13 OFFSET ?`,actor,Date.now()-604800000,actor,actor,actor,actor,...values,page*12).all();
   const collections=view==='saved'?(await db("SELECT DISTINCT collection FROM studio_activity WHERE actor=? AND kind='save' AND collection<>'' ORDER BY collection",actor).all()).results.map(r=>r.collection):[];
   const approvals=id&&results[0]?.kind==='showcase'?(await db("SELECT version,stamp FROM studio_history WHERE post=? AND decision='approve' AND version<=? ORDER BY stamp DESC LIMIT 12",id,results[0].revision).all()).results:[];
-  return json({collections,approvals,reviewer,canPost,more:results.length>12,rows:results.slice(0,12).map(({trend,...r})=>({...r,data:JSON.parse(r.data)}))});
+  const evidence=id&&results[0]?.kind==='showcase'?await db("SELECT environment,outcome,stamp FROM studio_checks WHERE post=? AND revision=?",id,results[0].revision).first():null;
+  const unresolved=id&&results.length?(await db("SELECT COUNT(*) AS n FROM discussions WHERE target=? AND support IS NOT NULL AND hidden=0 AND accepted IS NULL",id).first()).n:0;
+  return json({collections,approvals,evidence,unresolved,reviewer,canPost,more:results.length>12,rows:results.slice(0,12).map(({trend,...r})=>({...r,data:JSON.parse(r.data)}))});
  }
  if(request.method!=='POST'||request.headers.get('Origin')!==url.origin)return error('Invalid request.',403);
  if(!signed)return error('Sign in first.',401);
@@ -133,6 +135,12 @@ export async function showcase(request,env,user,demo){
  if(id&&!current)return error('Post unavailable.',404);
  if(current&&version!==current.version)return stale();
  const own=current?.owner===actor;
+ if(action==='verifyWorkflow'){
+  if(!reviewer||own||!current||current.suspended||current.live!==version)return error('Choose another creator’s current published version.',403);
+  if(!body.outcome||!note||note.length>120)return error('Enter a public test environment and outcome.');
+  await db('INSERT OR REPLACE INTO studio_checks SELECT id,live,?,?,?,? FROM studio_posts WHERE id=? AND live=? AND suspended=0',actor,body.outcome,note,now,id,version).run();
+  return json({ok:true});
+ }
  if(action==='draft'||action==='submit'){
   if(!canPost||current&&(!own||current.suspended||current.state==='pending'))return error('Cannot edit this post.',403);
   if(!data)return error('Enter project details.');

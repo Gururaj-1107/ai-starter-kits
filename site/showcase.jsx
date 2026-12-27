@@ -20,9 +20,17 @@ function Image({data:d,src}){
  return src&&!failed?<img className="post-cover" alt={d.title+' project preview'} src={src} loading="lazy" referrerPolicy="no-referrer" onError={()=>set(true)}/>:
  <div className="post-cover generated"><small>{d.domain||'Starter Kits'}</small><strong>{d.title||'Your project'}</strong><StackMarks compact stack={stack(d)||'Prototype'}/></div>
 }
+function Revisions({prior,data}){
+ if(!prior)return null;
+ const old=JSON.parse(prior);
+ return <details><summary>Compare with published version</summary>{Object.keys(data).filter(k=>JSON.stringify(data[k])!==JSON.stringify(old[k])).map(k=>
+  <p key={k}>{k} · {String(old[k]||'Empty')} → {String(data[k]||'Empty')}</p>)}</details>
+}
 function Story({d}){
  return <><h3>{d.title}</h3><p>{d.tagline}</p><StackMarks stack={stack(d)}/>
  {d.problem&&<><h4>Problem solved</h4><p>{d.problem}</p></>}<p>{d.description}</p>
+ {d.difficulty&&<p>Setup difficulty · {d.difficulty}</p>}
+ {d.limitations&&<p>Known limitations · {d.limitations}</p>}
  {d.compatibility&&<p>Compatibility · {d.compatibility}</p>}
  {d.release&&<p>Release notes · {d.release}</p>}
  {d.features&&<><h4>Features</h4><p>{d.features}</p></>}
@@ -89,7 +97,9 @@ function Composer({initial,busy,send,cancel}){
  return <section className="post-editor">
  <small>Step {step+1} / 5</small><h3 tabIndex={-1} ref={heading}>{labels[step]}</h3>
  <fieldset disabled={busy||loading}>
- {step===0&&<>{fields.map(input)}{input(['release','Release notes (optional)',500])}{input(['compatibility','Compatible versions and checks run (optional)',300])}<label>Project status<select value={d.stage} onChange={e=>change('stage',e.target.value)}>{['Prototype','Beta','Released'].map(s=><option key={s}>{s}</option>)}</select></label></>}
+ {step===0&&<><Revisions prior={initial?.prior} data={d}/>{fields.map(input)}
+ {input(['limitations','Known limitations (optional)',400])}
+ <label>Setup difficulty<select value={d.difficulty??''} onChange={e=>change('difficulty',e.target.value||undefined)}><option value="">Unspecified</option>{['Basic','Intermediate','Advanced'].map(x=><option key={x}>{x}</option>)}</select></label>{input(['release','Release notes (optional)',500])}{input(['compatibility','Compatible versions and checks run (optional)',300])}<label>Project status<select value={d.stage} onChange={e=>change('stage',e.target.value)}>{['Prototype','Beta','Released'].map(s=><option key={s}>{s}</option>)}</select></label></>}
  {step===1&&<><label>Search technology<input value={query} onChange={e=>search(e.target.value)}/></label><p>Choose up to 12 · {d.stack.length} selected</p>
  <div className="post-actions">{technologies.filter(s=>s.toLowerCase().includes(query.toLowerCase())).map(s=><button key={s} type="button" aria-pressed={d.stack.includes(s)} disabled={d.stack.length===12&&!d.stack.includes(s)}
  onClick={()=>change('stack',d.stack.includes(s)?d.stack.filter(x=>x!==s):[...d.stack,s])}><StackMarks stack={s}/></button>)}</div></>}
@@ -202,7 +212,10 @@ function Managed({row,queue,edit,busy,send}){
  return <article className="post-card"><div className="post-body">
  <small>Revision {version} · {state} {suspended?'· suspended':''}</small>
  <Image key={row.version} data={row.data} src={row.cover&&'data:image/webp;base64,'+row.cover}/>
- <Story d={row.data}/>{row.note&&<p>Last decision · {row.note}</p>}
+ <Story d={row.data}/><Revisions prior={row.prior} data={row.data}/>
+ {queue&&!row.mine&&live===version&&!suspended&&<details><summary>Record independent workflow test</summary>
+ <p>Use the review note below for public OS, runtime and test name only. No private logs.</p>
+ {['passed','failed'].map(outcome=><button key={outcome} disabled={busy||!note.trim()||note.length>120} onClick={()=>send('verifyWorkflow',{id,version,outcome,note})}>Workflow {outcome}</button>)}</details>}{row.note&&<p>Last decision · {row.note}</p>}
  {live&&!suspended&&<a href={link({post:id})}>View published version</a>}
  {queue&&!row.mine&&<label>Review note<textarea value={note} maxLength={500} onChange={e=>set(e.target.value)}/></label>}
  <div className="post-actions">{queue?row.mine?'A different reviewer must decide.':<>
@@ -257,6 +270,7 @@ export default function Showcase({catalog,start,upload}){
  <small>Open a published project to respond. Updates go through review before replacing the live revision.</small></section>}
  {feed==='saved'&&<label>Private collection<select value={options.collection||''} onChange={e=>{go(0);filter({...options,collection:e.target.value||undefined})}}><option value="">All collections</option>
  {result?.collections?.map(c=><option key={c}>{c}</option>)}</select></label>}
+ {post&&result?.rows.length>0&&<p>Unresolved setup questions · {result.unresolved} · {result.evidence?'Workflow '+result.evidence.outcome+' · '+result.evidence.environment+' · '+new Date(result.evidence.stamp).toLocaleDateString():'No independent showcase check recorded'} · <a href={link({solutions:1})}>Find solutions</a></p>}
  {post&&!!result?.approvals?.length&&<details><summary>Publication history</summary>
  <p>Maintainer approval records. Compatibility is reported by the creator.</p>
  {result.approvals.map(a=><p key={a.stamp}>Revision {a.version} approved · {new Date(a.stamp).toLocaleString()}</p>)}</details>}

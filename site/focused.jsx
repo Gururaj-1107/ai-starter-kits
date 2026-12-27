@@ -3,8 +3,11 @@ import React,{useMemo,useState} from 'react';
 import {inventory,identity} from './task-review.mjs';
 import {modes,focused,agents} from './focused.mjs';
 import {archiveProject,downloadArchive} from './archive.mjs';
-export default function Focused({files,initial,current,opened,changes}){
- const [agent,choose]=useState('Generic'),[reference,resume]=useState(null);
+export default function Focused({prepared,preferences,configure,files,initial,current,opened,changes}){
+ const {agent,limit}=preferences;
+ const choose=agent=>configure({...preferences,agent}),budget=limit=>configure({...preferences,limit});
+ const [sections,toggle]=useState(false);
+ const [reference,resume]=useState(null);
  const project=identity(opened),root=opened.root??'';
  async function read(file){
   resume(null);if(!file)return;
@@ -16,11 +19,11 @@ export default function Focused({files,initial,current,opened,changes}){
    if(confirm('Confirm this is the same project and agent conversation, and you supplied the previous packet.'))resume({...r,hashes});
   }catch{say('Choose SELECTION.json for this starter, folder and agent. All files remain eligible.')}
  }
- const [mode,set]=useState('Add feature'),[task,edit]=useState(initial),[limit,budget]=useState(4000),[manual,select]=useState(null);
+ const [mode,set]=useState(prepared?.mode??'Add feature'),[task,edit]=useState(prepared?.text??initial),[manual,select]=useState(null);
  const [solution,note]=useState(''),[msg,say]=useState('');
  const result=useMemo(()=>{
-  try{return focused(files,mode,task,limit,manual,solution,{agent,current,reference,changes})}catch(e){return {error:e.message}}
- },[files,mode,task,limit,manual,solution,agent,current,reference,changes]);
+  try{return focused(files,mode,task,limit,manual,solution,{agent,current,reference,changes,sections})}catch(e){return {error:e.message}}
+ },[files,mode,task,limit,manual,solution,agent,current,reference,changes,sections]);
  return <div className="focus-tool">
  <label>Coding agent<select value={agent} onChange={e=>{choose(e.target.value);resume(null)}}>{Object.keys(agents).map(k=><option key={k}>{k}</option>)}</select></label>
  <label>Continue from SELECTION.json<input type="file" accept=".json" onChange={e=>{read(e.target.files[0]);e.target.value=''}}/></label>
@@ -31,6 +34,9 @@ export default function Focused({files,initial,current,opened,changes}){
  <label>Optional accepted solution<textarea maxLength={3200} value={solution} onChange={e=>note(e.target.value)}/></label>
  <label>Task context token limit<select value={limit} onChange={e=>budget(+e.target.value)}>{[1000,2000,4000,8000,16000].map(n=><option key={n}>{({1000:'Compact',4000:'Balanced',8000:'Detailed'})[n]} {n}</option>)}</select></label>
  {result.error?<p>{result.error}</p>:<>
+ <label><input type="checkbox" checked={sections} onChange={e=>toggle(e.target.checked)}/> Use relevant sections only</label>
+ <meter min="0" max={limit} value={Math.min(limit,result.count)} aria-label="Context budget used"/>
+ <p>{result.count} / {limit} tokens · Whole file selection {result.whole} · Relevant sections {result.parts}</p>
  <p>Estimated prompt input · {result.count} tokens · All eligible source {result.full??'unavailable'} · Agent totals vary.</p>
  {result.skipped.length>0&&<p>Already supplied · {result.skipped.join(', ')}</p>}
  {result.repeated.length>0&&<p>Identical file contents · {result.repeated.join(', ')}. Review before removing duplicates.</p>}
@@ -43,6 +49,6 @@ export default function Focused({files,initial,current,opened,changes}){
  <details><summary>Review exact prompt and files</summary><pre>{result.packet}</pre></details>
  {result.count>limit?<p>Shorten the instructions or raise the budget.</p>:<>
  <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(result.packet);say('Copied')}catch{say('Select the preview text to copy it.')}}}>Copy focused context</button>
- <button type="button" disabled={!current} onClick={()=>downloadArchive(archiveProject(new Map([['PROMPT.txt',result.packet],['SELECTION.json',JSON.stringify({version:1,agent,project,root,hashes:current,included:[...result.included,...result.skipped],mode,paths:result.included,tokens:result.count})]])),'task-context.zip')}>Download task bundle</button></>}
+ <button type="button" disabled={!current} onClick={()=>downloadArchive(archiveProject(new Map([['PROMPT.txt',result.packet],['SELECTION.json',JSON.stringify({version:1,agent,project,root,hashes:current,included:[...(sections?[]:result.included),...result.skipped],mode,paths:result.included,tokens:result.count})]])),'task-context.zip')}>Download task bundle</button></>}
  </>}<p role="status">{msg}</p></div>
 }

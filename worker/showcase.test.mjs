@@ -45,6 +45,9 @@ test('review snapshots, isolated saves, public feed and moderation',async t=>{
    {DB,SHOWCASE_ENABLED:'true',COMMUNITY_REVIEWER_IDS:'admin'},who?{id:who,emailVerified:true}:null,false,new Set());
   const payload=await r.json();assert.equal(r.status,status,JSON.stringify(payload));return payload;
  }
+ await call('author','verifyWorkflow',{...row,note:'Windows',outcome:'passed'},403);
+ await call('admin','verifyWorkflow',{...row,note:'Windows',outcome:'passed'});
+ assert.equal((await call('','?post='+row.id)).evidence.outcome,'passed');
  const support={configuration:'local',platform:'Linux',runtime:'Go',category:'Setup',expected:'Start',actual:'Failed',steps:'Run',files:'main.go',report:''};
  const {thread}=await talk('member',{action:'create',body:'Help',support});
  const author=(await talk('author')).me;

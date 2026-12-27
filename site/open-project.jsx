@@ -9,7 +9,9 @@ import {ContinueKit} from './portable-review.jsx';
 import {inspectKit} from './portable.mjs';
 import FeatureUpgrade from './feature-upgrade.jsx';
 import {demoOld,demoNew} from './recovery.mjs';
-import {snapshot} from './task-review.mjs';
+import {directoryFiles,localWorkspace,workspace,resume} from './workspace18.mjs';
+import {usageStore,mergeRuns,key as runKey} from './usage-history.mjs';
+import {snapshot,compare,identity} from './task-review.mjs';
 import LogReview from './log-review.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { siteHref,routeHref } from './routes.mjs';
@@ -62,6 +64,45 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
   const [pendingChoice, setPendingChoice] = useState('');
   const request = useRef(0);
   const heading = useRef(null);
+  const draft=useRef(null),[pending,stage]=useState(null),[directory,connect]=useState(null);
+  const [recent,list]=useState([]),[selected,pick]=useState(null);
+  useEffect(()=>{
+    const load=()=>localWorkspace().then(list).catch(()=>{});
+    load();window.addEventListener('studio-saved',load);
+    return ()=>window.removeEventListener('studio-saved',load);
+  },[]);
+  async function folder(){
+    try{
+      const handle=directory??await window.showDirectoryPicker({mode:'read'});
+      await open(await directoryFiles(handle),true,!!opened,handle);
+    }catch(e){if(e.name!=='AbortError')setError('Folder unavailable. Reselect the project folder or ZIP.')}
+  }
+  async function apply(next,id,meta,handle){
+   if(id!==request.current)return;
+   const restoreRoot=meta?.root??'';
+   if(meta?.runs.length){
+    await usageStore(old=>{
+     const saved=new Map(old.map(r=>[runKey(r),r]));
+     for(const r of meta.runs)if(saved.has(runKey(r))&&JSON.stringify(saved.get(runKey(r)))!==JSON.stringify(r))throw Error('Conflicting session IDs. Review usage before importing.');
+     return mergeRuns(old,meta.runs.filter(r=>!saved.has(runKey(r))));
+    });
+   }
+   if(id!==request.current)return;
+   const {active,delivery,checklist}=next;
+   setChoices(new Map());setPendingChoice(checklist?.next??'');
+   setTask(delivery?active?.text??'':checklist?.next??'');
+   setChecks(delivery?active?.checks.join('\n')??'':checklist?.checkedTask===checklist?.next?checklist?.checks.join('\n')??'':'');
+   draft.current=null;setRoot(restoreRoot);setSession(id);setOpened({...next,workspace:meta});
+   connect(handle??null);stage(null);pick(null);setError(next.warning??'');
+  }
+  async function preview(next,id,refresh,handle){
+   const saved=refresh?draft.current:selected;
+   if(!saved&&!refresh)return apply(next,id,null,handle);
+   if(!saved||identity(next)!==saved.key||saved.root&&!roots(next.files).includes(saved.root))throw Error('Choose the matching starter and application folder. Your current project is unchanged.');
+   const hashes=await snapshot(scope(next.files,saved.root));
+   const delta=compare(saved.hashes,hashes);
+   if(id===request.current)stage({next,id,delta,saved,hashes,handle,refresh});
+  }
   useEffect(() => { heading.current?.focus(); }, []);
 
   useEffect(()=>{
@@ -73,19 +114,17 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
   },[opened]);
 
   async function demo(){
+    stage(null);pick(null);connect(null);
     const id=++request.current;
     const hashes=await snapshot(demoOld);
     if(id!==request.current)return;
     setSession(id);setLoading(false);setError('');setRoot('');
     setOpened({demo:true,title:'Dashboard review',files:demoNew,skipped:[],demoRef:{version:2,projectId:crypto.randomUUID(),key:'external',root:'',hashes,paths:['src/dashboard.js'],included:[],task:'Update the dashboard title',acceptance:'Only the owner can edit.'}});
   }
-  async function open(input, folder = false) {
+  async function open(input, folder = false,refresh=false,handle=null) {
     if (!input || (folder && !input.length)) return;
     const id = ++request.current;
-    setOpened(null);setRoot('');setChecks('');
-    setChoices(new Map());
-    setTask('');
-    setPendingChoice('');
+    stage(null);
     setError('');
     setLoading(true);
     try {
@@ -96,8 +135,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       const standalone=await inspectKit(files);
       if(id!==request.current)return;
       if(standalone&&!standalone.legacy){
-        setSession(id);
-        setOpened({standalone,files,title,skipped});
+        await preview({standalone,files,title,skipped},id,refresh,handle);
         return;
       }
       let project = null;
@@ -114,18 +152,14 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
         ? compareUpgrade(reviewed, current) : [];
       if (id === request.current) {
         const checklist = readProjectPlan(files.get(projectPlanPath));
-        let delivery = null;
+        let delivery = null, warning='';
         if (known && files.has(deliveryPath)) {
           try { delivery = readDelivery(files.get(deliveryPath), project.configuration); }
-          catch (cause) { setError(cause.message); }
+          catch (cause) { warning=cause.message; }
         }
         const states = deliveryStatus(delivery?.tasks ?? []);
         const active = delivery?.tasks.find(({ id }) => id === delivery.selected && states.get(id) === 'ready')
           ?? delivery?.tasks.find(({ id }) => states.get(id) === 'ready');
-        setPendingChoice(checklist?.next ?? '');
-        setTask(delivery ? active?.text ?? '' : checklist?.next ?? '');
-        setChecks(delivery ? active?.checks.join('\n') ?? '' : checklist?.checkedTask === checklist?.next ? checklist?.checks.join('\n') ?? '' : '');
-        setSession(id);
         let blueprint=null;
         if(known&&files.has('BLUEPRINT.json')){
           try{
@@ -138,7 +172,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
         const touched=delivery?.tasks.filter(t=>taskAreas(project.configuration).some(a=>
           a.id===t.area&&[...a.sources,...a.tests].some(p=>changed.has(p))))??[];
         if(id!==request.current)return;
-        setOpened({ ...reviewed,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped });
+        await preview({ ...reviewed,warning,standalone,blueprint,touched,active, files, current, upgrades, checklist, delivery, known, title, skipped },id,refresh,handle);
       }
     } catch (error) {
       if (id === request.current) setError(error instanceof Error ? error.message : 'Unable to open the ZIP.');
@@ -164,27 +198,55 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
     <p>Continue work from a folder or ZIP. Compare edits and recover files in this tab. Starting from scratch? <a href={routeHref('catalog')}>Browse the starter catalog</a>.</p>
     {!opened&&!loading&&<button type="button" className="secondary" onClick={demo}>Try recovery with sample files</button>}
     <p><a href={siteHref('resume-benchmark.json')}>Resume and upgrade benchmark results</a> · <a href={siteHref('recovery-benchmark.json')}>Compare repair prompt inputs</a> · <a href={siteHref('team-benchmark.json')}>Compare team prompt inputs</a></p>
+    <details className="insights"><summary>Recent workspaces · {recent.length}</summary>
+     <p>Choose saved notes, then open the matching project. Source stays on your device. Removing a workspace retains separate checkpoint and usage histories.</p>
+     {recent.map(w=><article key={w.project}><b>{w.name}</b> · {w.stack.join(' / ')} · {w.tasks.filter(t=>t.state==='Completed').length}/{w.tasks.length} completed · {new Date(w.time).toLocaleString()}
+     <button onClick={()=>{pick(w);stage(null)}}>Choose workspace</button>
+     <button onClick={async()=>{try{list(await localWorkspace(w.project));pick(null);stage(null)}catch{setError('Unable to remove workspace.')}}}>Forget workspace</button></article>)}
+     <label>Restore WORKSPACE.json<input type="file" accept=".json" onChange={async e=>{
+      const f=e.target.files[0];e.target.value='';if(!f)return;
+      try{if(f.size>2097152)throw Error();pick(workspace.parse(JSON.parse(await f.text())));stage(null)}
+      catch{setError('Invalid or oversized workspace backup.')}
+     }}/></label>
+    </details>
+    {selected&&<p>Opening {selected.name} · select matching files below. <button onClick={()=>{pick(null);stage(null)}}>Cancel restore</button></p>}
+    {typeof window.showDirectoryPicker==='function'&&<button disabled={loading} onClick={folder}>{directory?'Refresh connected folder':'Connect read-only folder'}</button>}
+    {directory&&<button onClick={()=>connect(null)}>Disconnect folder</button>}
+    {opened&&!selected&&!opened.standalone?.legacy&&<details className="insights"><summary>Refresh project and review changes</summary>
+     <p>Choose the updated copy to preserve your workspace. Opening a new project below starts a separate session.</p>
+     <label>Updated ZIP<input type="file" accept=".zip" onChange={e=>{open(e.target.files[0],false,true);e.target.value=''}}/></label>
+     {folderPicker&&<label>Updated folder<input type="file" webkitdirectory="" onChange={e=>{open(Array.from(e.target.files),true,true);e.target.value=''}}/></label>}
+    </details>}
+    {pending&&<section className="insights"><h3>Compare before opening</h3>
+     <p>{pending.saved.name} → {pending.next.title} · {pending.delta.unchanged} unchanged · {pending.delta.changes.length} changes · {pending.saved.runs.length} saved sessions. Confirm these belong to the same project. Previous verification resets.</p>
+     {pending.delta.changes.map(c=><p key={c.path}>{c.kind} · {c.path}</p>)}
+     <button onClick={async()=>{try{
+      const w=pending.refresh?draft.current:pending.saved;
+      if(!w||w.root!==pending.saved.root)throw Error('Reselect the project.');
+      await apply({...pending.next,prior:pending.refresh?(externalFiles??opened.files):null},pending.id,resume(w,pending.hashes),pending.handle);
+     }catch(e){setError(e.message)}}}>Accept reviewed copy</button>
+     <button onClick={()=>stage(null)}>Keep current project</button></section>}
     <label>Project ZIP <input type="file" accept=".zip,application/zip" onChange={event=>{void open(event.target.files?.[0]);event.target.value=""}} /></label>
     {folderPicker ? <label>Project folder <input type="file" webkitdirectory=""
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     {!opened&&!loading&&<Combine/>}
-    {opened?.standalone?.kit&&opened.files.has('doctor.py')?<FirstRun key={session} kit={opened.standalone.kit} opened/>:
-      opened?.known&&opened.files.has('doctor.mjs')&&configurationIds.has(opened.project.configuration)?<FirstRun key={session} resolved={catalog.resolve(opened.project.configuration)} opened/>:null}
+    {opened?.standalone?.kit&&opened.files.has('doctor.py')?<FirstRun key={'setup-'+session} kit={opened.standalone.kit} opened/>:
+      opened?.known&&opened.files.has('doctor.mjs')&&configurationIds.has(opened.project.configuration)?<FirstRun key={'setup-'+session} resolved={catalog.resolve(opened.project.configuration)} opened/>:null}
     <LogReview runtime={opened?.standalone?.kit.runtime}/>
-    {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
-    {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
+    {opened?.known&&<FeatureUpgrade key={'upgrade-'+session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
+    {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner draftRef={draft} key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
       <h2>{opened.demo?'Practice recovering a project':'Work on your own project'}</h2>
       <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>
-      {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>setRoot(e.target.value)}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select><small>Switching folders clears unsaved notes.</small></label>}
-      <WorkPlanner key={session+root} opened={{...opened,external:true,root,files:externalFiles,allFiles:opened.files}} verification={verification}/>
+      {roots(opened.files).length>1&&<label>Application folder<select value={root} onChange={e=>{setRoot(e.target.value);stage(null);setOpened({...opened,workspace:null,prior:null})}}>{roots(opened.files).map(r=><option key={r} value={r}>{r||'Entire project'}</option>)}</select><small>Switching folders clears unsaved notes.</small></label>}
+      <WorkPlanner draftRef={draft} key={session+root} opened={{...opened,external:true,root,files:externalFiles,allFiles:opened.files}} verification={verification}/>
     </section>}
     <History configuration={opened?.known?opened.project.configuration:null}/>
     {loading && <p role="status">Reading project files…</p>}
     {error && <p role="alert">{error}</p>}
     {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
-    {opened && !opened.demo && !opened.standalone?.changes && !root && <div>
+    {opened && !opened.demo && !opened.standalone?.changes && !root && <div key={'recovered-'+session} hidden={loading}>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>

@@ -1,3 +1,4 @@
+import {StarterSteps} from './assembly.jsx';
 import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import React,{useEffect,useState} from 'react';
@@ -125,7 +126,8 @@ export default function StarterPage({inspired,catalog,id,initialPreset,prepare,n
      </button>
    </div>
    {notice&&<p role="status">{notice}</p>}
-   <div className="configuration-intro">
+   <StarterSteps steps={[['starter-settings','Options'],['starter-sample','Example'],['starter-internals','Architecture']]}/>
+   <div className="configuration-intro" id="starter-settings">
      <div className="configuration-summary">
        <h1 id="starter-heading" tabIndex={-1}>{t.name}</h1>
        <div className="template-meta">
@@ -146,8 +148,8 @@ export default function StarterPage({inspired,catalog,id,initialPreset,prepare,n
      </div>
      {t.presentation && <figure className="template-preview"><ScreenshotPreview template={t}/></figure>}
    </div>
-   <Sample t={t}/>
-   <details className="starter-technical" onToggle={event=>setShowTechnical(event.currentTarget.open)}>
+   <div id="starter-sample"><Sample t={t}/></div>
+   <details id="starter-internals" className="starter-technical" onToggle={event=>setShowTechnical(event.currentTarget.open)}>
      <summary>Technical details</summary><ArchitectureFlow traits={traits}/>
      <p>React · Express · {traits.database==='postgres'?'PostgreSQL':'SQLite'} · {runtimeLabel(traits)}</p>
      {showTechnical && <TechnicalDetails key={preset} preset={preset} catalog={catalog} prepare={prepare}/>}

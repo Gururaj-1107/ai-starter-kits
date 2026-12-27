@@ -1,0 +1,9 @@
+.desk18{background:linear-gradient(125deg,#8472f11c,transparent 65%),var(--surface);scroll-margin-top:6rem}
+.desk18 :is(progress,textarea),.focus-tool meter{display:block;width:100%;accent-color:#7351df}
+.desk18 textarea{min-height:5rem;color:inherit;background:var(--surface);border:1px solid #887bc582;border-radius:.75rem;padding:.7rem}
+.desk18 details{border-top:1px solid #7874aa42;padding:.4rem 0}
+.desk18 button,.insights button{overflow-wrap:anywhere;min-height:44px}
+.edges18{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;padding:1rem;border-radius:1rem;background:linear-gradient(140deg,#302674,#151f42);color:white}
+.edges18>*{max-width:100%}.edges18 button{background:#ffffff20;color:white}
+.desk18 button:hover,.edges18 button:focus-visible{background:#4d39b2;color:white}
+#studio-focused{scroll-margin-top:7rem}

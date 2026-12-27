@@ -105,11 +105,21 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='rategate'){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText('Run burst',{exact:true}).click();
+        await page.getByText(kit.example,{exact:true}).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(kit.id==='webhookrelay'){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
@@ -260,15 +270,31 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       run('docker','compose','up','-d','--wait');
       try{
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='assetpulse'){
+          run('python','-I','doctor.py');
+          for(const first of [true,false])await serve('java',['-jar','target/assetpulse-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+            if(first)run('python','check.py',new URL(url).port);
+            await page.goto(url);
+            if(first){
+              await page.getByText('Register device').click();
+              await page.getByText(kit.example,{exact:true}).waitFor();
+              page.once('dialog',d=>d.accept('Battery'));
+              await page.getByText('Record service').first().click();
+            }
+            await page.getByText('Service - Battery',{exact:true}).waitFor();
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          });
+          await page.close();return;
+        }
         if(kit.id==='grantledger'){
           run('python','-I','doctor.py');
           for(const first of [true,false])await serve('java',['-jar','target/grantledger-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
@@ -453,6 +479,16 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
+    if(['carbonscope','examseat'].includes(kit.id)){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText(kit.id==='carbonscope'?'Record consumption':'Assign seats',{exact:true}).click();
+        await page.getByText(kit.example,{exact:true}).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(['loglens','scholarflow'].includes(kit.id)){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{

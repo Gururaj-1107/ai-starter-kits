@@ -1,3 +1,4 @@
+import {SessionDesk} from './session-desk.jsx';
 import Insights from './usage.jsx';
 import {routeHref} from './routes.mjs';
 import {storageKey,identity} from './task-review.mjs';
@@ -9,13 +10,15 @@ import {Sources} from './portable-review.jsx';
 import {suggest} from './portable.mjs';
 
 const Focused=React.lazy(()=>import('./focused.jsx'));
-export function Checkpoints({opened,verification,current,onRestore,changes=[]}){
+export function Checkpoints({draft,draftRef,graph,previous,opened,verification,current,onRestore,changes=[]}){
  const {files,standalone,project}=opened,kit=standalone?.kit;
+ const [preferences,configure]=useState({agent:opened.workspace?.agent??'Generic',limit:opened.workspace?.limit??4000});
+ const [prepared,prepare]=useState(null);
  const [session,setSession]=useState(opened.projectId);
  const key=storageKey({...opened,projectId:session}), prefix=key.slice(0,-session.length);
  const [other,list]=useState([]);
  const [history,show]=useState([]),[hash,identify]=useState(''),[message,say]=useState('');
- const [fields,set]=useState({name:kit?.name??identity(opened),progress:'',issues:'',decisions:'',next:opened.active?.text??'',team:'Solo',hours:'12',mode:'Hackathon'});
+ const [fields,set]=useState(opened.workspace?.notes??{name:kit?.name??identity(opened),progress:'',issues:'',decisions:'',next:opened.active?.text??'',team:'Solo',hours:'12',mode:'Hackathon'});
  const [manual,select]=useState(null);
  const result=verification.status;
  const paths=manual??suggest(files,fields.next);
@@ -61,6 +64,10 @@ export function Checkpoints({opened,verification,current,onRestore,changes=[]}){
  if(!key)return null;
  return <>
  {(kit||project?.template)&&<p>Stuck on setup? <a href={routeHref('starter',kit?{id:kit.id}:{id:project.template,preset:project.configuration},'discussions')} target="_blank" rel="noopener noreferrer">Open starter discussions in a new tab</a>. Your files stay here.</p>}
+ <SessionDesk {...{draft,draftRef,graph,previous,opened,session,fields,current,changes,preferences}} prepare={task=>{
+  prepare({...task,key:crypto.randomUUID()});
+  const panel=document.getElementById('studio-focused');panel.open=true;panel.scrollIntoView({block:'start'});
+ }}/>
  <section className="insights"><h3>Development timeline</h3>
  <p>Review changes → prepare a task → run checks locally → record usage → save a checkpoint.</p>
  <details><summary>{changes.length} file changes · {result}</summary>{changes.map(c=><p key={c.path}>{c.kind} · {c.path}</p>)}</details>
@@ -71,7 +78,7 @@ export function Checkpoints({opened,verification,current,onRestore,changes=[]}){
  <button type="button" onClick={()=>restore(item)}>Resume notes and usage · {item.key.slice(-6)}</button></article>)}
  <p>Save a checkpoint below to reconnect usage when reopening this ZIP.</p></section>
  <Insights key={session} project={session}/>
- <details id="studio-focused" className="kit-notes health-guide"><summary>Build task-specific AI context</summary><React.Suspense fallback="Preparing files…"><Focused current={current} opened={opened} changes={changes} files={files} initial={fields.next}/></React.Suspense></details>
+ <details id="studio-focused" className="kit-notes health-guide"><summary>Build task-specific AI context</summary><React.Suspense fallback="Preparing files…"><Focused key={prepared?.key} {...{prepared,preferences,configure}} current={current} opened={opened} changes={changes} files={files} initial={fields.next}/></React.Suspense></details>
  <details id="studio-memory"  className="kit-notes health-guide"><summary>Progress, verification and presentation</summary>
   <p>Save up to 20 checkpoints per project on this device. Only notes, check status, file names and fingerprints are stored. Leave out secrets.</p>
   {kit&&<><label>Load verification.json<input type="file" accept=".json" onChange={e=>{load(e.target.files[0],true);e.target.value=""}}/></label>
