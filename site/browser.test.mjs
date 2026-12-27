@@ -2855,7 +2855,12 @@ test('add a feature to an edited ZIP, resolve a collision and reopen the new bas
  files.set('features/calendar.mjs','custom calendar');
  await page.goto(new URL('open/',origin).href);
  const load=buffer=>page.getByLabel('Project ZIP',{exact:true}).setInputFiles({name:'planner.zip',mimeType:'application/zip',buffer});
- await load(Buffer.from(archiveProject(files)));
+ for(let i=0;i<3;i++){
+  await load(Buffer.from(archiveProject(files)));
+  await page.getByText(/Reading project files/).waitFor({state:'hidden'});
+  await page.getByLabel('Features to add').waitFor();
+  assert.equal(await page.getByLabel('Features to add').count(),1);
+ }
  await page.getByLabel('Features to add').selectOption('study-planner-local-calendar');
  await page.getByText('Preview upgrade',{exact:true}).click();
  const download=page.getByRole('button',{name:'Download upgraded ZIP'});

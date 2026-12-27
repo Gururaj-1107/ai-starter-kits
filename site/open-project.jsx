@@ -231,10 +231,10 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
       onChange={event=>{void open(Array.from(event.target.files),true);event.target.value=""}} /></label>
       : <p>This browser supports ZIP import for existing projects.</p>}
     {!opened&&!loading&&<Combine/>}
-    {opened?.standalone?.kit&&opened.files.has('doctor.py')?<FirstRun key={session} kit={opened.standalone.kit} opened/>:
-      opened?.known&&opened.files.has('doctor.mjs')&&configurationIds.has(opened.project.configuration)?<FirstRun key={session} resolved={catalog.resolve(opened.project.configuration)} opened/>:null}
+    {opened?.standalone?.kit&&opened.files.has('doctor.py')?<FirstRun key={'setup-'+session} kit={opened.standalone.kit} opened/>:
+      opened?.known&&opened.files.has('doctor.mjs')&&configurationIds.has(opened.project.configuration)?<FirstRun key={'setup-'+session} resolved={catalog.resolve(opened.project.configuration)} opened/>:null}
     <LogReview runtime={opened?.standalone?.kit.runtime}/>
-    {opened?.known&&<FeatureUpgrade key={session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
+    {opened?.known&&<FeatureUpgrade key={'upgrade-'+session} catalog={catalog} opened={opened} prepare={prepareProject}/>}
     {opened&&(opened.known||opened.standalone)?<><HealthSummary opened={opened} state={verification}/>{!opened.standalone?.legacy&&<WorkPlanner draftRef={draft} key={session} opened={opened} verification={verification}/>}</>:opened&&<section id="studio-overview" className="health-guide">
       <h2>{opened.demo?'Practice recovering a project':'Work on your own project'}</h2>
       <p>{opened.title} · {externalFiles.size} files. Start with one change, then review the files your AI will see.</p>
@@ -246,7 +246,7 @@ export default function OpenProject({ catalog,onPlan,prepareProject, configurati
     {error && <p role="alert">{error}</p>}
     {opened?.standalone&&<><ContinueKit verification={verification} key={session} review={opened.standalone} files={opened.files}/>
       {!!opened.skipped.length&&<p>Skipped private and generated files including {opened.skipped.slice(0,3).join(', ')}</p>}</>}
-    {opened && !opened.demo && !opened.standalone?.changes && !root && <div key={session} hidden={loading}>
+    {opened && !opened.demo && !opened.standalone?.changes && !root && <div key={'recovered-'+session} hidden={loading}>
       <h3>{opened.title}</h3>
       {opened.blueprint?<section><h4>Project blueprint</h4>
         <p>Next ready task / {opened.active?.text??'None'}</p>
