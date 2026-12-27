@@ -24,9 +24,10 @@ function read(files,path){
  return typeof value==='string'?value:new TextDecoder().decode(value);
 }
 
-export function WorkPlanner({opened,verification}){
+export function WorkPlanner({opened,verification,draftRef}){
  const {files,standalone,project}=opened;
- const [projectId]=useState(()=>crypto.randomUUID());
+ const saved=opened.workspace;
+ const [projectId]=useState(()=>saved?.project??crypto.randomUUID());
  const [graph,setGraph]=useState(()=>inspect(new Map()));
  const [budget,setBudget]=useState(4000),[excerpts,setExcerpts]=useState(false);
  const [checks,setChecks]=useState({}),[choices,chooseFile]=useState(new Map());
@@ -37,12 +38,12 @@ export function WorkPlanner({opened,verification}){
  if(opened.external)verification={...verification,status:result,checks:note?[{name:note,passed:result==='Unverified'?null:result==='Passed'}]:[]};
  const kit=standalone?.kit;
  const [kind,choose]=useState('New feature');
- const [change,edit]=useState(''),[accept,check]=useState(''),[done,complete]=useState('');
+ const [change,edit]=useState(saved?.draft.change??''),[accept,check]=useState(saved?.draft.accept??''),[done,complete]=useState(saved?.draft.done??'');
  const [manual,select]=useState(null);
  const [message,say]=useState('');
  const candidates=kit?.tasks??(opened.active?[[opened.active.text,opened.active.checks?.join('\n')??'']]:[]);
- const [current,setCurrent]=useState(null),[reference,setRef]=useState(opened.demoRef??null);
- const [previous,setPrevious]=useState(opened.demo?demoOld:null);
+ const [current,setCurrent]=useState(null),[reference,setRef]=useState(opened.demoRef??(saved?{...saved,paths:[]}:null));
+ const [previous,setPrevious]=useState(opened.demo?demoOld:opened.prior??null);
  function keep(value){setPrevious(value);chooseFile(new Map());bump(n=>n+1)}
  function selectRef(item){keep(null);setRef(item);setMode('Fresh session');share(false)}
  const [memory,remember]=useState(null);
@@ -193,6 +194,6 @@ export function WorkPlanner({opened,verification}){
   <p role="status">{message}</p>
  </details>
  <TaskReview previous={previous} keep={keep} opened={opened} current={current} reference={reference} select={selectRef} review={{...review,changes:changed}}/>
- <Checkpoints changes={changed} opened={{...opened,projectId}} verification={verification} current={current} onRestore={restore}/>
+ <Checkpoints draftRef={draftRef} draft={{change,accept,done}} graph={graph} previous={previous} changes={changed} opened={{...opened,projectId}} verification={verification} current={current} onRestore={restore}/>
  </>
 }

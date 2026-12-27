@@ -37,6 +37,11 @@ export default function Insights({project=''}){
  <div className="trend" aria-label="Recent sessions, oldest first">{last.map(r=><button type="button" key={key(r)} title={key(r)+' · '+total(r)} aria-label={key(r)+' '+total(r)+' tokens'} aria-pressed={base===r} style={{height:Math.max(8,100*total(r)/max)+'%'}} onClick={()=>pick(key(r))}/>)}</div>
  <p>{key(base)} · {base.method} · {total(base)} tokens · cached {base.cached??'unknown'}</p>
  {runs.filter(r=>matches(base,r)).map(r=><p key={key(r)}>Against {r.method} session {r.session} · {Math.abs(total(base)-total(r))} tokens {total(base)>total(r)?'more':'fewer'} for the selected run. Same reported conditions.</p>)}
+ <details><summary>Highest usage by task</summary>
+ {[...new Set(runs.map(r=>r.project+'/'+r.task))].map(id=>{
+ const group=runs.filter(r=>r.project+'/'+r.task===id);
+ return {id,count:group.reduce((s,r)=>s+total(r),0),retries:group.reduce((s,r)=>s+r.retries,0),failed:group.filter(r=>r.outcome==='failed').length}
+ }).sort((a,b)=>b.count-a.count).map(t=><p key={t.id}>{t.id} · {t.count} tokens for this task · {t.retries} retries · {t.failed} failed sessions</p>)}</details>
  <details><summary>Session history and comparisons</summary>
  {runs.map(r=><article key={key(r)}><strong>{key(r)}</strong> · {new Date(r.date).toLocaleString()} · {r.agent} / {r.model} · {r.outcome} · {total(r)} tokens
  <button type="button" onClick={()=>pick(key(r))}>Inspect</button>

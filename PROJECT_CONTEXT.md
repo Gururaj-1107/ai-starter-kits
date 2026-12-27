@@ -1,3 +1,7 @@
+## Studio 18
+
+[Recovery](docs/context/2026-12-27-studio18.md) · [Workspace](docs/context/studio18-workspace.md) · [Analysis](docs/context/studio18-analysis.md) · [Handoff](docs/context/studio18-handoff.md) · [Community](docs/context/studio18-community.md) · [Starters](docs/context/studio18-templates.md) · [Verification](docs/context/studio18-verification.md). 134 starters. Reopen a local project, review changes and prepare one verified task. Confirm merge via Git and CI. No public deployment.
+
 ## Studio 17
 
 [Recovery](docs/context/2026-12-26-studio17.md) · [Usage](docs/context/studio17-usage.md) · [Workflow](docs/context/studio17-lifecycle.md) · [Creators](docs/context/studio17-community.md) · [Kits](docs/context/studio17-templates.md) · [Tests](docs/context/studio17-verification.md). 130 starters. Reported usage stays local. Confirm merge via Git and CI. No public deployment.

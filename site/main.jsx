@@ -1,3 +1,4 @@
+import {Assembly} from './assembly.jsx';
 import './lab.css';
 import {constrained} from './fit.mjs';
 const Requirements=lazy(()=>import('./requirements.jsx').then(m=>({default:m.Requirements})));
@@ -457,6 +458,7 @@ function App() {
       {route.page === 'home' && <section className="intro" aria-labelledby="page-title">
         <Landing featured={featured} count={catalog.templates.length+kitCount} onSelectFeatured={openBuild} navigate={navigate} />
         <LandingOverview />
+        <Assembly navigate={navigate}/>
       </section>}
       {route.page === 'login' && <LoginPage navigate={navigate} onSuccess={()=>go(routeHref('dashboard'))} />}
       {route.page === 'demo' && !demo && <section className="demo-unavailable" aria-labelledby="demo-heading">

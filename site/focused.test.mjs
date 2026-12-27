@@ -57,3 +57,27 @@ test('continuation requires matching agent, previous inclusion and identical cur
  assert.deepEqual(make({current}).skipped,[]);
  assert.match(make({current,reference,agent:'Codex'}).packet,/assert True/);
 });
+
+import {plan,analyze,resume,workspace,directoryFiles} from './workspace18.mjs';
+import {inspect} from './impact.mjs';
+test('studio18 tracks routes, importers and dependency versions without copying source',()=>{
+ const before=new Map([['package.json','{"dependencies":{"ui":"1.1"}}']]);
+ const after=new Map([['package.json','{"dependencies":{"ui":"1.2"}}'],['app.js','fetch("/api/cart")'],['server.js','get("/api/cart")']]);
+ const [dep,api]=analyze(after,before,[{path:'package.json',kind:'Modified'},{path:'server.js',kind:'Added'}]);
+ assert.deepEqual(dep.versions,['ui 1.1 → 1.2']);
+ assert.ok(api.related.includes('app.js'));
+ const {tasks}=plan('save cart for a private account',inspect(after));
+ assert.equal(tasks.length,5);
+ tasks[0].state='Completed';tasks[0].evidence='test passed';
+ const record={tasks,hashes:{'app.js':'a'.repeat(64)}};
+ assert.equal(resume(record,record.hashes).tasks[0].state,'Completed');
+ assert.equal(resume(record,{}).tasks[0].state,'Ready for verification');
+ assert.equal(workspace.safeParse({...record,source:'private'}).success,false);
+});
+test('studio18 directory refresh skips private and dependency files before reading',async()=>{
+ const files=await directoryFiles({name:'sample',values:()=>[
+  {name:'.env',kind:'file'},{name:'node_modules',kind:'directory'},
+  {name:'app.js',kind:'file',getFile:async()=>({size:3})}
+ ]});
+ assert.deepEqual(files.map(f=>f.webkitRelativePath),['sample/app.js']);
+});

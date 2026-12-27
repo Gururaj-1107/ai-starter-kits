@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AssetPulse</title><style>
+*{box-sizing:border-box}body{--ink:#154a76;font:16px/1.55 system-ui;background:#f2f5fa;color:#16213a;margin:0}
+main{max-width:880px;margin:auto;padding:5vh 5vw}h1{letter-spacing:-.05em;font-size:clamp(2rem,7vw,4rem);margin:0;color:var(--ink)}
+article,form{background:white;border-radius:18px;padding:1.3rem;margin:1rem 0;border:1px solid #dce1ea;overflow-wrap:anywhere}
+article{border-left:5px solid var(--ink)}label{display:block;margin-bottom:.8rem}input,textarea,button{font:inherit;border:1px solid #adbbce;padding:.65rem;border-radius:9px}
+input:not([type=checkbox]),textarea{display:block;width:100%}button{cursor:pointer;background:var(--ink);color:white;border:0}button:disabled{opacity:.6}
+strong{font-size:1.2rem;display:block;color:var(--ink)}small{letter-spacing:.15em}
+</style>
+<main><small>LOCAL WORKSPACE</small><h1>AssetPulse</h1><p>Illustrative straight-line schedule in cents. Retirement is permanent.</p>
+<form><label>Device<input name="label" value="Laptop" required></label><label>Cost<input type="number" name="cost" value="120000" required></label><label>Months<input type="number" name="months" value="12" required></label><button>Register device</button></form><p role="status"></p><section></section></main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),msg=document.querySelector('[role=status]');
+let busy=false;
+function card(title,value,info,action,fn){
+ const row=document.createElement('article');
+ for(const [tag,text] of [['div',title],['strong',value],['p',info]]){
+  const el=document.createElement(tag);el.textContent=text;row.append(el)
+ }
+ if(action){const b=document.createElement('button');b.textContent=action;b.onclick=fn;row.append(b)}
+ list.append(row)
+}
+async function refresh(body){
+ if(busy)return;
+ busy=true;form.querySelector('button').disabled=true;
+ try{
+  const res=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!res.ok)throw Error(res.status===409?'Conflict. Review existing records or capacity.':'Check your entries and retry.');
+  const data=await res.json();
+  list.replaceChildren();
+  for(const r of data.assets){
+ card('#'+r.id+' '+r.label,'Month 1 · '+r.schedule[0]+' cents','Projected monthly values · '+r.schedule.join(', '),r.retired?null:'Record service',()=>{const label=prompt('Service description');if(label)refresh({asset:r.id,label})});
+ card('Status',r.retired?'Retired':'Active',r.label,r.retired?null:'Retire device',()=>{if(confirm('Retire this device?'))refresh({asset:r.id,retire:true})})
+ }
+ for(const e of data.history)card('Device '+e.asset,e.note,e.stamp);
+  if(!list.children.length)list.textContent='No records yet. Try the example above.';
+  if(body)msg.textContent='Saved locally.';
+ }catch(e){msg.textContent=e.message}
+ finally{busy=false;form.querySelector('button').disabled=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form));
+ try{refresh({label:f.label,cost:+f.cost,months:+f.months})}catch{msg.textContent='Check your input format.'}
+};
+refresh();
+</script></html>

@@ -1,3 +1,4 @@
+import {StarterSteps} from './assembly.jsx';
 import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import FirstRun from './first-run.jsx';
@@ -78,6 +79,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
   }
   return <section className="configure starter-overview" aria-labelledby="starter-heading" onChange={()=>{say('');setCopy({});}}>
     <a className="back-to-catalog" href={routeHref('catalog')} onClick={navigate}><span aria-hidden="true">← </span>All starters</a>
+    <StarterSteps steps={[['starter-technology','Technology'],['kit-options','Customize'],['kit-run','Setup'],['kit-prompt','AI handoff']]}/>
     <div className="configuration-intro">
       <div className="configuration-summary">
         <h1 id="starter-heading" tabIndex={-1}>{kit.name}</h1>

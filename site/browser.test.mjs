@@ -3025,3 +3025,44 @@ const download=async name=>{
  await p.locator('#studio-usage > summary').click();
  await p.getByText(/320 reported tokens/).waitFor();
 });
+
+test('studio18 review a changed ZIP and restore a source-free backup',{timeout:90000},async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:820}});
+ page.setDefaultTimeout(14000);
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(origin+'open/');
+ const load=(label,n)=>page.getByLabel(label,{exact:true}).setInputFiles({name:'local.zip',mimeType:'application/zip',
+  buffer:Buffer.from(archiveProject(new Map([['app.js','export const markerValue='+n],['test.js','import {markerValue} from "./app.js"']])))});
+ const desk=page.locator('.desk18');
+ await load('Project ZIP',1);
+ await desk.getByLabel('Feature goal').fill('Save cart');
+ await desk.getByText('Suggest next tasks').click();
+ await desk.getByText('Save workspace locally').click();
+ await desk.getByText('Workspace saved locally.').waitFor();
+ await page.getByText('Refresh project and review changes').click();
+ await load('Updated ZIP',2);
+ await page.getByText('Accept reviewed copy').click();
+ await page.getByText('Compare before opening').waitFor({state:'hidden'});
+ await desk.getByText(/1 file changes?/).waitFor();
+ assert.equal(await desk.getByLabel('Feature goal').inputValue(),'Save cart');
+ await desk.locator('summary').nth(1).click();
+ await desk.getByText('Review this task with AI context').first().click();
+ await page.locator('#studio-focused[open]').waitFor();
+ const [download]=await Promise.all([page.waitForEvent('download'),desk.getByText('Download workspace backup').click()]);
+ const buffer=await readFile(await download.path());
+ assert.ok(!buffer.toString().includes('markerValue'));
+ assert.equal(JSON.parse(buffer).goal,'Save cart');
+ await page.reload();
+ await page.getByText(/Recent workspaces · 1/).click();
+ await page.getByLabel('Restore WORKSPACE.json').setInputFiles({name:'WORKSPACE.json',mimeType:'application/json',buffer});
+ await page.getByText('Cancel restore').waitFor();
+ await load('Project ZIP',2);
+ await page.getByText('Accept reviewed copy').click();
+ await desk.waitFor();
+ assert.equal(await desk.getByLabel('Feature goal').inputValue(),'Save cart');
+ assert.deepEqual(errors,[]);
+});

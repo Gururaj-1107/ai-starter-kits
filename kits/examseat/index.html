@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExamSeat</title><style>
+*{box-sizing:border-box}body{--ink:#006951;font:16px/1.55 system-ui;background:#f2f5fa;color:#16213a;margin:0}
+main{max-width:880px;margin:auto;padding:5vh 5vw}h1{letter-spacing:-.05em;font-size:clamp(2rem,7vw,4rem);margin:0;color:var(--ink)}
+article,form{background:white;border-radius:18px;padding:1.3rem;margin:1rem 0;border:1px solid #dce1ea;overflow-wrap:anywhere}
+article{border-left:5px solid var(--ink)}label{display:block;margin-bottom:.8rem}input,textarea,button{font:inherit;border:1px solid #adbbce;padding:.65rem;border-radius:9px}
+input:not([type=checkbox]),textarea{display:block;width:100%}button{cursor:pointer;background:var(--ink);color:white;border:0}button:disabled{opacity:.6}
+strong{font-size:1.2rem;display:block;color:var(--ink)}small{letter-spacing:.15em}
+</style>
+<main><small>LOCAL WORKSPACE</small><h1>ExamSeat</h1><p>Use fictional IDs. Each time slot reserves numbered seats, starting at 1 in each hall.</p>
+<form><label>Slot<input name="slot" value="Morning" required></label><label>Halls and capacity<input name="rooms" value="A:2,B:2" required></label><label>Candidate IDs<textarea name="ids" required>S01,S02,S03</textarea></label><button>Assign seats</button></form><p role="status"></p><section></section></main>
+<script>
+const form=document.querySelector('form'),list=document.querySelector('section'),msg=document.querySelector('[role=status]');
+let busy=false;
+function card(title,value,info,action,fn){
+ const row=document.createElement('article');
+ for(const [tag,text] of [['div',title],['strong',value],['p',info]]){
+  const el=document.createElement(tag);el.textContent=text;row.append(el)
+ }
+ if(action){const b=document.createElement('button');b.textContent=action;b.onclick=fn;row.append(b)}
+ list.append(row)
+}
+async function refresh(body){
+ if(busy)return;
+ busy=true;form.querySelector('button').disabled=true;
+ try{
+  const res=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  if(!res.ok)throw Error(res.status===409?'Conflict. Review existing records or capacity.':'Check your entries and retry.');
+  const data=await res.json();
+  list.replaceChildren();
+  if(data.length)card('All sessions',data.length+' candidates seated','Ordered by session, hall and seat');
+ for(const [slot,person,room,n] of data)card(slot,person,'Hall '+room+' · Seat '+n);
+  if(!list.children.length)list.textContent='No records yet. Try the example above.';
+  if(body)msg.textContent='Saved locally.';
+ }catch(e){msg.textContent=e.message}
+ finally{busy=false;form.querySelector('button').disabled=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form));
+ try{refresh(f)}catch{msg.textContent='Check your input format.'}
+};
+refresh();
+</script></html>

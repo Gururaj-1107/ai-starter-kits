@@ -48,6 +48,16 @@ async function readManifest(file) {
   return inspectCommunityPackage(new Uint8Array(await file.arrayBuffer()));
 }
 
+async function inspectUpload(file){
+ if(file.size>archiveBytes)throw Error();
+ const {inspectArchive}=await import('./project-import.mjs');
+ const files=inspectArchive(new Uint8Array(await file.arrayBuffer()));
+ const paths=[...files.keys()];
+ const manifests=paths.filter(p=>/(?:requirements.txt|pyproject.toml|package.json|go.mod|pom.xml|compose.yaml)$/.test(p)).slice(0,25);
+ const hints=manifests.map(p=>new TextDecoder().decode(files.get(p).slice(0,32000))).join(' ');
+ const tags=technologies.filter(t=>hints.toLowerCase().includes(t.toLowerCase())&&t.length>2||paths.some(p=>p.endsWith(({Python:'.py',Go:'.go',Java:'.java',TypeScript:'.ts',JavaScript:'.js',Docker:'Dockerfile'})[t]??'@@@')));
+ return {tags,manifests,missing:['README.md','LICENSE','starterkit.json','PROJECT.md','AGENTS.md','TROUBLESHOOTING.md','.env.example'].filter(p=>!files.has(p))};
+}
 const guideFields = [
   ['setup', 'Setup and run commands', 500],
   ['example', 'Example workflow and expected result', 500],
@@ -71,6 +81,7 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
   const assets = new Set(detail?.assets.map(({slot}) => slot));
   const [step, setStep] = useState(0);
   const [review, setReview] = useState(null);
+  const [audit,report]=useState(null);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [photos, setPhotos] = useState([]);
@@ -125,6 +136,7 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
   }
 
   return <form className="community-form" onSubmit={submit}>
+    {update&&<details><summary>Review changes before submitting</summary><PackageDiff/></details>}
     <h3 ref={heading} tabIndex={-1}>{['Project details','Stack and files','Preview your listing'][step]}</h3>
     {error && <p role="alert">{error}</p>}
     <fieldset hidden={step !== 0} disabled={busy}>
@@ -147,8 +159,17 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
           </label>)}
         </fieldset>
       <label>{assets.has('archive') ? 'Replace ZIP (optional)' : 'Project ZIP'} <small>Up to 16 MiB</small>
-        <input name="archive" type="file" accept=".zip,application/zip" required={!assets.has('archive')}/>
+        <input name="archive" onChange={async e=>{
+         const el=e.target,file=el.files[0];report(null);if(!file)return;
+         try{const result=await inspectUpload(file);if(el.files[0]===file)report(result)}catch{if(el.files[0]===file)report({warning:'Check ZIP documentation, dependency files, license and private paths.'})}
+       }} type="file"  accept=".zip,application/zip" required={!assets.has('archive')}/>
       </label>
+      {audit&&<section className="insights"><h4>Local readiness review</h4>
+        {audit.warning?<p>{audit.warning}</p>:<>
+        <p>Suggested technologies · {audit.tags.join(' / ')||'Unknown'}. Review and select the correct stack above.</p>
+        <p>Recommended additions · {audit.missing.join(', ')||'None detected'}</p>
+        <p>{audit.manifests.join(', ')||'No recognized dependency manifest'}</p></>}
+       </section>}
       {!existing && <label>Screenshots <small>One to three PNG, JPEG, or WebP files, up to 2 MiB each</small>
         <input name="screenshots" onChange={e => { setPhotos(Array.from(e.target.files)); setCover(0); }} type="file" accept="image/png,image/jpeg,image/webp" required multiple/>
       </label>}
@@ -372,7 +393,7 @@ function Listing({ template, navigate, signedIn, reviewer }) {
   return <>
     <p className="community-meta">{template.category} · v{template.version} · MIT · by <CreatorByline template={template} navigate={navigate} /></p>
     <p className="community-description">{template.description}</p>
-    <QualityBadge score={template.quality} />
+    <QualityBadge score={template.quality} /><a href={routeHref('community',{post:'zip-'+template.id})}>View setup discussions and solutions</a>
     <div className="community-actions">
       <a className="primary" href={template.archiveUrl}>Download ZIP</a>
       {template.demoUrl && <a className="secondary" href={template.demoUrl}>Open live demo →</a>}
@@ -389,6 +410,26 @@ function Listing({ template, navigate, signedIn, reviewer }) {
   </>;
 }
 
+function PackageDiff(){
+ const [note,say]=useState(''),[old,baseline]=useState(null),[next,candidate]=useState(null),[checking,wait]=useState(false);
+ return <div><p>Compare eligible files locally without running the code.</p>
+ <label>Published ZIP<input type="file" disabled={checking} accept=".zip" onChange={e=>{baseline(e.target.files[0]);say('')}}/></label>
+ <label>Candidate ZIP<input type="file" disabled={checking} accept=".zip" onChange={e=>{candidate(e.target.files[0]);say('')}}/></label>
+ <button type="button" disabled={checking||!old||!next} onClick={async ()=>{
+  wait(true);
+  const files=[old,next];
+  try{
+   if(files.length!==2||files.some(f=>f.size>archiveBytes))throw Error();
+   const {inspectArchive}=await import('./project-import.mjs');
+   const {compare,snapshot}=await import('./task-review.mjs');
+   const {analyze}=await import('./workspace18.mjs');
+   const [a,b]=await Promise.all(files.map(async f=>inspectArchive(new Uint8Array(await f.arrayBuffer()))));
+   const changes=compare(await snapshot(a),await snapshot(b)).changes;
+   say(analyze(b,a,changes).map(c=>[c.kind,c.path,c.versions.join(', '),c.check].join(' ')).join(' · ')||'No tracked differences.');
+  }catch{say('Choose two valid starter ZIPs.')}
+  finally{wait(false)}
+ }}>Compare ZIP files</button><p role="status">{note}</p></div>
+}
 function Review({ detail, busy, onDecision, backfill = false }) {
   const [digest, setDigest] = useState('');
   const [verified, setVerified] = useState(false);
@@ -411,6 +452,9 @@ function Review({ detail, busy, onDecision, backfill = false }) {
   return <>
     <p className="community-description">{detail.submission.description}</p>
     <Guide guide={detail.submission.guide}/>
+    <details><summary>Compare candidate and released packages locally</summary>
+     <PackageDiff/>
+    </details>
     {detail.submission.sourceUrl && <a href={detail.submission.sourceUrl} rel="noreferrer">Verify public repository and MIT license</a>}
     <a className="secondary" href={assetUrl('archive')}>Download submission ZIP</a>
     <div className="community-previews">{detail.assets.filter(({ slot }) => slot !== 'archive').map(({ slot }) =>

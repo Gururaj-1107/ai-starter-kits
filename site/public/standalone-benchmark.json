@@ -444,6 +444,46 @@
       "reduction": 87
     },
     {
+      "id": "carbonscope",
+      "scratch": 106,
+      "full": 1747,
+      "focused": 300,
+      "selected": 870,
+      "sections": 574,
+      "sectionReduction": 67,
+      "reduction": 83
+    },
+    {
+      "id": "examseat",
+      "scratch": 104,
+      "full": 1748,
+      "focused": 291,
+      "selected": 961,
+      "sections": 744,
+      "sectionReduction": 57,
+      "reduction": 83
+    },
+    {
+      "id": "rategate",
+      "scratch": 100,
+      "full": 2217,
+      "focused": 294,
+      "selected": 1348,
+      "sections": 1178,
+      "sectionReduction": 47,
+      "reduction": 87
+    },
+    {
+      "id": "assetpulse",
+      "scratch": 114,
+      "full": 2437,
+      "focused": 322,
+      "selected": 1026,
+      "sections": 555,
+      "sectionReduction": 77,
+      "reduction": 87
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,
