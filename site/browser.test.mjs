@@ -3071,3 +3071,43 @@ test('studio18 review a changed ZIP and restore a source-free backup',{timeout:9
  assert.equal(await desk.getByLabel('Feature goal').inputValue(),'Save cart');
  assert.deepEqual(errors,[]);
 });
+
+test('Studio 19 finder and six workflow previews match exported documents',{timeout:150000},async t=>{
+ const origin=await previewOrigin(t);
+ const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+ t.after(()=>browser.close());
+ const page=await browser.newPage({viewport:{width:375,height:850},reducedMotion:'reduce'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(12000);
+ await page.goto(origin);
+ const finder=page.locator('#find-starter');
+ await finder.getByLabel('Describe your project').fill('schedule shift coverage');
+ await finder.getByRole('button',{name:'Python'}).click();
+ await finder.getByRole('link',{name:/ShiftPilot/}).waitFor();
+ for(const id of ['grocery','study-planner','employees','pdf-chat','carbonscope','examseat']){
+  await page.goto(origin+'starter/?id='+id);
+  const react=!['examseat','carbonscope'].includes(id);
+  if(react)await page.getByRole('link',{name:'Configure starter',exact:true}).click();
+  const sample=page.locator('#try19');
+  await sample.locator('summary').click();
+  await sample.locator('button').first().click();
+  await sample.locator('button').first().click();
+  await sample.getByText('Customize this task').click();
+  if(react){
+   await page.getByRole('button',{name:'Add task',exact:true}).click();
+   await page.getByRole('link',{name:'Return to download'}).click();
+  }
+  const review=page.locator('#review19');
+  await review.locator('summary').first().click();
+  await review.getByLabel('Document in ZIP').waitFor();
+  const [zip]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download project ZIP',exact:true}).click()]);
+  const archive=unzipSync(await readFile(await zip.path()));
+  for(const doc of ['PROJECT.md','AGENTS.md','FIRST_PROMPT.md','NEXT_TASK.md','TASKS.md','CONTEXT_INDEX.json']){
+   await review.getByLabel('Document in ZIP').selectOption(doc);
+   assert.equal(await review.locator('pre[data-document]').textContent(),strFromU8(archive[doc]),id+' '+doc);
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id);
+ }
+ assert.deepEqual(errors,[]);
+});

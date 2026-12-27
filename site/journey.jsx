@@ -2,12 +2,13 @@ import React,{useState} from 'react';
 import {routeHref} from './routes.mjs';
 import './journey.css';
 
-export function Journey({standalone=false,name,summary}){
+export function Journey({standalone=false,name,summary,trial=false}){
  const targets=standalone?['starter-heading','starter-technology','kit-options','kit-run','kit-prompt','kit-health']:
   ['configure-heading','starter-technology','customize-heading','run-heading','prompt-heading','build-health'];
  function jump(id){
   const target=document.getElementById(id);
   if(!target)return;
+  for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
   target.tabIndex=-1;
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'center'});
@@ -15,7 +16,11 @@ export function Journey({standalone=false,name,summary}){
  return <nav className="journey" aria-label="Project sections">
   <span><strong>{name}</strong> · {summary}</span>
   {['Overview','Technology','Customize','Run locally','AI handoff','Project health'].map((label,i)=>
-   <button type="button" key={label} onClick={()=>jump(targets[i])}>{label}</button>)}
+   <React.Fragment key={label}>
+    <button type="button" onClick={()=>jump(targets[i])}>{label}</button>
+    {trial&&i===0&&<button type="button" onClick={()=>jump('try19')}>Try workflow</button>}
+    {i===2&&<button type="button" onClick={()=>jump('review19')}>Review AI task</button>}
+   </React.Fragment>)}
   <button type="button" onClick={()=>{const guide=document.getElementById('first-run');if(guide){guide.open=true;jump('first-run')}}}>Run &amp; troubleshoot</button>
   <button type="button" className="jump-download" onClick={e=>e.currentTarget.closest('.configure').querySelector('button.download')?.scrollIntoView({block:'center'})}>Go to ZIP</button>
  </nav>

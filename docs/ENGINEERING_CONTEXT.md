@@ -1,3 +1,7 @@
+## Studio 19
+
+[Recovery](context/2026-12-27-studio19.md) · [Design](context/studio19-design.md) · [Previews](context/studio19-previews.md) · [Architecture](context/studio19-architecture.md) · [Handoff](context/studio19-handoff.md) · [Starters](context/studio19-templates.md) · [Verification](context/studio19-verification.md). 138 starters. Find a project, try a workflow and review the exact ZIP documents. Verify integration via Git and CI. No public deployment.
+
 ## Studio 18
 
 [Recovery](context/2026-12-27-studio18.md) · [Workspace](context/studio18-workspace.md) · [Analysis](context/studio18-analysis.md) · [Handoff](context/studio18-handoff.md) · [Community](context/studio18-community.md) · [Starters](context/studio18-templates.md) · [Verification](context/studio18-verification.md). 134 starters. Reopen a local project, review changes and prepare one verified task. Confirm merge via Git and CI. No public deployment.

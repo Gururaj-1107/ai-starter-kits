@@ -645,6 +645,7 @@ export default function Community({ catalog,start, listingId, creatorId: request
         ? (template?.title ?? creator?.name ?? (creatorId ? 'Creator portfolio' : 'Community templates'))
         : { submit: detail ? 'Update ' + detail.submission.title : 'Submit a template', mine: 'My submissions', queue: 'Admin review', detail: detail?.submission.title }[panel]}</h1>
       {panel === 'catalog' && !isPublicDetail && <p>Browse reviewed projects, explore their source and share your own work.</p>}
+      {panel==='catalog'&&!isPublicDetail&&!!page?.templates?.length&&<div className="finder-options">{page.templates.slice(0,3).map(item=><article key={item.id}><small>{item.category} · v{item.version}</small><h3><a href={routeHref('community',{template:item.id})} onClick={navigate}>Explore {item.title} ↗</a></h3><span>By {item.creator?.name??item.author}</span></article>)}</div>}
     </header>
     {panel==='catalog'&&!isPublicDetail&&<Showcase {...{catalog,start,upload:capability}}/>}
     {error && <p role="alert" className="community-message">{error}</p>}

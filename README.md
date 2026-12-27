@@ -1,6 +1,8 @@
 # Starter Kits
 
-Browse 134 starters, download a working project and review your next AI-assisted change locally. [Resume a workspace](docs/context/studio18-workspace.md), compare an updated ZIP and [prepare a focused AI task](docs/context/studio18-handoff.md).
+Browse 138 starters, download a working project and review your next AI-assisted change locally. [Resume a workspace](docs/context/studio18-workspace.md), compare an updated ZIP and [prepare a focused AI task](docs/context/studio18-handoff.md).
+
+Try a [sample workflow](docs/context/studio19-previews.md) and [review the handoff](docs/context/studio19-handoff.md) before downloading.
 
 ## First run
 
@@ -12,7 +14,7 @@ Open **Run & troubleshoot** on a starter or follow START_HERE.md in the ZIP. Use
 
 [Token Insights](docs/context/studio17-usage.md) records self-reported sessions in this browser. Use [Continue Project](docs/context/studio17-lifecycle.md) to compare edits, prepare an agent-specific task and avoid sending previously supplied files twice.
 
-Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 134 starters, including [four new full-stack examples](docs/context/studio18-templates.md).
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 138 starters, including [four new full-stack examples](docs/context/studio19-templates.md).
 
 Share a project story in Community with a cover, stack and demo or repository. A reviewer approves changes before publication. Use **Build something similar** to select ideas for your own starter. See [publishing and local testing](docs/context/studio15-publishing.md).
 
@@ -60,7 +62,9 @@ npm run site:dev
 
 Open **Documentation** in the catalog for the quickstart, setup commands, coding prompts, and saved projects guide.
 
-### First run and local diagnostics
+#Try a [sample workflow](docs/context/studio19-previews.md) and [review the handoff](docs/context/studio19-handoff.md) before downloading.
+
+## First run and local diagnostics
 
 Choose **No Docker required** for SQLite projects or use Compose for a multi-account workflow. Try Hackathon Team Manager for a local roster, Incident Status Dashboard for manual availability and maintenance, Equipment Reservation Desk for self-service reservations, or Customer Feedback Roadmap for account-scoped votes.
 
