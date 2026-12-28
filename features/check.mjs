@@ -16,6 +16,28 @@ export async function verifyFeatures(origin,features,restart,kind){
     return;
   }
   await request(origin,'demo',{method:'POST'});
+  if(features.includes('saved-views@1.0.0')){
+    const path='features/saved-views';
+    await request(origin,path,{method:'POST',body:{name:'Upcoming',term:'',sort:'topic'}});
+    await request(origin,path+'?sort=invalid',{status:400});
+    await restart();
+    const {data}=await request(origin,path);
+    assert.equal(data.saved[0].name,'Upcoming');
+    assert.ok(data.rows.length);
+  }
+  if(features.includes('bulk-status@1.0.0')){
+    const path='features/bulk-status';
+    if(kind==='construction')await request(origin,'milestones',{method:'POST',body:{title:'Frame',due:'2028-04-01',project:(await request(origin,'desk')).data.projects[0].id}});
+    const before=(await request(origin,path)).data;
+    const id=before.rows[0].id;
+    const send=(ids,status=200)=>request(origin,path,{method:'POST',body:{ids,status:before.choices[0]},status});
+    await send([id,id],400);
+    await send([id,999999],409);
+    assert.deepEqual((await request(origin,path)).data,before);
+    await send([id]);
+    await restart();
+    assert.notDeepEqual((await request(origin,path)).data,before);
+  }
   for(const id of ["deadlines", "backlog", "distribution", "trends", "history", "priority", "gaps", "progress"]){
     if(!features.includes(id+'@1.0.0'))continue;
     const path='features/'+id;

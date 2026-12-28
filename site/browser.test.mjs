@@ -3111,3 +3111,42 @@ test('Studio 19 finder and six workflow previews match exported documents',{time
  }
  assert.deepEqual(errors,[]);
 });
+
+test('Studio 20 keyboard search, compatible feature preview and handoff budgets',async t=>{
+  const origin=await previewOrigin(t);
+  const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHROMIUM_CHANNEL||undefined});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({reducedMotion:'reduce',viewport:{width:375,height:812}});
+  page.setDefaultTimeout(12000);
+  await page.goto(origin+'catalog/');
+  await page.getByRole('button',{name:'Compact list'}).click();
+  await page.locator('[data-compact=true]').waitFor();
+  await page.keyboard.press('Control+k');
+  const dialog=page.locator('dialog.quick-find');
+  await dialog.getByRole('textbox').fill('LabReserve');
+  await dialog.getByText('LabReserve').waitFor();
+  await page.keyboard.press('Escape');
+  await page.goto(origin+'build/?configuration=study-planner-local-calendar');
+  const composer=page.locator('.composer');
+  await composer.getByRole('button',{name:/Saved views/}).first().click();
+  await composer.getByText('features/saved-views.mjs',{exact:true}).waitFor();
+  await composer.getByText('Apply combination').click();
+  await page.locator('.export-summary').getByText('study-planner-local-calendar-saved-views.zip').waitFor();
+  await composer.getByText('Undo configuration change').click();
+  await composer.getByText('Confirm replacement').click();
+  await page.locator('.export-summary').getByText('study-planner-local-calendar.zip').waitFor();
+  await page.getByText('Review AI task',{exact:true}).click();
+  const review=page.locator('#review19');
+  await review.getByLabel('Document in ZIP').selectOption('ACCEPTANCE_CRITERIA.md');
+  await review.getByText(/estimated input tokens/).first().waitFor();
+  await review.getByLabel('Message contents').selectOption('4');
+  await review.getByLabel('Input token budget').selectOption('500');
+  await review.getByText(/Over budget/).waitFor();
+  const button=review.getByText('Download context ZIP',{exact:true});
+  assert.ok(await button.isDisabled());
+  await review.getByLabel('Message contents').selectOption('0');
+  const pending=page.waitForEvent('download');
+  await button.click();
+  assert.equal((await pending).suggestedFilename(),'reviewed-context.zip');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});

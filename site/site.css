@@ -1,18 +1,5 @@
 :root {
   color-scheme: light;
-  --page: #f8f7f2;
-  --panel: #fff;
-  --panel-raised: #f1ede6;
-  --surface: #fcfbf8;
-  --line: #dedad2;
-  --text: #1a1b20;
-  --muted: #56545d;
-  --accent: #5134bf;
-  --accent-hover: #40309b;
-  --accent-ink: #fff;
-  --accent-soft: #eee8fc;
-  --notice: #165e49;
-  --danger: #a02d46;
   --display: 'Bricolage Grotesque', Geist, system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --radius: 1.05rem;
@@ -23,20 +10,6 @@
   font: 1rem/1.5 Geist, system-ui, sans-serif;
 }
 
-:root:has(.landing-hero) {
-  --page: #fafbf6;
-  --panel-raised: #edf1e8;
-  --line: #dce3d7;
-  --text: #18261e;
-  --muted: #4e5d52;
-  --accent: #315e43;
-  --accent-hover: #204532;
-  --accent-soft: #e5eddf;
-  --brand-surface: #e0eadb;
-  --brand-line: #2f5740;
-  --brand-fill: #75a779;
-  --header-cta: #203d2e;
-}
 * { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
@@ -290,7 +263,7 @@ input::placeholder, textarea::placeholder { color: #686674; }
 .detail-actions .text-button { flex-basis: 100%; text-align: left; padding-inline: 0; color: var(--muted); }
 .template-preview { min-width: 0; grid-column: 1; grid-row: 1; }
 .template-preview > button {
-  --tile: #c9ded5;
+  --tile: var(--line);
   --tile-glow: #edf2e2;
   aspect-ratio: 1.57;
   padding: 5.5%;
@@ -311,7 +284,7 @@ input::placeholder, textarea::placeholder { color: #686674; }
   padding: .48rem;
   width: 2.15rem;
   height: 2.15rem;
-  color: #18261e;
+  color: #171923;
   background: #fff;
   border-radius: 50%;
   box-shadow: 0 2px 8px #172a2126;

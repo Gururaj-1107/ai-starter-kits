@@ -60,12 +60,12 @@
 }
 
 .community-hero[data-portfolio='true'] {
-  border-color: #dce3d7;
-  background: #edf2e7;
-  color: #18261e;
+  border-color: var(--line);
+  background: var(--panel-raised);
+  color: var(--text);
 }
 .community-hero[data-portfolio='true']::after { display: none; }
-.community-hero[data-portfolio='true'] > a { color: #315e43; }
+.community-hero[data-portfolio='true'] > a { color: var(--accent); }
 
 .community > p, .community-description {
   max-width: 75ch;
@@ -234,7 +234,7 @@
   min-width: 0;
 }
 .community-download-card .catalog-gallery-media {
-  --tile: #c4d7cb;
+  --tile: #cfc7f5;
   --tile-glow: #edf2df;
   aspect-ratio: 1.9;
   padding: 4% 7%;

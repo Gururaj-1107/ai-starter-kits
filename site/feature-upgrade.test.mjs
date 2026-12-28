@@ -37,7 +37,7 @@ test('all additive edges match the clean runnable source and can reopen',async()
    assert.ok(plan.choice.added.length);
   }
  }
- assert.equal(count,61);
+ assert.equal(count,68);
 });
 test('keep app changes through two upgrades, reset test evidence',async()=>{
  let project=await open(start,files=>{

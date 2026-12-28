@@ -22,7 +22,7 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   if(kit.files.some(file=>['requirements.txt','go.mod','pom.xml'].includes(file)))put('starterkit.json',[JSON.stringify({schemaVersion:2,slug:kit.id,version:'1.0.0',license:'MIT'},null,2)]);
   files.set('verify.py',verificationScript(kit));
   files.set('LICENSE',read('LICENSE'));
-  const ignored=['seatflow','booking','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
+  const ignored=['stockbridge','seatflow','booking','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub'].includes(kit.id)?['target/']:kit.id==='reconcile'?['*.parquet']:kit.storage.includes(' ')?[]:[kit.storage,kit.storage+'.*'];
   put('.gitignore',[...ignored,'verification.json','*.class','.venv/','__pycache__/','station-*.tmp','.env']);
   put('README.md',['# '+title,'',kit.description,'','## Run locally','',kit.runtime+' is required. Open a terminal in the extracted folder. Run the lines in order and stop if a check fails.',
     ...[true,false].flatMap(win=>['',win?'### Windows PowerShell':'### macOS and Linux','','~~~',commands(kit,win),'~~~']),
@@ -39,8 +39,10 @@ export function buildKit(kit, read, name='', task=kit.tasks[0], objective='') {
   files.set('doctor.py',doctorScript(kit));
   addLaunchDocs(files,{kit});
   put('TASKS.md',['# Selected',change,check,'','# Later',...kit.tasks.filter(t=>t!==task).map(t=>'- '+t[0]+' - '+t[1])]);
+  put('ARCHITECTURE.md',['# '+title,kit.stack,kit.design,'','Storage · '+kit.storage,'','## Project files',...kit.files.map(p=>'- '+p)]);
+  put('ACCEPTANCE_CRITERIA.md',['# Review checklist','- [ ] '+check,'- [ ] '+kit.sample,'- [ ] Run the README checks. Cover one invalid input and verify stored data after restart.','- [ ] Record evidence or failures in PROJECT_MEMORY.md.']);
   put('PROJECT_MEMORY.md',['# Verification log','No local checks reported yet. Record changes, commands, outcomes and next steps.']);
-  put('CONTEXT_INDEX.json',[JSON.stringify({version:1,kit:kit.id,stack:kit.stack,task:'prompts/task-1.md',sources:kit.files},null,2)]);
+  put('CONTEXT_INDEX.json',[JSON.stringify({version:1,kit:kit.id,stack:kit.stack,acceptance:'ACCEPTANCE_CRITERIA.md',architecture:'ARCHITECTURE.md',task:'prompts/task-1.md',sources:kit.files},null,2)]);
   if([...files.values()].some(v=>typeof v!=='string'||!v.trim()))throw Error('Missing starter files. Reload and retry.');
   return files;
 }

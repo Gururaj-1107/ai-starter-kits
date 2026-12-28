@@ -23,9 +23,9 @@
         "tracker/server.mjs",
         "features/check.mjs"
       ],
-      "auto": 1313,
+      "auto": 1312,
       "manualTokens": 453,
-      "full": 15467,
+      "full": 16151,
       "reduction": 92
     },
     {
@@ -49,7 +49,7 @@
       ],
       "auto": 1291,
       "manualTokens": 457,
-      "full": 15471,
+      "full": 16155,
       "reduction": 92
     },
     {
@@ -71,10 +71,10 @@
         "tracker/server.mjs",
         "features/check.mjs"
       ],
-      "auto": 1319,
+      "auto": 1318,
       "manualTokens": 459,
-      "full": 15473,
-      "reduction": 91
+      "full": 16157,
+      "reduction": 92
     },
     {
       "id": "study-planner-local",
@@ -241,7 +241,7 @@
       ],
       "auto": 1311,
       "manualTokens": 465,
-      "full": 15944,
+      "full": 16628,
       "reduction": 92
     },
     {
@@ -265,7 +265,7 @@
       ],
       "auto": 1315,
       "manualTokens": 469,
-      "full": 15948,
+      "full": 16632,
       "reduction": 92
     },
     {
@@ -289,7 +289,7 @@
       ],
       "auto": 1317,
       "manualTokens": 471,
-      "full": 15950,
+      "full": 16634,
       "reduction": 92
     },
     {
@@ -313,8 +313,8 @@
       ],
       "auto": 1557,
       "manualTokens": 585,
-      "full": 16287,
-      "reduction": 90
+      "full": 16971,
+      "reduction": 91
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -337,8 +337,8 @@
       ],
       "auto": 1412,
       "manualTokens": 589,
-      "full": 16291,
-      "reduction": 91
+      "full": 16975,
+      "reduction": 92
     },
     {
       "id": "study-planner-local-calendar-reporting",
@@ -361,8 +361,8 @@
       ],
       "auto": 1563,
       "manualTokens": 591,
-      "full": 16293,
-      "reduction": 90
+      "full": 16977,
+      "reduction": 91
     },
     {
       "id": "csv-review-local",
@@ -529,8 +529,8 @@
       ],
       "auto": 1554,
       "manualTokens": 582,
-      "full": 15718,
-      "reduction": 90
+      "full": 16402,
+      "reduction": 91
     },
     {
       "id": "reading-library-local-filters",
@@ -553,7 +553,7 @@
       ],
       "auto": 1487,
       "manualTokens": 586,
-      "full": 15722,
+      "full": 16406,
       "reduction": 91
     },
     {
@@ -577,7 +577,7 @@
       ],
       "auto": 1560,
       "manualTokens": 588,
-      "full": 15724,
+      "full": 16408,
       "reduction": 90
     },
     {
@@ -817,7 +817,7 @@
       ],
       "auto": 587,
       "manualTokens": 151,
-      "full": 15841,
+      "full": 16525,
       "reduction": 96
     },
     {
@@ -841,8 +841,8 @@
       ],
       "auto": 1056,
       "manualTokens": 155,
-      "full": 15845,
-      "reduction": 93
+      "full": 16529,
+      "reduction": 94
     },
     {
       "id": "grant-tracker-local-activity",
@@ -865,7 +865,7 @@
       ],
       "auto": 593,
       "manualTokens": 157,
-      "full": 15847,
+      "full": 16531,
       "reduction": 96
     },
     {
@@ -889,7 +889,7 @@
       ],
       "auto": 1115,
       "manualTokens": 464,
-      "full": 16234,
+      "full": 16918,
       "reduction": 93
     },
     {
@@ -913,7 +913,7 @@
       ],
       "auto": 1369,
       "manualTokens": 468,
-      "full": 16238,
+      "full": 16922,
       "reduction": 92
     },
     {
@@ -937,7 +937,7 @@
       ],
       "auto": 1121,
       "manualTokens": 470,
-      "full": 16240,
+      "full": 16924,
       "reduction": 93
     },
     {
@@ -1393,8 +1393,8 @@
       ],
       "auto": 1279,
       "manualTokens": 409,
-      "full": 17051,
-      "reduction": 92
+      "full": 17735,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1417,8 +1417,8 @@
       ],
       "auto": 1289,
       "manualTokens": 413,
-      "full": 17055,
-      "reduction": 92
+      "full": 17739,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-reporting",
@@ -1441,8 +1441,8 @@
       ],
       "auto": 1285,
       "manualTokens": 415,
-      "full": 17057,
-      "reduction": 92
+      "full": 17741,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1465,8 +1465,8 @@
       ],
       "auto": 1322,
       "manualTokens": 450,
-      "full": 17094,
-      "reduction": 92
+      "full": 17778,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1489,8 +1489,8 @@
       ],
       "auto": 1330,
       "manualTokens": 454,
-      "full": 17098,
-      "reduction": 92
+      "full": 17782,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-kanban",
@@ -1513,8 +1513,8 @@
       ],
       "auto": 1328,
       "manualTokens": 456,
-      "full": 17100,
-      "reduction": 92
+      "full": 17784,
+      "reduction": 93
     },
     {
       "id": "hackathon-team-local-reporting-kanban",
@@ -1537,7 +1537,7 @@
       ],
       "auto": 1190,
       "manualTokens": 408,
-      "full": 17433,
+      "full": 18117,
       "reduction": 93
     },
     {
@@ -1561,7 +1561,7 @@
       ],
       "auto": 1288,
       "manualTokens": 412,
-      "full": 17437,
+      "full": 18121,
       "reduction": 93
     },
     {
@@ -1585,7 +1585,7 @@
       ],
       "auto": 1196,
       "manualTokens": 414,
-      "full": 17439,
+      "full": 18123,
       "reduction": 93
     },
     {
@@ -2273,7 +2273,7 @@
       ],
       "auto": 1079,
       "manualTokens": 488,
-      "full": 27551,
+      "full": 28235,
       "reduction": 96
     },
     {
@@ -2300,7 +2300,7 @@
       ],
       "auto": 1371,
       "manualTokens": 492,
-      "full": 27555,
+      "full": 28239,
       "reduction": 95
     },
     {
@@ -2324,7 +2324,7 @@
       ],
       "auto": 1085,
       "manualTokens": 494,
-      "full": 27557,
+      "full": 28241,
       "reduction": 96
     },
     {
@@ -2564,8 +2564,8 @@
       ],
       "auto": 1293,
       "manualTokens": 417,
-      "full": 17136,
-      "reduction": 92
+      "full": 17820,
+      "reduction": 93
     },
     {
       "id": "practice-local-filters",
@@ -2588,8 +2588,8 @@
       ],
       "auto": 1297,
       "manualTokens": 421,
-      "full": 17140,
-      "reduction": 92
+      "full": 17824,
+      "reduction": 93
     },
     {
       "id": "practice-local-filters",
@@ -2612,8 +2612,8 @@
       ],
       "auto": 1299,
       "manualTokens": 423,
-      "full": 17142,
-      "reduction": 92
+      "full": 17826,
+      "reduction": 93
     },
     {
       "id": "construction-local",
@@ -2927,7 +2927,7 @@
       ],
       "auto": 1397,
       "manualTokens": 582,
-      "full": 28030,
+      "full": 28714,
       "reduction": 95
     },
     {
@@ -2951,7 +2951,7 @@
       ],
       "auto": 1424,
       "manualTokens": 586,
-      "full": 28034,
+      "full": 28718,
       "reduction": 95
     },
     {
@@ -2975,7 +2975,7 @@
       ],
       "auto": 1403,
       "manualTokens": 588,
-      "full": 28036,
+      "full": 28720,
       "reduction": 95
     },
     {

@@ -1,31 +1,12 @@
 /* The site stylesheet scope excludes live apps, which own their palettes. */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-mode]) { background: #101113; color-scheme: dark; }
+  :root:not([data-mode]) { background: #0c0d12; color-scheme: dark; }
 }
 :root[data-mode="night"]:not([data-live-demo]) {
   color-scheme: dark;
-  --page: #101113;
-  --surface: #151719;
-  --panel: #1b1d20;
-  --panel-raised: #24272b;
-  --line: #34373c;
-  --text: #f4f5f6;
-  --muted: #b3b7bf;
-  --accent: #89e1b7;
-  --accent-hover: #adf4cf;
-  --accent-ink: #0a271b;
-  --accent-soft: #1c372e;
-  --notice: #96e6be;
-  --danger: #ffa5aa;
-  --brand-surface: var(--accent-soft);
-  --brand-line: var(--accent);
-  --brand-fill: #478969;
-  --header-cta: var(--accent);
-  --control-line: #484c52;
-  --shadow: 0 12px 32px -14px #0009;
   accent-color: var(--accent);
 }
-:root[data-mode="night"] ::selection { color: var(--text); background: #285941; }
+:root[data-mode="night"] ::selection { color: var(--text); background: var(--accent-soft); }
 :root[data-mode="night"] :is(.community-hero, .docs-hero, .catalog-gallery-heading, .architect) h1 {
   letter-spacing: -.032em;
   font-weight: 670;
@@ -114,13 +95,13 @@
 
 /* Content pages share the same panel hierarchy as the workspace. */
 :root[data-mode="night"] :is(.docs-hero, .community-hero, .landing-overview) {
-  background: radial-gradient(ellipse at 95% 110%, #214338, transparent 68%), var(--panel);
+  background: radial-gradient(ellipse at 95% 110%, var(--accent-soft), transparent 68%), var(--panel);
   border-color: var(--line);
   color: var(--text);
 }
 :root[data-mode="night"] .community-hero::after {
-  background: linear-gradient(#89e1b711 1px, transparent 1px) 0 0 / 2rem 2rem,
-    linear-gradient(90deg, #89e1b711 1px, transparent 1px) 0 0 / 2rem 2rem;
+  background: linear-gradient(#ab9aff11 1px, transparent 1px) 0 0 / 2rem 2rem,
+    linear-gradient(90deg, #ab9aff11 1px, transparent 1px) 0 0 / 2rem 2rem;
 }
 :root[data-mode="night"] .community-hero > a { color: var(--accent); }
 :root[data-mode="night"] :is(.community-hero, .docs-hero, .quality-review-fields) p { color: var(--muted); }

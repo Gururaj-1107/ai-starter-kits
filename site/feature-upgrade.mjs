@@ -124,7 +124,7 @@ export async function finishUpgrade(plan,choices=new Map()){
  for(const p of ['verification.json','VERIFICATION_REPORT.json']){
   if(files.has(p)){archive(p);files.delete(p)}
  }
- for(const p of ['BLUEPRINT.md','PROJECT.md','PROJECT_MEMORY.md','ARCHITECTURE.md','AGENTS.md','CLAUDE.md','.github/copilot-instructions.md','.cursor/rules/starter.mdc']){
+ for(const p of ['ACCEPTANCE_CRITERIA.md','FIRST_PROMPT.md','TASKS.md','BLUEPRINT.md','PROJECT.md','PROJECT_MEMORY.md','ARCHITECTURE.md','AGENTS.md','CLAUDE.md','.github/copilot-instructions.md','.cursor/rules/starter.mdc']){
   if(!files.has(p))continue;
   const old=decode(files.get(p));
   const current=old===plan.base.get(p)?plan.target.get(p)??old:old;

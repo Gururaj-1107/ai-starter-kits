@@ -524,6 +524,46 @@
       "reduction": 87
     },
     {
+      "id": "labreserve",
+      "scratch": 104,
+      "full": 2042,
+      "focused": 288,
+      "selected": 985,
+      "sections": 548,
+      "sectionReduction": 73,
+      "reduction": 86
+    },
+    {
+      "id": "spendscope",
+      "scratch": 98,
+      "full": 2421,
+      "focused": 287,
+      "selected": 1357,
+      "sections": 656,
+      "sectionReduction": 73,
+      "reduction": 88
+    },
+    {
+      "id": "deploywatch",
+      "scratch": 96,
+      "full": 2167,
+      "focused": 284,
+      "selected": 1256,
+      "sections": 755,
+      "sectionReduction": 65,
+      "reduction": 87
+    },
+    {
+      "id": "stockbridge",
+      "scratch": 136,
+      "full": 2971,
+      "focused": 368,
+      "selected": 1347,
+      "sections": 830,
+      "sectionReduction": 72,
+      "reduction": 88
+    },
+    {
       "id": "logscope",
       "scratch": 87,
       "full": 1023,

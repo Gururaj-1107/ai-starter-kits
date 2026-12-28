@@ -9,10 +9,10 @@
         "features/calendar.mjs",
         "features/check.mjs"
       ],
-      "full": 14817,
-      "selected": 1207,
-      "excerpts": 1024,
-      "reduction": 93
+      "full": 15501,
+      "selected": 1489,
+      "excerpts": 1306,
+      "reduction": 92
     },
     {
       "id": "practice-local-progress",
@@ -21,10 +21,10 @@
         "features/progress.mjs",
         "features/check.mjs"
       ],
-      "full": 15952,
-      "selected": 1050,
-      "excerpts": 951,
-      "reduction": 94
+      "full": 16636,
+      "selected": 1332,
+      "excerpts": 1233,
+      "reduction": 93
     },
     {
       "id": "construction-local-deadlines",
@@ -33,10 +33,10 @@
         "features/deadlines.mjs",
         "features/check.mjs"
       ],
-      "full": 15951,
-      "selected": 1023,
-      "excerpts": 924,
-      "reduction": 94
+      "full": 16635,
+      "selected": 1305,
+      "excerpts": 1206,
+      "reduction": 93
     },
     {
       "id": "schemaguard",

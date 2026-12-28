@@ -22,7 +22,10 @@ export function Journey({standalone=false,name,summary,trial=false}){
     {i===2&&<button type="button" onClick={()=>jump('review19')}>Review AI task</button>}
    </React.Fragment>)}
   <button type="button" onClick={()=>{const guide=document.getElementById('first-run');if(guide){guide.open=true;jump('first-run')}}}>Run &amp; troubleshoot</button>
-  <button type="button" className="jump-download" onClick={e=>e.currentTarget.closest('.configure').querySelector('button.download')?.scrollIntoView({block:'center'})}>Go to ZIP</button>
+  <button type="button" className="jump-download" onClick={e=>{
+    const target=e.currentTarget.closest('.configure').querySelector('button.download');
+    target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});
+  }}>Go to ZIP</button>
  </nav>
 }
 

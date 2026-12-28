@@ -32,7 +32,7 @@ export default function Focused({prepared,preferences,configure,files,initial,cu
  <label>{mode==='Fix bug'?'Error and steps to reproduce':'Requested change or goal'}<textarea maxLength={1600} value={task} onChange={e=>{edit(e.target.value);select(null)}}/></label>
  {initial&&task!==initial&&<button type="button" onClick={()=>{edit(initial);select(null)}}>Use current checkpoint task</button>}
  <label>Optional accepted solution<textarea maxLength={3200} value={solution} onChange={e=>note(e.target.value)}/></label>
- <label>Task context token limit<select value={limit} onChange={e=>budget(+e.target.value)}>{[1000,2000,4000,8000,16000].map(n=><option key={n}>{({1000:'Compact',4000:'Balanced',8000:'Detailed'})[n]} {n}</option>)}</select></label>
+ <label>Task context token limit<select value={limit} onChange={e=>budget(+e.target.value)}>{[500,1000,2000,4000,8000,16000].map(n=><option key={n}>{({1000:'Compact',4000:'Balanced',8000:'Detailed'})[n]} {n}</option>)}</select></label>
  {result.error?<p>{result.error}</p>:<>
  <label><input type="checkbox" checked={sections} onChange={e=>toggle(e.target.checked)}/> Use relevant sections only</label>
  <meter min="0" max={limit} value={Math.min(limit,result.count)} aria-label="Context budget used"/>

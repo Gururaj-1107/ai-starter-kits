@@ -147,6 +147,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
   onFiltersChange: (filters: Record<string, string>) => void;
   children: React.ReactNode;
 }) {
+  const [compact, layout] = useState(false);
   const [search, setSearch] = useState('');
   const [localFilters, setLocalFilters] = useState(empty);
   const filters = { ...localFilters, audience: publicFilters.audience ?? '' };
@@ -250,10 +251,11 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
     searchInput.current?.focus();
   }
 
-  return <section aria-labelledby="browse-heading" className="browse catalog-gallery">
+  return <section aria-labelledby="browse-heading" data-compact={compact} className="browse catalog-gallery">
     <div className="catalog-gallery-heading">
       <h1 id="browse-heading" ref={heading} tabIndex={-1}>Browse starters</h1>
       <div className="catalog-gallery-status">
+        <button className="secondary" type="button" aria-pressed={compact} onClick={()=>layout(!compact)}>Compact list</button>
         <span role="status" className="catalog-size">
           {filtered && `${combined.length} of `}{entries.length+kits.length} {entries.length+kits.length === 1 ? 'starter' : 'starters'}
         </span>
@@ -320,6 +322,15 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
         </label>
       </div>
     </div>
+    <div className="active-filters">{Object.entries({genre,difficulty,ability,...filters}).map(([key,value])=>value&&
+      <button type="button" key={key} onClick={()=>{
+        if(key==='genre'||key==='audience')changePublicFilter(key,'');
+        else if(key==='difficulty')setDifficulty('');
+        else if(key==='ability')setAbility('');
+        else setLocalFilters({...localFilters,[key]:''});
+        setPage(0);
+        filterToggle.current?.focus();
+      }} aria-label={'Remove '+value}>{value} ×</button>)}</div>
     {!!recent.length && <div className="catalog-recent">Recent in this tab
       {recent.map(id => <button key={id} className="text-button" onClick={() => onSelect(id)}>{id}</button>)}
     </div>}
@@ -372,6 +383,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
               <span className="thumbnail-language"><StackMarks stack={kit.stack.split(' / ')[0]} compact /></span>
             </span>
             <span className="catalog-gallery-title">{kit.name}</span>
+            <span className="card-legend">{kit.stack} · {kit.runtime.includes('Docker')?'Team':'Intermediate'} · Includes tests</span>
             {best.includes(entry)&&<span className="catalog-gallery-matches">Recommended · {kit.workflow}</span>}
             <span className="sr-only" id={'summary-' + kit.id}>{kit.stack}. {kit.description}</span>
           </a>;
@@ -398,6 +410,7 @@ export function CatalogView({ brief, saved, compared, setCompared, navigate, ent
             href={routeHref('starter',preset.id===template.defaultConfiguration?{id:template.id}:{id:template.id,preset:preset.id})}>
             {template.name}
           </a>
+          <span className="card-legend">{stackLabel(template.stack)} · {template.stack.includes('postgres')?'Team':template.configurations.length>1?'Intermediate':'Beginner'} · {template.configurations.length>1?template.configurations.length+' tested presets':'Includes tests'}</span>
           {(matches.length > 0 || top.has(template.id)) && <span className="catalog-gallery-matches" id={'match-'+template.id}>
             {top.has(template.id) && 'Recommended'}{top.has(template.id) && matches.length > 0 && ' · '}
             {matches.length > 0 && `Matched on ${matches.join(', ')}`}</span>}

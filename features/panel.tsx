@@ -44,14 +44,14 @@ function Board(){
       </label>)}</article>)}
     </div></section>;
 }
-function Filters(){
+function Filters({views=false}:{views?:boolean}){
   const [term,set]=useState(''),[sort,order]=useState('title');
-  const path='features/filters';
+  const path=views?'features/saved-views':'features/filters';
   const {data,error,act}=useDesk<{rows:{id:number;title:string;topic:string;category:string}[];saved:{name:string;term:string;sort:string}[]}>(
     path+'?'+new URLSearchParams({q:term,sort}),{rows:[],saved:[]});
-  return <section><h2>Saved filters</h2>{error&&<p role="alert">{error}</p>}
+  return <section><h2>{views?'Saved views and filters':'Saved filters'}</h2>{error&&<p role="alert">{error}</p>}
     <label>Search<input value={term} maxLength={120} onChange={e=>set(e.target.value)}/></label>
-    <label>Sort<select value={sort} onChange={e=>order(e.target.value)}>{['title','topic','category'].map(v=><option key={v}>{v}</option>)}</select></label>
+    <label>Sort<select value={sort} onChange={e=>order(e.target.value)}>{['title','topic','category'].map(v=><option key={v} value={v}>{views&&v==='topic'?'Due date':v}</option>)}</select></label>
     <form onSubmit={e=>{e.preventDefault();void act(path,'POST',{term,sort,name:new FormData(e.currentTarget).get('name')});}}>
       <label>Filter name<input name="name" maxLength={50} required/></label><button>Save filter</button></form>
     {data.saved.map(r=><button key={r.name} onClick={()=>{set(r.term);order(r.sort);}}>{r.name}</button>)}
@@ -116,9 +116,30 @@ export function mount(features:string[]){
     return <section style={{maxWidth:960,margin:'1rem auto',padding:'1rem'}}>
       {features.includes('calendar')&&<a href="/api/features/calendar">Download calendar (.ics)</a>}
       {features.some(name=>name!=='calendar')&&<button onClick={()=>set(version+1)}>Refresh project insights</button>}
-      <div key={version}>{features.filter(f=>reports.includes(f)).map(name=><Report key={name} name={name}/>)}{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}
+      <div key={version}>{features.filter(f=>reports.includes(f)).map(name=><Report key={name} name={name}/>)}{features.includes('kanban')&&<Board/>}{features.includes('filters')&&<Filters/>}{features.includes('saved-views')&&<Filters views/>}{features.includes('bulk-status')&&<Batch/>}
         {features.includes('csv-import')&&<ImportRows/>}{features.includes('notifications')&&<Inbox/>}{features.includes('comments')&&<Discussion/>}{features.includes('reporting')&&<Summary/>}{features.includes('activity')&&<Activity/>}</div>
     </section>;
   }
   createRoot(container).render(<Panel/>);
+}
+
+function Batch(){
+  const path='features/bulk-status';
+  const {data,error,busy,act}=useDesk<{choices:string[];rows:{id:number;title:string;state:string|null}[]}>(path,{choices:[],rows:[]});
+  const [ids,pick]=useState<number[]>([]),[status,set]=useState('');
+  const value=status||data.choices[0];
+  return <section><h2>Bulk status updates</h2>
+    {error&&<p role="alert">{error}</p>}
+    {!data.rows.length&&<p>No available records. Add records above and refresh project insights.</p>}
+    {data.rows.map(r=><label key={r.id}>
+      <input type="checkbox" checked={ids.includes(r.id)} disabled={busy||ids.length>=100&&!ids.includes(r.id)}
+        onChange={e=>pick(e.target.checked?[...ids,r.id]:ids.filter(id=>id!==r.id))}/>
+      {r.title} {r.state}
+    </label>)}
+    <label>New status<select disabled={busy} value={value||''} onChange={e=>set(e.target.value)}>{data.choices.map(c=><option key={c}>{c}</option>)}</select></label>
+    <button disabled={busy||!ids.length} onClick={async()=>{
+      if(confirm('Mark '+ids.length+' selected records as '+value+'? This reloads the page and clears unsaved inputs.')&&
+        await act(path,'POST',{ids,status:value}))location.reload();
+    }}>Update {ids.length} selected</button>
+  </section>;
 }

@@ -1,5 +1,7 @@
 {
   "features": [
+    {"schemaVersion":1,"id":"saved-views","version":"1.0.0","label":"Saved views and filters","provides":["saved-views"],"requires":["http-api"],"conflicts":[],"compatible":["study-planner@0.1.0","grant-tracker@0.1.0"],"files":[{"source":"features/saved-views.mjs","output":"features/saved-views.mjs"}],"route":"/api/features/saved-views","migrations":[],"component":"features/panel.tsx","tests":["features/check.mjs"],"license":"MIT"},
+    {"schemaVersion":1,"id":"bulk-status","version":"1.0.0","label":"Bulk status updates","provides":["bulk-status"],"requires":["http-api"],"conflicts":[],"compatible":["practice@0.1.0","construction@0.1.0"],"files":[{"source":"features/bulk-status.mjs","output":"features/bulk-status.mjs"}],"route":"/api/features/bulk-status","migrations":[],"component":"features/panel.tsx","tests":["features/check.mjs"],"license":"MIT"},
     {"schemaVersion":1,"id":"deadlines","version":"1.0.0","label":"Upcoming deadlines","provides":["deadlines"],"requires":["http-api"],"conflicts":[],"compatible":["practice@0.1.0","construction@0.1.0"],"files":[{"source":"features/deadlines.mjs","output":"features/deadlines.mjs"}],"route":"/api/features/deadlines","migrations":[],"component":"features/panel.tsx","tests":["features/check.mjs"],"license":"MIT"},
     {"schemaVersion":1,"id":"backlog","version":"1.0.0","label":"Unstarted work","provides":["backlog"],"requires":["http-api"],"conflicts":[],"compatible":["practice@0.1.0","construction@0.1.0"],"files":[{"source":"features/backlog.mjs","output":"features/backlog.mjs"}],"route":"/api/features/backlog","migrations":[],"component":"features/panel.tsx","tests":["features/check.mjs"],"license":"MIT"},
     {"schemaVersion":1,"id":"distribution","version":"1.0.0","label":"Workload distribution","provides":["distribution"],"requires":["http-api"],"conflicts":[],"compatible":["practice@0.1.0","construction@0.1.0"],"files":[{"source":"features/distribution.mjs","output":"features/distribution.mjs"}],"route":"/api/features/distribution","migrations":[],"component":"features/panel.tsx","tests":["features/check.mjs"],"license":"MIT"},
@@ -1137,7 +1139,9 @@
             "calendar@1.0.0",
             "reporting@1.0.0"
           ]
-        }
+        },
+        {"id":"study-planner-local-calendar-saved-views","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["calendar@1.0.0","saved-views@1.0.0"]},
+        {"id":"study-planner-local-saved-views","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["saved-views@1.0.0"]}
       ],
       "context": {
         "study-scheduling": {
@@ -1636,7 +1640,8 @@
             "calendar@1.0.0",
             "activity@1.0.0"
           ]
-        }
+        },
+        {"id":"grant-tracker-local-saved-views","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["saved-views@1.0.0"]}
       ],
       "context": {
         "grant-progress": {
@@ -3457,7 +3462,8 @@
         {"id":"practice-local-gaps","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["gaps@1.0.0"]},
         {"id":"practice-local-progress","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["progress@1.0.0"]},
         {"id":"practice-local-progress-deadlines","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["progress@1.0.0","deadlines@1.0.0"]},
-        {"id":"practice-local-priority-history-trends","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["priority@1.0.0","history@1.0.0","trends@1.0.0"]}
+        {"id":"practice-local-priority-history-trends","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["priority@1.0.0","history@1.0.0","trends@1.0.0"]},
+        {"id":"practice-local-bulk-status","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["bulk-status@1.0.0"]}
       ],
       "context": {
         "practice": {
@@ -3572,7 +3578,8 @@
         {"id":"construction-local-gaps","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["gaps@1.0.0"]},
         {"id":"construction-local-progress","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["progress@1.0.0"]},
         {"id":"construction-local-progress-deadlines","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["progress@1.0.0","deadlines@1.0.0"]},
-        {"id":"construction-local-priority-history-trends","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["priority@1.0.0","history@1.0.0","trends@1.0.0"]}
+        {"id":"construction-local-priority-history-trends","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["priority@1.0.0","history@1.0.0","trends@1.0.0"]},
+        {"id":"construction-local-bulk-status","lockfile":"catalog/base-lock.json","modules":{"frontend":"react-vite@0.1.0","backend":"express@0.1.0","database":"sqlite@0.1.0","auth":"no-auth@0.1.0","chatbot":"no-chatbot@0.1.0","deployment":"local@0.1.0"},"features":["bulk-status@1.0.0"]}
       ],
       "context": {
         "construction": {

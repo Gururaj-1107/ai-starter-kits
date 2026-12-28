@@ -1,4 +1,5 @@
 import {Flow,hasFlow} from './flow19.jsx';
+import Composer from './composer.jsx';
 import Review from './review19.jsx';
 import FirstRun from './first-run.jsx';
 import {Journey,HealthGuide} from './journey.jsx';
@@ -147,6 +148,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         {!eligible &&
           <p role="status" className="note">This preset does not meet the required setup in Compare. <a href={routeHref('compare')} onClick={navigate}>Review requirements</a></p>}
         {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+        <Composer key={template.id} project={project} actions={actions} canPrefillTask={canPrefillTask}/>
         {configurable && <div className="preset-heading">
           <strong>{choices.length ? 'Tested configurations' : 'Choose a feature set'}</strong>
           <button type="button" className="text-button" disabled={busy || configuration.id === template.defaultConfiguration}

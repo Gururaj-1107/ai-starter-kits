@@ -1,6 +1,6 @@
 # Starter Kits
 
-Browse 138 starters, download a working project and review your next AI-assisted change locally. [Resume a workspace](docs/context/studio18-workspace.md), compare an updated ZIP and [prepare a focused AI task](docs/context/studio18-handoff.md).
+[Explore feature composition](docs/context/studio20-composition.md) or press Ctrl/⌘ K to find a starter. Browse 142 starters, download a working project and review your next AI-assisted change locally. [Resume a workspace](docs/context/studio18-workspace.md), compare an updated ZIP and [prepare a focused AI task](docs/context/studio18-handoff.md).
 
 Try a [sample workflow](docs/context/studio19-previews.md) and [review the handoff](docs/context/studio19-handoff.md) before downloading.
 
@@ -14,7 +14,7 @@ Open **Run & troubleshoot** on a starter or follow START_HERE.md in the ZIP. Use
 
 [Token Insights](docs/context/studio17-usage.md) records self-reported sessions in this browser. Use [Continue Project](docs/context/studio17-lifecycle.md) to compare edits, prepare an agent-specific task and avoid sending previously supplied files twice.
 
-Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 138 starters, including [four new full-stack examples](docs/context/studio19-templates.md).
+Assign work, export a focused prompt for each task and prepare a shared ZIP in Continue project before editing. [Review the team workflow](docs/context/studio13-design.md) to combine changes locally. The catalog now offers 142 starters, including [four new full-stack examples](docs/context/studio20-templates.md).
 
 Share a project story in Community with a cover, stack and demo or repository. A reviewer approves changes before publication. Use **Build something similar** to select ideas for your own starter. See [publishing and local testing](docs/context/studio15-publishing.md).
 
