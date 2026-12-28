@@ -2637,7 +2637,8 @@ test('configuration previews, shared links and exports agree after changing a fe
   assert.match(strFromU8(files['PROJECT.md']),/Private project title/);
   await page.goto(shared);
   assert.equal(await panel.getByLabel('Project name').inputValue(),'');
-  assert.equal(await panel.getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
+  assert.equal(await panel.getByRole('group',{name:'Tested configurations'}).getByRole('button',{pressed:true}).innerText(),'Progress dashboard + Upcoming deadlines');
+  assert.deepEqual(await panel.locator('.composer').getByRole('button',{pressed:true}).allInnerTexts(),['✓ Upcoming deadlines','✓ Progress dashboard']);
 });
 
 test('dark surfaces follow the system until the visitor chooses a theme', async t=>{
