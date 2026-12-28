@@ -2,7 +2,7 @@ import {Flow,hasFlow} from './flow19.jsx';
 import Composer from './composer.jsx';
 import Review from './review19.jsx';
 import FirstRun from './first-run.jsx';
-import {Journey,HealthGuide} from './journey.jsx';
+import {MobileExport,Journey,HealthGuide} from './journey.jsx';
 import { CopyPrompt } from './copy-prompt.jsx';
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { starterPrompt } from '../catalog/prompt-guidance.mjs';
@@ -229,6 +229,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}
       features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
+    <MobileExport name={configuration.id}/>
     <div className="build-feedback">
       {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
       {status && <p className="notice" role="status">{status}</p>}

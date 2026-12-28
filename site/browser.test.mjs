@@ -3128,6 +3128,9 @@ test('Studio 20 keyboard search, compatible feature preview and handoff budgets'
   await dialog.getByText('LabReserve').waitFor();
   await page.keyboard.press('Escape');
   await page.goto(origin+'build/?configuration=study-planner-local-calendar');
+  const mobile=page.getByRole('button',{name:'Review ZIP download'});
+  await mobile.click();
+  assert.ok(await page.locator('button.download').evaluate(el=>el===document.activeElement));
   const composer=page.locator('.composer');
   await composer.getByRole('button',{name:/Saved views/}).first().click();
   await composer.getByText('features/saved-views.mjs',{exact:true}).waitFor();

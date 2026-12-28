@@ -57,11 +57,12 @@
 .catalog-gallery[data-compact=true] :is(.catalog-gallery-card,.standalone-card>.catalog-gallery-media){grid-row:1/5;grid-column:1}
 .catalog-gallery[data-compact=true] :is(.catalog-gallery-title,.card-legend,.catalog-gallery-matches){grid-column:2;align-self:center;margin:0}
 .catalog-gallery[data-compact=true] .thumbnail-language{display:none}
+.mobile-export{display:none}
 @media(max-width:850px){
-  .site-shell[data-lab] .journey{position:sticky;top:calc(100dvh - 4.8rem - env(safe-area-inset-bottom));bottom:auto;scroll-padding-left:6rem}
-  .configure{padding-bottom:5rem}
-  :root:has(.journey){scroll-padding-bottom:5rem}
-  .configure :focus{scroll-margin-block:5rem}
+  .site-shell[data-lab] .journey{position:static;scroll-padding-left:6rem}
+  .site-shell[data-lab] .journey .jump-download{position:static}
+  .mobile-export{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;padding:1rem;margin:1rem 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:anywhere}
+  .mobile-export strong{min-width:0}
 }
 @media(prefers-reduced-motion:no-preference){
   .cutaway .slab{transition:transform .35s var(--ease),box-shadow .3s}

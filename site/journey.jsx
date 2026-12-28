@@ -2,6 +2,18 @@ import React,{useState} from 'react';
 import {routeHref} from './routes.mjs';
 import './journey.css';
 
+function jumpToDownload(e){
+ const target=e.currentTarget.closest('.configure')?.querySelector('button.download');
+ target?.scrollIntoView({block:'center'});
+ target?.focus({preventScroll:true});
+}
+
+export function MobileExport({name}){
+ return <div className="mobile-export"><strong>{name}</strong>
+  <button type="button" className="primary" onClick={jumpToDownload}>Review ZIP download</button>
+ </div>;
+}
+
 export function Journey({standalone=false,name,summary,trial=false}){
  const targets=standalone?['starter-heading','starter-technology','kit-options','kit-run','kit-prompt','kit-health']:
   ['configure-heading','starter-technology','customize-heading','run-heading','prompt-heading','build-health'];
@@ -22,10 +34,7 @@ export function Journey({standalone=false,name,summary,trial=false}){
     {i===2&&<button type="button" onClick={()=>jump('review19')}>Review AI task</button>}
    </React.Fragment>)}
   <button type="button" onClick={()=>{const guide=document.getElementById('first-run');if(guide){guide.open=true;jump('first-run')}}}>Run &amp; troubleshoot</button>
-  <button type="button" className="jump-download" onClick={e=>{
-    const target=e.currentTarget.closest('.configure').querySelector('button.download');
-    target?.scrollIntoView({block:'center'});target?.focus({preventScroll:true});
-  }}>Go to ZIP</button>
+  <button type="button" className="jump-download" onClick={jumpToDownload}>Go to ZIP</button>
  </nav>
 }
 
