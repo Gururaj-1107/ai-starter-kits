@@ -44,11 +44,18 @@ export const submissionSchema = listingSchema.extend({
   rightsConfirmed: z.literal(true),
 }).refine(input => input.manifest.schemaVersion === 1 || Boolean(input.guide));
 
+import {categories} from './review21.mjs';
+const issue=z.strictObject({
+ category:z.enum(categories), blocking:z.boolean(),path:z.string().trim().max(140),
+ description:z.string().trim().min(1).max(350),expected:z.string().trim().min(1).max(350)
+});
+const evidence={round:z.number().int().nonnegative(),sha256:z.string().regex(sha256Pattern)};
+const checklist={...evidence,confirmed:z.array(z.string().uuid()).max(10).optional()};
 export const decisionSchema = z.discriminatedUnion('decision', [
-  z.strictObject({ decision: z.literal('approve'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
+  z.strictObject({ decision: z.literal('approve'), ...checklist, verified: z.literal(true), quality: qualityReviewSchema }),
   z.strictObject({ decision: z.literal('score_published'), sha256: z.string().regex(sha256Pattern), verified: z.literal(true), quality: qualityReviewSchema }),
-  z.strictObject({ decision: z.literal('reject'), note: z.string().trim().min(1).max(2000) }),
-  z.strictObject({ decision: z.literal('request_changes'), note: z.string().trim().min(1).max(2000) }),
+  z.strictObject({ decision: z.literal('reject'), ...evidence, note: z.string().trim().min(1).max(2000) }),
+  z.strictObject({ decision: z.literal('request_changes'), ...checklist, issues:z.array(issue).max(10).optional(), note: z.string().trim().min(1).max(2000) }),
 ]);
 
 export function compareVersions(left, right) {

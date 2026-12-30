@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CalibraTrack</title>
+<style>
+*{box-sizing:border-box}body{--accent:#973916;background:#f4f6fa;color:#192531;font:16px/1.55 system-ui;margin:0}
+main{max-width:920px;padding:clamp(16px,4vw,48px);margin:auto}small{color:var(--accent);font-weight:bold;text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.1;letter-spacing:-.055em;margin:.35em 0}
+form{background:white;border-radius:18px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;gap:14px;box-shadow:0 8px 30px #25365b0a}
+[hidden]{display:none}label{font-weight:600}input,textarea,select,button{font:inherit;border:1px solid #bfcad7;padding:.65rem;border-radius:10px;max-width:100%;width:100%;margin-top:6px}
+button{cursor:pointer;background:var(--accent);border-color:transparent;color:white;font-weight:600}button:hover{filter:brightness(.85)}
+#output p{background:white;border-inline-start:4px solid var(--accent);padding:14px;border-radius:8px;margin:.4rem 0;overflow-wrap:anywhere}
+#output button{margin:.5rem;width:auto}#message{color:#912309}
+</style>
+<main><small>Equipment register</small><h1>CalibraTrack</h1><p>Use one record per instrument and date. A failed inspection places the instrument on hold. Only the most recent inspection changes the schedule.</p>
+<form><label>Instrument<input name="unit" value="Meter-1" required></label><label>Inspection date<input name="day" type="date" value="2025-01-01" required></label><label>Interval in days<input name="interval" type="number" value="30" min="1" max="3650" required></label><label>Result<select name="result"><option>pass</option><option>fail</option></select></label><button>Record inspection</button></form>
+<p id="message" role="status"></p><div id="output"></div></main>
+<script>
+const form=document.querySelector('form'),output=document.querySelector('#output'),message=document.querySelector('#message');
+let busy=false;
+function line(text,tag='p'){
+ const el=document.createElement(tag);el.textContent=text;output.append(el);return el;
+}
+function section(title,rows){line(title,'h2');for(const row of rows)line(row)}
+function render(d){
+ section('Calibration schedule',d.schedule.map(r=>r.unit+' · '+r.status));section('Inspection history',d.history.map(r=>r.unit+' · '+r.day+' · '+r.result+' · Due '+r.due))
+}
+async function load(data){
+ if(busy)return;
+ busy=true;form.querySelectorAll("button").forEach(b=>b.disabled=true);message.textContent='Loading…';
+ try{
+  const response=await fetch('/api',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  if(!response.ok)throw Error();
+  const value=await response.json();output.replaceChildren();render(value);
+  message.textContent=data?'Saved locally.':'';
+ }catch{message.textContent='Check the instrument ID and date for duplicate or future inspections. Refresh to check saved records.'}
+ finally{busy=false;form.querySelectorAll("button").forEach(b=>b.disabled=false)}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const action=e.submitter?.value,data=Object.fromEntries(new FormData(form));
+ for(const field of form.querySelectorAll('input[type=number]'))data[field.name]=field.valueAsNumber;
+
+ load(data)
+};
+load();
+</script></html>

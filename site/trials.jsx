@@ -2,7 +2,27 @@ import React,{useState} from 'react';
 import {trialResults,stages} from './trials.mjs';
 import {downloadArchive} from './archive.mjs';
 import './plan.css';
+import {siteHref} from './routes.mjs';
+const siteReport=siteHref('standalone-benchmark.json');
 import Dashboard from './benchmark-dashboard.jsx';
+
+const steps=['Discover a starter','Download the ZIP','Verify first run','Prepare an AI task','Submit a template','Respond to a review'];
+function Feedback(){
+ const [answers,change]=useState({});
+ const [sent,report]=useState(false);
+ return <details id="feedback" className="arc-block" open={location.hash==='#feedback'}>
+ <summary>Optional workflow feedback</summary>
+ <p>Report only steps you tried. This tab keeps your selections until refresh. The download contains only step names and selected outcomes. Nothing is sent automatically.</p>
+ <div className="arc-grid">{steps.map(step=><label key={step}>{step}
+ <select value={answers[step]||''} onChange={e=>{report(false);change({...answers,[step]:e.target.value})}}>
+ <option value="">Skipped</option>{['Completed','Needed help','Blocked by setup','Instructions unclear','Control unavailable','Unexpected result'].map(o=><option key={o}>{o}</option>)}
+ </select></label>)}</div>
+ <button disabled={!Object.values(answers).some(Boolean)} onClick={()=>{
+   const rows=steps.filter(step=>answers[step]).map(step=>({step,outcome:answers[step]}));
+   downloadArchive(JSON.stringify({version:1,rows},null,2),'workflow-feedback.json','application/json');report(true);
+ }}>Download workflow feedback</button> <button onClick={()=>{change({});report(false)}}>Clear answers</button>
+ {sent&&<p role="status">Review the downloaded file before sharing.</p>}</details>
+}
 
 export default function Trials(){
  React.useEffect(()=>{
@@ -23,6 +43,7 @@ export default function Trials(){
  const select=(key,label,choices)=><label>{label}<select name={key}>{choices.map(c=><option key={c}>{c}</option>)}</select></label>;
  return <section className="architect"><h1 id="trials-heading" tabIndex={-1}>Usability sessions</h1>
  <p>Ask for consent before recording an observed session. Record seconds spent per stage. Leave skipped steps blank. Everything stays in this tab until you download the report. Refreshing clears all entries.</p>
+ <Feedback/>
  <form className="arc-block" onSubmit={submit}><div className="arc-grid">
  {select('kind','Evidence',['Simulation','Observed'])}
  {select('audience','Audience',['Student','Hackathon participant','Developer'])}
@@ -38,6 +59,8 @@ export default function Trials(){
  <p>Reported totals cannot establish savings without a matched comparison.</p>
  {rows.map((r,i)=><p key={i}>{r.kind} / {r.audience} / {r.outcome} / {r.blocker} <button onClick={()=>set(rows.filter((_,n)=>n!==i))}>Remove session {i+1}</button></p>)}
  <button disabled={!rows.length} onClick={()=>downloadArchive(JSON.stringify(result,null,2),'sessions.json','application/json')}>Download anonymous report</button>
- <div id="benchmarks" tabIndex={-1}><Dashboard/></div>
+ <a href={siteReport}>Download input estimates for standalone projects and correction prompts</a>
+ <p>Correction cases compare a selected issue with the same issue plus all starter source files. These estimates exclude agent reads and replies.</p>
+ <div id="benchmarks"  tabIndex={-1}><Dashboard/></div>
  </section>;
 }

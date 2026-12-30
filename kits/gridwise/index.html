@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GridWise</title>
+<style>
+*{box-sizing:border-box}body{--accent:#2358a9;background:#f4f6fa;color:#192531;font:16px/1.55 system-ui;margin:0}
+main{max-width:920px;padding:clamp(16px,4vw,48px);margin:auto}small{color:var(--accent);font-weight:bold;text-transform:uppercase;letter-spacing:.14em}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.1;letter-spacing:-.055em;margin:.35em 0}
+form{background:white;border-radius:18px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;gap:14px;box-shadow:0 8px 30px #25365b0a}
+[hidden]{display:none}label{font-weight:600}input,textarea,select,button{font:inherit;border:1px solid #bfcad7;padding:.65rem;border-radius:10px;max-width:100%;width:100%;margin-top:6px}
+button{cursor:pointer;background:var(--accent);border-color:transparent;color:white;font-weight:600}button:hover{filter:brightness(.85)}
+#output p{background:white;border-inline-start:4px solid var(--accent);padding:14px;border-radius:8px;margin:.4rem 0;overflow-wrap:anywhere}
+#output button{margin:.5rem;width:auto}#message{color:#912309}
+</style>
+<main><small>Tariff calculator</small><h1>GridWise</h1><p>Paste CSV lines with date, peak kWh and off-peak kWh. Matching dates are replaced. Clear the CSV box to recalculate prices only.</p>
+<form><label>Usage CSV<textarea name="csv" rows="3">2026-01-01,2,8</textarea></label><label>Flat ¢/kWh<input name="flat" type="number" min="0" value="20" required></label><label>Peak ¢/kWh<input name="peak" type="number" min="0" value="30" required></label><label>Off-peak ¢/kWh<input name="off" type="number" min="0" value="10" required></label><button>Compare tariffs</button></form>
+<p id="message" role="status"></p><div id="output"></div></main>
+<script>
+const form=document.querySelector('form'),output=document.querySelector('#output'),message=document.querySelector('#message');
+let busy=false;
+function line(text,tag='p'){
+ const el=document.createElement(tag);el.textContent=text;output.append(el);return el;
+}
+function section(title,rows){line(title,'h2');for(const row of rows)line(row)}
+function render(d){
+ ['flat','peak','off'].forEach((key,i)=>form.elements[key].value=d.rates[i]);if(d.history.length)form.elements.csv.value='';
+section('Cost comparison',['Timed tariff · '+d.timed+' cents','Flat tariff · '+d.flat+' cents',d.flat===d.timed?'Equal cost':(d.flat>d.timed?'Timed':'Flat')+' saves '+Math.abs(d.flat-d.timed)+' cents']);section('Daily usage',d.history.map(([day,p,o])=>day+' · Peak '+p+' kWh · Off-peak '+o+' kWh'))
+}
+async function load(data){
+ if(busy)return;
+ busy=true;form.querySelectorAll("button").forEach(b=>b.disabled=true);message.textContent='Loading…';
+ try{
+  const response=await fetch('/api',data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  if(!response.ok)throw Error();
+  const value=await response.json();output.replaceChildren();render(value);
+  message.textContent=data?'Saved locally.':'';
+ }catch{message.textContent='Check CSV dates, duplicate rows and whole numbers. Refresh to check saved records.'}
+ finally{busy=false;form.querySelectorAll("button").forEach(b=>b.disabled=false)}
+}
+form.onsubmit=e=>{
+ e.preventDefault();
+ const action=e.submitter?.value,data=Object.fromEntries(new FormData(form));
+ for(const field of form.querySelectorAll('input[type=number]'))data[field.name]=field.valueAsNumber;
+
+ load(data)
+};
+load();
+</script></html>

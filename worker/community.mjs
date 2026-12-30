@@ -1,3 +1,4 @@
+import {reviewChanges} from '../community/review21.mjs';
 import {z} from 'zod';
 import { inspectCommunityPackage } from '../community/package.mjs';
 import {
@@ -17,7 +18,7 @@ const templateFields = `s.id, s.listing_id AS listingId, l.slug, l.author,
   s.version, s.title, s.description, s.category, s.demo_url AS demoUrl, s.source_url AS sourceUrl,
   s.stack, s.guide, s.screenshot_count AS screenshotCount, s.quality_record AS qualityRecord`;
 const publicFields = `${templateFields}, c.id AS creatorId, c.name AS creatorName`;
-const projectFields = `${templateFields}, CASE WHEN s.rejected_at IS NOT NULL THEN 'rejected' ELSE s.status END AS status, s.updated_at AS updatedAt, s.review_note AS reviewNote, l.unlisted,
+const projectFields = `${templateFields}, CASE WHEN s.rejected_at IS NOT NULL THEN 'rejected' ELSE s.status END AS status, s.updated_at AS updatedAt, s.review_note AS reviewNote,s.created_at AS createdAt,s.review_round AS round,s.issues, l.unlisted,
   (${currentlyPublic}) AS isPublic`;
 const joined = 'FROM community_submissions s JOIN community_listings l ON l.id = s.listing_id';
 const withCreator = `${joined} JOIN community_creators c ON c.owner_id = l.owner_id`;
@@ -88,7 +89,7 @@ function publicDetail(row) {
 }
 
 function submissionDetail({ qualityRecord, ...row }, presentQuality = qualityScore) {
-  return { ...row, guide:JSON.parse(row.guide), stack:JSON.parse(row.stack), isPublic: Boolean(row.isPublic), quality: presentQuality(JSON.parse(qualityRecord)) };
+  return { ...row,issues:JSON.parse(row.issues), guide:JSON.parse(row.guide), stack:JSON.parse(row.stack), isPublic: Boolean(row.isPublic), quality: presentQuality(JSON.parse(qualityRecord)) };
 }
 
 function attachments(bucket, sql) {
@@ -343,12 +344,20 @@ export async function handleCommunity(request, env, user, signIn) {
       if(!result)conflict();
       return json({resolved:true});
     }
+    async function notifications(queue){
+      const {results}=await sql(`SELECT e.id,e.outcome,e.round,e.occurred,s.title,s.version
+        FROM community_events e JOIN community_submissions s ON e.submission_id=s.id
+        JOIN community_listings l ON s.listing_id=l.id
+        WHERE ${queue?"e.outcome='pending' AND l.owner_id<>?":"l.owner_id=? AND e.outcome IN ('changes_requested','published','rejected','withdrawn')"}
+        ORDER BY e.id DESC LIMIT 20`, user.id).all();
+      return results;
+    }
     if (path === '/queue' && method === 'GET') {
       if (!isReviewer) fail(403, 'Admin access is required.');
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE s.status='pending' OR (s.id=l.published_id AND l.unlisted=0)
         ORDER BY s.status='pending' DESC, s.updated_at DESC LIMIT 200`).all();
-      return json({ submissions: results.map((row) => submissionDetail(row)) });
+      return json({ submissions: results.map((row) => submissionDetail(row)),notifications:await notifications(path==='/queue') });
     }
     const unlist = /^\/listings\/([^/]+)\/unlist$/.exec(path);
     if (unlist && method === 'POST') {
@@ -365,7 +374,7 @@ export async function handleCommunity(request, env, user, signIn) {
     if (!id && method === 'GET') {
       const { results } = await sql(`SELECT ${projectFields} ${joined}
         WHERE l.owner_id=? ORDER BY s.created_at DESC LIMIT 100`, user.id).all();
-      return json({ submissions: results.map((row) => submissionDetail(row)) });
+      return json({ submissions: results.map((row) => submissionDetail(row)),notifications:await notifications(path==='/queue') });
     }
     if (!idPattern.test(id)) missing();
     const row = await sql(`SELECT ${projectFields},l.owner_id AS ownerId ${joined} WHERE s.id=?`, id).first();
@@ -374,7 +383,8 @@ export async function handleCommunity(request, env, user, signIn) {
       const { ownerId, ...submission } = row;
       const { results } = await sql('SELECT slot, size, sha256 FROM community_assets WHERE submission_id=? ORDER BY slot', id).all();
       const {results:history}=await sql('SELECT outcome,note,created_at AS time FROM community_reviews WHERE submission_id=? ORDER BY id DESC LIMIT 20',id).all();
-      return json({ submission: submissionDetail(submission, qualityReport), assets: results, history });
+      const {results:events}=await sql('SELECT round,outcome,issues,digest,occurred FROM community_events WHERE submission_id=? ORDER BY id DESC LIMIT 30',id).all();
+      return json({ submission: submissionDetail(submission, qualityReport), assets: results, history, events:events.map(e=>({...e,issues:JSON.parse(e.issues)})) });
     }
     if(action==='revise' && method==='POST' && row.ownerId===user.id){
       const updated=await sql(`UPDATE community_submissions SET status='draft',updated_at=?
@@ -408,34 +418,56 @@ export async function handleCommunity(request, env, user, signIn) {
         if (!updated) conflict();
         return json(updated);
       }
+      if(row.status!=='pending'||decision.round!==row.round)conflict();
+      const archive=await sql("SELECT sha256 FROM community_assets WHERE submission_id=? AND slot='archive'",id).first();
+      if(archive?.sha256!==decision.sha256)conflict();
       if(decision.decision==='reject'){
         const closed=await sql(`UPDATE community_submissions SET status='withdrawn',rejected_at=?,updated_at=?,reviewed_by=?,review_note=?
-          WHERE id=? AND status='pending' RETURNING id`,now,now,user.id,decision.note,id).first();
+          WHERE id=? AND status='pending' AND review_round=? RETURNING id`,now,now,user.id,decision.note,id,row.round).first();
         if(!closed)conflict();
         return json({status:'rejected'});
       }
+      let issues=reviewChanges(JSON.parse(row.issues),decision);
+      if(!issues)fail(409,'Check the responses and confirm each blocking fix.');
+      if(decision.decision==='request_changes'){
+        issues=issues.filter(i=>!i.resolved).map(i=>({...i,reply:''}));
+        for(const issue of decision.issues??[])issues.push({...issue,id:crypto.randomUUID(),resolved:false,reply:''});
+        if(issues.length>10)fail(400,'Keep at most ten open issues per review.');
+      }
       const next = decision.decision === 'approve' ? 'published' : 'changes_requested';
-      const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?,quality_record=?
-        WHERE id=? AND status='pending' AND (? IS NULL OR EXISTS(
+      const updated = await sql(`UPDATE community_submissions SET status=?,updated_at=?,reviewed_by=?,review_note=?,quality_record=?,issues=?
+        WHERE id=? AND review_round=? AND status='pending' AND (? IS NULL OR EXISTS(
           SELECT 1 FROM community_assets WHERE submission_id=? AND slot='archive' AND sha256=?))
-        RETURNING status`, next, now, user.id, decision.note ?? null, qualityRecord,
-        id, decision.sha256 ?? null, id, decision.sha256 ?? null).first();
+        RETURNING status`, next, now, user.id, decision.note ?? null, qualityRecord,JSON.stringify(issues),
+        id,row.round, decision.sha256 ?? null, id, decision.sha256 ?? null).first();
       if (!updated) conflict();
       return json(updated);
     }
     if (row.ownerId !== user.id) fail(403, 'Only the creator can change this submission.');
     if (action === 'submit' && method === 'POST') {
       const edits = request.headers.has('content-type')
-        ? await readJson(request, listingSchema.required({guide:true}))
+        ? await readJson(request, listingSchema.required({guide:true}).extend({
+          replies:z.record(z.string().uuid(),z.string().trim().min(1).max(500)).optional(),
+          round:z.number().int().optional(),digest:z.string().regex(sha256Pattern).optional()}))
         : null;
       const listing = edits ?? submissionDetail(row);
-      const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?,
+      const issues=JSON.parse(row.issues);
+      if(edits?.round!==undefined&&edits.round!==row.round)conflict();
+      if(issues.length){
+        if(edits?.round!==row.round||!edits.digest)conflict();
+        for(const item of issues){
+          item.reply=edits.replies?.[item.id];
+          if(!item.reply)fail(400,'Reply to each review issue before resubmitting.');
+        }
+      }
+      const updated = await sql(`UPDATE community_submissions SET status='pending',updated_at=?,review_round=review_round+1,issues=?,
         title=?,description=?,category=?,source_url=?,demo_url=?,stack=?,guide=?
-        WHERE id=? AND status='draft' AND updated_at=?
+        WHERE id=? AND status='draft' AND updated_at=? AND review_round=?
           AND (SELECT COUNT(*) FROM community_assets WHERE submission_id=?)=screenshot_count+1
-        RETURNING status`, Date.now(), listing.title, listing.description, listing.category,
+          AND (? IS NULL OR EXISTS(SELECT 1 FROM community_assets WHERE submission_id=? AND slot='archive' AND sha256=?))
+        RETURNING status`, Date.now(),JSON.stringify(issues), listing.title, listing.description, listing.category,
         listing.sourceUrl ?? null, listing.demoUrl ?? null, JSON.stringify(listing.stack),
-        JSON.stringify(listing.guide), id, row.updatedAt, id).first();
+        JSON.stringify(listing.guide), id, row.updatedAt, row.round,id,edits?.digest??null,id,edits?.digest??null).first();
       if (!updated) fail(409, 'Upload the ZIP and every screenshot before submitting.');
       return json(updated);
     }

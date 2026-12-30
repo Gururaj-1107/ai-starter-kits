@@ -55,7 +55,7 @@ async function seedListing(worker, origin, contributor, maintainer) {
   await call(`/submissions/${id}/submit`, contributor);
   const quality = { rubricVersion: 1, testedConfiguration: 'Local preview fixture',
     factors: Object.fromEntries(qualityRubric.map(({ id }) => [id, { rating: 0, note: 'Sample scorecard for the local preview.' }])) };
-  await call(`/submissions/${id}/review`, maintainer, { data: { decision: 'approve', sha256: sha256(archive), verified: true, quality } });
+  await call(`/submissions/${id}/review`, maintainer, { data: { decision: 'approve',round:1, sha256: sha256(archive), verified: true, quality } });
 }
 
 function sendJson(response, status, data, headers = {}) {
@@ -98,7 +98,7 @@ export async function startCommunityPreview({ port = 4181, repositories = false,
 
   try {
     const db = await worker.getD1Database('DB');
-    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql','0009_repositories.sql','0010_repository_updates.sql','0011_submission_stack.sql','0012_submission_guide.sql','0013_review_history.sql','0014_template_reports.sql','0015_community_retests.sql','0016_showcase.sql','0017_discussions.sql','0018_creator.sql','0019_workflow_checks.sql']) {
+    for (const migration of ['0001_auth.sql', '0002_projects.sql', '0003_community.sql', '0004_community_creators.sql', '0005_community_quality.sql','0006_blueprints.sql','0007_studio.sql','0008_library.sql','0009_repositories.sql','0010_repository_updates.sql','0011_submission_stack.sql','0012_submission_guide.sql','0013_review_history.sql','0014_template_reports.sql','0015_community_retests.sql','0016_showcase.sql','0017_discussions.sql','0018_creator.sql','0019_workflow_checks.sql','0020_creator_review.sql']) {
       const sql = await read(`worker/migrations/${migration}`, 'utf8');
       await db.batch(sql.trim().split(/;\s*(?=(?:CREATE|INSERT|DROP)\b|$)/i).filter(Boolean).map((statement) => db.prepare(statement)));
     }

@@ -87,6 +87,7 @@ async function setup(t, { legacy = false } = {}) {
     await applyMigration(db, '0013_review_history.sql');
     await applyMigration(db, '0014_template_reports.sql');
     await applyMigration(db, '0015_community_retests.sql');
+    await applyMigration(db,'0020_creator_review.sql');
   }
   const auth = betterAuth({ baseURL: origin, secret, database: db, plugins: [testUtils()] });
   const { test: fixture } = await auth.$context;
@@ -132,6 +133,18 @@ function client(worker) {
   };
 }
 
+test('review checklist requires distinct confirmations on answered issues',async()=>{
+ const {reviewChanges}=await import('../community/review21.mjs');
+ const open=['a','b'].map(id=>({id,blocking:true,reply:'fixed'}));
+ const decision={decision:'approve',confirmed:['a']};
+ assert.equal(reviewChanges(open,decision),null);
+ assert.deepEqual(reviewChanges(open,{...decision,decision:'request_changes'}).map(i=>i.resolved),[true,false]);
+ assert.equal(reviewChanges(open,{...decision,confirmed:['a','a']}),null);
+ assert.equal(reviewChanges(open,{...decision,confirmed:['a','c']}),null);
+ assert.ok(reviewChanges(open,{...decision,confirmed:['a','b']}).every(i=>i.resolved));
+ assert.equal(reviewChanges([{...open[0],reply:''}],decision),null);
+});
+
 test('community package checks the real starter and rejects unsafe and incomplete archives', async () => {
   const files = await project();
   assert.deepEqual(inspectCommunityPackage(packageBytes(files)), fixtureManifest);
@@ -160,7 +173,8 @@ test('a creator can replace one rejected asset and resubmit the original draft',
   await send('1', screenshot);
   await call(path+'/submit', {method:'POST',session:owner});
   await send('archive',archive,409);
-  await call(path+'/review', {method:'POST',session:reviewer,data:{decision:'request_changes',note:'Revise setup.'}});
+  await call(path+'/review', {method:'POST',session:reviewer,data:{decision:'request_changes',round:1,sha256:sha(archive),note:'Revise setup.',
+    issues:[{category:'Installation',description:'Missing instructions',expected:'Show commands',path:'README.md',blocking:true}]}});
   await call(path+'/revise', {method:'POST',session:stranger,status:404});
   await call(path+'/revise', {method:'POST',session:owner});
   files.set('README.md', 'Updated installation instructions');
@@ -172,12 +186,18 @@ test('a creator can replace one rejected asset and resubmit the original draft',
   assert.equal(revision.assets.find(a=>a.slot==='1').sha256, sha(screenshot));
   guide.example = 'Check that the program prints sample';
   const { title, description, category, sourceUrl, stack } = data;
-  await call(path+'/submit', {method:'POST',session:owner,data:{title,description,category,sourceUrl,stack,guide}});
+  await call(path+'/submit', {method:'POST',session:owner,data:{title,description,category,sourceUrl,stack,guide,round:1,digest:sha(replacement)},status:400});
+  assert.equal((await call('/submissions',{session:owner})).notifications[0].outcome,'changes_requested');
+  assert.equal((await call('/submissions',{session:stranger})).notifications.length,0);
+  const issue=revision.submission.issues[0];
+  await call(path+'/submit',{method:'POST',session:owner,data:{title,description,category,sourceUrl,stack,guide,round:1,digest:sha(replacement),replies:{[issue.id]:'Added commands'}}});
   const corrected = await call(path,{session:owner});
   assert.equal(corrected.submission.status,'pending');
   assert.deepEqual(corrected.submission.guide,guide);
   assert.equal(corrected.history[0].note,'Revise setup.');
-  const reject={method:'POST',session:reviewer,data:{decision:'reject',note:'Cannot confirm rights.'}};
+  assert.equal(corrected.events[0].issues[0].reply,'Added commands');
+  for(const round of [1,2])await call(path+'/review',{method:'POST',session:reviewer,status:409,data:{decision:'approve',round,sha256:sha(replacement),verified:true,quality:score(),confirmed:round===1?[issue.id]:[]}});
+  const reject={method:'POST',session:reviewer,data:{decision:'reject',round:2,sha256:sha(replacement),note:'Cannot confirm rights.'}};
   await call(path+'/review',{...reject,session:owner,status:403});
   await call(path+'/review',reject);
   const closed=await call(path,{session:owner});
@@ -230,16 +250,16 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
   await filesFor(first, bytes);
   await put(first, 'archive', bytes, 409);
   assert.deepEqual((await call('/templates')).templates, []);
-  await post(`/submissions/${first}/review`, owner, { decision: 'request_changes', note: 'Fixture feedback' }, 403);
-  await post(`/submissions/${first}/review`, reviewer, { decision: 'approve', sha256: 'a'.repeat(64), verified: true, quality: score() }, 409);
-  await post(`/submissions/${first}/review`, reviewer, { decision: 'request_changes', note: 'Add a setup example.' });
+  await post(`/submissions/${first}/review`, owner, { decision: 'request_changes',round:1,sha256:sha(bytes), note: 'Fixture feedback' }, 403);
+  await post(`/submissions/${first}/review`, reviewer, { decision: 'approve',round:1, sha256: 'a'.repeat(64), verified: true, quality: score() }, 409);
+  await post(`/submissions/${first}/review`, reviewer, { decision: 'request_changes',round:1,sha256:sha(bytes), note: 'Add a setup example.' });
   assert.equal((await call(`/submissions/${first}`, { session: owner })).submission.reviewNote, 'Add a setup example.');
 
   const second = await draft();
   await filesFor(second, bytes);
   const { submission } = await call(`/submissions/${second}`, { session: reviewer });
   await call(`/templates/${submission.listingId}/${second}/archive`, { status: 404 });
-  const approve = { decision: 'approve', sha256: sha(bytes), verified: true };
+  const approve = { decision: 'approve',round:1, sha256: sha(bytes), verified: true };
   await post(`/submissions/${second}/review`, reviewer, approve, 400);
   await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: { ...score(), total: 100 } }, 400);
   await post(`/submissions/${second}/review`, reviewer, { ...approve, quality: score() });
@@ -292,7 +312,7 @@ test('the bundled Worker isolates uploads and publishes only reviewed immutable 
     return Object.fromEntries(submissions.map(({ id, isPublic }) => [id, isPublic]));
   }
   assert.deepEqual(await visibility(), { [first]: false, [second]: true, [third]: false });
-  await post(`/submissions/${third}/review`, reviewer, { decision: 'approve', sha256: sha(updated), verified: true, quality: score(5) });
+  await post(`/submissions/${third}/review`, reviewer, { decision: 'approve',round:1, sha256: sha(updated), verified: true, quality: score(5) });
   const current = (await call(`/templates/${listing.id}`)).template;
   assert.equal(current.sha256, sha(updated));
   assert.equal(current.quality.total, 100);
@@ -375,6 +395,7 @@ test('the creator migration backfills separate public portfolios and paginates a
     await applyMigration(db, '0013_review_history.sql');
     await applyMigration(db, '0014_template_reports.sql');
     await applyMigration(db, '0015_community_retests.sql');
+    await applyMigration(db,'0020_creator_review.sql');
 
   const [first] = (await call('/templates?q=Retail starter')).templates;
   const [otherListing] = (await call('/templates?q=Other storefront')).templates;
@@ -493,19 +514,28 @@ test('a contributor shares an approved template and an anonymous visitor opens i
   }
   await submit();
   await review();
+  await maintainer.getByText('Add review issue').click();
+  await maintainer.getByLabel('Problem',{exact:true}).fill('Unclear setup');
+  await maintainer.getByLabel('Expected result',{exact:true}).fill('Describe the operator example');
   await maintainer.getByLabel('Review feedback').fill('Add an operator example.');
   await maintainer.getByRole('button', { name: 'Request changes' }).click();
   await maintainer.getByText('Feedback sent to the creator.').waitFor();
   await contributor.getByRole('button', { name: 'My submissions' }).click();
   await contributor.getByRole('button', { name: 'Community retail pilot · v1.0.0' }).click();
   await contributor.getByText('Add an operator example.').waitFor();
+  await contributor.getByLabel(/Functionality.*Blocking/).check();
+  await contributor.getByText('Copy correction prompt').waitFor();
+  assert.ok((await contributor.locator('.creator21 pre').innerText()).includes('Unclear setup'));
+  assert.ok(await contributor.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await contributor.getByRole('button',{name:'Revise submission'}).click();
   await contributor.getByLabel('Example workflow').fill('Place an order, then check the order total in the operator view.');
   await contributor.getByRole('button',{name:'Choose stack and files'}).click();
   await contributor.getByRole('button',{name:'Preview submission'}).click();
+  await contributor.getByLabel('Response to Unclear setup').fill('Updated workflow');
   await contributor.getByRole('button',{name:'Submit for review'}).click();
   await contributor.getByText('Template submitted for review.').waitFor();
   await review();
+  await maintainer.getByLabel('Confirm fix for Unclear setup').check();
   await maintainer.getByLabel('Verified ZIP checksum').fill(sha(uploaded));
   await maintainer.getByLabel('I checked the archive', { exact: false }).check();
   await maintainer.getByLabel('Tested configuration', { exact: true }).fill('Fixture Docker Compose');

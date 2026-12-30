@@ -105,16 +105,16 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate','incidentdesk','deploywatch'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate','incidentdesk','deploywatch','debateflow'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
-    if(kit.id==='deploywatch'){
+    if(['debateflow','deploywatch'].includes(kit.id)){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
         await page.goto(url);
-        if(first)await page.getByText('Record release',{exact:true}).click();
+        if(first)await page.getByText(kit.id==='debateflow'?'Register team':'Record release',{exact:true}).click();
         await page.getByText(kit.example,{exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       });
@@ -286,10 +286,10 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge','calibratrack'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge','calibratrack'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
       // Exercise the downloaded defaults contract, but let Docker reserve the test
@@ -311,12 +311,12 @@ async function verify(browser,origin,kit,cwd){
         const serveJar=visit=>serve('java',['-jar','target/'+jar+'-1.0.0.jar','--server.port=PORT',
           '--spring.datasource.url=jdbc:postgresql://'+address+'/'+url[2]],cwd,visit);
         if(!windows)run('mvn','-q','package');
-        if(kit.id==='stockbridge'){
+        if(['stockbridge','calibratrack'].includes(kit.id)){
           run('python','-I','doctor.py');
           for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
-            if(first)await page.getByText('Request transfer',{exact:true}).click();
+            if(first)await page.getByText(kit.id==='calibratrack'?'Record inspection':'Request transfer',{exact:true}).click();
             await page.getByText(kit.example,{exact:true}).waitFor();
             assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
           });
@@ -537,11 +537,11 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
-    if(['carbonscope','examseat','shiftpilot','dataclean','labreserve','spendscope'].includes(kit.id)){
+    if(['carbonscope','examseat','shiftpilot','dataclean','labreserve','spendscope','splitcircle','gridwise'].includes(kit.id)){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
         await page.goto(url);
-        if(first)await page.getByText({labreserve:'Reserve equipment',spendscope:'Import expenses',carbonscope:'Record consumption',examseat:'Assign seats',shiftpilot:'Assign shift',dataclean:'Clean rows'}[kit.id],{exact:true}).click();
+        if(first)await page.getByText({splitcircle:'Record expense',gridwise:'Compare tariffs',labreserve:'Reserve equipment',spendscope:'Import expenses',carbonscope:'Record consumption',examseat:'Assign seats',shiftpilot:'Assign shift',dataclean:'Clean rows'}[kit.id],{exact:true}).click();
         await page.getByText(kit.example,{exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       });
