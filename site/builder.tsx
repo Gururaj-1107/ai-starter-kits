@@ -55,14 +55,18 @@ function StarterGallery({ featured, onSelectFeatured, navigate }: Omit<LandingPr
     <div className="cutaway" data-layer={layer} onPointerMove={e=>{
       if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       const r=e.currentTarget.getBoundingClientRect();
-      e.currentTarget.style.setProperty('--tilt',((e.clientX-r.left)/r.width*8-4)+'deg');
-    }} onPointerLeave={e=>e.currentTarget.style.removeProperty('--tilt')}>
+      e.currentTarget.style.setProperty('--tilt',((e.clientX-r.left)/r.width*10-5)+'deg');
+      e.currentTarget.style.setProperty('--pitch',((e.clientY-r.top)/r.height*-8+4)+'deg');
+    }} onPointerLeave={e=>{e.currentTarget.style.removeProperty('--tilt');e.currentTarget.style.removeProperty('--pitch')}}>
       <svg viewBox="0 0 500 410" aria-hidden="true"><path d="M60 100V338l225 52 155-96V72 M60 197l205 67 175-79M265 264v118"/></svg>
       <div className="slab screen" data-current={layer===0}>
         <div className="chrome19"><i/><i/><i/> <span>{active.id} / preview</span></div>
         {featured.map((starter,i)=><img hidden={i!==index} key={starter.id} src={siteHref(starter.preview)} alt={starter.presentation.alt??starter.name} draggable={false} fetchPriority={i===index?'high':'low'}/>)}
       </div>
-      {['Express API',active.database==='postgres'?'PostgreSQL':'SQLite','PROJECT.md'].map((label,i)=><div key={label} data-current={layer===i+1} className={'slab rail r'+i}><b>0{i+2}</b> {label}<span>● ── ●</span></div>)}
+      {['Express API',active.database==='postgres'?'PostgreSQL':'SQLite','PROJECT.md'].map((label,i)=><div key={label} data-current={layer===i+1} className={'slab rail r'+i}><b>0{i+2}</b> {label}<span aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7">
+          <path d={['m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18','M4 6C4 1 20 1 20 6S4 11 4 6v12c0 5 16 5 16 0V6M4 12c0 5 16 5 16 0','M6 2h8l5 5v15H6zM14 2v6h5M9 12h7M9 16h5'][i]}/>
+        </svg></span></div>)}
     </div>
     <div className="layer-tabs">{['App','API','Data','AI task'].map((name,i)=><button key={name} type="button" aria-pressed={layer===i} onClick={()=>focus(i)}>{name}</button>)}</div>
     <p className="layer-note" aria-live="polite">{[active.name+' · Explore the interface with sample data.','Express handles app requests. Inspect routes in the starter.',(active.database==='postgres'?'PostgreSQL · Requires a database server.':'SQLite · Records persist in a local database file.'),'Review PROJECT.md and a focused next task before export.'][layer]} {layer>0&&<a href={routeHref('starter',{id:active.id})} onClick={navigate}>Inspect starter →</a>}</p>

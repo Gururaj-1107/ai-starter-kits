@@ -63,6 +63,10 @@ function ChargeSample() {
 
 function WorkshopSample({id}){
  const [value,set]=useState(0);
+ if(id==='labreserve')return <label>Hours reserved<input type="range" min="0" max="24" value={value} onChange={e=>set(+e.target.value)}/><output>{24-value} hours available</output></label>;
+ if(id==='spendscope')return <label>Expenses<input type="range" min="0" max="150" value={value} onChange={e=>set(+e.target.value)}/><output>{100-value} left from 100</output></label>;
+ if(id==='deploywatch')return <label>Successful releases<input type="range" min="0" max="10" value={value} onChange={e=>set(+e.target.value)}/><output>{value>1?'Roll back to v'+(value-1):'No previous release'}</output></label>;
+ if(id==='stockbridge')return <label>Units received<input type="range" min="0" max="10" value={value} onChange={e=>set(+e.target.value)}/><output>{10-value} units in transit</output></label>;
  if(id==='shiftpilot')return <label>Hours assigned<input type="range" min="0" max="8" value={value} onChange={e=>set(+e.target.value)}/><output>{8-value} uncovered hours</output></label>;
  if(id==='dataclean')return <><p>Pune,3 · Pune,3 · Delhi, · Mumbai,2</p><button onClick={()=>set(1)}>Clean sample</button><output>{value?'2 retained · 1 duplicate · 1 incomplete':'4 records'}</output></>;
  if(id==='incidentdesk')return <><output>Checkout · {['Open','Escalated','Resolved'][value]}</output><button disabled={value===2} onClick={()=>set(value+1)}>{value===0?'Escalate':'Resolve'}</button></>;
@@ -87,7 +91,7 @@ function WorkshopSample({id}){
 
 export function StackSample({id, source}) {
   const [version, reset] = useState(0);
-  const workshop=['shiftpilot','dataclean','incidentdesk','fleetcare','carbonscope','examseat','rategate','assetpulse','loglens','scholarflow','webhookrelay','grantledger','wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
+  const workshop=['labreserve','spendscope','deploywatch','stockbridge','shiftpilot','dataclean','incidentdesk','fleetcare','carbonscope','examseat','rategate','assetpulse','loglens','scholarflow','webhookrelay','grantledger','wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
   if (!workshop && id !== 'charge' && (id !== 'solar' || !source)) return null;
   return <details className="stack-sample">
     <summary>Try a sample</summary>

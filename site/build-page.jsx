@@ -1,7 +1,8 @@
 import {Flow,hasFlow} from './flow19.jsx';
+import Composer from './composer.jsx';
 import Review from './review19.jsx';
 import FirstRun from './first-run.jsx';
-import {Journey,HealthGuide} from './journey.jsx';
+import {MobileExport,Journey,HealthGuide} from './journey.jsx';
 import { CopyPrompt } from './copy-prompt.jsx';
 import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { starterPrompt } from '../catalog/prompt-guidance.mjs';
@@ -147,6 +148,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
         {!eligible &&
           <p role="status" className="note">This preset does not meet the required setup in Compare. <a href={routeHref('compare')} onClick={navigate}>Review requirements</a></p>}
         {linkStatus && <p className="notice" role="status">{linkStatus}</p>}
+        <Composer key={template.id} project={project} actions={actions} canPrefillTask={canPrefillTask}/>
         {configurable && <div className="preset-heading">
           <strong>{choices.length ? 'Tested configurations' : 'Choose a feature set'}</strong>
           <button type="button" className="text-button" disabled={busy || configuration.id === template.defaultConfiguration}
@@ -227,6 +229,7 @@ export function BuildPage({ project, editor, actions, navigate, revealSection })
     {activeRequirements.length > 0 && <BriefReview key={JSON.stringify([activeRequirements, configuration.id])}
       coverage={requirementCoverage(resolved, activeRequirements)}
       features={workingFeatures(resolved)} disabled={!canPrefillTask} onTask={prefillTask} />}
+    <MobileExport name={configuration.id}/>
     <div className="build-feedback">
       {busy && <p role="status">{busy === 'download' ? 'Building the ZIP in your browser…' : busy === 'estimate' ? 'Counting handoff input tokens…' : 'Reading the archive file list…'}</p>}
       {status && <p className="notice" role="status">{status}</p>}

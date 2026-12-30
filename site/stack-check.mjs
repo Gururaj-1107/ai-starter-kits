@@ -105,11 +105,21 @@ async function verify(browser,origin,kit,cwd){
   }
   let python=process.env.KIT_PYTHON||'python';
   const run=(program,...args)=>execFileSync(program,args,{cwd,stdio:'inherit'});
-  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate','incidentdesk'].includes(kit.id)){
+  if(['bracketforge','queueforge','flagdock','rankroom','cachelab','pipelineforge','processlab','pathgrid','roomsync','jobqueue','webhookrelay','rategate','incidentdesk','deploywatch'].includes(kit.id)){
     run('go','mod','tidy');
     run('go','test','./...');
     const binary=join(cwd,kit.id+(process.platform==='win32'?'.exe':''));
     run('go','build','-o',binary,'.');
+    if(kit.id==='deploywatch'){
+      run(python,'-I','doctor.py');
+      for(const first of [true,false])await serve(binary,[],cwd,async url=>{
+        await page.goto(url);
+        if(first)await page.getByText('Record release',{exact:true}).click();
+        await page.getByText(kit.example,{exact:true}).waitFor();
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      });
+      await page.close();return;
+    }
     if(kit.id==='rategate'||kit.id==='incidentdesk'){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(binary,[],cwd,async url=>{
@@ -276,18 +286,45 @@ async function verify(browser,origin,kit,cwd){
     run('go','run','.','verify','sample','manifest.json');
     await page.close();return;
   }
-  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare'].includes(kit.id)){
+  if(['booking','seatflow','returns','tracebatch','reservestock','parcelrelay','ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge'].includes(kit.id)){
     const windows=process.platform==='win32';
     if(windows)run('cmd.exe','/d','/c','mvn.cmd','-q','package');
-    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
+    if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
-      run('docker','compose','up','-d','--wait');
+      // Exercise the downloaded defaults contract, but let Docker reserve the test
+      // port atomically. A preceding browser request may still own a high port.
+      const properties=strFromU8(archive['src/main/resources/application.properties']);
+      const url=properties.match(/^spring\.datasource\.url=jdbc:postgresql:\/\/127\.0\.0\.1:(\d+)\/([a-z0-9_]+)\r?$/m);
+      assert.ok(url,'Expected a loopback PostgreSQL URL for '+kit.id);
+      const compose=strFromU8(archive['compose.yaml']);
+      const binding='127.0.0.1:'+url[1]+':5432';
+      assert.ok(compose.includes(binding),'JDBC and Compose ports must match for '+kit.id);
+      const config='compose.test.yaml';
+      await writeFile(join(cwd,config),compose.replace(binding,'127.0.0.1::5432'));
+      const docker=(...args)=>run('docker','compose','-f',config,...args);
       try{
+        docker('up','-d','--wait');
+        const address=execFileSync('docker',['compose','-f',config,'port','db','5432'],{cwd,encoding:'utf8'}).trim();
+        assert.match(address,/^127\.0\.0\.1:\d+$/);
+        const jar=kit.id==='booking'?'inspection-desk':kit.id;
+        const serveJar=visit=>serve('java',['-jar','target/'+jar+'-1.0.0.jar','--server.port=PORT',
+          '--spring.datasource.url=jdbc:postgresql://'+address+'/'+url[2]],cwd,visit);
         if(!windows)run('mvn','-q','package');
+        if(kit.id==='stockbridge'){
+          run('python','-I','doctor.py');
+          for(const first of [true,false])await serveJar(async url=>{
+            if(first)run('python','check.py',new URL(url).port);
+            await page.goto(url);
+            if(first)await page.getByText('Request transfer',{exact:true}).click();
+            await page.getByText(kit.example,{exact:true}).waitFor();
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+          });
+          await page.close();return;
+        }
         if(kit.id==='fleetcare'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/fleetcare-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -302,7 +339,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='assetpulse'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/assetpulse-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -318,7 +355,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='grantledger'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/grantledger-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -334,7 +371,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='invoiceflow'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/invoiceflow-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -349,7 +386,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='repairloop'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/repairloop-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             await page.getByText('9 spare kits').waitFor();
@@ -368,7 +405,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='cupcycle'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/cupcycle-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -386,7 +423,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='pricebook'){
-          for(const first of [true,false])await serve('java',['-jar','target/pricebook-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -397,7 +434,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='quotahub'){
-          for(const first of [true,false])await serve('java',['-jar','target/quotahub-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -413,7 +450,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='ledgercore'){
-          for(const initial of [true,false])await serve('java',['-jar','target/ledgercore-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -424,7 +461,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='parcelrelay'){
-          for(const initial of [true,false])await serve('java',['-jar','target/parcelrelay-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -435,7 +472,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='reservestock'){
-          for(const initial of [true,false])await serve('java',['-jar','target/reservestock-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -449,7 +486,7 @@ async function verify(browser,origin,kit,cwd){
           });
           await page.close();return;
         }
-        await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/'+kit.id+'-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+        await serveJar(async url=>{
           await page.goto(url);
           if(kit.id==='tracebatch'){
             run('python','check.py',new URL(url).port);
@@ -486,7 +523,7 @@ async function verify(browser,origin,kit,cwd){
           for(const [method,status] of [['POST',201],['POST',409],['DELETE',204],['POST',201]])
             assert.equal((await fetch(slot,{method})).status,status);
         });
-      }finally{run('docker','compose','down','-v')}
+      }finally{docker('down','-v')}
     }
     await page.close();return;
   }
@@ -500,11 +537,11 @@ async function verify(browser,origin,kit,cwd){
     if(!process.env.KIT_PYTHON)run(python,'-m','pip','install','-r','requirements.txt');
     run(python,'verify.py');
     assert.ok(JSON.parse(await readFile(join(cwd,'verification.json'),'utf8')).checks[0].passed);
-    if(['carbonscope','examseat','shiftpilot','dataclean'].includes(kit.id)){
+    if(['carbonscope','examseat','shiftpilot','dataclean','labreserve','spendscope'].includes(kit.id)){
       run(python,'-I','doctor.py');
       for(const first of [true,false])await serve(python,['app.py'],cwd,async url=>{
         await page.goto(url);
-        if(first)await page.getByText({carbonscope:'Record consumption',examseat:'Assign seats',shiftpilot:'Assign shift',dataclean:'Clean rows'}[kit.id],{exact:true}).click();
+        if(first)await page.getByText({labreserve:'Reserve equipment',spendscope:'Import expenses',carbonscope:'Record consumption',examseat:'Assign seats',shiftpilot:'Assign shift',dataclean:'Clean rows'}[kit.id],{exact:true}).click();
         await page.getByText(kit.example,{exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       });

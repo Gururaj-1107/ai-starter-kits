@@ -3,7 +3,7 @@ import Review from './review19.jsx';
 import {ArchitectureFlow} from './architecture-flow.jsx';
 import {Discussion} from './discussion.jsx';
 import FirstRun from './first-run.jsx';
-import {Journey,HealthGuide,CommandSteps} from './journey.jsx';
+import {MobileExport,Journey,HealthGuide,CommandSteps} from './journey.jsx';
 import {Sources} from './portable-review.jsx';
 import {stampKit,suggest} from './portable.mjs';
 import React, {useState} from 'react';
@@ -184,6 +184,7 @@ export default function StackKit({inspired,kit,navigate,saved,setSaved,compared,
         </div>
       </div>
     </section>
+  <MobileExport name={kit.name}/>
   <Discussion target={'kit-'+kit.id} config={kit.id}/>
  </section>;
 }

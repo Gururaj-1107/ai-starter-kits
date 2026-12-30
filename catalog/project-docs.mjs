@@ -20,7 +20,15 @@ export function projectDocs(files,resolved,tasks,{plan,guide='AGENTS.md',active=
   const migrations=[...files.keys()].filter(path=>path.endsWith('.sql')&&path.includes('/migrations/'));
   const start=ready?'Open '+ready.path+' with '+guide+'. Work on this task only.':
     'No ready changes. Follow README.md, run npm run verify and try the first workflow before adding work.';
-  const index={version:2,overview:'PROJECT.md',memory:'PROJECT_MEMORY.md',architecture:'ARCHITECTURE.md',
+  const selected=ready&&tasks[entries.indexOf(ready)];
+  put(files,'ACCEPTANCE_CRITERIA.md',['# Review checklist','',start,
+    ...(selected?[safe(selected.text),...(selected.checks||[]).map(c=>'- [ ] '+safe(c))]:[]),
+    '- [ ] Confirm the original workflow. '+safe(template.presentation?.demo||template.description),
+    '- [ ] Exercise an invalid request. Check that saved records still load after restart.',
+    '- [ ] Run npm run verify. Record actual results and any failures in PROJECT_MEMORY.md.']);
+  put(files,'FIRST_PROMPT.md',['Read PROJECT.md and '+guide+'. '+start,'Check ACCEPTANCE_CRITERIA.md and report results in PROJECT_MEMORY.md.']);
+  put(files,'TASKS.md',['# Tasks',...entries.map((e,i)=>'- '+e.status+' / '+e.path+' / '+safe(tasks[i].text)),...(!entries.length?[start]:[])]);
+  const index={version:2,acceptance:'ACCEPTANCE_CRITERIA.md',overview:'PROJECT.md',memory:'PROJECT_MEMORY.md',architecture:'ARCHITECTURE.md',
     next:'NEXT_TASK.md',remaining:'IMPLEMENTATION_PLAN.md',agent:plan?.agent||'Codex',guide,tasks:entries,
     ...(plan?{decisions:'DECISIONS.md',verification:'VERIFICATION_REPORT.json'}:{})};
   files.set('CONTEXT_INDEX.json',JSON.stringify(index,null,2)+'\n');
@@ -36,7 +44,7 @@ export function projectDocs(files,resolved,tasks,{plan,guide='AGENTS.md',active=
     '','## Next action','',start,
     ...(ready?['',safe(tasks[entries.indexOf(ready)].text)]:[]),
     '','Record completed checks in PROJECT_MEMORY.md. Use CONTEXT_INDEX.json to find relevant files.']);
-  put(files,'NEXT_TASK.md',['# Next task','',start]);
+  put(files,'NEXT_TASK.md',['# Next task','',start,...(selected?[safe(selected.text),...(selected.checks||[]).map(safe)]:[])]);
   if(plan)return ready;
   put(files,'PROJECT_MEMORY.md',['# Project memory','',configuration.id,'Local verification pending.',
     'Append completed changes, checks, decisions and next steps here.']);

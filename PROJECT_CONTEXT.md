@@ -1,3 +1,11 @@
+## Studio 20
+
+[Resume](docs/context/2026-12-30-studio20-recovery.md) · [CI recovery](docs/context/studio20-ci-recovery.md) · [Customer checks](docs/context/studio20-customer-paths.md) · [Next cycle](docs/context/studio20-next-cycle.md)
+
+[Recovery](docs/context/2026-12-28-studio20.md) · [Design](docs/context/studio20-design.md) · [Journeys](docs/context/studio20-journeys.md) · [Composition](docs/context/studio20-composition.md) · [Architecture](docs/context/studio20-architecture.md) · [Handoff](docs/context/studio20-handoff.md) · [Templates](docs/context/studio20-templates.md) · [Verification](docs/context/studio20-verification.md)
+
+142 starters, 128 React presets and 18 optional modules. Choose a tested combination and review the files and input estimate before exporting. Use the verification note for gates and Git for merge status.
+
 ## Studio 19
 
 [Recovery](docs/context/2026-12-27-studio19.md) · [Design](docs/context/studio19-design.md) · [Previews](docs/context/studio19-previews.md) · [Architecture](docs/context/studio19-architecture.md) · [Handoff](docs/context/studio19-handoff.md) · [Starters](docs/context/studio19-templates.md) · [Verification](docs/context/studio19-verification.md). 138 starters. Find a project, try a workflow and review the exact ZIP documents. Verify integration via Git and CI. No public deployment.
@@ -45,7 +53,7 @@ Local full-stack preview instructions and evidence live in [the review guide](do
 
 ## Project Studio
 
-See [the user guide](docs/PROJECT_ARCHITECT.md). The React collection contains 74 starters and 123 presets. Thirty-six independent exports in kits/catalog.mjs bring the website to 110 starters. Do not mix them with React module manifests. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
+See [the user guide](docs/PROJECT_ARCHITECT.md). The React collection contains 74 starters and 128 presets. The 68 independent exports in kits/catalog.mjs bring the website to 142 starters. Do not mix them with React module manifests. Keep 3ed0689, e246bda, 7d86929, 444a31c and earlier baselines readable. Revalidate any deployed version independently. Preserve the guest path from the landing page, through /plan/, to ZIP export and local resume.
 
 ## Source of truth
 - Check git status -sb, git log -1, git fetch origin and gh pr list before resuming. Inspect outstanding diffs before changing branches. Counts come from catalog/catalog.json and its configuration lists.

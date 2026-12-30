@@ -48,6 +48,7 @@ import './fonts.css';
 import './site.css';
 import './night.css';
 import './navigation.css';
+import './system.css';
 const Documentation=lazyView(()=>import('./documentation.tsx').then(m=>({default:m.Documentation})));
 
 const catalog = createCatalog(rawCatalog);
@@ -303,7 +304,7 @@ function App() {
   }
 
   async function copyConfiguration() {
-    const url = routeHref('build', { configuration: configuration.id, ...catalogLinkFilters(new URL(location.href).searchParams) });
+    const url = routeHref('build', { configuration: configuration.id });
     try {
       await navigator.clipboard.writeText(url);
       setLinkStatus('Configuration link copied.');
@@ -409,7 +410,7 @@ function App() {
           };
   const site = <div data-lab={route.page} className="site-shell"  hidden={Boolean(demo)}>
     <a className="skip-link" href={`#${pageHeadings[route.page]}`}>Skip to content</a>
-    <SiteHeader page={route.page} navigate={navigate} />
+    <SiteHeader templates={catalog.templates} current={route.page==="build"?configuration.id:route.page==="starter"?new URL(location.href).searchParams.get("id"):null} page={route.page} navigate={navigate} />
     <main className="site-main">
       <Suspense fallback={<p className="page-loading" role="status">Loading page...</p>}>
       {route.page==='dashboard'&&<Dashboard key={identity.user?.id} catalog={catalog} prepare={prepareProject} navigate={navigate} onOpen={openDraft}/>}

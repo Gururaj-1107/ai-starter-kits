@@ -1,0 +1,32 @@
+const python={runtime:'Python 3.13',files:['app.py','test_app.py','index.html','requirements.txt'],run:'python app.py',test:'python -m unittest -v'};
+const py='app.py, test_app.py',go='main.go, main_test.go',java='src/main/java/desk/Desk.java, check.py';
+export const studio20=[
+ {...python,id:'labreserve',name:'LabReserve',port:8117,storage:'labs.db',domain:'Campus facilities',genre:'Operations',
+ stack:'Python / FastAPI / SQLite',workflow:'Lab reservations',keywords:'labreserve campus lab equipment reservation maintenance conflict utilization microscope',
+ description:'Reserve campus equipment, block maintenance time and track daily utilization.',
+ design:'Whole hours use the local campus clock. Intervals may touch. Cancelled bookings free the slot and remain in the audit list. Utilization counts booked hours against 24 hours less maintenance.',
+ sample:'Reserve Scope-1 for two hours. Repeat to see a conflict. Cancel and schedule maintenance in its place.',example:'Scope-1 · 2 h booked',
+ tasks:[['Filter reservations by equipment','Return only matching equipment without changing conflict checks.',py],['Export daily utilization','Include zero usage for maintenance days.',py],['Highlight maintenance blocks','Use a distinct text label and icon.','index.html']]},
+ {...python,id:'spendscope',name:'SpendScope',port:8118,storage:'spend.duckdb',domain:'Personal finance',genre:'Data & Reporting',
+ stack:'Python / Flask / DuckDB',workflow:'Spending analysis',keywords:'spendscope csv expenses transactions merchant category mapping spending monthly budget reports deduplication',
+ description:'Import expense transactions, map merchants to categories and compare monthly spending against a budget.',
+ design:'One currency, positive expenses, exact cents. Stable transaction IDs prevent duplicate imports. Merchant rules update historical reports. Use anonymous sample data.',
+ sample:'Import the sample twice. Expect two transactions totaling 27.50. Map Metro to Travel and review the report.',example:'2 expenses · 27.50',
+ tasks:[['Report remaining budget by category','Preserve monthly totals when categories change.',py],['Compare two months','Show the difference in cents for each merchant.',py],['Chart category shares','Provide a readable table alternative.','index.html']]},
+ {id:'deploywatch',name:'DeployWatch',port:8119,storage:'releases.db',domain:'Release engineering',genre:'Operations',
+ stack:'Go / HTTP / SQLite',workflow:'Deployment history',keywords:'deploywatch deployment release engineering rollback timeline version environment deployment failure',
+ runtime:'Go 1.22 or later',files:['main.go','main_test.go','go.mod','index.html'],test:'go mod tidy\ngo test ./...',run:'go run .',
+ description:'Record releases, failures and rollbacks in an environment timeline.',
+ design:'Local bookkeeping only. Each rollback records a previously successful version in the same environment. A failure leaves the current version unchanged. No deployment commands run.',
+ sample:'Record staging v1. Record v2, then roll back to v1. Check that production has a separate timeline.',example:'staging · v1 · released',
+ tasks:[['Report rollback counts per environment','Count rollback events without including failed releases.',go],['Filter a version timeline','Preserve reverse chronological order.',go],['Highlight failures','Make failure labels readable without color.','index.html']]},
+ {id:'stockbridge',name:'StockBridge',port:8120,storage:'stockbridge Docker volume',domain:'Warehouse logistics',genre:'Operations',
+ stack:'Java / Spring Boot / PostgreSQL',workflow:'Stock transfers',keywords:'stockbridge warehouse stock transfer transfers dispatch inventory location approval partial receipt transit reconciliation',
+ runtime:'JDK 17, Maven 3.9 and Docker Compose',files:['pom.xml','compose.yaml','src/main/java/desk/Desk.java','src/main/resources/schema.sql','src/main/resources/application.properties','src/main/resources/static/index.html','check.py'],
+ test:'docker compose up -d --wait\nmvn package',run:'mvn spring-boot:run',
+ description:'Approve warehouse transfers, dispatch stock and reconcile partial receipts.',
+ design:'Single SKU across three warehouses. Approval allows dispatch. Dispatch deducts stock atomically. Receipt credits the destination. On-hand plus transit stays at 300. PostgreSQL uses port 55447.',
+ sample:'Request 10 units from North to South. Approve, dispatch and receive 4. Check 6 in transit. Receive the rest. With Python 3.13 on a fresh sample database run python check.py while the app runs to exercise additional transfers.',
+ example:'North → South · 10 requested',
+ tasks:[['Report transfer volume per warehouse','Include only dispatched quantities, grouped by origin.',java],['List outstanding receipts','Exclude fully received and rejected transfers.',java],['Filter transfer status','Preserve the reconciliation totals.','src/main/resources/static/index.html']]}
+];

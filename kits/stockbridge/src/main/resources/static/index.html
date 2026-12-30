@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockBridge</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vw;max-width:960px;font:16px/1.55 system-ui;color:#172534;background:#f5f7fa;--color:#814222}
+h1{font-size:clamp(2rem,6vw,4rem);letter-spacing:-.06em;margin:0;color:var(--color)}
+form,article{border-radius:18px;background:white;box-shadow:0 6px 26px #182a450a;margin:12px 0;padding:20px;display:flex;gap:12px;align-items:end;flex-wrap:wrap;overflow-wrap:anywhere}
+label{flex:1;min-width:min(100%,135px)}input,textarea,select,button{font:inherit;color:inherit;border:1px solid #8290a5;border-radius:9px;padding:9px;max-width:100%}
+input,select,textarea{width:100%;display:block}button{background:var(--color);color:white;cursor:pointer;border-color:transparent}button:hover{filter:brightness(.85)}
+strong,article span{flex:1 0 100%}#error{color:#ab2644}
+</style>
+<main><h1>StockBridge</h1><p>Transfer inventory · Approval precedes dispatch. Receive partial shipments until the balance reaches zero.</p>
+<form><input type="hidden" name="action" value="request">
+<label>Origin<select name="origin"><option>North</option><option>South</option><option>West</option></select></label>
+<label>Destination<select name="destination"><option>South</option><option>North</option><option>West</option></select></label>
+<label>Units<input type="number" min="1" max="300" name="units" value="10" required></label>
+<button>Request transfer</button></form>
+<p id="error" role="alert"></p><section id="report" aria-live="polite"></section></main>
+<script>
+const output=document.querySelector('#report'),error=document.querySelector('#error');
+function card(title,detail=''){
+ const row=document.createElement('article'),label=document.createElement('strong');
+ label.textContent=title;row.append(label);
+ if(detail){const note=document.createElement('span');note.textContent=detail;row.append(note)}
+ output.append(row);return row;
+}
+function action(row,text,fn){
+ const button=document.createElement('button');button.textContent=text;button.onclick=fn;row.append(button);
+}
+let busy=false;
+async function load(body,path='/api',method=body?'POST':'GET'){
+ if(busy)return;
+ busy=true;error.textContent='';
+ document.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=true);
+ try{
+  const reply=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!reply.ok)throw Error();
+  const data=await reply.json();
+  output.replaceChildren();render(data);
+  if(!output.children.length)card('No records yet','Try the example values above.');
+ }catch{error.textContent='Could not complete this request. Check the values, current state and connection.'}
+ finally{busy=false;document.querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=false)}
+}
+for(const form of document.forms)form.onsubmit=e=>{
+ e.preventDefault();
+ const body=Object.fromEntries(new FormData(form));
+ for(const field of form.querySelectorAll('[type=number]'))body[field.name]=Number(field.value);
+ load(body);
+};
+function render({stock,transfers}){
+ const transit=transfers.reduce((n,t)=>n+(t.state==='dispatched'?t.units-t.received:0),0);
+ card(stock.map(s=>s.location+' '+s.units).join(' · '),transit+' in transit · '+(transit+stock.reduce((n,s)=>n+s.units,0))+' / 300 accounted for');
+ for(const t of transfers){
+  const row=card(t.origin+' → '+t.destination+' · '+t.units+' '+t.state,'#'+t.id+' · '+t.received+' received');
+  for(const cmd of ({requested:['approve','reject'],approved:['dispatch']}[t.state]||[])){
+   action(row,cmd,()=>load({id:t.id,action:cmd}));
+  }
+  if(t.state==='dispatched'){
+   const input=document.createElement('input');input.type='number';input.min=1;input.max=input.value=t.units-t.received;input.setAttribute('aria-label','Receipt quantity');row.append(input);
+   action(row,'Receive',()=>load({id:t.id,action:'receive',units:Number(input.value)}));
+  }
+ }
+}
+load();
+</script></html>

@@ -25,8 +25,9 @@ const plan={schemaVersion:1,name:'<Study> $&',slug:'my-study',description:'</div
 test('all approved presets compose and feature graphs reject collisions and unregistered combinations',()=>{
   assert.equal(catalog.templates.length,74);
   const presets=catalog.templates.flatMap(t=>t.configurations);
-  assert.equal(presets.length,123);
-  assert.equal(presets.filter(c=>c.features.length).length,42);
+  assert.equal(presets.length,128);
+  assert.equal(catalog.features.length,18);
+  assert.equal(presets.filter(c=>c.features.length).length,47);
   for(const {id} of presets){
     const files=prepare(id);
     for(const f of catalog.features)
@@ -39,7 +40,7 @@ test('all approved presets compose and feature graphs reject collisions and unre
     c=>c.features[0].compatible.splice(0,1),
     c=>c.features[0].requires.push(c.features[0].provides[0]),
     c=>c.features[0].migrations.push('absent.sql'),
-    c=>c.features[0].files.push({source:'bad',output:'practice/server.mjs'}),
+    c=>c.features.find(f=>f.id==='deadlines').files.push({source:'bad',output:'practice/server.mjs'}),
     c=>c.features[1].route=c.features[0].route,
     c=>c.templates[0].configurations[0].features=['calendar@1.0.0']
   ]){
@@ -280,4 +281,73 @@ test('every configuration produces a focused task with working evidence and setu
    assert.ok(files.get('README.md').includes('npm ci'),id);
   }
  }
+});
+
+import {suggest,changes} from './compose-options.mjs';
+import {contextOptions} from './context20.mjs';
+
+test('feature proposals stay in the selected family and explain replacements',()=>{
+  for(const t of catalog.templates)for(const c of t.configurations){
+    const docs=prepare(c.id);
+    assert.ok(docs.get('ACCEPTANCE_CRITERIA.md').includes('verify'));
+    for(const f of catalog.features){
+      const ref=f.id+'@'+f.version;
+      const match=suggest(t.configurations,c,ref);
+      if(!match)continue;
+      assert.equal(catalog.resolve(match.c.id).template.id,t.id);
+      assert.notEqual(c.features.includes(ref),match.c.features.includes(ref));
+      assert.deepEqual(match.removed,c.features.filter(k=>!match.c.features.includes(k)));
+    }
+  }
+  const {template,configuration}=catalog.resolve('study-planner-local-calendar');
+  const match=suggest(template.configurations,configuration,'saved-views@1.0.0');
+  assert.deepEqual(match.removed,[]);
+  assert.equal(match.c.id,'study-planner-local-calendar-saved-views');
+  const diff=changes(prepare(configuration.id),prepare(match.c.id));
+  assert.ok(diff.some(([,state,p])=>state==='Added'&&p==='features/saved-views.mjs'));
+  const other=suggest(template.configurations,match.c,'reporting@1.0.0');
+  assert.deepEqual(other.removed,['saved-views@1.0.0']);
+});
+
+test('review packets distinguish references, excerpt ranges, memory and eligible source',()=>{
+  const files=prepare('study-planner-local');
+  const path='study-planner/server.mjs';
+  const [ref,selected,excerpt,continued,all]=contextOptions(files,[path],[path,'features/check.mjs'].filter(p=>files.has(p)),'Tests','Cursor');
+  assert.ok(ref.startsWith('Cursor')&&ref.includes(path)&&!ref.includes(files.get(path)));
+  assert.ok(selected.includes(files.get(path))&&all.includes(files.get(path)));
+  assert.ok(excerpt.includes('Excerpt '+path+' lines '));
+  assert.ok(continued.includes(files.get('PROJECT_MEMORY.md')));
+});
+
+test('Studio 19 presets with feature panels retain a trusted upgrade baseline',async()=>{
+  const snapshot=JSON.parse(read('site/baselines/catalog-265451d.json'));
+  assert.equal(snapshot.entries.length,42);
+  for(const entry of snapshot.entries){
+    const previous=await catalogBaseline({schemaVersion:2,baselineId:entry.baselineId});
+    assert.equal(previous.project.configuration,entry.project.configuration);
+    const target=await describeBaseline(prepare(entry.project.configuration));
+    assert.notEqual(target.baselineId,entry.baselineId);
+  }
+});
+
+test('both platform palettes provide readable copy, actions and control outlines',()=>{
+  const css=read('site/system.css');
+  function luminance(hex){
+    const rgb=hex.match(/../g).map(n=>parseInt(n,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+  }
+  const themes=[...css.matchAll(/:root(?:\[data-mode=night\])?\s*\{([^}]+)\}/g)];
+  assert.equal(themes.length,2);
+  for(const [,body] of themes){
+    const colors=Object.fromEntries([...body.matchAll(/--([a-z-]+):#([\da-f]{6})/g)].map(([,key,hex])=>[key,luminance(hex)]));
+    function check(a,b,minimum=4.5){
+      const [high,low]=[colors[a],colors[b]].sort((x,y)=>y-x);
+      assert.ok((high+.05)/(low+.05)>=minimum,a+' on '+b);
+    }
+    for(const bg of ['page','panel','panel-raised']){
+      for(const fg of ['text','muted','accent','danger','warning','notice'])check(fg,bg);
+      check('control-line',bg,3);
+    }
+    check('accent-ink','action');check('accent-ink','accent-hover');check('accent','accent-soft');
+  }
 });

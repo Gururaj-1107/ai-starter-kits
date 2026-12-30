@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS stock(location TEXT PRIMARY KEY, units INTEGER NOT NULL CHECK(units>=0));
+INSERT INTO stock VALUES ('North',100),('South',100),('West',100) ON CONFLICT DO NOTHING;
+CREATE TABLE IF NOT EXISTS transfers(
+ id BIGSERIAL PRIMARY KEY, origin TEXT NOT NULL REFERENCES stock, destination TEXT NOT NULL REFERENCES stock,
+ units INTEGER NOT NULL CHECK(units>0), received INTEGER NOT NULL DEFAULT 0 CHECK(received BETWEEN 0 AND units),
+ state TEXT NOT NULL DEFAULT 'requested', CHECK(origin<>destination)
+);

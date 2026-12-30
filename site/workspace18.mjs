@@ -12,7 +12,7 @@ export const workspace=z.strictObject({
  name:note,goal:note,tasks:z.array(task).max(30),hashes:inventory,
  notes:z.strictObject({name:note,progress:note,issues:note,decisions:note,next:note,team:note,hours:note,mode:note}),
  draft:z.strictObject({change:note,accept:note,done:note}),agent:z.enum(['Generic','Codex','Claude Code','Cursor']),
- limit:z.union([1000,2000,4000,8000,16000].map(n=>z.literal(n))),
+ limit:z.union([500,1000,2000,4000,8000,16000].map(n=>z.literal(n))),
  runs:z.array(z.unknown()).max(500)
 }).superRefine((v,ctx)=>{
  if(new Set(v.tasks.map(t=>t.id)).size!==v.tasks.length||v.tasks.some(t=>t.state==='Completed'&&!t.evidence.trim()))ctx.addIssue({code:'custom',message:'Invalid task'});

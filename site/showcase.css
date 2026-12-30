@@ -18,7 +18,7 @@
 .post-body p,.post-body pre,.post-editor p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.58}
 .post-body small{opacity:.85}
 .post-cover{display:block;aspect-ratio:16/9;width:100%;object-fit:cover}
-.post-cover.generated{display:flex;flex-direction:column;gap:.65rem;justify-content:center;align-items:start;padding:7%;color:#ebfaff;background:linear-gradient(112deg,#091622ee,#15112d44),repeating-radial-gradient(ellipse at 110% 129%,transparent 0 12px,#69fbd363 13px,transparent 14px),linear-gradient(130deg,#121836,#3957be 62%,#209d88);border-radius:1rem}
+.post-cover.generated{display:flex;flex-direction:column;gap:.65rem;justify-content:center;align-items:start;padding:7%;color:#f7f5ff;background:linear-gradient(112deg,#091622ee,#15112d44),repeating-radial-gradient(ellipse at 110% 129%,transparent 0 12px,#b7a5ff63 13px,transparent 14px),linear-gradient(130deg,#121836,#3957be 62%,#6544c9);border-radius:1rem}
 .post-cover.generated strong{font-size:clamp(1.25rem,2.2vw,2rem);line-height:1.1;letter-spacing:-.035em}
 .social form.post-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto}
 @media(max-width:750px){.social form.post-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.social form.post-actions :is(input,button){grid-column:1/-1}}
