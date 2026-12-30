@@ -1,5 +1,7 @@
 ## Studio 20
 
+[Resume](docs/context/2026-12-30-studio20-recovery.md) · [CI recovery](docs/context/studio20-ci-recovery.md) · [Customer checks](docs/context/studio20-customer-paths.md) · [Next cycle](docs/context/studio20-next-cycle.md)
+
 [Recovery](docs/context/2026-12-28-studio20.md) · [Design](docs/context/studio20-design.md) · [Journeys](docs/context/studio20-journeys.md) · [Composition](docs/context/studio20-composition.md) · [Architecture](docs/context/studio20-architecture.md) · [Handoff](docs/context/studio20-handoff.md) · [Templates](docs/context/studio20-templates.md) · [Verification](docs/context/studio20-verification.md)
 
 142 starters, 128 React presets and 18 optional modules. Choose a tested combination and review the files and input estimate before exporting. Use the verification note for gates and Git for merge status.

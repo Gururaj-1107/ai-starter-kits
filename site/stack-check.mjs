@@ -292,12 +292,28 @@ async function verify(browser,origin,kit,cwd){
     if(windows&&!(['ledgercore','quotahub','pricebook','cupcycle','repairloop','invoiceflow','grantledger','assetpulse','fleetcare','stockbridge'].includes(kit.id)&&process.env.CHECK_LEDGER_DB==='1')){
       console.log(kit.id,'Maven package passed. Database runtime checked on Linux.');
     }else{
-      run('docker','compose','up','-d','--wait');
+      // Exercise the downloaded defaults contract, but let Docker reserve the test
+      // port atomically. A preceding browser request may still own a high port.
+      const properties=strFromU8(archive['src/main/resources/application.properties']);
+      const url=properties.match(/^spring\.datasource\.url=jdbc:postgresql:\/\/127\.0\.0\.1:(\d+)\/([a-z0-9_]+)\r?$/m);
+      assert.ok(url,'Expected a loopback PostgreSQL URL for '+kit.id);
+      const compose=strFromU8(archive['compose.yaml']);
+      const binding='127.0.0.1:'+url[1]+':5432';
+      assert.ok(compose.includes(binding),'JDBC and Compose ports must match for '+kit.id);
+      const config='compose.test.yaml';
+      await writeFile(join(cwd,config),compose.replace(binding,'127.0.0.1::5432'));
+      const docker=(...args)=>run('docker','compose','-f',config,...args);
       try{
+        docker('up','-d','--wait');
+        const address=execFileSync('docker',['compose','-f',config,'port','db','5432'],{cwd,encoding:'utf8'}).trim();
+        assert.match(address,/^127\.0\.0\.1:\d+$/);
+        const jar=kit.id==='booking'?'inspection-desk':kit.id;
+        const serveJar=visit=>serve('java',['-jar','target/'+jar+'-1.0.0.jar','--server.port=PORT',
+          '--spring.datasource.url=jdbc:postgresql://'+address+'/'+url[2]],cwd,visit);
         if(!windows)run('mvn','-q','package');
         if(kit.id==='stockbridge'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/stockbridge-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first)await page.getByText('Request transfer',{exact:true}).click();
@@ -308,7 +324,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='fleetcare'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/fleetcare-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -323,7 +339,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='assetpulse'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/assetpulse-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -339,7 +355,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='grantledger'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/grantledger-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -355,7 +371,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='invoiceflow'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/invoiceflow-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             if(first){
@@ -370,7 +386,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='repairloop'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/repairloop-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             if(first)run('python','check.py',new URL(url).port);
             await page.goto(url);
             await page.getByText('9 spare kits').waitFor();
@@ -389,7 +405,7 @@ async function verify(browser,origin,kit,cwd){
         }
         if(kit.id==='cupcycle'){
           run('python','-I','doctor.py');
-          for(const first of [true,false])await serve('java',['-jar','target/cupcycle-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -407,7 +423,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='pricebook'){
-          for(const first of [true,false])await serve('java',['-jar','target/pricebook-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -418,7 +434,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='quotahub'){
-          for(const first of [true,false])await serve('java',['-jar','target/quotahub-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const first of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(first){
               run('python','check.py',new URL(url).port);
@@ -434,7 +450,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='ledgercore'){
-          for(const initial of [true,false])await serve('java',['-jar','target/ledgercore-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -445,7 +461,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='parcelrelay'){
-          for(const initial of [true,false])await serve('java',['-jar','target/parcelrelay-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -456,7 +472,7 @@ async function verify(browser,origin,kit,cwd){
           await page.close();return;
         }
         if(kit.id==='reservestock'){
-          for(const initial of [true,false])await serve('java',['-jar','target/reservestock-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+          for(const initial of [true,false])await serveJar(async url=>{
             await page.goto(url);
             if(initial){
               run('python','check.py',new URL(url).port);
@@ -470,7 +486,7 @@ async function verify(browser,origin,kit,cwd){
           });
           await page.close();return;
         }
-        await serve('java',['-jar',kit.id==='booking'?'target/inspection-desk-1.0.0.jar':'target/'+kit.id+'-1.0.0.jar','--server.port=PORT'],cwd,async url=>{
+        await serveJar(async url=>{
           await page.goto(url);
           if(kit.id==='tracebatch'){
             run('python','check.py',new URL(url).port);
@@ -507,7 +523,7 @@ async function verify(browser,origin,kit,cwd){
           for(const [method,status] of [['POST',201],['POST',409],['DELETE',204],['POST',201]])
             assert.equal((await fetch(slot,{method})).status,status);
         });
-      }finally{run('docker','compose','down','-v')}
+      }finally{docker('down','-v')}
     }
     await page.close();return;
   }

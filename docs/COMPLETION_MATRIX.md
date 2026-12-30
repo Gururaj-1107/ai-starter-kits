@@ -1,5 +1,9 @@
 ## Studio 20
 
+30 December · 156 local phase 2 tests passed on the mobile fix. The Ubuntu database bind collision and its Windows regression check are recorded below. Verify the current [PR checks](https://github.com/Gururaj-1107/ai-starter-kits/pull/76/checks) before merging.
+
+[Resume](context/2026-12-30-studio20-recovery.md) · [CI recovery](context/studio20-ci-recovery.md) · [Customer checks](context/studio20-customer-paths.md) · [Next cycle](context/studio20-next-cycle.md)
+
 [Recovery](context/2026-12-28-studio20.md) · [Design](context/studio20-design.md) · [Journeys](context/studio20-journeys.md) · [Composition](context/studio20-composition.md) · [Architecture](context/studio20-architecture.md) · [Handoff](context/studio20-handoff.md) · [Templates](context/studio20-templates.md) · [Verification](context/studio20-verification.md)
 
 142 starters, 128 React presets and 18 optional modules. Choose a tested combination and review the files and input estimate before exporting. Use the verification note for gates and Git for merge status.

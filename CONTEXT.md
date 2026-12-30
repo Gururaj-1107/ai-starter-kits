@@ -1,6 +1,6 @@
 # Starter Kits | session recovery
 
-Open the [latest handoff](docs/context/2026-12-28-studio20.md) after each reset. Treat the checkout, remote history and test logs as authoritative. A plan or a local commit alone does not establish a merge or public deployment.
+Open the [latest handoff](docs/context/2026-12-30-studio20-recovery.md) and [Studio 20 implementation map](docs/context/2026-12-28-studio20.md) after each reset. Treat the checkout, remote history and test logs as authoritative. A plan or a local commit alone does not establish a merge or public deployment.
 
 Previous [Studio 19 handoff](docs/context/2026-12-27-studio19.md), [Studio 18 handoff](docs/context/2026-12-27-studio18.md), [Studio 17 handoff](docs/context/2026-12-26-studio17.md), [Studio 16 handoff](docs/context/2026-12-26-studio16.md), [Studio 15 handoff](docs/context/2026-12-26-studio15.md), [Studio 14 handoff](docs/context/2026-12-25-studio14.md) and [Studio 13 handoff](docs/context/2026-12-23-studio13.md).
 
