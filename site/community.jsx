@@ -1,3 +1,4 @@
+import {Filters,results,Activity,Timeline,IssueEditor} from './creator21.jsx';
 import { technologies } from '../community/stack.mjs';
 import {StackMarks} from './stack-marks';
 import CommunityCard from './community-card.jsx';
@@ -40,6 +41,7 @@ async function upload(id, slot, file, previousHash) {
     ...(previousHash ? {'If-Match': '"'+previousHash+'"'} : {}),
     'Content-Type': type, 'X-Upload-Length': String(file.size), 'X-Upload-Sha256': hash,
   } });
+  return hash;
 }
 
 async function readManifest(file) {
@@ -48,7 +50,7 @@ async function readManifest(file) {
   return inspectCommunityPackage(new Uint8Array(await file.arrayBuffer()));
 }
 
-async function inspectUpload(file){
+async function inspectUpload(file,previous,issues){
  if(file.size>archiveBytes)throw Error();
  const {inspectArchive}=await import('./project-import.mjs');
  const files=inspectArchive(new Uint8Array(await file.arrayBuffer()));
@@ -56,7 +58,31 @@ async function inspectUpload(file){
  const manifests=paths.filter(p=>/(?:requirements.txt|pyproject.toml|package.json|go.mod|pom.xml|compose.yaml)$/.test(p)).slice(0,25);
  const hints=manifests.map(p=>new TextDecoder().decode(files.get(p).slice(0,32000))).join(' ');
  const tags=technologies.filter(t=>hints.toLowerCase().includes(t.toLowerCase())&&t.length>2||paths.some(p=>p.endsWith(({Python:'.py',Go:'.go',Java:'.java',TypeScript:'.ts',JavaScript:'.js',Docker:'Dockerfile'})[t]??'@@@')));
- return {tags,manifests,missing:['README.md','LICENSE','starterkit.json','PROJECT.md','AGENTS.md','TROUBLESHOOTING.md','.env.example'].filter(p=>!files.has(p))};
+ const required=[],passed=[],changes=[];
+ try{await readManifest(file);passed.push('Package structure, required documents and license')}catch{required.push('Check the manifest, required documents and MIT license.')}
+ const missingHints=[];
+ for(const [path,bytes] of files){
+   if(/\.(png|jpg|webp|ico|gif|woff2?)$/i.test(path))continue;
+   const text=new TextDecoder().decode(bytes);
+   if(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36}|AKIA[A-Z0-9]{16}/.test(text))required.push('Remove potential credential from '+path);
+ }
+ if(!required.length)passed.push('No common key patterns detected');
+ if(!paths.some(p=>/lock|go\.sum|pom\.xml/.test(p))&&!hints.includes('=='))missingHints.push('Pin dependencies or include a lockfile');
+ for(const [name,re,hint] of [['README.md',/run|install|start|setup/i,'Startup commands'],['README.md',/test|verify|check/i,'Verification steps'],['PROJECT.md',/architecture|stack|structure/i,'Architecture overview'],['AGENTS.md',/test|verify|check/i,'Agent checks'],['prompts/task-1.md',/accept|test|verify|check/i,'Task acceptance check']]){
+   if(!re.test(new TextDecoder().decode(files.get(name))))missingHints.push(hint+' in '+name);
+   else passed.push(hint);
+ }
+ if(previous){
+   const response=await fetch(previous);
+   if(!response.ok)throw Error();
+   const {snapshot,compare}=await import('./task-review.mjs');
+   const old=inspectArchive(new Uint8Array(await response.arrayBuffer()));
+   for(const item of compare(await snapshot(old),await snapshot(files)).changes){
+     const kind=/\.(md|txt)$/i.test(item.path)?'Documentation':/lock|requirements|go\.mod|pom.xml|package.json/.test(item.path)?'Dependencies':'Source';
+     changes.push({...item,group:kind,flag:issues.some(i=>i.path===item.path)});
+   }
+ }
+ return {tags,manifests,required,passed,changes,previous,missing:[...missingHints,...['README.md','LICENSE','starterkit.json','PROJECT.md','AGENTS.md','TROUBLESHOOTING.md','.env.example'].filter(p=>!files.has(p))]};
 }
 const guideFields = [
   ['setup', 'Setup and run commands', 500],
@@ -82,6 +108,8 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
   const [step, setStep] = useState(0);
   const [review, setReview] = useState(null);
   const [audit,report]=useState(null);
+  const [checking,check]=useState(false);
+  const [replies,respond]=useState({});
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [photos, setPhotos] = useState([]);
@@ -120,6 +148,9 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
         return setError('Choose one to three screenshots of 2 MiB or less.');
       try {
         const archive=fields.get('archive');
+        if(archive?.size){
+          if(!audit||audit.warning||audit.required.length)throw Error('Complete the required ZIP checks before previewing.');
+        }
         if(archive?.size || !assets.has('archive'))await readManifest(archive);
         for(const [key,file] of fields){
           if(!key.startsWith('screenshot')||!file.name)continue;
@@ -131,12 +162,14 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
       move(2);
       return;
     }
+    if(existing?.issues?.some(i=>!replies[i.id]?.trim())){setError('Reply to each review issue.');return}
     fields.set('cover', String(cover));
     onUpload(fields, detail);
   }
 
   return <form className="community-form" onSubmit={submit}>
     {update&&<details><summary>Review changes before submitting</summary><PackageDiff/></details>}
+    <progress aria-label="Submission progress" value={step+1} max={3}/>
     <h3 ref={heading} tabIndex={-1}>{['Project details','Stack and files','Preview your listing'][step]}</h3>
     {error && <p role="alert">{error}</p>}
     <fieldset hidden={step !== 0} disabled={busy}>
@@ -160,14 +193,19 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
         </fieldset>
       <label>{assets.has('archive') ? 'Replace ZIP (optional)' : 'Project ZIP'} <small>Up to 16 MiB</small>
         <input name="archive" onChange={async e=>{
-         const el=e.target,file=el.files[0];report(null);if(!file)return;
-         try{const result=await inspectUpload(file);if(el.files[0]===file)report(result)}catch{if(el.files[0]===file)report({warning:'Check ZIP documentation, dependency files, license and private paths.'})}
+         const el=e.target,file=el.files[0];report(null);check(!!file);if(!file)return;
+         try{const result=await inspectUpload(file,assets.has('archive')?base+'/submissions/'+existing.id+'/archive':update?.isPublic?base+'/templates/'+update.listingId+'/'+update.id+'/archive':null,existing?.issues??[]);if(el.files[0]===file)report(result)}catch{if(el.files[0]===file)report({warning:'Check ZIP documentation, dependency files, license and private paths.'})}finally{if(el.files[0]===file)check(false)}
        }} type="file"  accept=".zip,application/zip" required={!assets.has('archive')}/>
       </label>
+      {checking&&<p role="status">Checking files locally…</p>}
       {audit&&<section className="insights"><h4>Local readiness review</h4>
         {audit.warning?<p>{audit.warning}</p>:<>
         <p>Suggested technologies · {audit.tags.join(' / ')||'Unknown'}. Review and select the correct stack above.</p>
-        <p>Recommended additions · {audit.missing.join(', ')||'None detected'}</p>
+        <div className="creator21" role="status"><p>Required fixes · {audit.required.join(' · ')||'None found'}</p>
+        <p>Passed checks · {audit.passed.join(' · ')||'None yet'}</p><p>Static checks only. Run tests separately.</p>
+        {audit.previous&&<><h4>Changes since the uploaded ZIP</h4><div className="changes">{['Removed','Modified','Added'].map(kind=><div key={kind}><strong>{kind}</strong>
+        {audit.changes.filter(c=>c.kind===kind).map(c=><p key={c.path}>{c.group} · {c.path} {c.flag?' · Review requested':''}</p>)}</div>)}</div></>}
+        </div><p>Recommended additions · {audit.missing.join(', ')||'None detected'}</p>
         <p>{audit.manifests.join(', ')||'No recognized dependency manifest'}</p></>}
        </section>}
       {!existing && <label>Screenshots <small>One to three PNG, JPEG, or WebP files, up to 2 MiB each</small>
@@ -185,7 +223,7 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
       </label>}
       <div className="community-actions">
         <button type="button" className="secondary" onClick={() => move(0)}>Edit details</button>
-        <button type="submit" className="primary">Preview submission</button>
+        <button type="submit" className="primary" disabled={busy||checking||!!audit?.warning||!!audit?.required?.length}>Preview submission</button>
       </div>
     </fieldset>
     {step === 2 && review && <section className="community-curated">
@@ -194,6 +232,7 @@ function ProjectForm({ detail, update = detail?.submission, onUpload, busy }) {
         <p>{review.get('archive').name || 'Keep uploaded ZIP'}</p><p>{review.get('sourceUrl')}</p><p>{review.get('demoUrl')}</p>
       </CommunityCard>
       <h4>Ready for review</h4>
+      {existing?.issues?.map(i=><label key={i.id}>Response to {i.description}<textarea name={'reply-'+i.id} value={replies[i.id]??''} onChange={e=>respond({...replies,[i.id]:e.target.value})} maxLength={500} required={step===2} rows={3}/></label>)}
       <ul><li>ZIP structure, required documentation and MIT text checked or previously uploaded</li>
         <li>Technology choices and screenshot formats checked</li><li>Run, test and AI handoff instructions provided</li></ul>
       <p>A maintainer still needs to verify repository rights and run the project in isolation.</p>
@@ -434,6 +473,8 @@ function Review({ detail, busy, onDecision, backfill = false }) {
   const [digest, setDigest] = useState('');
   const [verified, setVerified] = useState(false);
   const [note, setNote] = useState('');
+  const [issues,setIssues]=useState([]),[confirmed,confirmFix]=useState([]);
+  const open=detail.submission.issues;
   const checksum = detail.assets.find(({ slot }) => slot === 'archive')?.sha256;
   const assetUrl = (slot) => `${base}/submissions/${detail.submission.id}/${slot}`;
   function score(event) {
@@ -445,11 +486,13 @@ function Review({ detail, busy, onDecision, backfill = false }) {
     onDecision({
       decision: backfill ? 'score_published' : 'approve',
       sha256: digest.trim().toLowerCase(),
-      verified,
+      ...(!backfill&&{round:detail.submission.round,confirmed}),verified,
       quality: { rubricVersion: 1, testedConfiguration: form.get('configuration'), factors },
     });
   }
   return <>
+    {!backfill&&open.map(i=><label key={i.id}><input type="checkbox" checked={confirmed.includes(i.id)} onChange={e=>confirmFix(e.target.checked?[...confirmed,i.id]:confirmed.filter(id=>id!==i.id))}/> Confirm fix for {i.description}</label>)}
+    {!backfill&&open.length>0&&<p>Request changes to reopen unchecked issues. Confirm blocking fixes before approval.</p>}
     <p className="community-description">{detail.submission.description}</p>
     <Guide guide={detail.submission.guide}/>
     <details><summary>Compare candidate and released packages locally</summary>
@@ -478,18 +521,19 @@ function Review({ detail, busy, onDecision, backfill = false }) {
           </select></label>
           <label>{label} evidence<textarea name={`note-${id}`} maxLength={evidenceNoteLength} rows={2} required /></label>
         </fieldset>)}</div>
-        <button type="submit" className="primary" disabled={!verified || digest.trim().toLowerCase() !== checksum}>
+        <button type="submit" className="primary" disabled={issues.length>0||open.some(i=>i.blocking&&!confirmed.includes(i.id))||!verified || digest.trim().toLowerCase() !== checksum}>
           {backfill ? 'Publish quality score' : 'Approve and publish'}
         </button>
       </fieldset>
     </form>
-    {!backfill && <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'request_changes', note }); }}>
+    {!backfill && <form className="community-form" onSubmit={(event) => { event.preventDefault(); onDecision({ decision: 'request_changes', note, issues,confirmed,round:detail.submission.round,sha256:checksum }); }}>
       <fieldset disabled={busy}>
+        <IssueEditor value={issues} set={setIssues}/>
         <label>Review feedback<textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={2000} rows={3} required /></label>
         <p>Include feedback on functionality, documentation, security and reproducibility. Request changes for fixable issues.</p>
         <button type="submit" className="secondary">Request changes</button>
         <button type="button" className="secondary" disabled={!note.trim()} onClick={()=>{
-          if(window.confirm('Reject this revision permanently? The creator will receive your feedback.'))onDecision({decision:'reject',note});
+          if(window.confirm('Reject this revision permanently? The creator will receive your feedback.'))onDecision({decision:'reject',note,round:detail.submission.round,sha256:checksum});
         }}>Reject revision</button>
       </fieldset>
     </form>}
@@ -505,6 +549,10 @@ export default function Community({ catalog,start, listingId, creatorId: request
   const [session, setSession] = useState(null);
   const [panel, setPanel] = useState('catalog');
   const [items, setItems] = useState([]);
+  const [notifications,notify]=useState([]);
+  const [filter,setFilter]=useState({q:'',state:'',sort:'recent'});
+  const visible=results(items,filter);
+  useEffect(()=>setFilter({q:'',state:'',sort:'recent'}),[panel]);
   const [publicPage, setPublicPage] = useState(null);
   const [detail, setDetail] = useState(null);
   const [search, setSearch] = useState('');
@@ -576,7 +624,7 @@ export default function Community({ catalog,start, listingId, creatorId: request
 
   async function openPanel(nextPanel) {
     const result = await api(nextPanel === 'queue' ? '/queue' : '/submissions');
-    setItems(result.submissions);
+    setItems(result.submissions);notify(result.notifications??[]);
     setDetail(null);
     setPanel(nextPanel);
   }
@@ -611,7 +659,12 @@ export default function Community({ catalog,start, listingId, creatorId: request
       }
       try {
         const previousHash = slot => draft?.assets.find(asset => asset.slot === slot)?.sha256;
-        if (file?.size) await upload(id, 'archive', file, previousHash('archive'));
+        const digest=file?.size?await upload(id,'archive',file,previousHash('archive')):previousHash('archive');
+        if(known){
+          listing.digest=digest;
+          listing.round=known.round;
+          listing.replies=Object.fromEntries(known.issues.map(i=>[i.id,form.get('reply-'+i.id)]));
+        }
         if (known) {
           for (let slot = 1; slot <= known.screenshotCount; slot++) {
             const image = form.get(`screenshot-${slot}`);
@@ -737,15 +790,24 @@ export default function Community({ catalog,start, listingId, creatorId: request
         <ProjectForm key={detail?.submission.id ?? 'new'} update={detail?.submission} busy={busy} onUpload={send} />
       </>}
       {panel==='mine'&&<section className="health-guide">
-        <h2>Contributor dashboard</h2><Maintenance/>
+        <h2>Contributor dashboard</h2>
+        <p>Templates require review before publication. Showcase posts and official starters are separate.</p>
+        <a href={routeHref('trials')+'#feedback'}>Give private workflow feedback</a><Maintenance/>
         <p>{items.filter(i=>i.isPublic).length} current releases · {items.filter(i=>i.status==='changes_requested').length} revisions need attention</p>
         {items.filter(i=>i.status==='changes_requested').map(i=><p key={i.id}>{i.title} · {i.reviewNote||'Open the submission for feedback.'}</p>)}
         <p>Review reports above and select a project to update its ZIP or respond to feedback.</p>
       </section>}
       {panel==='mine'&&items.length>0&&<p className="community-meta">{Object.entries(labels).map(([key,label])=>[label,items.filter(item=>item.status===key).length]).filter(([,n])=>n).map(row=>row.join(' · ')).join('  /  ')}</p>}
+      {['mine','queue'].includes(panel)&&<>
+        <details className="creator21"><summary>Private notifications · Recent activity</summary>
+        <button type="button" className="secondary" disabled={busy} onClick={()=>perform(()=>openPanel(panel))}>Refresh activity</button>
+        {!notifications.length&&<p>No updates yet.</p>}
+        {notifications.map(i=><p key={i.id}>{i.title} v{i.version} · {i.outcome==='pending'&&i.round>1?'Resubmitted':labels[i.outcome]} · {new Date(i.occurred).toLocaleString()}</p>)}</details>
+        <Filters items={items} labels={labels} filter={filter} set={setFilter}/>
+        {!!items.length&&!visible.length&&<p role="status">No matching submissions. Try clearing the filters.</p>}</>}
       {['mine', 'queue'].includes(panel) && <ul className="community-submissions">
         {!items.length && <li>No submissions yet.</li>}
-        {items.map((item) => <li key={item.id}>
+        {visible.map((item) => <li key={item.id}><Activity item={item} admin={panel==="queue"}/>
           <button type="button" className="secondary" disabled={busy} onClick={() => perform(async () => {
             const result = await api(`/submissions/${item.id}`);
             setDetail({ ...result, reviewing: panel === 'queue' });
@@ -763,6 +825,7 @@ export default function Community({ catalog,start, listingId, creatorId: request
       </ul>}
       {panel === 'detail' && detail && <>
         <p className="community-meta">v{detail.submission.version} · {labels[detail.submission.status]}</p>
+        <Timeline key={detail.submission.id} detail={detail} labels={labels}/>
         {!!detail.history?.length&&<details><summary>Review history</summary>
           {detail.history.map((row,i)=><p key={i}>{new Date(row.time).toLocaleDateString()} · {labels[row.outcome]}{row.note!==detail.submission.reviewNote&&row.note?' · '+row.note:''}</p>)}
         </details>}

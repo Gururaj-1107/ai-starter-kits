@@ -1,3 +1,9 @@
+## Studio 21
+
+[Local checks](context/studio21-verification.md) · 107 unit tests, 13 Worker tests, 4 standalone restart checks, 768 discovery cases. Use the PR for the complete integration result.
+
+[Current handoff](context/2026-12-30-studio21.md) · 146 starters across 74 React and 72 standalone projects. The creator checklist and private review notifications use migration 0020. Earlier sections are historical.
+
 ## Studio 20
 
 30 December · 156 local phase 2 tests passed on the mobile fix. The Ubuntu database bind collision and its Windows regression check are recorded below. Verify the current [PR checks](https://github.com/Gururaj-1107/ai-starter-kits/pull/76/checks) before merging.

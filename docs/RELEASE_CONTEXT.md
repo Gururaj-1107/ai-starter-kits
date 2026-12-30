@@ -1,3 +1,7 @@
+## Studio 21
+
+[Current handoff](context/2026-12-30-studio21.md) · [Standalone verification](context/studio21-templates.md) · [Local D1 changes](context/studio21-database.md)
+
 # Integration and preview recovery
 
 ## Branches

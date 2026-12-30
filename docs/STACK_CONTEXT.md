@@ -1,3 +1,7 @@
+## Studio 21
+
+[Current handoff](context/2026-12-30-studio21.md) · [Standalone verification](context/studio21-templates.md) · [Local D1 changes](context/studio21-database.md)
+
 ## Studio 20
 
 [Resume](context/2026-12-30-studio20-recovery.md) · [CI recovery](context/studio20-ci-recovery.md) · [Customer checks](context/studio20-customer-paths.md) · [Next cycle](context/studio20-next-cycle.md)

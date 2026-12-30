@@ -1,3 +1,4 @@
+import {studio21} from './studio21.mjs';
 import {studio20} from './studio20.mjs';
 import {studio19} from './studio19.mjs';
 import {studio18} from './studio18.mjs';
@@ -15,7 +16,7 @@ import {advancedKits} from './advanced.mjs';
 import {studioKits} from './studio.mjs';
 import {lab} from './lab.mjs';
 import {studio8} from './studio8.mjs';
-export const kits = [ ...lab, ...studio8, ...studio9, ...studio10, ...studio11, ...studio12, ...studio13, ...studio14, ...studio15, ...studio16, ...studio17, ...studio18, ...studio19, ...studio20, ...studioKits, ...pythonKits, ...advancedKits,
+export const kits = [ ...lab, ...studio8, ...studio9, ...studio10, ...studio11, ...studio12, ...studio13, ...studio14, ...studio15, ...studio16, ...studio17, ...studio18, ...studio19, ...studio20, ...studio21, ...studioKits, ...pythonKits, ...advancedKits,
   {
     id:'solar', name:'Solar Yield Lab', stack:'Python / Flask / DuckDB', genre:'Data & Reporting',
     domain:'Renewable energy', workflow:'Solar performance', keywords:'solar energy panels kwh photovoltaic csv analytics generation power plant',

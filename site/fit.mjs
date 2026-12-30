@@ -24,6 +24,7 @@ export function constrained(brief){
  return constraints(brief).groups.some(g=>g.some(w=>!['sqlite','postgresql','react'].includes(w)));
 }
 const topics=[
+ [/\binspection (slots?|bookings?|scheduling)\b/i,'booking'],
  [/\b(stock|inventory|warehouse) transfers?\b/i,'transfers'],
  [/\b(?:returns?|refund\w*)\b.*\b(?:refund\w*|merchandise|restock)\b|\bretail returns?\b/i,'refund'],
  [/\b(?:flash\s?cards?|spaced repetition)\b/i,'flashcards'],

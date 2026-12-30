@@ -63,6 +63,10 @@ function ChargeSample() {
 
 function WorkshopSample({id}){
  const [value,set]=useState(0);
+ if(id==='splitcircle')return <label>Bo's share of $100<input type="range" min="0" max="100" value={value} onChange={e=>set(+e.target.value)}/><output>Ana pays {100-value} · Bo owes {value}</output></label>;
+ if(id==='gridwise')return <label>Peak kWh out of 100<input type="range" min="0" max="100" value={value} onChange={e=>set(+e.target.value)}/><output>Timed rate {(10+value*.2).toFixed(2)} · Flat rate 20</output></label>;
+ if(id==='debateflow')return <label>Team pairs<input type="range" min="1" max="16" value={Math.max(1,value)} onChange={e=>set(+e.target.value)}/><output>{Math.max(1,value)*(2*Math.max(1,value)-1)} {value>1?"matches":"match"}</output></label>;
+ if(id==='calibratrack')return <label>Days since inspection<input type="range" min="0" max="90" value={value} onChange={e=>set(+e.target.value)}/><output>{value>30?'Overdue by '+(value-30):30-value+' days left'}</output></label>;
  if(id==='labreserve')return <label>Hours reserved<input type="range" min="0" max="24" value={value} onChange={e=>set(+e.target.value)}/><output>{24-value} hours available</output></label>;
  if(id==='spendscope')return <label>Expenses<input type="range" min="0" max="150" value={value} onChange={e=>set(+e.target.value)}/><output>{100-value} left from 100</output></label>;
  if(id==='deploywatch')return <label>Successful releases<input type="range" min="0" max="10" value={value} onChange={e=>set(+e.target.value)}/><output>{value>1?'Roll back to v'+(value-1):'No previous release'}</output></label>;
@@ -91,7 +95,7 @@ function WorkshopSample({id}){
 
 export function StackSample({id, source}) {
   const [version, reset] = useState(0);
-  const workshop=['labreserve','spendscope','deploywatch','stockbridge','shiftpilot','dataclean','incidentdesk','fleetcare','carbonscope','examseat','rategate','assetpulse','loglens','scholarflow','webhookrelay','grantledger','wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
+  const workshop=['splitcircle','gridwise','debateflow','calibratrack','labreserve','spendscope','deploywatch','stockbridge','shiftpilot','dataclean','incidentdesk','fleetcare','carbonscope','examseat','rategate','assetpulse','loglens','scholarflow','webhookrelay','grantledger','wastewise','accessmap','roomsync','repairloop','stocksignal','quizforge','jobqueue','invoiceflow'].includes(id);
   if (!workshop && id !== 'charge' && (id !== 'solar' || !source)) return null;
   return <details className="stack-sample">
     <summary>Try a sample</summary>

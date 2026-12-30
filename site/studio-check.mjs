@@ -64,6 +64,10 @@ const additional=read('tests/studio9-briefs.txt').trim().split('\n');
 assert.equal(new Set(additional).size,96);
 cases.push(...additional,'buildpulse|Python flaky test duration CI','rankroom|Go ranked choice ballot','trailscope|GPS elevation trail','parcelrelay|Java shipment parcel scans');
 for(const [id,queries] of Object.entries({
+ splitcircle:['splitcircle','shared bills','roommate settlement','unequal expenses','split expenses','housemate balances'],
+ gridwise:['gridwise','electricity tariff','peak kwh','offpeak usage','tariff comparison','electricity rates'],
+ debateflow:['debateflow','debate standings','debate judging','debate pairings','debate ballots','round robin debates'],
+ calibratrack:['calibratrack','calibration overdue','equipment inspection schedule','calibration intervals','calibration history','instrument calibration'],
  labreserve:['labreserve','campus lab reservation','equipment maintenance blocks','microscope reservation','campus lab equipment','lab utilization conflict'],
  spendscope:['spendscope','monthly spending budget','merchant category mapping','spending transactions','merchant expenses','monthly expense reports'],
  deploywatch:['deploywatch','deployment rollback timeline','release environment version','deployment failure history','rollback environment','deployment timeline'],
@@ -105,7 +109,7 @@ for(const [id,queries] of Object.entries({
  cachelab:['cache eviction','LRU FIFO','cache hits misses','Go cache replay','simulate TTL capacity','caching eviction traces'],
  ledgercore:['trial balance','double entry journal','debit credit','Java accounting ledger','journal reversal','PostgreSQL ledger accounts']
 }))cases.push(...queries.map(q=>id+'|'+q));
-assert.equal(cases.length,744);
+assert.equal(cases.length,768);
 const misses=[];
 for(const row of cases){
  const [id,brief]=row.split('|');
@@ -125,7 +129,7 @@ for(const query of ['Rust without Docker','Python without Python','Java with Doc
 assert.ok(!fit('Java without Docker',kits.find(k=>k.id==='seatflow')).allowed);
 assert.ok(!fit('JavaScript',kits.find(k=>k.id==='charge')).allowed);
 
-const anchors={labreserve:'def reservations',spendscope:'def report',deploywatch:'func rollback',stockbridge:'transfer(',shiftpilot:'def coverage',dataclean:'def clean_csv',incidentdesk:'func escalate',fleetcare:'schedule()',carbonscope:'def emissions',examseat:'def allocate',rategate:'func burst',assetpulse:'depreciation(',loglens:'def stats',scholarflow:'def matches',webhookrelay:'func retry',grantledger:'submit(',stocksignal:'def reorder',quizforge:'def attempt',jobqueue:'func retry',invoiceflow:'payment(',wastewise:'def diversion',accessmap:'def review',roomsync:'func reserve',repairloop:'assign(',sensorpulse:'def analyze',citedesk:'def add',pathgrid:'func search',cupcycle:'recordMovement(',variantlab:'def validate',museumtrail:'def publish',processlab:'func schedule',pricebook:'revise(',schemaguard:'def validate',localeflow:'def compare',pipelineforge:'func schedule',quotahub:'reserve(',cohortlab:'def report',timebridge:'def overlap',cachelab:'func replay',ledgercore:'journal(',buildpulse:'def report',trailscope:'def analyze',rankroom:'func tally',parcelrelay:'scan(',datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
+const anchors={splitcircle:'def balances',gridwise:'def report',debateflow:'func pair',calibratrack:'schedule()',labreserve:'def reservations',spendscope:'def report',deploywatch:'func rollback',stockbridge:'transfer(',shiftpilot:'def coverage',dataclean:'def clean_csv',incidentdesk:'func escalate',fleetcare:'schedule()',carbonscope:'def emissions',examseat:'def allocate',rategate:'func burst',assetpulse:'depreciation(',loglens:'def stats',scholarflow:'def matches',webhookrelay:'func retry',grantledger:'submit(',stocksignal:'def reorder',quizforge:'def attempt',jobqueue:'func retry',invoiceflow:'payment(',wastewise:'def diversion',accessmap:'def review',roomsync:'func reserve',repairloop:'assign(',sensorpulse:'def analyze',citedesk:'def add',pathgrid:'func search',cupcycle:'recordMovement(',variantlab:'def validate',museumtrail:'def publish',processlab:'func schedule',pricebook:'revise(',schemaguard:'def validate',localeflow:'def compare',pipelineforge:'func schedule',quotahub:'reserve(',cohortlab:'def report',timebridge:'def overlap',cachelab:'func replay',ledgercore:'journal(',buildpulse:'def report',trailscope:'def analyze',rankroom:'func tally',parcelrelay:'scan(',datalens:'def profile',captionflow:'def export',flagdock:'func enabled',reservestock:'reserve(',aquawatch:'def report',recalldeck:'def cards',bracketforge:'func record',tracebatch:'list()',transit:'def summary',campusgrid:'def solve',returns:'void decide',queueforge:'func (q *Queue) tick',
  logscope:'def patterns',survey:'def summary',seatflow:'refresh',hooks:'Payload',demand:'def analyze',
  route:'def analyze',forge:'def process',booking:'slots()',reconcile:'def compare',verify:'func verify',solar:'def dashboard',charge:'void arrive'};
 const missing=[];
@@ -136,7 +140,7 @@ for(const kit of kits){
  const source=p=>read(p==='LICENSE'?p:'kits/'+p.replace(/^[^/]+\/(layout|dashboard)\.py$/,'common/$1.py'));
  const base=buildKit(kit,source);
  const folder=await stampKit(kit,base);
- for(const release of ['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0','15.0','16.0','17.0','18.0','19.0']){
+ for(const release of ['6.0','7.0','8.0','9.0','10.0','11.0','12.0','13.0','14.0','15.0','16.0','17.0','18.0','19.0','20.0']){
   const prior=new Map(folder);
   const info=JSON.parse(folder.get('STARTER_BASELINE.json'));
   prior.set('STARTER_BASELINE.json',JSON.stringify({...info,release}));
@@ -200,7 +204,19 @@ const sorted=rows.map(row=>row.reduction).sort((a,b)=>a-b);
 const median=(sorted[Math.floor((rows.length-1)/2)]+sorted[Math.floor(rows.length/2)])/2;
 const original=rows.filter(r=>['logscope','survey','seatflow','hooks','demand','route','forge','booking','reconcile','verify','solar','charge'].includes(r.id)).map(r=>r.sectionReduction).sort((a,b)=>a-b);
 const sectionMedian=(original[5]+original[6])/2;
-const report={sectionMedian,scope:'o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.',median,rows};
+const {correction}=await import('../community/review21.mjs');
+const corrections=[];
+for(const kit of kits.filter(k=>['splitcircle','gridwise','debateflow','calibratrack'].includes(k.id))){
+ const [description,expected,paths]=kit.tasks[0];
+ const issue={category:'Functionality',path:paths.split(', ')[0],description,expected,privateNote:'NEVER INCLUDE'};
+ const message=correction([issue]);
+ assert.ok(message.includes(issue.path)&&!message.includes(issue.privateNote));
+ const focused=inputTokens(message);
+ const full=inputTokens([message,...kit.files.map(p=>read('kits/'+kit.id+'/'+p))].join('\n'));
+ assert.ok(focused<full);
+ corrections.push({id:kit.id,focused,full});
+}
+const report={corrections,sectionMedian,scope:'o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.',median,rows};
 const path='site/public/standalone-benchmark.json';
 if(process.argv.includes('--write'))writeFileSync(path,JSON.stringify(report,null,2)+'\n');
 else assert.deepEqual(JSON.parse(read(path)),report);

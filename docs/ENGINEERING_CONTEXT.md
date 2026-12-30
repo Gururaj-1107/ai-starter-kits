@@ -1,3 +1,7 @@
+## Studio 21
+
+[Current handoff](context/2026-12-30-studio21.md) · 146 starters across 74 React and 72 standalone projects. The creator checklist and private review notifications use migration 0020. Earlier sections are historical.
+
 ## Studio 20
 
 [Resume](context/2026-12-30-studio20-recovery.md) · [CI recovery](context/studio20-ci-recovery.md) · [Customer checks](context/studio20-customer-paths.md) · [Next cycle](context/studio20-next-cycle.md)

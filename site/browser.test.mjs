@@ -2116,6 +2116,12 @@ test('session collector keeps simulation results local and downloads aggregate e
  page.setDefaultTimeout(6000);
  const writes=[];
  page.on('request',r=>{if(r.method()!=='GET')writes.push(r.method());});
+ await page.getByText('Optional workflow feedback').click();
+ await page.getByLabel('Respond to a review').selectOption('Needed help');
+ const [feedback]=await Promise.all([page.waitForEvent('download'),page.getByText('Download workflow feedback').click()]);
+ assert.deepEqual(JSON.parse(await readFile(await feedback.path(),'utf8')),{version:1,rows:[{step:'Respond to a review',outcome:'Needed help'}]});
+ await page.getByText('Clear answers').click();
+ assert.ok(await page.getByText('Download workflow feedback').isDisabled());
  await page.getByRole('button',{name:'Record session locally'}).click();
  await page.getByText(/0 observed .*1 simulated/).waitFor();
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByText('Download anonymous report').click()]);

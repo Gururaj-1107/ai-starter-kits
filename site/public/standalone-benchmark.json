@@ -1,4 +1,26 @@
 {
+  "corrections": [
+    {
+      "id": "splitcircle",
+      "focused": 58,
+      "full": 1811
+    },
+    {
+      "id": "gridwise",
+      "focused": 60,
+      "full": 1803
+    },
+    {
+      "id": "debateflow",
+      "focused": 57,
+      "full": 2454
+    },
+    {
+      "id": "calibratrack",
+      "focused": 65,
+      "full": 2147
+    }
+  ],
   "sectionMedian": 56.5,
   "scope": "o200k_base input only. Scratch is a short specification without source. Full includes eligible source and instructions. Focused includes instructions and file references only. Selected also includes the referenced source in full. Reduction compares focused with full. Section reduction compares instructions plus excerpts with full. Section median covers the original twelve cases. No agent execution.",
   "median": 86,
@@ -562,6 +584,46 @@
       "sections": 830,
       "sectionReduction": 72,
       "reduction": 88
+    },
+    {
+      "id": "splitcircle",
+      "scratch": 113,
+      "full": 2044,
+      "focused": 309,
+      "selected": 1109,
+      "sections": 861,
+      "sectionReduction": 58,
+      "reduction": 85
+    },
+    {
+      "id": "gridwise",
+      "scratch": 121,
+      "full": 2046,
+      "focused": 321,
+      "selected": 1046,
+      "sections": 576,
+      "sectionReduction": 72,
+      "reduction": 84
+    },
+    {
+      "id": "debateflow",
+      "scratch": 105,
+      "full": 2692,
+      "focused": 295,
+      "selected": 1673,
+      "sections": 1334,
+      "sectionReduction": 50,
+      "reduction": 89
+    },
+    {
+      "id": "calibratrack",
+      "scratch": 129,
+      "full": 2438,
+      "focused": 356,
+      "selected": 1029,
+      "sections": 759,
+      "sectionReduction": 69,
+      "reduction": 85
     },
     {
       "id": "logscope",
